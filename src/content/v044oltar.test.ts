@@ -34,6 +34,7 @@ import { ACT_II } from './act2';
 import { genI13, genI14, genI15Glyphs, genI6, genI7 } from './generators';
 import { partsOf } from './levels';
 import { int, seeded } from './random';
+import { FORBIDDEN } from './textRules';
 import type { AltarLevel, InscriptionLevel, PuzzleLevel } from './types';
 
 const SEEDS = 200;
@@ -42,8 +43,7 @@ const room = (id: string, title?: string): PuzzleLevel => rooms.find((l) => l.id
 const altar = (id: string, title?: string) => (room(id, title) as AltarLevel).config;
 const inscription = (id: string, title?: string) => (room(id, title) as InscriptionLevel).config;
 
-/** Rodově zatížené oslovení, „klikni“ a zájmeno bez předmětu v pokynu. */
-const FORBIDDEN = /\b(prošel|zvládl|sám|udělal|Klikni|klikni|kliknout)\b|rozsviť ho|zhasni ho/;
+// Zakázané obraty včetně zájmena bez předmětu (FORBIDDEN) jsou společné: textRules.ts, test texty.test.ts.
 
 /** Odehraje oltář jen podle ukázky kroku; vrátí stavy po každém doteku. */
 function followHints(cfg: AltarConfig, from: AltarState = initAltar(cfg)): { states: AltarState[]; events: AltarEvent[][] } {

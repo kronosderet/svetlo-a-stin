@@ -12,6 +12,7 @@
     socketKey,
     sourceOf,
     sockets,
+    stoneNo,
     type Machine,
     type MachineInput,
     type MachineLamp,
@@ -22,7 +23,7 @@
   import { progress } from '../../game/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { partWords } from '../screens/level/machineEvents';
-  import { G, PART_ABBR, PIN, frameOf, partSize, sharedLetter } from './layout';
+  import { G, PART_ABBR, PIN, frameOf, partSize, sharedLetter, sourceMark, weightsOf } from './layout';
   import { fromWords, seatWords } from '../../game/machineWords';
 
   interface Props {
@@ -80,14 +81,11 @@
   const values = $derived(settled.values);
   const n = $derived(machine.inputs.length);
   const numbered = $derived(sockets(machine).length > 0);
-  const nodeNo = (id: string) => machine.nodes.findIndex((g) => g.id === id) + 1;
+  /** Číslo kamene podle polohy na desce (shora dolů, zleva doprava), stejné jako ve čtečce. */
+  const nodeNo = (id: string) => stoneNo(machine, id);
 
   /** Váha krystalu nebo lampy, která je součástí čísla. */
-  const weightOf = $derived.by(() => {
-    const out: Record<string, number> = {};
-    for (const g of machine.numbers ?? []) g.bits.forEach((id, i) => (out[id] = 2 ** (g.bits.length - 1 - i)));
-    return out;
-  });
+  const weightOf = $derived(weightsOf(machine));
 
 
 
@@ -153,19 +151,21 @@
   /** Víc vstupů se stejným písmenem (A₂ a A₁): váha patří k písmenu jako index. */
   const sharedName = (inp: MachineInput) => sharedLetter(machine, inp.id);
 
-  /**
-   * Krátký název zdroje na točitém kameni. Vstupy se stejným písmenem (A₂ a A₁, O₂ a O₁) dostanou
-   * váhu jako index, jinak by kámen ukazoval u obou voleb totéž.
-   */
-  function sourceLabel(src: string): { text: string; sub: string } {
-    if (src === SHADOW || src === LIGHT) return { text: src, sub: '' };
-    const inp = machine.inputs.find((i) => i.id === src);
-    if (inp) {
-      return { text: inp.label ?? inp.id, sub: sharedName(inp) && weightOf[inp.id] ? String(weightOf[inp.id]) : '' };
-    }
-    const [id, out] = src.split('.');
-    return { text: `${nodeNo(id)}${out ?? ''}`, sub: '' };
-  }
+  /** Krátký název zdroje na točitém kameni: krystal, písmeno vstupu, nebo kámen „k1“ (layout.ts). */
+  const sourceLabel = (src: string) => sourceMark(machine, src);
+
+  /** Malý krystal (stálé světlo nebo stín u kolíku) se středem v cx, cy: tvar krystalu vstupu. */
+  const gemPoints = (cx: number, cy: number, s = 0.36) =>
+    [
+      [10, 1.5],
+      [18.5, 9],
+      [18.5, 23],
+      [10, 30.5],
+      [1.5, 23],
+      [1.5, 9],
+    ]
+      .map(([x, y]) => `${cx + (x - 10) * s},${cy + (y - 16) * s}`)
+      .join(' ');
 
   type Wire = { d: string; on: boolean; dead: boolean };
   type Seat = { key: string; at: P; owner: string; src: string | null; choices: string[] };
@@ -269,7 +269,7 @@
       <path class="flow" class:on={w.on} class:dead={w.dead} d={w.d} />
     {/each}
     {#each layout.marks as mk, i (i)}
-      <circle class="const" class:on={mk.on} cx={mk.at.x} cy={mk.at.y} r="5" />
+      <polygon class="const" class:on={mk.on} points={gemPoints(mk.at.x, mk.at.y)} />
     {/each}
   </svg>
 
@@ -317,7 +317,9 @@
         aria-label={seatLabel(s)}
         onclick={() => onSocket?.(s.key)}
       >
-        {#if s.src}{@const lab = sourceLabel(s.src)}{lab.text}{#if lab.sub}<sub>{lab.sub}</sub>{/if}{:else}·{/if}
+        {#if s.src}{@const lab = sourceLabel(s.src)}{#if lab.gem}<svg class="mini-gem" class:on={lab.gem === 'on'} viewBox="0 0 20 32" aria-hidden="true"
+              ><polygon points="10,1.5 18.5,9 18.5,23 10,30.5 1.5,23 1.5,9" /></svg
+            >{:else}{lab.text}{#if lab.sub}<sub>{lab.sub}</sub>{/if}{/if}{:else}·{/if}
       </button>
     </div>
   {/each}
@@ -344,7 +346,7 @@
           {#each pinLabels(g) as pl (pl.text + pl.at.x + pl.at.y)}
             <span class="pin" class:on={pl.on} style:left="calc(50% + {pl.at.x}px)" style:top="calc(50% + {pl.at.y}px)">{pl.text}</span>
           {/each}
-          {#if numbered}<span class="no" aria-hidden="true">{nodeNo(g.id)}</span>{/if}
+          {#if numbered}<span class="no" aria-hidden="true">k{nodeNo(g.id)}</span>{/if}
         </div>
       {:else}
         {@const r = runeOf(g)}
@@ -360,7 +362,7 @@
           onclick={() => onSlot?.(g.id)}
         >
           <RuneIcon rune={r} />
-          {#if numbered}<span class="no" aria-hidden="true">{nodeNo(g.id)}</span>{/if}
+          {#if numbered}<span class="no" aria-hidden="true">k{nodeNo(g.id)}</span>{/if}
         </button>
         {#if r}
           <span class="rune-name"
@@ -418,13 +420,16 @@
   .flow.dead {
     stroke-dasharray: 2 9;
   }
+  /* Stálé světlo a stín u kolíku: plný a prázdný krystal, stejné značky jako na točitém kameni. */
   .const {
     fill: #15100b;
-    stroke: #5c4214;
-    stroke-width: 2;
+    stroke: #8a6a2a;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
   }
   .const.on {
     fill: var(--lumen);
+    stroke: #ffe9b0;
     filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.9));
   }
   .slot-pos {
@@ -690,7 +695,7 @@
   .socket.lit {
     color: var(--lumen);
   }
-  /* Vstup (A, O…) písmem popisků, ať se písmeno O neplete s nulou stálého stínu. */
+  /* Vstup (A, O…) písmem popisků, ať se písmeno O neplete s nulou. */
   .socket.letter {
     font-family: var(--font-display);
     font-size: 13px;
@@ -699,6 +704,25 @@
     font-size: 0.8em;
     line-height: 0;
     vertical-align: -0.3em;
+  }
+  /* Stálé světlo (plný krystal) a stálý stín (prázdný krystal) na točitém kameni. */
+  .mini-gem {
+    display: block;
+    width: 10px;
+    height: 16px;
+  }
+  .mini-gem polygon {
+    fill: transparent;
+    stroke: var(--stone-200);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  .mini-gem.on polygon {
+    fill: var(--lumen);
+    stroke: #ffe9b0;
+  }
+  .mini-gem.on {
+    filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.85));
   }
   /* Nenastavený točitý kámen se na začátku úlohy třikrát připomene: je malý a snadno se přehlédne. */
   .socket:not(.set):not(:disabled):not(.hl) {

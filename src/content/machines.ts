@@ -24,7 +24,7 @@ const stone = (rune: Rune | Rune[]): Pick<MachineNode, 'rune' | 'choices'> => (A
 
 /* ───────────── sčítačky ───────────── */
 
-/** Poloviční sčítačka z run: nahoře přenos (lampa 2), dole spodní číslice (lampa 1). */
+/** Poloviční sčítačka z run: nahoře přenos (lampa 2), dole nižší řád součtu (lampa 1). */
 export function halfAdder(carry: Rune | Rune[] = 'and', sum: Rune | Rune[] = 'xor'): Machine {
   return {
     inputs: [
@@ -290,7 +290,8 @@ export function srLatch(toQ: Pin = 'nq', toNq: Pin = 'q'): Machine {
       { id: 'R', x: 0, y: 0.8 },
       { id: 'S', x: 0, y: 7.4 },
     ],
-    // Dolní runa se počítá první, takže ozvěna začíná zhasnutá.
+    // Dolní runa se počítá první, takže ozvěna začíná zhasnutá. Na desce je přesto k1 ta horní
+    // (stoneNumbers čísluje podle polohy, ne podle pořadí výpočtu).
     nodes: [
       { id: 'nq', rune: 'nor', in: ['S', toNq], x: 5.6, y: 6.6 },
       { id: 'q', rune: 'nor', in: ['R', toQ], x: 5.6, y: 1.6 },
@@ -425,7 +426,7 @@ export function counter(d: [Pin, Pin, Pin] = ['h2.S', 'h1.S', 'h0.S'], one: Pin 
   const xs = [1.8, 6.6, 11.4];
   return {
     inputs: [],
-    // Součástky se číslují zprava od nejlehčího sloupce, ozvěny stejně jako sčítačky pod nimi.
+    // Pořadí v poli je pořadí výpočtu. Deska čísluje podle polohy (stoneNumbers): ozvěna, pod ní sčítačka.
     nodes: [
       ...xs
         .map((x, j) => ({
@@ -486,7 +487,7 @@ export function runCounter(gate: Rune | Rune[] = 'and', one: Pin = 'C'): Machine
   const bitsJ = [0, 1, 2];
   return {
     inputs: [{ id: 'C', x: -1.4, y: 4.4 }],
-    // Číslování zprava od nejlehčího sloupce: ozvěny, pod nimi Pouta, pod nimi sčítačky.
+    // Ozvěny, pod nimi Pouta, pod nimi sčítačky. Deska čísluje podle polohy, po sloupcích zleva.
     nodes: [
       ...bitsJ.map((j) => ({ id: `f${j}`, part: 'flip' as const, in: [`h${j}.S`], x: col(j), y: 1.6 })),
       ...bitsJ.map((j) => ({ id: `z${j}`, ...stone(gate), in: [`f${j}`, 'C'], x: zx(j), y: 4.4, turn: 'down' as const })),

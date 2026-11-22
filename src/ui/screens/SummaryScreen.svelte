@@ -144,6 +144,8 @@
     color: var(--ink-red);
   }
   .formula {
+    /* Vzorec smí mít víc řádků (\n v datech), třeba dělení dvěma krok po kroku pod sebou. */
+    white-space: pre-line;
     font-family: var(--font-mono);
     font-size: var(--fs-sm) !important;
     color: var(--ink-muted);

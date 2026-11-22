@@ -5,7 +5,7 @@ import {
   qCombosNext,
   qCombosOf,
   qGlyphOf,
-  qGlyphWeight,
+  qGlyphSides,
   qGrayMoves,
   qGrayPair,
   qMaxValue,
@@ -175,7 +175,8 @@ const levels: LevelDef[] = [
       ledger: true,
     },
     hints: [
-      'Začni zleva: potřebuješ krystal o váze 8?',
+      // Váhu nového krystalu neprozradí: hráč ji má odhadnout (D-I-24).
+      'Začni zleva: kolik asi váží největší krystal? Odhadni to, pak rozsviť jen ten krystal.',
       'Hladový postup: vezmi největší váhu, která se vejde, odečti ji a pokračuj se zbytkem.',
       'Zvýrazněný krystal je potřeba přepnout.',
     ],
@@ -507,7 +508,7 @@ const levels: LevelDef[] = [
     },
     hints: [
       'Podívej se na glyf na kotouči: čtyři strany, čtyři krystaly.',
-      'Glyf čti po směru hodinových ručiček od horní strany: horní váží 8, pravá 4, dolní 2, levá 1. Krystaly zleva taky 8, 4, 2, 1.',
+      'Glyf čti po směru hodinových ručiček od horní strany: horní váží 8, pravá 4, dolní 2, levá 1. Krystaly zleva také 8, 4, 2, 1.',
     ],
     echo: {
       intro: [
@@ -522,9 +523,10 @@ const levels: LevelDef[] = [
       ],
       skill: 'Každý glyf napoprvé.',
     },
+    // Glyf ke čtveřici a čtveřice ke glyfu po stranách, obojí jako v komnatě (D-I-21).
     quiz: [
       qGlyphOf,
-      qGlyphWeight,
+      qGlyphSides,
     ],
     kodex: 'glyf',
   },
@@ -560,6 +562,8 @@ const levels: LevelDef[] = [
       intro: ['Dvojznak. Celá oktáva se dá napsat dvěma glyfy.', 'Levá čtveřice, pravá čtveřice. Dva znaky místo osmi světel.'],
       step: { 0: 'Dva glyfy, jedna oktáva.', 3: 'Poslední dvojznak.' },
       wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
+      // Před kvízem: druhá otázka chce dvojznak desítkově a komnata převádí jen čtveřice (D-I-20).
+      complete: 'Ještě jedno. Levý glyf váží šestnáctkrát víc než pravý: dvojznak 10 neváží deset, ale šestnáct.',
       solved: ['Dva glyfy unesou celou oktávu, od 00 do FF.', 'Tak se dodnes zapisují bajty: krátce a přehledněji než osm nul a jedniček.'],
       skill: 'Každý dvojznak napoprvé.',
     },
@@ -570,7 +574,13 @@ const levels: LevelDef[] = [
         options: ['136', '88', '255', '8'],
         correct: 0,
         hint: 'Zelený je prostřední dvojznak 88. Levý glyf váží šestnáctkrát víc než pravý.',
-        explain: '88₁₆ = 8 · 16 + 8 = 136. Červený FF = 255, modrý 00 = 0, a proto je barva oranžová.',
+        why: [
+          '',
+          '88 je zápis glyfy. Desítkově váží levá osmička šestnáctkrát víc než pravá.',
+          '255 má červený bajt FF. Zelený je prostřední dvojznak 88.',
+          '8 váží jen pravý glyf. Levý glyf váží šestnáctkrát víc a obě váhy se sečtou.',
+        ],
+        explain: '88₁₆ = 8 · 16 + 8 = 136. Červený FF₁₆ = 255, modrý 00₁₆ = 0, a proto je barva oranžová.',
       },
     ],
     kodex: 'dvojznak',

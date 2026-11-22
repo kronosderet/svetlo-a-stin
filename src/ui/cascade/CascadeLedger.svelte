@@ -1,37 +1,13 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import Rich from '../Rich.svelte';
-  import { toBinaryString } from '../../core/bits';
-  import { answer, type CascadeConfig, type CascadeTask } from '../../core/puzzles/cascade';
+  import type { CascadeConfig, CascadeTask } from '../../core/puzzles/cascade';
+  import { ledgerLines } from '../../game/cascadeWords';
   import { settings } from '../../game/settings.svelte.ts';
 
   let { cfg, tasks }: { cfg: CascadeConfig; tasks: CascadeTask[] } = $props();
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
-  const SIGN = { add: '+', sub: '−', mul: '×' } as const;
-
-  type Line = { sign: string; bin: string; dec: string; spilled?: string };
-
-  function entry(task: CascadeTask): Line[] {
-    const bits = cfg.bits ?? cfg.width;
-    const ans = answer(cfg, task);
-    const binOf = (n: number, w = bits) => toBinaryString(n, w);
-    const lines: Line[] =
-      task.op === 'mul'
-        ? [
-            { sign: '', bin: binOf(task.operands[0]), dec: String(task.operands[0]) },
-            { sign: '×', bin: task.operands[1].toString(2), dec: String(task.operands[1]) },
-          ]
-        : task.operands.map((o, k) => ({ sign: k === 0 ? '' : SIGN[task.op], bin: binOf(o), dec: String(o) }));
-    const total = task.op === 'sub' ? ans.result : ans.result + (ans.spilled << cfg.width);
-    lines.push({
-      sign: '=',
-      bin: binOf(ans.result, cfg.width),
-      dec: ans.spilled ? `${total} → ${ans.result}` : String(ans.result),
-      spilled: ans.spilled ? '1' : undefined,
-    });
-    return lines;
-  }
 </script>
 
 <!-- Zápisník: každá vyřešená úloha pod sebou, dvojkově i desítkově. -->
@@ -44,7 +20,7 @@
   <ol>
     {#each tasks as task, k (k)}
       <li in:fade={{ duration: 500 * m }}>
-        {#each entry(task) as line, j (j)}
+        {#each ledgerLines(cfg, task) as line, j (j)}
           <span class="sign" class:result={line.sign === '='}>{line.sign}</span>
           <span class="bin" class:result={line.sign === '='}>
             {#if line.spilled}<span class="spilled" title="vyteklo z nádoby">({line.spilled})</span>{/if}{line.bin}<sub>2</sub>

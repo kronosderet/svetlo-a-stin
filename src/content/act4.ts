@@ -13,6 +13,10 @@ import {
   muxTask,
   qChainSum,
   qCounter,
+  qDecoder,
+  qFullAdder,
+  qHalfAdder,
+  qMux,
   routeTasks,
   runTask,
   shiftTask,
@@ -38,7 +42,7 @@ import {
   singleFlip,
   srLatch,
 } from './machines';
-import { qRead, qRuneByRule, qTableRows } from './quizzes';
+import { qAdd, qRead, qRuneByRule } from './quizzes';
 import type { ActDef, LevelDef, Presentation } from './types';
 
 const TWO: Rune[] = ['and', 'or', 'xor'];
@@ -130,38 +134,47 @@ const levels: LevelDef[] = [
     presentation: bench('Vlož do prázdného kamene runu tak, aby lampy ukázaly součet A + B. Pak spusť Zkoušku.'),
     hints: [
       'Dotýkej se prázdného kamene: runy se v něm střídají. Přepínej A a B a sleduj lampy.',
-      'Lampa 1 je spodní číslice součtu: svítí, když svítí právě jeden krystal. Lampa 2 je přenos: svítí jen u 1 + 1.',
+      'Lampa 1 je nižší řád součtu: svítí, když svítí právě jeden krystal. Lampa 2 je přenos: svítí jen u 1 + 1.',
     ],
     echo: {
-      intro: ['Teď stroj sestavíš z run.', 'Která runa dá spodní číslici součtu? Vzpomeň na Zahradu.'],
+      intro: ['Teď stroj sestavíš z run.', 'Která runa dá nižší řád součtu? Vzpomeň na Zahradu.'],
+      // Od patra IV mluví nápovědy, vysvětlení kvízů a závěry Echa oběma jmény (C4): runy hráč zná ze Zahrady.
+      // „Nižší řád“ místo „spodní číslice“ jako v Kodexu Výluky (C6).
       step: {
-        0: 'Výluka. Spodní číslice je 1, jen když svítí právě jedno světlo.',
-        1: 'Pouto dá přenos, Výluka spodní číslici.',
+        0: 'Výluka (XOR). Nižší řád je 1, jen když svítí právě jedno světlo.',
+        1: 'Pouto (AND) dá přenos, Výluka (XOR) nižší řád.',
       },
       wrong: 'Lampy neukazují součet. Přepni krystaly podle desky a porovnej.',
       complete: 'Dvě runy a stroj umí sčítat.',
-      solved: ['Výluka a Pouto spolu sečtou dvě světla.', 'Moderní jméno je poloviční sčítačka.'],
+      solved: ['Výluka (XOR) a Pouto (AND) spolu sečtou dvě světla.', 'Moderní jméno je poloviční sčítačka.'],
       skill: 'Oba stroje napoprvé.',
     },
     quiz: [
       {
-        question: 'Proč na spodní číslici součtu nestačí Rozcestí?',
-        options: [
-          'U 1 + 1 by svítilo, a dole má být 0',
-          'Rozcestí nepustí žádné světlo',
-          'Rozcestí bere jen jedno světlo',
-          'Stačí, je to totéž co Výluka',
+        question: 'Proč na nižší řád součtu nestačí Rozcestí?',
+        options: ['U 1 + 1 by svítilo, dole má být 0', 'U 1 + 0 by mlčelo, dole má být 1', 'U 0 + 0 by svítilo, dole má být 0', 'Stačí, dá totéž co Výluka (XOR)'],
+        why: [
+          '',
+          'U jednoho světla Rozcestí (OR) svítí, jak má. Splete se jen u 1 + 1.',
+          'Bez světla Rozcestí (OR) mlčí, jak má. Splete se jen u 1 + 1.',
+          'U 1 + 1 se liší: Rozcestí (OR) svítí, Výluka (XOR) zhasne. A dole má být 0.',
         ],
         correct: 0,
-        hint: 'Zkus v duchu 1 + 1. Co by udělalo Rozcestí a co má ukázat lampa 1?',
-        explain: '1 + 1 = 10: dole 0 a přenos 1. Rozcestí by u dvou světel svítilo, Výluka zhasne.',
+        hint: 'Zkus v duchu 1 + 1. Co by udělalo Rozcestí (OR) a co má ukázat lampa 1?',
+        explain: '1 + 1 = 10₂: dole 0 a přenos 1. Rozcestí (OR) by u dvou světel svítilo, Výluka (XOR) zhasne.',
       },
       {
         question: 'Na Malém počtáři svítí obě lampy, 2 i 1. Kolik světel do něj vteklo?',
-        options: ['To nejde: ze dvou světel je nejvýš 10', 'tři', 'dvě', 'jedno'],
+        options: ['Nejde to: nejvýš je 10₂, tedy dvě', 'Tři, protože obě lampy dají 11₂', 'Dvě, protože 1 + 1 rozsvítí obě lampy', 'Jedno: teče přece do obou run'],
+        why: [
+          '',
+          '11₂ by byla tři světla. Malý počtář ale má jen dva vstupy, A a B: dají nejvýš 1 + 1 = 10₂.',
+          'Tak by to bylo s Rozcestím (OR) u lampy 1. Výluka (XOR) u dvou světel zhasne: 1 + 1 = 10₂, svítí jen lampa 2.',
+          'Jedno světlo teče do obou run, ale Pouto (AND) bez druhého světla mlčí. Svítí jen lampa 1.',
+        ],
         correct: 0,
         hint: 'Kolik je nejvíc, co dva krystaly dají dohromady?',
-        explain: 'Dvě světla dají nejvýš 1 + 1 = 10. Na 11 je potřeba třetí vstup, a ten přidá až stroj v další komnatě.',
+        explain: 'Dvě světla dají nejvýš 1 + 1 = 10₂, tedy dvě. Na 11₂ je potřeba třetí vstup, a ten přidá až stroj v další komnatě.',
       },
     ],
     kodex: 'polovicni',
@@ -172,7 +185,7 @@ const levels: LevelDef[] = [
     kind: 'mixed',
     echo: {
       intro: ['Ve sloupci Kaskády se ale slévají až tři světla: A, B a přenos zprava.'],
-      solved: ['Dvě Výluky, dvě Pouta a Rozcestí: úplná sčítačka.', 'Sečte jeden sloupec Kaskády i s přenosem.'],
+      solved: ['Dvě Výluky (XOR), dvě Pouta (AND) a Rozcestí (OR): úplná sčítačka.', 'Sečte jeden sloupec Kaskády i s přenosem.'],
       skill: 'Bez jediného zbytečného kroku.',
     },
     parts: [
@@ -211,8 +224,8 @@ const levels: LevelDef[] = [
         },
         presentation: bench('Doplň runy do prázdných kamenů, aby lampy ukázaly A + B + P. Pak spusť Zkoušku.'),
         hints: [
-          'Začni lampou 1: spodní číslicí tří světel.',
-          'Spodní číslice je Výluka ze všech tří světel. Přenos svítí, když svítí aspoň dvě: buď A a B, nebo jedno z nich a P.',
+          'Začni lampou 1: nižším řádem součtu tří světel.',
+          'Nižší řád je Výluka (XOR) A a B a za ní Výluka s P: svítí při lichém počtu světel. Přenos svítí, když svítí aspoň dvě: buď A a B, nebo jedno z nich a P.',
         ],
         echo: {
           intro: ['Teď stroj na tři světla sestav z run.'],
@@ -220,15 +233,9 @@ const levels: LevelDef[] = [
           complete: 'Velký počtář je hotový.',
           solved: [],
         },
-        quiz: [
-          {
-            question: 'Do Velkého počtáře vtečou tři světla. Co ukážou lampy 2 a 1?',
-            options: ['svítí obě', 'jen lampa 2', 'jen lampa 1', 'žádná'],
-            correct: 0,
-            hint: 'Tři světla jsou 1 + 1 + 1. Kolik je to dvojkově?',
-            explain: '1 + 1 + 1 = 3 = 11: dole 1 a přenos 1, přesně jako ve sloupci Kaskády se třemi světly.',
-          },
-        ],
+        // Losované vstupy (C9): Malý počtář z minulé komnaty a Velký počtář se světlem v přenosu.
+        // Tři světla (1 + 1 + 1 = 11₂) jsou jedna z variant druhé otázky.
+        quiz: [qHalfAdder, qFullAdder],
       },
     ],
     kodex: 'uplna',
@@ -243,7 +250,8 @@ const levels: LevelDef[] = [
       'Úplná sčítačka je teď jediný kámen. Natoč točité kameny přenosu tak, aby lampy ukázaly, co žádá brána. Pak spusť Zkoušku.',
     ),
     hints: [
-      'Dotkni se točitého kamene u vstupu P: střídá stín, světlo a přenos z jiné sčítačky.',
+      // Značky na točitém kameni (C5): krystaly místo číslic 0 a 1, výstup kamene jako k2P.
+      'Dotkni se točitého kamene u vstupu P. Střídá stín (prázdný krystal), světlo (plný krystal) a přenos z jiné sčítačky: třeba k2P je výstup P kamene k2.',
       'Přenos teče jako v Kaskádě, z každého sloupce do sousedního vlevo. Do nejlehčího sloupce přitéká stín, pokud brána nežádá o jedničku víc.',
     ],
     echo: {
@@ -264,18 +272,31 @@ const levels: LevelDef[] = [
     },
     quiz: [
       {
-        question: 'Kolik úplných sčítaček potřebuje sčítání dvou oktáv (osmibitových čísel)?',
+        // Oktávu zavádí až I-10 v Hlubších síních: základní cesta říká osmibitové číslo (C1, odkazy na cestě).
+        question: 'Kolik úplných sčítaček potřebuje sčítání dvou osmibitových čísel?',
         options: ['8', '16', '9', '4'],
+        why: [
+          '',
+          'Sčítačka sečte celý sloupec, oba krystaly naráz. Na osm sloupců stačí osm sčítaček.',
+          'Devátý krystal součtu rozsvítí přenos z poslední sčítačky. Další sčítačka na to není potřeba.',
+          'Jedna sčítačka sečte jeden sloupec, ne dva. Osmibitové číslo má osm sloupců.',
+        ],
         correct: 0,
-        hint: 'Každý sloupec sčítá jedna sčítačka. Kolik sloupců má oktáva?',
+        hint: 'Každý sloupec sčítá jedna sčítačka. Kolik sloupců má osmibitové číslo?',
         explain: 'Osm sloupců, osm sčítaček. Přenos z té poslední rozsvítí devátý krystal součtu.',
       },
       {
         question: 'Co udělá světlo místo stínu v přenosu do nejlehčí sčítačky?',
-        options: ['přidá k součtu jedničku', 'zdvojnásobí součet', 'nic', 'odečte jedničku'],
+        options: ['přičte k součtu 1', 'přičte k součtu 2', 'zdvojnásobí součet', 'odečte od součtu 1'],
+        why: [
+          '',
+          'Přenos z jiného sloupce váží dvakrát víc než ten sloupec. Tohle světlo ale přitéká zvenku, rovnou do sloupce s váhou 1.',
+          'Zdvojnásobí posun o sloupec vlevo. Přenos do nejlehčího sloupce přidá jen jeho váhu, tedy 1.',
+          'Světlo v přenosu přičítá, nikdy neodčítá. Do nejlehčího sloupce přidá jedničku.',
+        ],
         correct: 0,
         hint: 'Jakou váhu má nejlehčí sloupec?',
-        explain: 'Přenos do nejlehčího sloupce má váhu 1. Přesně tak počítač přičítá jedničku, a jak uvidíš v Hlubších síních, i odčítá.',
+        explain: 'Přenos do nejlehčího sloupce má váhu 1. Přesně tak počítač přičítá jedničku. Stejný trik pomáhá i při odčítání.',
       },
     ],
     kodex: 'soucastka',
@@ -286,7 +307,7 @@ const levels: LevelDef[] = [
     kind: 'mixed',
     echo: {
       intro: ['Strážce shody. Stroj, který pozná dvě stejná čísla.'],
-      solved: ['Strážce shody hlídá každý sloupec zvlášť. Dnes se mu říká porovnávač.', 'Počítač takhle pozná třeba správné heslo.'],
+      solved: ['Strážce shody hlídá každý sloupec zvlášť. Dnes se mu říká porovnávač, odborně komparátor.', 'Počítač takhle pozná třeba správné heslo.'],
       skill: 'Zkoumání bez opakování, stavba napoprvé.',
     },
     parts: [
@@ -304,7 +325,7 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Rovnost. V Řetězech to byla Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?'],
           found: { 2: 'Jedno světlo a jeden stín: lampa mlčí.' },
-          solved: ['Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka.'],
+          solved: ['Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka (XOR), moderně XNOR.'],
         },
       },
       {
@@ -318,21 +339,28 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Teď dvoubitová čísla. Shodne se každý sloupec?'],
           step: {
-            0: 'Shodne se každý sloupec? Pouto se zeptá obou naráz.',
-            1: 'Různá čísla: Výluka najde rozdíl a Rozcestí stačí jeden.',
+            0: 'Shodne se každý sloupec? Pouto (AND) se zeptá obou naráz.',
+            1: 'Různá čísla: Výluka (XOR) najde rozdíl a Rozcestí (OR) stačí jeden.',
           },
           // Šestnáct řádků se jako deska neukáže: chybu ukazuje okénko „Stroj se spletl“.
           wrong: 'Lampa se plete. Nastav čísla z okénka Stroj se spletl a porovnej sloupec po sloupci.',
           complete: 'Strážce shody pozná stejná i různá čísla.',
           solved: [],
         },
+        // Otázka na princip (C7, D-IV-21): počet sčítaček na oktávu se ptá už IV-3.
         quiz: [
           {
-            question: 'Strážce shody pro dvě oktávy (osmibitová čísla) má v každém sloupci jednu Rovnost. Kolik jich je?',
-            options: ['8', '1', '16', '2'],
+            question: 'Strážce shody porovnává dvě osmibitová čísla, která se liší jen v nejlehčím sloupci. Kolik Rovností svítí a co lampa „stejné“?',
+            options: ['7 Rovností, lampa mlčí', '1 Rovnost, lampa mlčí', '7 Rovností, lampa svítí', '8 Rovností, lampa svítí'],
+            why: [
+              '',
+              'Rovnost (XNOR) svítí tam, kde jsou krystaly stejné. Liší se jen jeden sloupec, svítí tedy ostatních sedm.',
+              'Pouto (AND) chce světlo ze všech osmi Rovností (XNOR). Stačí jedna zhasnutá a lampa mlčí.',
+              'V nejlehčím sloupci se krystaly liší. Tam Rovnost (XNOR) zhasne, takže svítí jen sedm a lampa mlčí.',
+            ],
             correct: 0,
-            hint: 'Kolik sloupců mají dvě oktávy pod sebou?',
-            explain: 'Jedna Rovnost na sloupec, tedy osm. Pouto pak chce světlo ze všech osmi naráz.',
+            hint: 'Rovnost (XNOR) svítí ve sloupci, kde jsou krystaly stejné. Kolik takových sloupců je? A co chce Pouto (AND)?',
+            explain: 'Sedm sloupců se shoduje, sedm Rovností (XNOR) svítí. Pouto (AND) ale chce všech osm, takže lampa „stejné“ mlčí. Stačí jediný rozdíl.',
           },
         ],
       },
@@ -388,7 +416,7 @@ const levels: LevelDef[] = [
         },
         presentation: bench('Splň cíle stroje. Sleduj, kterou cestou teče světlo.'),
         hints: [
-          'Přepínej krystaly a sleduj, které Pouto propouští světlo.',
+          'Přepínej krystaly a sleduj, které Pouto (AND) propouští světlo.',
           'Volič ve stínu otevře horní cestu (A), volič ve světle dolní (B).',
           'Zvýrazněný krystal je další krok.',
         ],
@@ -410,8 +438,8 @@ const levels: LevelDef[] = [
         config: { tasks: [muxTask(false)] },
         presentation: bench('Natoč točité kameny a vlož runu, aby volič ve stínu pustil k lampě A a ve světle B. Pak spusť Zkoušku.'),
         hints: [
-          'Horní Pouto má pustit A, když volič mlčí. Co z voliče k němu má téct?',
-          'Pouto pustí světlo, jen když svítí oba jeho vstupy. Horní Pouto tedy potřebuje světlo právě tehdy, když volič mlčí. Kde na desce takové světlo teče? A která runa spojí obě cesty?',
+          'Horní Pouto (AND) má pustit A, když volič mlčí. Co z voliče k němu má téct?',
+          'Pouto (AND) pustí světlo, jen když svítí oba jeho vstupy. Horní Pouto tedy potřebuje světlo právě tehdy, když volič mlčí. Kde na desce takové světlo teče? A která runa spojí obě cesty?',
         ],
         echo: {
           intro: ['Teď výhybku sestav z run.'],
@@ -419,14 +447,22 @@ const levels: LevelDef[] = [
           complete: 'Výhybka funguje.',
           solved: [],
         },
+        // Princip stavby a losované vstupy (C7, C9). Výplně „svítí napůl“ a „bliká“ zmizely.
         quiz: [
           {
-            question: 'Volič výhybky svítí. Krystal A svítí, B mlčí. Co lampa?',
-            options: ['mlčí', 'svítí', 'svítí napůl', 'bliká'],
+            question: 'K čemu je ve výhybce Obraceč na voliči?',
+            options: ['pustí cestu A, když volič mlčí', 'obrátí světlo, než dojde k lampě', 'zhasne lampu, když volič svítí', 'k ničemu, výhybka jde i bez něj'],
+            why: [
+              '',
+              'Obraceč (NOT) stojí na voliči, ne před lampou. Světlo z A ani z B neobrací.',
+              'Když volič svítí, lampa ukazuje B. Když B svítí, svítí i lampa.',
+              'Bez Obraceče (NOT) by obě Pouta (AND) otevíral volič naráz. Při stínu voliče by obě mlčela a A by k lampě nikdy nedoteklo.',
+            ],
             correct: 0,
-            hint: 'Kterou cestu volič ve světle otevře?',
-            explain: 'Volič ve světle pouští B. B mlčí, takže mlčí i lampa, ať dělá A cokoli.',
+            hint: 'Odkud bere volič horní Pouto (AND), které pouští A?',
+            explain: 'Horní Pouto (AND) pouští A jen ve stínu voliče. Světlo právě ve chvíli, kdy volič mlčí, mu dá Obraceč (NOT).',
           },
+          qMux,
         ],
       },
     ],
@@ -441,8 +477,8 @@ const levels: LevelDef[] = [
     },
     presentation: bench('Natoč točité kameny tak, aby číslo A rozsvítilo právě lampu se svým číslem. Pak spusť Zkoušku.'),
     hints: [
-      'Každé Pouto rozsvítí jednu lampu. Kdy má svítit lampa 0 a kdy lampa 3?',
-      'Lampa 3 chce oba krystaly ve světle, lampa 0 oba ve stínu. Stín obrátí Obraceč: Pouto pak bere světlo z něj.',
+      'Každé Pouto (AND) rozsvítí jednu lampu. Kdy má svítit lampa 0 a kdy lampa 3?',
+      'Lampa 3 chce oba krystaly ve světle, lampa 0 oba ve stínu. Stín obrátí Obraceč (NOT): Pouto (AND) pak bere světlo z něj.',
     ],
     echo: {
       intro: ['Rozdělovač. Dva krystaly, čtyři lampy.', 'Každé číslo od 0 do 3 má rozsvítit jinou lampu.'],
@@ -452,17 +488,27 @@ const levels: LevelDef[] = [
       },
       wrong: 'Některé číslo rozsvítí cizí lampu. Nastav to číslo krystaly a sleduj Pouta.',
       complete: 'Rozdělovač pošle každé číslo na jeho místo.',
-      solved: ['Rozdělovač pošle světlo právě na jedno místo.', 'Paměť počítače takhle najde buňku podle čísla, které se jmenuje adresa.'],
+      solved: [
+        'Rozdělovač pošle světlo právě na jedno místo. Dnes se mu říká dekodér.',
+        'Paměť počítače takhle najde buňku podle čísla, které se jmenuje adresa.',
+      ],
       skill: 'Oba rozdělovače napoprvé.',
     },
     quiz: [
       {
         question: 'Rozdělovač se třemi krystaly. Kolik lamp potřebuje?',
         options: ['8', '3', '6', '4'],
+        why: [
+          '',
+          'Lamp je tolik, kolik je čísel, ne krystalů. Tři krystaly zapíšou čísla 0 až 7.',
+          'Lamp nepřibývá po dvou. Každý krystal počet čísel zdvojí: 2 · 2 · 2 = 8.',
+          'Čtyři lampy stačí dvěma krystalům. Třetí krystal počet čísel zdvojí.',
+        ],
         correct: 0,
         hint: 'Kolik různých čísel zapíšou tři krystaly?',
         explain: 'Tři krystaly zapíšou čísla 0 až 7, to je osm lamp. S n krystaly je to 2ⁿ lamp.',
       },
+      qDecoder,
     ],
     kodex: 'rozdelovac',
   },
@@ -472,7 +518,10 @@ const levels: LevelDef[] = [
     kind: 'mixed',
     echo: {
       intro: ['Brána Hlubiny. Tři zkoušky, každá s jiným strojem.'],
-      solved: ['Brána Hlubiny je otevřená.', 'Sčítačka, výhybka, rozdělovač a porovnávač. Z takových součástek je složený každý počítač.'],
+      solved: [
+        'Brána Hlubiny je otevřená.',
+        'Sčítačka, výhybka (multiplexor), rozdělovač (dekodér) a porovnávač. Z takových součástek je složený každý počítač.',
+      ],
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
     parts: [
@@ -501,8 +550,8 @@ const levels: LevelDef[] = [
         generate: genIV7Route,
         presentation: bench('Druhá zkouška: natoč točité kameny, aby stroj posílal světlo, kam žádá brána.'),
         hints: [
-          'U rozdělovače si přečti čísla lamp: nejsou popořadě. U výhybky sleduj, co pouští volič.',
-          'Lampa s číslem 3 chce dvakrát světlo, s číslem 0 dvakrát stín. Pouto výhybky, které má pustit cestu při stínu voliče, bere volič z Obraceče.',
+          'U rozdělovače (dekodéru) si přečti čísla lamp: nejsou popořadě. U výhybky (multiplexoru) sleduj, co pouští volič.',
+          'Lampa s číslem 3 chce dvakrát světlo, s číslem 0 dvakrát stín. Pouto (AND) výhybky (multiplexoru), které má pustit cestu při stínu voliče, bere volič z Obraceče (NOT).',
         ],
         echo: {
           intro: ['Druhá zkouška: rozdělovač a výhybka.'],
@@ -519,7 +568,23 @@ const levels: LevelDef[] = [
         // Úloha má vlastní nápovědy podle vylosovaného jména lampy (taskHints).
         hints: compareHints(false),
         echo: { intro: ['Třetí zkouška: porovnávač.'], solved: [] },
-        quiz: [qChainSum],
+        // Druhá otázka se ptá na moderní jméno (C4, K-IV-13): součástky patra už Kodex přeložil.
+        quiz: [
+          qChainSum,
+          {
+            question: 'Jak se dnes říká stroji, který podle voliče pustí dál jeden ze dvou vstupů?',
+            options: ['multiplexor', 'dekodér', 'komparátor', 'poloviční sčítačka'],
+            why: [
+              '',
+              'Dekodér je rozdělovač: číslo z krystalů rozsvítí jednu z lamp. Žádný vstup nevybírá.',
+              'Komparátor je porovnávač, Strážce shody: pozná, jestli jsou dvě čísla stejná.',
+              'Poloviční sčítačka je Malý počtář: sečte dvě světla.',
+            ],
+            correct: 0,
+            hint: 'Takhle pracuje výhybka. Jak ji přeložil Kodex?',
+            explain: 'Výhybka je multiplexor: volič vybere, která cesta teče dál. Rozdělovač je dekodér a Strážce shody porovnávač, odborně komparátor.',
+          },
+        ],
       },
     ],
     kodex: 'hlubina',
@@ -565,7 +630,7 @@ const levels: LevelDef[] = [
         presentation: bench('Splň cíle. Sleduj, co lampa udělá, když krystal zhasne.'),
         hints: [
           'Rozsviť S, pak R, a vždy je zase zhasni. Sleduj lampu.',
-          'Obě Zavřená rozcestí si vracejí světlo do kruhu. Když vstupy mlčí, kruh drží, co v něm bylo.',
+          'Obě Zavřená rozcestí (NOR) si vracejí světlo do kruhu. Když vstupy mlčí, kruh drží, co v něm bylo.',
           'Zvýrazněný krystal je další krok.',
         ],
         echo: {
@@ -607,10 +672,16 @@ const levels: LevelDef[] = [
         quiz: [
           {
             question: 'S i R mlčí. Co ukazuje lampa ozvěny?',
-            options: ['to, co ukazovala naposledy', 'vždy stín', 'vždy světlo', 'nedá se říct, bliká'],
+            options: ['drží, co ukazovala naposledy', 'zhasne, protože S zhaslo', 'rozsvítí se, protože R zhaslo', 'mlčí, protože nic neteče dovnitř'],
+            why: [
+              '',
+              'S lampu jen rozsvítí. Když S zhasne, kruh drží světlo dál, jako ve druhém cíli Kruhu.',
+              'R lampu zhasíná. Když R mlčí, lampa se sama nerozsvítí, jen drží, co měla.',
+              'Světlo teče kruhem: obě runy si ho vracejí, i když vstupy mlčí.',
+            ],
             correct: 0,
             hint: 'Co se stalo s lampou ve druhém cíli Kruhu, když S zhaslo?',
-            explain: 'Když vstupy mlčí, kruh drží poslední stav. Právě proto je to paměť.',
+            explain: 'Když vstupy mlčí, kruh drží poslední stav. Právě proto je ozvěna paměť.',
           },
         ],
       },
@@ -623,7 +694,10 @@ const levels: LevelDef[] = [
     kind: 'mixed',
     echo: {
       intro: ['Srdce Observatoře tluče. Paměť se tu mění jen v rytmu tepu.'],
-      solved: ['Ozvěna s tepem se mění jen v rytmu Srdce.', 'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodiny.'],
+      solved: [
+        'Ozvěna s tepem se mění jen v rytmu Srdce. Dnes se jí říká klopný obvod D.',
+        'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.',
+      ],
       skill: 'Brána tepu napoprvé, ani jeden tep navíc.',
     },
     parts: [
@@ -642,15 +716,15 @@ const levels: LevelDef[] = [
         },
         presentation: bench('Natoč točité kameny tak, aby si ozvěna zapamatovala D jen ve chvíli, kdy svítí T. Pak spusť Zkoušku.'),
         hints: [
-          'Horní Pouto vede do S (rozsvítit), dolní do R (zhasnout). Obě pustí světlo jen se světlem T.',
-          'Když D svítí, má se ozvěna při světle T rozsvítit, když D mlčí, zhasnout. Co tedy má téct do S a co do R?',
+          'Horní Pouto (AND) vede do S (rozsvítit), dolní do R (zhasnout). Obě pustí světlo jen se světlem T.',
+          'Když D svítí, má se ozvěna (klopný obvod RS) při světle T rozsvítit, když D mlčí, zhasnout. Co tedy má téct do S a co do R?',
         ],
         echo: {
           intro: ['Ozvěna z minulé komnaty je teď jeden kámen.', 'Krystal T je tep. Ozvěna má poslouchat D, jen když tep svítí.'],
           // Bez světla T Pouta nic nepustí: každé chybné natočení padne ve 2. kroku, kde ozvěna D nepřevezme.
           // Z živé paměti může 2. krok vyjít dobře, proto od tmy a oba kroky.
           wrong: 'Ozvěna nepřevzala D, ačkoli T svítilo. Tlačítkem Od tmy zhasni paměť a projdi kroky 1 a 2 zkoušky. Sleduj, co teče do S a co do R.',
-          solved: ['Ozvěna poslouchá D jen při tepu.'],
+          solved: ['Ozvěna (klopný obvod RS) poslouchá D jen při tepu.'],
         },
       },
       {
@@ -700,7 +774,13 @@ const levels: LevelDef[] = [
         quiz: [
           {
             question: 'D svítí, ale tep zatím neudeřil. Co ukazuje lampa ozvěny s tepem?',
-            options: ['co bylo na D při posledním tepu', 'svítí spolu s D', 'vždy mlčí', 'bliká'],
+            options: ['stav D při posledním tepu', 'stav D při prvním tepu', 'svítí, protože svítí D', 'mlčí, dokud tep zase neudeří'],
+            why: [
+              '',
+              'Každý tep převezme D znovu. Platí ten poslední.',
+              'Ozvěna s tepem D neposlouchá průběžně. Převezme ho jen v okamžiku tepu.',
+              'Ozvěna sama od sebe nezhasne. Drží, co převzala při posledním tepu, i světlo.',
+            ],
             correct: 0,
             hint: 'Kdy se ozvěna s tepem mění?',
             explain: 'Jen při tepu. Mezi tepy drží, co převzala naposledy, ať se D mění, jak chce.',
@@ -712,11 +792,15 @@ const levels: LevelDef[] = [
   },
   {
     id: 'IV-10',
-    title: 'Registr',
+    // Lumenitské jméno z Kodexu (C4, K-IV-19): moderní „registr“ zazní až v závěru.
+    title: 'Řada ozvěn',
     kind: 'mixed',
     echo: {
-      intro: ['Tři ozvěny s tepem nad sebou drží celé číslo.'],
-      solved: ['Posun o patro výš je ×2, jako páka v Přílivu.', 'Registru, který takhle posouvá, se říká posuvný registr.'],
+      intro: ['Řada ozvěn. Tři ozvěny s tepem nad sebou drží celé číslo.'],
+      solved: [
+        'Posun o patro výš násobí dvěma, jako páka ×2 v Přílivu.',
+        'Řadě ozvěn se dnes říká registr. Když číslo posouvá, je to posuvný registr.',
+      ],
       skill: 'Číslo uložené bez tepu navíc, posun napoprvé.',
     },
     parts: [
@@ -751,13 +835,13 @@ const levels: LevelDef[] = [
         presentation: bench('Splň cíle. Číslo nastavíš krystaly D a tep je uloží do paměti.'),
         hints: ['Nastav číslo krystaly D a pak udeř tepem.', 'Krystaly mají váhy 4, 2 a 1. Paměť se změní jen při tepu.', STEP_HINT],
         echo: {
-          intro: ['Registr. Paměť na celé číslo.'],
+          intro: ['Paměť na celé číslo: každá ozvěna si pamatuje jeden krystal D.'],
           found: {
             1: 'Pětka je v paměti.',
             2: 'Vstup se změnil, paměť drží.',
             3: 'Po tepu drží paměť dvojku.',
           },
-          solved: ['Registr drží číslo, dokud nepřijde tep.'],
+          solved: ['Řada ozvěn drží číslo, dokud nepřijde tep.'],
         },
       },
       {
@@ -767,8 +851,8 @@ const levels: LevelDef[] = [
         config: { tasks: [shiftTask('left')] },
         presentation: bench('Natoč točité kameny tak, aby každý tep posunul světlo o patro výš. Pak spusť Zkoušku.'),
         hints: [
-          'Při každém tepu má každá ozvěna převzít světlo od sousední ozvěny pod sebou.',
-          'Všechny ozvěny převezmou světlo naráz, při jednom tepu. Pod nejlehčí ozvěnou už žádná není: odkud do ní má přitéct nové světlo?',
+          'Při každém tepu má každá ozvěna (klopný obvod D) převzít světlo od sousední ozvěny pod sebou.',
+          'Všechny ozvěny (klopné obvody D) převezmou světlo naráz, při jednom tepu. Pod nejlehčí ozvěnou už žádná není: odkud do ní má přitéct nové světlo?',
         ],
         echo: {
           intro: ['Teď ať se číslo při tepu posouvá.'],
@@ -778,11 +862,17 @@ const levels: LevelDef[] = [
         },
         quiz: [
           {
-            question: 'V posuvném registru je 3 (011). Co v něm bude po jednom tepu, když X mlčí?',
-            options: ['6 (110)', '1 (001)', '3 (011)', '7 (111)'],
+            question: 'V řadě ozvěn je 3 (011₂). Co v ní bude po jednom tepu, když X mlčí?',
+            options: ['6 (110₂)', '1 (001₂)', '3 (011₂)', '7 (111₂)'],
+            why: [
+              '',
+              'To je posun o patro níž. Tady světlo stoupá: každá ozvěna bere světlo od sousedky pod sebou.',
+              'Tep posun spustí. Každá ozvěna převezme světlo od sousedky pod sebou, číslo nezůstane stát.',
+              'Zespoda přitéká stín z X, ne světlo. Nejlehčí ozvěna po tepu zhasne.',
+            ],
             correct: 0,
             hint: 'Každé světlo stoupne o patro výš. Co přiteče zespoda?',
-            explain: 'Každé světlo stoupne o patro, tedy ×2. Zespoda přiteče stín z X: 011 → 110.',
+            explain: 'Každé světlo stoupne o patro, tedy 3 · 2 = 6. Zespoda přiteče stín z X: 011₂ → 110₂.',
           },
         ],
       },
@@ -796,7 +886,7 @@ const levels: LevelDef[] = [
     echo: {
       intro: ['Počítadlo hvězd. Lumenité jím počítali noci na obloze.'],
       solved: [
-        'Ozvěny drží číslo, sčítačky k němu přičtou jedna a tep uloží nový součet.',
+        'Ozvěny s tepem (klopné obvody D) drží číslo, sčítačky k němu přičtou jedna a tep uloží nový součet.',
         'Dnes je to čítač. Počítá kroky programu i sekundy v hodinkách.',
       ],
       skill: 'Hvězdy bez tepu navíc, počítadlo napoprvé.',
@@ -827,7 +917,8 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Tohle počítadlo je hotové. Vyzkoušej, jak počítá.'],
           found: { 1: 'Tři tepy, tři hvězdy.', 2: 'Šest.' },
-          solved: ['Po sedmi se počítadlo přetočí na nulu. Přetečení, jako v Síni Počtářů.'],
+          // Podstatné jméno „přetečení“ patří ve slovníčku nádobě (C1): počítadlo přeteče jako ona.
+          solved: ['Po sedmi se počítadlo přetočí na nulu. Přeteče, jako Přetékající nádoba v Síni Počtářů.'],
         },
       },
       {
@@ -846,7 +937,7 @@ const levels: LevelDef[] = [
         },
         presentation: bench('Natoč točité kameny tak, aby každý tep přičetl jedničku. Pak spusť Zkoušku.'),
         hints: [
-          'Každá ozvěna má dostat součet ze sčítačky pod sebou.',
+          'Každá ozvěna (klopný obvod D) má dostat součet ze sčítačky pod sebou.',
           'Sčítačky jen sečtou, co do nich teče. Číslo dodá paměť. Odkud se ale vezme jednička, kterou tep přičte?',
         ],
         echo: {
@@ -876,12 +967,12 @@ const levels: LevelDef[] = [
       ],
       step: {
         0: 'Převrácené B a jednička v přenosu. Sčítačky odečítají.',
-        1: 'Výluka s M je obraceč na povel: M rozhodne, jestli se B převrátí.',
+        1: 'Výluka (XOR) s M je obraceč na povel: M rozhodne, jestli se B převrátí.',
       },
       wrong: 'Výsledek nesedí. Nastav příklad, kde se stroj plete, a sleduj přenosy.',
       complete: 'Jeden stroj sčítá i odčítá.',
       solved: [
-        'Výluka s M převrátí B jen při odčítání a M dodá i jedničku navíc.',
+        'Výluka (XOR) s M převrátí B jen při odčítání a M dodá i jedničku navíc.',
         'Procesor nemá zvláštní odčítačku. Odčítá sčítačkou: převrátí B a přičte jedničku.',
       ],
       skill: 'Obě odčítačky napoprvé.',
@@ -889,14 +980,15 @@ const levels: LevelDef[] = [
     quiz: [
       {
         question: 'Proč při odčítání přitéká do nejlehčí sčítačky světlo?',
-        options: [
-          '−B je převrácené B a jednička navíc',
-          'aby se výsledek zdvojnásobil',
-          'bez světla by sčítačka nefungovala',
-          'odčítá tím jedničku',
+        options: ['−B je převrácené B a 1 navíc', 'nemusí, stačí samotné převrácené B', 'odečte se tím jednička', 'zdvojnásobí se tím výsledek'],
+        why: [
+          '',
+          'Převrácené B je o jedna méně než −B. Na třech krystalech: převrácené 001₂ je 110₂, tedy 6, ale 0 − 1 je 7. Jednička navíc chybí.',
+          'Světlo v přenosu přičítá, neodčítá. Přičte jedničku, která k převrácenému B patří: −B = převrácené B + 1.',
+          'Do nejlehčího sloupce přitéká váha 1. Zdvojnásobil by výsledek posun o sloupec vlevo.',
         ],
         correct: 0,
-        hint: 'Převrať B = 001 a přičti jedničku. Vyjde 111, tedy 7. Kolik je na třech krystalech 0 − 1?',
+        hint: 'Převrať B = 001₂ a přičti jedničku. Vyjde 111₂, tedy 7. Kolik je na třech krystalech 0 − 1?',
         explain: '−B = převrácené B + 1. Převrácení udělají runy a jedničku přidá přenos do nejlehčího sloupce.',
       },
     ],
@@ -916,8 +1008,8 @@ const levels: LevelDef[] = [
           say: 'Stroj má počítat s A a B podle kódu operace O. Runy stojí pevně: natoč voliče výhybek tak, aby každý kód vybral svou runu. Pak spusť Zkoušku.',
           // Výhybka s nenastaveným voličem nic nepustí: nápovědy komnaty (sleduj cestu, runa na konci) patří až druhé úloze.
           hints: [
-            'Pouto a Rozcestí mají kódy 0 a 1. Liší se jen krystalem O s váhou 1. Který krystal O má tedy přepínat výhybku mezi nimi?',
-            'Výhybka pustí horní cestu, když její volič mlčí, a dolní, když svítí. Poslední výhybka vybírá mezi kódy 0 a 1 nahoře a kódy 2 a 3 dole. Který krystal O je od sebe odliší?',
+            'Pouto (AND) a Rozcestí (OR) mají kódy 0 a 1. Liší se jen krystalem O s váhou 1. Který krystal O má tedy přepínat výhybku (multiplexor) mezi nimi?',
+            'Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí, a dolní ●, když svítí. Poslední výhybka vybírá mezi kódy 0 a 1 nahoře a kódy 2 a 3 dole. Který krystal O je od sebe odliší?',
           ],
         },
         {
@@ -929,7 +1021,7 @@ const levels: LevelDef[] = [
     presentation: bench('Stroj má počítat s A a B podle kódu operace O: každý kód vybere jednu runu. Pak spusť Zkoušku.'),
     hints: [
       'Kód operace je číslo O s vahami 2 a 1. Nastav kód a sleduj, kterou cestou světlo teče.',
-      'Výhybka pustí horní cestu, když její volič mlčí, a dolní, když svítí. Nastav kód a jdi od lampy zpátky po cestě, kterou výhybky pustí: runa na jejím konci patří k tomu kódu.',
+      'Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí, a dolní ●, když svítí. Nastav kód a jdi od lampy zpátky po cestě, kterou výhybky pustí: runa na jejím konci patří k tomu kódu.',
     ],
     echo: {
       intro: [
@@ -942,16 +1034,28 @@ const levels: LevelDef[] = [
       },
       wrong: 'Některý kód vybere jinou operaci. Nastav ten kód krystaly O a sleduj výhybky.',
       complete: 'Stroj umí čtyři operace.',
-      solved: ['Kód operace vybírá, co stroj spočítá.', 'Tohle je jádro procesoru: aritmeticko-logická jednotka, zkráceně ALU.'],
+      // ALU jen jako logická část (C6, K-IV-05): sčítačka k voliči na desce připojená není.
+      solved: [
+        'Kód operace vybírá, co stroj spočítá. Takhle pracuje část procesoru, která počítá: aritmeticko-logická jednotka (ALU).',
+        'Skutečná ALU volí i mezi sčítačkou a odčítačkou. Tady je jen její logická část.',
+      ],
       skill: 'Oba voliče napoprvé.',
     },
+    // Kódy jsou přímo v otázce: pravidlo brány kvíz zakryje (C7, D-IV-08). Runy počítají naráz,
+    // výhybky jen vyberou výsledek.
     quiz: [
       {
-        question: 'Volič má kód O = 2 (10). Která runa teď počítá výsledek?',
-        options: ['Výluka', 'Rozcestí', 'Pouto', 'Zlomené pouto'],
+        question: 'Volič operace má kódy 0 = Pouto, 1 = Rozcestí, 2 = Výluka, 3 = Zlomené pouto. Krystaly O ukazují 10₂. Čí výsledek pustí výhybky k lampě?',
+        options: ['Výluky (XOR)', 'Rozcestí (OR)', 'Pouta (AND)', 'Zlomeného pouta (NAND)'],
+        why: [
+          '',
+          'Čteš zrcadlově: 01₂ by byla jednička. Vlevo stojí krystal O s váhou 2, takže 10₂ je dvojka.',
+          'Kód 0 by byl 00₂. Krystal O s váhou 2 ale svítí.',
+          'Kód 3 by byl 11₂, oba krystaly ve světle. Tady svítí jen krystal s váhou 2.',
+        ],
         correct: 0,
-        hint: 'Přečti pravidlo brány: který kód patří které runě?',
-        explain: 'Kód 0 je Pouto, 1 Rozcestí, 2 Výluka, 3 Zlomené pouto. Kód 10 je dvojka, tedy Výluka.',
+        hint: 'Krystal O s váhou 2 svítí, s váhou 1 mlčí. Jaké číslo to je?',
+        explain: '10₂ = 2 a kód 2 patří Výluce (XOR). Všechny čtyři runy počítají naráz, výhybky (multiplexory) jen pustí k lampě výsledek té, kterou kód vybral.',
       },
     ],
     kodex: 'alu',
@@ -972,8 +1076,8 @@ const levels: LevelDef[] = [
     },
     presentation: bench('Natoč točité kameny sčítaček tak, aby lampy ukázaly součin A × B. Pak spusť Zkoušku.'),
     hints: [
-      'Každé Pouto je kopie: jeden krystal A krát jeden krystal B. Váha kopie je součin vah, třeba A₂ × B₁ má váhu 2.',
-      'Lampa s váhou 2 dostane součet dvou prostředních Pout ze sčítačky 5. Přenos sčítačky 5 a horní Pouto sečte sčítačka 6: dají lampy 4 a 8.',
+      'Každé Pouto (AND) je kopie: jeden krystal A krát jeden krystal B. Váha kopie je součin vah, třeba A₂ × B₁ má váhu 2.',
+      'Lampa s váhou 2 dostane součet dvou prostředních Pout (AND) ze sčítačky 5. Přenos sčítačky 5 a horní Pouto sečte sčítačka 6: dají lampy 4 a 8.',
     ],
     echo: {
       intro: ['Násobicí stroj. Násobí se kopiemi a sčítáním: kopie udělají Pouta, sečtou je sčítačky.'],
@@ -985,9 +1089,15 @@ const levels: LevelDef[] = [
       {
         question: 'Kolik Pout potřebuje násobicí stroj pro dvě tříbitová čísla?',
         options: ['9', '6', '3', '8'],
+        why: [
+          '',
+          'Šest je počet krystalů, 3 + 3. Pouto (AND) ale patří každé dvojici: každý krystal A s každým krystalem B.',
+          'Jedno Pouto (AND) na sloupec nestačí. Každý krystal A se násobí s každým krystalem B.',
+          'Osm je počet čísel, která zapíšou tři krystaly. Kopií je 3 · 3.',
+        ],
         correct: 0,
         hint: 'Každý krystal A se násobí s každým krystalem B.',
-        explain: 'Každý krystal A s každým krystalem B: 3 × 3 = 9 kopií.',
+        explain: 'Každý krystal A s každým krystalem B: 3 · 3 = 9 kopií.',
       },
     ],
     kodex: 'nasobicka',
@@ -1000,7 +1110,7 @@ const levels: LevelDef[] = [
       intro: ['Velká brána Hlubiny. Za ní tluče Srdce Observatoře.', 'Brána chce stroje, jaké má Srdce: paměť, tep a runy v jednom.'],
       solved: [
         'Velká brána Hlubiny je otevřená.',
-        'Paměť, tep, sčítačka a volič operace. Ze stejných součástek je složené Srdce Observatoře.',
+        'Paměť, tep, sčítačka a volič operace (ALU). Ze stejných součástek je složené Srdce Observatoře.',
       ],
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
@@ -1037,17 +1147,24 @@ const levels: LevelDef[] = [
         presentation: bench('Druhá zkouška: osaď kameny voliče operace podle kódů brány. Voliče výhybek nemusí jít po pořádku.'),
         hints: [
           'Přečti pravidlo: který kód patří které runě?',
-          'Nastav kód krystaly O a jdi od lampy zpátky po cestě, kterou výhybky pustí. Výhybka pustí horní cestu, když její volič mlčí.',
+          'Nastav kód krystaly O a jdi od lampy zpátky po cestě, kterou výhybky pustí. Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí.',
         ],
         echo: { intro: ['Druhá zkouška: volič operace. Sleduj, který krystal O vede ke které výhybce.'], solved: [] },
+        // Rozdíl kombinačního a sekvenčního obvodu (C6, K-IV-08), oba pojmy zná hráč z Kodexu.
         quiz: [
           {
             question: 'Který z těchto strojů potřebuje tep?',
-            options: ['počítadlo hvězd', 'sčítačka', 'porovnávač', 'rozdělovač'],
+            options: ['počítadlo hvězd', 'řetěz úplných sčítaček', 'Strážce shody', 'volič operace'],
+            why: [
+              '',
+              'Řetěz sčítaček nic nepamatuje. Přenos teče hned, bez tepu, a lampy ukážou součet toho, co právě teče dovnitř.',
+              'Strážce shody (porovnávač) nemá paměť. Lampa hned ukáže, jestli se čísla shodují.',
+              'Volič operace (ALU) vybírá výsledek podle kódu, který právě svítí. Paměť nemá, tep nepotřebuje.',
+            ],
             correct: 0,
             hint: 'Který z nich si musí pamatovat, kolik už napočítal?',
             explain:
-              'Počítadlo drží číslo v ozvěnách s tepem. Sčítačka, porovnávač i rozdělovač jen počítají z toho, co do nich právě teče.',
+              'Počítadlo hvězd (čítač) drží číslo v ozvěnách s tepem (klopných obvodech D). Je to sekvenční obvod: výstup záleží i na tom, co bylo dřív. Sčítačka, porovnávač i volič operace (ALU) jsou kombinační obvody: počítají jen z toho, co do nich právě teče.',
           },
         ],
       },
@@ -1064,6 +1181,8 @@ export const ACT_IV: ActDef = {
   levels,
   lore: 'Nejhlubší patro. Z run tu Lumenité stavěli stroje, které počítají a pamatují si.',
   preview: 'Sčítačky z run, porovnávač, výhybka, rozdělovač a v Hlubších síních paměť a tep.',
-  review: [qRuneByRule, qTableRows, qRead],
+  // Strážce schodů (C9, D-IV-19): sčítání s přenosem místo počtu řádků desky. Na něm stojí
+  // sčítačky IV-1 až IV-3 a kvíz brány, naposledy se opakovalo na schodech do III.
+  review: [qRuneByRule, qAdd, qRead],
   nextAct: { numeral: 'V', title: 'Archiv Hlasů', theme: 'Kódy' },
 };

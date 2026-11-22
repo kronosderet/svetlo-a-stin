@@ -65,6 +65,14 @@ export function applyOp(op: TideOp, value: number, bits: number): { value: numbe
   }
 }
 
+/**
+ * Cíl zkoušky, jak ho píše zápisník a hlášení: u doplňku záporně jako na kole (3 → −3, K-II-17),
+ * jinak váha, kterou světlo dosáhne (u dělení podíl).
+ */
+export function targetLabel(task: TideTask): string {
+  return task.show?.startsWith('−') ? task.show : String(task.target);
+}
+
 /** Výchozí váha zkoušky: zadaná, nebo cíl předchozí zkoušky. */
 export function taskStart(cfg: TideConfig, index: number): number {
   const t = cfg.tasks[index];

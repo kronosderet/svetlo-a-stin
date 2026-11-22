@@ -23,8 +23,11 @@ export const PARTS: Record<PartKind, PartSpec> = {
   half: { ins: ['A', 'B'], outs: ['S', 'P'] },
   /** Úplná sčítačka: dvě světla a přenos zprava. */
   full: { ins: ['A', 'B', 'P'], outs: ['S', 'P'] },
-  /** Výhybka: volič V vybere, jestli dál teče A (stín), nebo B (světlo). */
-  mux: { ins: ['A', 'B', 'V'], outs: ['Q'] },
+  /**
+   * Výhybka: volič V vybere, jestli dál teče horní vstup ○ (volič ve stínu), nebo dolní ● (volič
+   * ve světle). Kolíky nejsou A a B, aby se nepletly s krystaly A a B na desce (D-IV-12).
+   */
+  mux: { ins: ['○', '●', 'V'], outs: ['Q'] },
   /** Rozdělovač: dvoubitové číslo rozsvítí právě jednu ze čtyř cest. */
   dec: { ins: ['2', '1'], outs: ['0', '1', '2', '3'] },
   /** Ozvěna: S ji rozsvítí, R zhasne, jinak drží, co měla. */
@@ -235,6 +238,38 @@ export function sockets(m: Machine): Socket[] {
 }
 
 export const slotNodes = (m: Machine): MachineNode[] => m.nodes.filter((g) => !g.rune && !g.part);
+
+/**
+ * Kameny, které od sebe vodorovně dělí nejvýš tolik (v jednotkách mřížky), stojí v jednom sloupci.
+ * Sousední kameny vedle sebe jsou od sebe dál (kámen má 68 px, tedy 1,7 jednotky).
+ */
+const COLUMN_GAP = 1.5;
+const numbering = new WeakMap<Machine, Record<string, number>>();
+
+/**
+ * Čísla kamenů a součástek podle polohy na desce (k1, k2…): po sloupcích zleva doprava, ve sloupci
+ * shora dolů. Pořadí v poli nodes je pořadí výpočtu (srLatch počítá dolní runu první) a hráč ho
+ * nevidí. Stejné číslo ukazuje deska, točité kameny i čtečka (H-IV-06).
+ */
+export function stoneNumbers(m: Machine): Record<string, number> {
+  const known = numbering.get(m);
+  if (known) return known;
+  const byX = [...m.nodes].sort((a, b) => a.x - b.x || a.y - b.y);
+  const columns: MachineNode[][] = [];
+  for (const g of byX) {
+    const col = columns[columns.length - 1];
+    if (col && g.x - col[col.length - 1].x <= COLUMN_GAP) col.push(g);
+    else columns.push([g]);
+  }
+  const out: Record<string, number> = {};
+  let k = 0;
+  for (const col of columns) for (const g of [...col].sort((a, b) => a.y - b.y || a.x - b.x)) out[g.id] = ++k;
+  numbering.set(m, out);
+  return out;
+}
+
+/** Číslo kamene nebo součástky na desce (0, když tam není). */
+export const stoneNo = (m: Machine, id: string): number => stoneNumbers(m)[id] ?? 0;
 
 /** Odkud teče světlo do k-tého vstupu kamene (null = točitý kámen nenastavený). */
 export function sourceOf(pin: Pin, key: string, wires: Record<string, string>): string | null {

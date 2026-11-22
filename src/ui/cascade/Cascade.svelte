@@ -97,7 +97,8 @@
 
   function lineValue(j: number): string {
     if (task.op !== 'mul') return String(lines[j]);
-    return `${task.operands[0]} × ${2 ** shifts[j]}`;
+    // Desítkově školně (R7); vyrytý znak mezi činiteli zůstává lumenitský ×.
+    return `${task.operands[0]} · ${2 ** shifts[j]}`;
   }
 
   /**
@@ -297,7 +298,7 @@
           <MiniPattern mask={a} {bits} size="md" {digits} />
           <span class="times carved">×</span>
           <MiniPattern mask={b} bits={b.toString(2).length} size="md" {digits} />
-          {#if values}<span class="factors-dec">{a} × {b}</span>{/if}
+          {#if values}<span class="factors-dec">{a} · {b}</span>{/if}
         </div>
       {/key}
     {/if}

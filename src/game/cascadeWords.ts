@@ -17,7 +17,7 @@ import {
   type CascadeTask,
   type FlowMarks,
 } from '../core/puzzles/cascade';
-import { isBitSet } from '../core/bits';
+import { isBitSet, toBinaryString } from '../core/bits';
 import { plural } from './text';
 
 /** Sloupce Kaskády: v … sloupci, nad … sloupcem, do … sloupce. */
@@ -31,8 +31,8 @@ const FLOW = ['žádné světlo', 'jedno světlo', 'dvě světla', 'tři světla
 const poured = (n: number) => `${plural(n, 'slilo', 'slila', 'slilo')} ${FLOW[n]}`;
 const pouring = (n: number) => `${plural(n, 'slévá', 'slévají', 'slévá')} ${FLOW[n]}`;
 const places = (n: number) => plural(n, 'místo', 'místa', 'míst');
-/** Kopie při násobení: „Neposunutá kopie (×1)“, „Kopie posunutá o 2 místa (×4)“. */
-const copyName = (c: number) => (c === 0 ? 'Neposunutá kopie (×1)' : `Kopie posunutá o ${c} ${places(c)} (×${2 ** c})`);
+/** Kopie při násobení: „Neposunutá kopie (·1)“, „Kopie posunutá o 2 místa (·4)“. Násobení školně (R7). */
+const copyName = (c: number) => (c === 0 ? 'Neposunutá kopie (·1)' : `Kopie posunutá o ${c} ${places(c)} (·${2 ** c})`);
 
 type Wrong = Extract<CascadeEvent, { type: 'wrong' }>;
 
@@ -73,7 +73,7 @@ export function cascadeWhy(cfg: CascadeConfig, state: CascadeState, ev: Wrong, e
     }
     if (ev.expected && !concrete) return `Ve sloupci vpravo se ${poured(ev.inflow)}. Do jednoho krystalu se nevejdou: kam přeteče dvojice?`;
     return ev.expected
-      ? `Ve sloupci vpravo se ${poured(ev.inflow)} a jedno přeteklo. Nad ${INS[c]} sloupcem zprava chybí krystal přenosu.`
+      ? `Ve sloupci vpravo se ${poured(ev.inflow)} a dvojice přetekla jako jedno světlo. Nad ${INS[c]} sloupcem zprava chybí krystal přenosu.`
       : `Nad ${INS[c]} sloupcem zprava svítí krystal přenosu, ale sloupec vpravo nepřetekl.`;
   }
   if (sub) {
@@ -91,7 +91,8 @@ export function cascadeWhy(cfg: CascadeConfig, state: CascadeState, ev: Wrong, e
   if (ev.inflow >= 2) {
     const below = ev.inflow & 1 ? 'světlo' : 'stín';
     // Čtyři a pět světel (100, 101) nepošlou do sousedního sloupce nic, jedno světlo jde o dvě místa.
-    const onward = ev.inflow >= 4 ? ', do sousedního sloupce nic a jedno světlo putuje o dvě místa' : ' a jedno světlo přeteče do sloupce vlevo';
+    // Dvojice přeteče jako jedno světlo (K-II-19): „jedno přeteče“ by svádělo k 1 + 1 = dole 1, přenos 1.
+    const onward = ev.inflow >= 4 ? ', do sousedního sloupce nic a jedno světlo putuje o dvě místa' : ' a dvojice přeteče do sloupce vlevo jako jedno světlo';
     if (explicit) return `${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}, to je ${ev.inflow.toString(2)}. Dole zůstane ${below}${onward}.`;
     return `${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}. Do jednoho krystalu se nevejdou: co zůstane dole a co přeteče?`;
   }
@@ -186,4 +187,56 @@ export function cascadeStep(cfg: CascadeConfig, st: CascadeState): string | null
   const cell = firstWrong(cfg, st);
   const facts = cell && cellFacts(cfg, st, cell);
   return facts ? cascadeWhy(cfg, st, facts, true) : null;
+}
+
+/** Řádek zápisníku: znaménko, dvojkový zápis, desítkově; spilled = přenos, který vytekl z nádoby. */
+export type LedgerLine = { sign: string; bin: string; dec: string; spilled?: string };
+
+const LEDGER_SIGN = { add: '+', sub: '−', mul: '·' } as const;
+/** Nezlomitelná mezera uvnitř výrazu v zápisníku. */
+const NBSP = String.fromCharCode(0xa0);
+/** Desítkově s pravým minus: −3. */
+const signedText = (n: number) => (n < 0 ? `−${-n}` : String(n));
+
+/**
+ * Zápisník Kaskády: vyřešená úloha pod sebou, dvojkově i desítkově. Násobení se píše školně (·, R7).
+ * Doplněk (cfg.signed) čte nádobu se znaménkem: „1101₂ −3“ a výsledek „4 = 7 − 3“, jinak by zápisník
+ * ukázal odčítání jako 7 + 13 = 20 → 4 (K-II-17, H-II-13). Zahozený přenos nese značka (1) u dvojkového
+ * zápisu. Výsledek je krátký a výraz drží nezlomitelné mezery, ať se v úzkém sloupci zápisníku (270 px)
+ * „7 −“ a „3“ nerozdělí na dva řádky.
+ */
+export function ledgerLines(cfg: CascadeConfig, task: CascadeTask): LedgerLine[] {
+  const bits = cfg.bits ?? cfg.width;
+  const ans = answer(cfg, task);
+  const binOf = (n: number, w = bits) => toBinaryString(n, w);
+  if (cfg.signed && task.op === 'add') {
+    const half = 2 ** (cfg.width - 1);
+    const value = (n: number) => (n >= half ? n - 2 * half : n);
+    const vals = task.operands.map(value);
+    const expr = vals.map((v, k) => (k === 0 ? signedText(v) : `${v < 0 ? '−' : '+'}${NBSP}${Math.abs(v)}`)).join(NBSP);
+    return [
+      ...task.operands.map((o, k) => ({ sign: k === 0 ? '' : '+', bin: binOf(o, cfg.width), dec: signedText(vals[k]) })),
+      {
+        sign: '=',
+        bin: binOf(ans.result, cfg.width),
+        dec: `${signedText(value(ans.result))} = ${expr}`,
+        spilled: ans.spilled ? '1' : undefined,
+      },
+    ];
+  }
+  const lines: LedgerLine[] =
+    task.op === 'mul'
+      ? [
+          { sign: '', bin: binOf(task.operands[0]), dec: String(task.operands[0]) },
+          { sign: LEDGER_SIGN.mul, bin: task.operands[1].toString(2), dec: String(task.operands[1]) },
+        ]
+      : task.operands.map((o, k) => ({ sign: k === 0 ? '' : LEDGER_SIGN[task.op], bin: binOf(o), dec: String(o) }));
+  const total = task.op === 'sub' ? ans.result : ans.result + (ans.spilled << cfg.width);
+  lines.push({
+    sign: '=',
+    bin: binOf(ans.result, cfg.width),
+    dec: ans.spilled ? `${total} → ${ans.result}` : String(ans.result),
+    spilled: ans.spilled ? '1' : undefined,
+  });
+  return lines;
 }

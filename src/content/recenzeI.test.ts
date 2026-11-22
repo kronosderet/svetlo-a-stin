@@ -25,6 +25,7 @@ import { KODEX } from './kodex';
 import { basicRooms, partsOf } from './levels';
 import { qCombosOf, qGrayMoves, qRead, qTrailing, qWrite } from './quizzes';
 import { int, seeded, shuffled } from './random';
+import { FORBIDDEN } from './textRules';
 import type { AltarLevel, InscriptionLevel, PuzzleLevel } from './types';
 
 const SEEDS = 200;
@@ -32,8 +33,8 @@ const rooms: PuzzleLevel[] = ACT_I.levels.flatMap(partsOf);
 const room = (id: string, title?: string): PuzzleLevel => rooms.find((l) => l.id === id && (!title || l.title === title))!;
 const altar = (id: string, title?: string) => (room(id, title) as AltarLevel).config;
 
-/** Rodově zatížené oslovení a „klikni“ na dotykovém displeji. */
-const FORBIDDEN = /\b(prošel|zvládl|sám|udělal|Klikni|klikni|kliknout)\b/;
+// Zakázané obraty (rod k hráči, „klikni“…) jsou ve slovníčku: src/content/textRules.ts. Všechny
+// texty všech pater hlídá společný test src/content/texty.test.ts, tady se jen kontrolují hlášky z losů.
 
 /** Generátory komnat se zápisem: každý los se zkouší zvlášť. */
 const WRITE_GENERATORS: [string, (rng: ReturnType<typeof seeded>) => InscriptionConfig][] = [
@@ -360,9 +361,7 @@ describe('Repliky a texty patra I', () => {
     ].filter((t): t is string => typeof t === 'string');
   };
 
-  it('žádné „klikni“ ani oslovení v rodě (H-I-23, D-I-17)', () => {
-    for (const l of rooms) for (const t of texts(l)) expect(t, `${l.id}: ${t}`).not.toMatch(FORBIDDEN);
-  });
+  // „Klikni“ a oslovení v rodě (H-I-23, D-I-17) ve všech textech hlídá společný test (texty.test.ts).
 
   it('D-I-14: brána I-7 neslibuje poslední zkoušku, když může přibýt zkouška navíc', () => {
     expect(Object.values(room('I-7').echo.step ?? {}).join(' ')).not.toMatch(/[Pp]oslední/);

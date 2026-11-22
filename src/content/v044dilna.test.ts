@@ -31,6 +31,7 @@ import { ACT_IV } from './act4';
 import { ALU_WIRING, compareHints, compareTask, genIV7Compare, subtractHints, subtractTask } from './generators4';
 import { instantiate, partsOf } from './levels';
 import { seeded } from './random';
+import { FORBIDDEN } from './textRules';
 import type { MachineLevel, PuzzleLevel } from './types';
 
 const SEEDS = Array.from({ length: 200 }, (_, k) => k + 1);
@@ -38,8 +39,7 @@ const level = (id: string) => ACT_IV.levels.find((l) => l.id === id)!;
 const machineParts = (id: string) => partsOf(level(id)).filter((p): p is MachineLevel => p.kind === 'machine');
 const part = (id: string, title?: string) => machineParts(id).find((p) => !title || p.title === title)!;
 
-/** Rodově zatížené oslovení a „klikni“ na dotykovém displeji (jako v recenzeI.test.ts). */
-const FORBIDDEN = /\b(prošel|zvládl|sám|udělal|Klikni|klikni|kliknout)\b/;
+// Zakázané obraty (FORBIDDEN) jsou společné pro všechna patra: textRules.ts, test texty.test.ts.
 
 /** Stav na začátku úlohy k (předchozí úlohy přeskočené). */
 const startOf = (cfg: MachineConfig, k = 0): MachineState => initMachine({ tasks: cfg.tasks.slice(k) });
@@ -76,7 +76,7 @@ function playByHints(task: MachineTask): { presses: number; passed: boolean; tex
 
 describe('A3: jeden krok na stisk', () => {
   it('ukázaný krok vrátí nápovědu na 2. stupeň, mezikrok ani jiný tah ne', () => {
-    // IV-1: prázdný kámen spodní číslice s Poutem, Rozcestím a Výlukou.
+    // IV-1: prázdný kámen nižšího řádu s Poutem, Rozcestím a Výlukou.
     const cfg = part('IV-1').config;
     const st = startOf(cfg);
     const h = hint(cfg, st)!;
@@ -161,8 +161,9 @@ describe('A4: ukázka u točitého kamene řekne, co ze zdroje teče', () => {
   it('IV-8: druhá runa kruhu, IV-14: kopie s vahami, IV-11: součástka bez důvodu navíc', () => {
     const kruh = part('IV-8', 'Stavba').config;
     const k = startOf(kruh);
+    // 0.4.5 (C5): kameny se číslují podle polohy, horní runa kruhu je kámen 1.
     expect(buildStepWords(kruh.tasks[0].machine, hint(kruh, k), k.runes, k.wires)).toBe(
-      'Zvýrazněný točitý kámen natoč tak, aby světlo teklo z kamene 2, kde Zavřené rozcestí bere světlo ze vstupu R a z točitého kamene.',
+      'Zvýrazněný točitý kámen natoč tak, aby světlo teklo z kamene 1, kde Zavřené rozcestí bere světlo ze vstupu R a z točitého kamene.',
     );
     const mul = part('IV-14').config;
     const s = startOf(mul);
@@ -225,7 +226,8 @@ describe('A5: nápovědy podle úlohy', () => {
     const [invert, sw] = part('IV-12').config.tasks;
     expect(invert.hints![1]).toContain('převrácené B');
     expect(examine(invert, {}, { 'fa0:1': 't0', 'fa1:1': 't1', 'fa2:1': 't2', 'fa0:2': '1' })).toBeNull();
-    expect(sw.hints![1]).toContain('Výluka s M');
+    // 0.4.5 (C4): od patra IV nápovědy jmenují runu oběma jmény.
+    expect(sw.hints![1]).toContain('Výluka (XOR) s M');
     expect(sw.hints![1]).toContain('jen při odčítání');
     const xor: Record<string, Rune> = { t0: 'xor', t1: 'xor', t2: 'xor' };
     expect(examine(sw, xor, { 'fa0:2': 'M' })).toBeNull();

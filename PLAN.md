@@ -95,7 +95,7 @@ Hlavní most mezi fantazií a skutečným světem:
 
 1. Nový pojem se nejdřív objeví v **lumenitské podobě** (krystaly, runy, glyfy).
 2. Když ho hráč pochopí (vyřeší klíčový level), **Kodex ho „přeloží“**: vedle glyfu se objeví
-   moderní zápis (`1011`, `AND`, `0x2F`) a pojmenování.
+   moderní zápis (`1011₂`, `AND`, `2F₁₆`) a pojmenování.
 3. Od té chvíle hra ukazuje oba zápisy a v pozdějších aktech převažuje ten moderní.
 
 | Lumenitsky | Moderně |
@@ -114,6 +114,87 @@ Hlavní most mezi fantazií a skutečným světem:
 **Čtveřicové glyfy:** lumenitské číslice 0–F jsou čtverce, jejichž čtyři strany buď svítí,
 nebo ne. Každá strana je jeden bit. Čtení glyfu je tedy přímo čtení binárního zápisu. Hráč si
 toho může všimnout sám už v Aktu I (tajný střep), v Aktu V se to stane hlavním principem.
+
+#### Slovníček pojmů a značek (od verze 0.4.5)
+
+Jedno slovo znamená jeden pojem. Slovníček popisuje, jak hra po verzi 0.4.5 opravdu píše (src/content/act1.ts až act4.ts, kodex.ts, quizzes.ts), a je závazný pro texty patra V. Sloupec „Kde se zavádí“ říká, jestli pojem patří základní cestě (komnaty 0 až 7), nebo Hlubší síni (8 až 15), a ve které komnatě ho Kodex přeloží. Zakázané obraty, záměny (přetečení, parita, odliv, spodní číslice, oktáva na základní cestě), značky × a ÷ v Kodexu a kvízech, odkazy na komnaty a why hlídá ve všech textech společný test `src/content/texty.test.ts` podle `src/content/textRules.ts`. Ostatní řádky hlídají testy pater (`src/content/v045patroI.test.ts` až `v045patroIV.test.ts`).
+
+| Lumenitské slovo | Moderní pojem | Kde se zavádí | Značka | Zakázaná záměna |
+|---|---|---|---|---|
+| krystal | bit | základ, I-1 (krystal je ve hře od I-0) | 0 a 1 pod krystalem po I-2 | |
+| světlo, stín (svítí, mlčí) | 1, 0 | základ, I-2 | 1, 0 | u run „světlo“ znamená hodnotu 1, ne vstup: runy mluví o vstupech |
+| kombinace (Zákon zdvojení) | kombinace bitů, 2ⁿ | základ, I-3 | 2ⁿ | |
+| váha, řád (Váha světla) | poziční hodnota, řád, základ soustavy | základ, I-4 | váhy zprava 1, 2, 4, 8 | |
+| hledání vah | převod do dvojkové soustavy (hladový postup, dělení dvěma) | základ, I-5 | 13 = 8 + 4 + 1 = 1101₂; 13 : 2 = 6 zb. 1 | |
+| čtení nápisu | převod z dvojkové soustavy, Hornerovo schéma | základ, I-6 | 1101₂ = 13 | |
+| řada vah | mocniny dvojky | Hlubší síň, I-8 | 2⁰ … 2¹⁰ | |
+| sudé a liché | sudost a lichost, dělitelnost mocninami dvou | Hlubší síň, I-9 (id záznamu 'parita') | | „parita“ jen v jediné vysvětlující větě Kodexu (v kódování znamená počet jedniček, patro V) |
+| oktáva | bajt | Hlubší síň, I-10 | 1111 1111₂ | základní cesta oktávu nezná: píše „osmibitové číslo“ |
+| tichý krok | Grayův kód | Hlubší síň, I-11 | 00 → 01 → 11 → 10 | |
+| čtveřicový glyf | šestnáctková číslice | Hlubší síň, I-13 | D₁₆ v Kodexu, na kotouči glyf | |
+| dvojznak | bajt šestnáctkově | Hlubší síň, I-14 | B6₁₆ | **otevřené**, srazí se s patrem V |
+| předání | přenos (carry) | základ, II-1 | krystal přenosu nad sloupcem | |
+| zákon dvojice | sčítání pod sebou | základ, II-2 | 10₂ + 10₂ = 100₂ | „dvojice přeteče jako jedno světlo“, ne „jedno světlo přeteče“ |
+| zákon sloupce | sčítání s přenosem | základ, II-3 | 3 → 1, přenos 1 | |
+| kaskáda | řetězení přenosu | základ, II-4 (stěna Kaskády je od II-0) | | |
+| přetékající nádoba, přepad | přetečení (overflow) v pevném počtu bitů | základ, II-5 | (1)0010₂ | podstatné jméno „přetečení“ jen u nádoby (II-5, II-7) a jako přetečení se znaménkem (II-13); sloveso „přeteče“ je volné |
+| příliv a odliv | bitový posun | základ, II-6 | <<, >>; páky ← → | „odliv“ jen u posunu vpravo |
+| výpůjčka | odčítání s výpůjčkou | Hlubší síň, II-8 (id záznamu 'odliv') | 1000₂ − 0001₂ = 0111₂ | ne „odliv“ |
+| zdvojení | zápis jako návod (Hornerovo schéma) | Hlubší síň, II-9 | ·2, +1 v kvízu; páky ×2, +1 | |
+| lumenitské násobení | násobení posunem a sčítáním | Hlubší síň, II-10 | 101₂ · 11₂; kopie ·1, ·2, ·4 | |
+| miska zbytku | dělení posunem, zbytek | Hlubší síň, II-11 | 45 : 4 = 11 zb. 1; kolo ÷ 4 | |
+| přenos o dvě místa | sčítání více čísel | Hlubší síň, II-12 | 4 = 100₂ | |
+| doplněk | dvojkový doplněk, číslo se znaménkem | Hlubší síň, II-13 | −3 = 1101₂, rozsah −8 až 7 | přenos z nejvyššího bitu se zahodí a není to přetečení |
+| runa v kameni | logické hradlo | základ, III-1 | | kámen je místo na desce, runa hradlo v něm |
+| vstup, lampa | vstup, výstup | základ, III-0 | A, B, C | |
+| Obraceč | NOT (negace) | základ, III-1 | ¬A (Ā, A′ jen jako „Jinde uvidíš i“) | |
+| Pouto | AND (konjunkce) | základ, III-2 | A ∧ B | „logický součin“ jen jako „Jinde uvidíš i“ |
+| Rozcestí | OR (disjunkce) | základ, III-3 | A ∨ B | **otevřené**, srazí se s patrem V |
+| Výluka | XOR (vylučovací disjunkce) | základ, III-4 | A ⊻ B (⊕ jen jako „Jinde uvidíš i“) | |
+| deska zákona | pravdivostní tabulka | základ, III-2 (záznam III-5) | řádek 1 1 | |
+| Zlomené pouto, Zavřené rozcestí, Rovnost | NAND, NOR, XNOR | základ, III-6 | ¬(A ∧ B); ¬(A ∨ B); ¬(A ⊻ B) | |
+| Zrcadla | De Morganovy zákony | Hlubší síň, III-8 | ¬(A ∧ B) = ¬A ∨ ¬B | |
+| Rovnost, Důsledek | ekvivalence, implikace | Hlubší síň, III-9 | ⇔, ⇒ | |
+| Hlas většiny (tři strážci) | funkce většiny | Hlubší síň, III-10 | M(A, B, C) | |
+| Prapečeť | univerzální hradlo NAND | Hlubší síň, III-11 | NAND(A, A) | |
+| maska | bitové operace s maskou | Hlubší síň, III-12 | AND, OR, XOR s maskou | |
+| Tajná řeč | šifra XOR | Hlubší síň, III-13 | (Z ⊻ K) ⊻ K = Z | |
+| Méně je víc | zjednodušení obvodu | Hlubší síň, III-14 | | |
+| Malý počtář | poloviční sčítačka | základ, IV-1 | S = A ⊻ B; P = A ∧ B | „nižší řád“, ne „spodní číslice“ |
+| Velký počtář | úplná sčítačka | základ, IV-2 | P doleva | |
+| zabalený kámen | součástka, abstrakce | základ, IV-3 | | |
+| točitý kámen | volba zdroje světla | Hlubší síň, III-11, na základní cestě IV-3 | plný a prázdný krystal (stálé světlo, stín), výstup kamene k2P | ne holá číslice 0 a 1 |
+| Strážce shody | porovnávač (komparátor) | základ, IV-4 | A₂ ⇔ B₂ | **otevřené** (strážce), srazí se s patrem V |
+| výhybka, volič | multiplexor | základ, IV-5 | kolíky ○ a ●; Q = (A ∧ ¬V) ∨ (B ∧ V) | |
+| rozdělovač | dekodér | základ, IV-6 | | |
+| ozvěna, kruh | klopný obvod RS, zpětná vazba | Hlubší síň, IV-8 | Q, ¬Q | **otevřené** (kruh), srazí se s patrem V |
+| tep Srdce, ozvěna s tepem | hodiny, klopný obvod D | Hlubší síň, IV-9 | při tepu Q ← D | |
+| řada ozvěn | registr, posuvný registr | Hlubší síň, IV-10 | · 2, : 2 | |
+| počítadlo hvězd | čítač | Hlubší síň, IV-11 | Q + 1 (mod 2ⁿ) | počítadlo „přeteče“ (sloveso), přetečení je nádoby |
+| odčítací stroj | sčítačka-odčítačka | Hlubší síň, IV-12 | A − B = A + ¬B + 1 | |
+| volič operace, kód operace | ALU (její logická část), kód operace | Hlubší síň, IV-13 | kód 10₂ → XOR | |
+| násobicí stroj | násobička | Hlubší síň, IV-14 | A·B v Kodexu, A₂ × B₁ vyryté na kameni | |
+
+**Značky a zápis:**
+- **Dolní index za písmenem je váha krystalu:** A₂ je krystal A s váhou 2 (Kodex porovnávače a násobičky, poznámky kamenů v Dílně). Dolní index za číslem je základ soustavy: 1101₂, D₁₆.
+- **Vzorce Kodexu** se v jednom poli oddělují středníkem (10₂ + 10₂ = 100₂; 1101₂ + 1001₂ = 10110₂). Řádky pod sebou (znak \n ve formula) jen u postupu krok za krokem, zatím dělení dvěma v Převodu.
+- **Násobení a dělení (R7):** v textech, Kodexu, kvízech a zápisnících školně · a :. Páky a kolo zůstávají lumenitské ×2, ÷2 a ÷ 8, stejně jako vyryté značky na deskách (× mezi činiteli na stěně Kaskády, poznámky kamenů Násobicího stroje) a věty, které na ně ukazují („jako páka ×2 v Přílivu“).
+- **Šestnáctkový zápis** v Kodexu s indexem ₁₆ (D₁₆, B6₁₆, FF₁₆). Kotouče a dveře ukazují glyfy.
+- **Dvojková čísla v kvízech** mají index ₂ v příkladech a vysvětleních (Kolik je 0110₂ + 0011₂?). Kombinace krystalů, na kterou se otázka dívá (nápis, oktáva, možnosti k rozsvícení), se píše bez indexu.
+- **Číslování krystalů pro čtečku:** zprava, s váhou, když je známá („krystal s váhou 4“), jinak „třetí zprava“. Převzato (H-II-15), provede balík E (E1).
+- **Od patra IV oba názvy:** nápovědy, vysvětlení kvízů a závěry Echa píšou lumenitské jméno a v závorce moderní („Výluka (XOR)“, „výhybka (multiplexor)“). Pravidlo platí i pro patro V.
+
+**Pravidla textů:**
+- **Co se tiskne (C6):** Shrnutí patra tiskne jen jména záznamu, modern a formula (SummaryScreen.svelte). Co se má tisknout, patří do modern nebo formula. Pole today je jen „kde se to používá dnes“.
+- **Why u pevných otázek (C7):** každý distraktor pevné otázky má vlastní why, které vysvětlí typickou chybu, správná odpověď má prázdný řetězec. Losované otázky dávají why každému distraktoru. Platí i pro kvízy v částech smíšených komnat, pro Strážce schodů a pro patro V.
+- **Odkazy:** text komnaty jmenuje jen komnaty a záznamy Kodexu, které leží na cestě k ní: základní cestu před ní, z Hlubší síně i Hlubší síně téhož patra s nižším číslem. Hlubší síně dřívějších pater ne: Hlubší síně patra se otevřou po jeho bráně bez ohledu na ně (src/game/unlock.ts). Karty pater na schodech smí ukazovat dopředu. Nečitelná slova {{…}} se nepočítají, dokud je Kodex nepřeloží.
+- **Zakázané obraty:** k hráči rodově neutrálně (ne „sám“, „prošel“, „zvládl jsi“), „dotkni se“ místo „klikni“, „patro“ místo „akt“, žádné dvojsmysly („postav ho“, „pohraj si s ní“) a žádné zájmeno bez předmětu v pokynu („rozsviť ho“).
+
+**Otevřená slova** (rozhodne příprava patra V, PLAN-OPRAV.md kap. 3.3): v osnově Archivu se srazí s dnešními slovy:
+- **strážce:** paritní krystaly ve V-5 a V-8 proti Strážci shody (IV-4), třem strážcům Hlasu většiny (III-10) a Strážci schodů;
+- **rozcestí:** strom rozcestí ve V-13 proti runě Rozcestí (OR, III-3);
+- **kruh:** Tři kruhy ve V-8 proti kruhu ozvěny a části Kruh (IV-8);
+- **dvojznak:** dvojice glyfů v Knize znaků a na policích Archivu (V-2, V-14) proti Dvojznaku (I-14).
 
 ### 2.4 Struktura světa
 
@@ -1034,7 +1115,7 @@ osnovy nejde naučit těmi stávajícími.
     páky ×2 a ÷2). D: karta patra pro učitele bez RVP, závěrečná karta prototypu, přehled třídy a list.
     E: čtečka, dotyk a telefon na šířku a tablet. F: mechaniky komnat včetně těžších velkých bran, druhá
     zpráva v Tajné řeči je EXIL. Po 0.4.6 playtest se studenty. Zkouška zasvěcení přijde s patrem V.
-    Hotovo: balíky A a B, verze 0.4.4 alpha.
+    Hotovo: balíky A a B (verze 0.4.4 alpha), balík C (verze 0.4.5 alpha).
 20. **Akt V, Archiv Hlasů:** nová osnova v rozdělení 0–15 (kap. 6, 17. 11. 2026). Po stavbě
     playtest kompletního průchodu jen základní cestou Aktů I až V a Finále: ověří, že základní cesta
     Archivu nic z Hlubších síní nepotřebuje.

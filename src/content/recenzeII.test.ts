@@ -172,7 +172,8 @@ describe('II-12 Tři řady: ukázka kroku u čtyř a pěti světel (K-II-02, K-I
       'Ve druhém sloupci zprava se slévá pět světel, to je 101. Dole zůstane světlo, do sousedního sloupce nic a jedno světlo putuje o dvě místa.',
     );
     expect(cascadeWhy(three, st, ev(3), true)).toBe(
-      'Ve druhém sloupci zprava se slévají tři světla, to je 11. Dole zůstane světlo a jedno světlo přeteče do sloupce vlevo.',
+      // 0.4.5 (C2, K-II-19): dvojice přeteče jako jedno světlo, ne „jedno světlo přeteče“.
+      'Ve druhém sloupci zprava se slévají tři světla, to je 11. Dole zůstane světlo a dvojice přeteče do sloupce vlevo jako jedno světlo.',
     );
   });
 
@@ -210,9 +211,10 @@ describe('II-10: kopie bez „posunuté o 0 míst“ (D-II-21, K-II-22, H-II-21)
 
   it('kopie ×1 je neposunutá, ostatní mají počet míst i násobek', () => {
     const st = initCascade(mul);
-    expect(cascadeWhy(mul, st, copy(0, false))).toBe('Druhý činitel má na místě s váhou 1 nulu. Neposunutá kopie (×1) se nesčítá.');
-    expect(cascadeWhy(mul, st, copy(1, true))).toBe('Druhý činitel má na místě s váhou 2 jedničku. Kopie posunutá o 1 místo (×2) do součtu patří.');
-    expect(cascadeWhy(mul, st, copy(2, false))).toBe('Druhý činitel má na místě s váhou 4 nulu. Kopie posunutá o 2 místa (×4) se nesčítá.');
+    // 0.4.5 (C1, R7): násobení se mimo páky píše školně „·“.
+    expect(cascadeWhy(mul, st, copy(0, false))).toBe('Druhý činitel má na místě s váhou 1 nulu. Neposunutá kopie (·1) se nesčítá.');
+    expect(cascadeWhy(mul, st, copy(1, true))).toBe('Druhý činitel má na místě s váhou 2 jedničku. Kopie posunutá o 1 místo (·2) do součtu patří.');
+    expect(cascadeWhy(mul, st, copy(2, false))).toBe('Druhý činitel má na místě s váhou 4 nulu. Kopie posunutá o 2 místa (·4) se nesčítá.');
   });
 
   it('kvíz o kopiích mluví o činitelích a výčet spojuje „a“ se správným tvarem', () => {
@@ -220,9 +222,9 @@ describe('II-10: kopie bez „posunuté o 0 míst“ (D-II-21, K-II-22, H-II-21)
       expect(q.question).toContain('činitel');
       expect(quizText(q)).not.toContain('čísl');
       expect(q.explain).not.toMatch(/\d, \d+ míst/);
-      expect(q.explain).toMatch(/posunuté o (\d+, )*\d+ a \d+ (místa|míst) \(×\d+(, ×\d+)* a ×\d+\)/);
+      expect(q.explain).toMatch(/posunuté o (\d+, )*\d+ a \d+ (místa|míst) \(·\d+(, ·\d+)* a ·\d+\)/);
     });
-    expect(quizSamples(qCopies).some((q) => q.explain.includes('o 0 a 3 místa (×1 a ×8)'))).toBe(true);
+    expect(quizSamples(qCopies).some((q) => q.explain.includes('o 0 a 3 místa (·1 a ·8)'))).toBe(true);
   });
 
   it('zadání a nápovědy Násobení po lumenitsku říkají činitel, ne číslo', () => {
@@ -267,7 +269,8 @@ describe('II-13: odčítání sčítáním v rozsahu čtyřbitového doplňku (K
 
   it('kvíz qComplementSum čte menšenec kladně a doplněk záporně', () => {
     quizSamples(qComplementSum).forEach((q) => {
-      const m = q.question.match(/Kolik je ([01]{4}) \+ ([01]{4})/)!;
+      // 0.4.5 (C1): dvojková čísla v kvízu mají index ₂.
+      const m = q.question.match(/Kolik je ([01]{4})₂ \+ ([01]{4})₂/)!;
       expect(m[1][0]).toBe('0');
       expect(m[2][0]).toBe('1');
       const [a, b] = q.explain.match(/což je (\d+) − (\d+)/)!.slice(1).map(Number);

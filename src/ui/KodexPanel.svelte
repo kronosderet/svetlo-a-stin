@@ -276,6 +276,8 @@
     color: var(--ink);
   }
   .formula {
+    /* Vzorec smí mít víc řádků (\n v datech), třeba dělení dvěma krok po kroku pod sebou. */
+    white-space: pre-line;
     padding: 8px 12px;
     border: 1.5px solid rgba(92, 74, 51, 0.45);
     border-radius: 3px;

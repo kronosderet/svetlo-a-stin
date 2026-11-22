@@ -22,6 +22,11 @@ export interface CascadeConfig {
   /** Pevná nádoba: přenos z nejvyššího sloupce vyteče do přepadu a hráč ho tam musí poslat. */
   overflow?: boolean;
   /**
+   * Doplněk: čísla v nádobě se čtou se znaménkem, nejvyšší bit nese zápor (1101 = −3). Počítá se
+   * stejně, jen zápisník píše záporný sčítanec se znaménkem a výsledek jako rozdíl (7 − 3).
+   */
+  signed?: boolean;
+  /**
    * Násobení: posunuté kopie prvního činitele nejsou ve stěně hotové. Stěna nabídne kopii pro
    * každé místo druhého činitele (×1, ×2, ×4…) a hráč rozsvítí ty, které patří k jeho jedničkám.
    */

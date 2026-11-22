@@ -408,13 +408,14 @@ export function genII13Negate(rng: Rng): TideConfig {
 }
 
 /**
- * II-13, Doplněk (odčítání sčítáním): a + doplněk b v nádobě se čtyřmi krystaly, přetečení do přepadu.
- * Čísla zůstávají v rozsahu čtyřbitového doplňku: horní řada je kladná (do 7, nejvyšší bit 0),
- * spodní řada je záporné −b (nejvyšší bit 1) a rozdíl vyjde kladný. Platí tak, co říká Kodex:
- * nejvyšší bit nese znaménko. Každý takový součet má aspoň dva přenosy (jeden vždy do přepadu).
+ * II-13, Doplněk (odčítání sčítáním): a + doplněk b v nádobě se čtyřmi krystaly, přenos z nejvyššího
+ * sloupce do přepadu. Čísla zůstávají v rozsahu čtyřbitového doplňku: horní řada je kladná (do 7,
+ * nejvyšší bit 0), spodní řada je záporné −b (nejvyšší bit 1) a rozdíl vyjde kladný. Platí tak, co
+ * říká Kodex: nejvyšší bit nese znaménko (signed: zápisník píše 1101₂ −3). Každý takový součet má
+ * aspoň dva přenosy (jeden vždy do přepadu).
  */
 export function genII13Add(rng: Rng): CascadeConfig {
-  const base: CascadeConfig = { width: 4, carries: 'manual', conserve: true, overflow: true, tasks: [] };
+  const base: CascadeConfig = { width: 4, carries: 'manual', conserve: true, overflow: true, signed: true, tasks: [] };
   const tasks = sequence(
     rng,
     3,

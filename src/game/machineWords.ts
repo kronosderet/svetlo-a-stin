@@ -11,6 +11,7 @@ import {
   numberValue,
   socketKey,
   sourceOf,
+  stoneNo,
   type Failure,
   type Machine,
   type MachineHint,
@@ -51,11 +52,14 @@ export function fromWords(m: Machine, src: string): string {
     return `ze vstupu ${inputName(m, src)}${w ? ` s váhou ${w}` : ''}`;
   }
   const [id, out] = src.split('.');
-  const k = m.nodes.findIndex((g) => g.id === id);
-  const g = m.nodes[k];
-  if (g?.part) return out ? `z výstupu ${out} ${PART_OF[g.part]} ${k + 1}` : `z ${PART_OF[g.part]} ${k + 1}`;
-  return `z kamene ${k + 1}`;
+  const g = m.nodes.find((x) => x.id === id);
+  const k = stoneNo(m, id);
+  if (g?.part) return out ? `z výstupu ${out} ${PART_OF[g.part]} ${k}` : `z ${PART_OF[g.part]} ${k}`;
+  return `z kamene ${k}`;
 }
+
+/** Kolíky výhybky slovy (deska je značí ○ a ●): „u vstupu pro stín voliče výhybky 5“. */
+const PIN_WORDS: Record<string, string> = { '○': 'pro stín voliče', '●': 'pro světlo voliče' };
 
 /**
  * Odkud světlo teče, u kamene s runou i s důvodem: co runa v tom kameni počítá.
@@ -90,13 +94,16 @@ export function seatWords(m: Machine, key: string): string {
   if (key.startsWith('lamp:')) return `u lampy ${lampName(m, key.slice(5))}`;
   const [id, at] = key.split(':');
   const k = Number(at);
-  const n = m.nodes.findIndex((g) => g.id === id);
-  const g = m.nodes[n];
+  const g = m.nodes.find((x) => x.id === id);
   if (!g) return '';
-  if (g.part) return `u vstupu ${PARTS[g.part].ins[k]} ${PART_OF[g.part]} ${n + 1}`;
-  if (g.in.filter((p) => Array.isArray(p)).length < 2) return `u kamene ${n + 1}`;
+  const n = stoneNo(m, id);
+  if (g.part) {
+    const pin = PARTS[g.part].ins[k];
+    return `u vstupu ${PIN_WORDS[pin] ?? pin} ${PART_OF[g.part]} ${n}`;
+  }
+  if (g.in.filter((p) => Array.isArray(p)).length < 2) return `u kamene ${n}`;
   const side = g.turn === 'down' ? (k === 0 ? 'levý' : 'pravý') : k === 0 ? 'horní' : 'dolní';
-  return `u kamene ${n + 1}, ${side} vstup`;
+  return `u kamene ${n}, ${side} vstup`;
 }
 
 /** Co ukazují lampy: u čísel jejich hodnota, jinak lampa po lampě. */

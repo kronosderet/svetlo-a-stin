@@ -41,6 +41,7 @@ import { TableGame } from '../game/tableGame.svelte.ts';
 import { TideGame } from '../game/tideGame.svelte.ts';
 import { ACTS, instantiate, partsOf } from './levels';
 import { seeded, type Rng } from './random';
+import { FORBIDDEN } from './textRules';
 import { RUNE_NAME } from './runes';
 import type { LevelDef, PuzzleLevel } from './types';
 
@@ -72,8 +73,7 @@ function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
   }
 }
 
-/** Rodově zatížené oslovení, „klikni“ a zájmeno bez předmětu v pokynu. */
-const FORBIDDEN = /\b(prošel|zvládl|sám|udělal|Klikni|klikni|kliknout)\b|(rozsviť|zhasni) ho(?!\p{L})/u;
+// Zakázané obraty včetně zájmena bez předmětu (FORBIDDEN) jsou společné: textRules.ts, test texty.test.ts.
 /** Páky slovy, jak je jmenuje tideStep. */
 const LEVER: Record<TideOp, string> = { shl: 'posun vlevo', shr: 'posun vpravo', inc: 'přidej jednu', dec: 'uber jednu', not: 'převrať' };
 /** Řadové číslovky sloupců Kaskády (zprava): „v prvním“, „nad druhým“, „do třetího“… */
@@ -789,11 +789,12 @@ describe('Kontrola 0.4.4: nálezy kontrolorů', () => {
       if (g.stepHint !== `Zvýrazněný točitý kámen natoč tak, aby světlo teklo ${fromWhyWords(m, h.source, sol.runes, wires)}.`) differs++;
     }
     expect(differs).toBeGreaterThan(0);
-    // Scénář z kontroly: každý točitý kámen jednou pootočený (S do kamene 1, R do kamene 2).
+    // Scénář z kontroly: každý točitý kámen jednou pootočený (S do kamene 2, R do kamene 1).
+    // 0.4.5 (C5): kameny se číslují podle polohy, horní runa kruhu (vstup R) je kámen 1.
     const g = new MachineGame(part, () => {});
     for (const s of socks) g.cycleWire(s.key);
     for (let k = 0; k < 3; k++) g.useHint();
-    expect(g.stepHint).toContain('z kamene 2, kde Zavřené rozcestí bere světlo ze vstupu R a z kamene 1');
+    expect(g.stepHint).toContain('z kamene 1, kde Zavřené rozcestí bere světlo ze vstupu R a z kamene 2');
     expect(g.stepHint).not.toContain('ze vstupu R a ze vstupu R');
   });
 

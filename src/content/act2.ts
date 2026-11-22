@@ -18,16 +18,18 @@ import {
   genII9,
 } from './generators';
 import {
-  qCombosNext,
+  qBorrows,
   qFlips,
   qNextCount,
   qComplementSum,
   qCopies,
   qDivisible,
   qFastMul,
+  qFateSteps,
   qHalve,
   qHorner,
   qNegative,
+  qNeighborWeight,
   qOverflow,
   qPairSum,
   qPairWeight,
@@ -36,6 +38,7 @@ import {
   qRemainder,
   qShiftLeft,
   qShiftMul,
+  qSignedOverflow,
   qSubtract,
   qSumBits,
   qWrite,
@@ -116,7 +119,8 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Brána Síně počítala poutníky. Za každého jeden krok světla.',
+        // Bez „Brány Síně“: tak se jmenuje až brána patra II-7 (společný test textů, C1).
+        'U vchodu do Síně Lumenité počítali poutníky. Za každého jeden krok světla.',
         'Jedna a jedna je 10. Co se stane, když přičítáš po jedné pořád dál? Přichází první poutník.',
       ],
       step: {
@@ -179,7 +183,7 @@ const levels: LevelDef[] = [
         0: 'Vpravo jedna a jedna, to znáš. Čtyřka jen sjela dolů.',
         1: 'Dvě a dvě jsou pořád čtyři, jen se to tu píše 10 + 10 = 100. Světel ubylo, váha zůstala.',
         2: 'Osm a osm je šestnáct. Světlo přeteklo do pátého krystalu, i když řady mají jen čtyři. Teď váhy zhasnou.',
-        3: 'Jedno světlo ve sloupci zůstane dole, dvojice přeteče. Každý sloupec teče sám za sebe.',
+        3: 'Jedno světlo ve sloupci zůstane dole, dvojice přeteče. Každý sloupec teče zvlášť.',
       },
       complete: 'Dva sloupce přetekly naráz a nepřekážely si. Dvě světla s váhou 8 přetekla až do pátého krystalu.',
       solved: [
@@ -217,22 +221,22 @@ const levels: LevelDef[] = [
       columnCounts: true,
     },
     hints: [
-      'Začni vpravo. Když se ve sloupci slijí dvě světla, kam se jedno z nich podělo?',
+      'Začni vpravo. Když se ve sloupci slijí dvě světla, kam dvojice přeteče?',
       'Dvě světla: dole stín a krystal přenosu nad sousedním sloupcem vlevo. Tři světla: dole světlo a krystal přenosu.',
     ],
     echo: {
       intro: [
         'Tady dvojice přetéká i do sloupce, kde už světlo je.',
-        'Odteď zapiš každé přetečení krystalem přenosu nad sloupec vlevo, i do prázdného sloupce.',
+        'Odteď zapiš každý přenos krystalem přenosu nad sloupec vlevo, i do prázdného sloupce.',
         'Kaskáda chce vidět všechny přenosy.',
       ],
       step: {
-        0: 'Přenos prošel dvěma sloupci, jeden za druhým. Jako voda, která se přelévá z misky do misky.',
-        2: 'Tři světla v jednom sloupci: jedno zůstane, jedno přeteče.',
+        0: 'Přenos proběhl dvěma sloupci, jeden za druhým. Jako voda, která se přelévá z misky do misky.',
+        2: 'Tři světla v jednom sloupci: jedno zůstane, dvojice přeteče jako jedno světlo vlevo.',
       },
       complete: 'Přenos doputoval až do pátého krystalu.',
       solved: [
-        'Dvě světla ve sloupci: dole stín, jedno přeteče. Tři světla: dole světlo, jedno přeteče.',
+        'Dvě světla ve sloupci: dole stín, dvojice přeteče jako jedno světlo vlevo. Tři světla: jedno zůstane dole, dvojice přeteče.',
         'Takhle sčítá každý počítač na světě.',
       ],
       skill: 'Každý přenos na svém místě napoprvé.',
@@ -243,7 +247,13 @@ const levels: LevelDef[] = [
         options: ['dole 1, přenos 1', 'dole 0, přenos 1', 'dole 1, žádný přenos', 'dole 11'],
         correct: 0,
         hint: 'Tři je dvojkově 11.',
-        explain: '1 + 1 + 1 = 11₂: dole zůstane 1 a jednička přeteče do dalšího sloupce.',
+        why: [
+          '',
+          'Tak to vypadá u dvou světel. Ze tří světel přeteče dvojice a jedno světlo zůstane dole.',
+          'Tři světla se do jednoho krystalu nevejdou. Dvojice z nich přeteče jako přenos.',
+          'Krystal výsledku unese jen jedno světlo. Z 11₂ zůstane dole pravá jednička, levá jde jako přenos.',
+        ],
+        explain: '1 + 1 + 1 = 11₂: dole zůstane 1 a dvojice přeteče jako přenos 1 do dalšího sloupce.',
       },
     ],
     kodex: 'sloupec',
@@ -346,6 +356,12 @@ const levels: LevelDef[] = [
         options: ['4', '5', '6', '8'],
         correct: 1,
         hint: 'Čtyři krystaly unesou nejvýš 15, pět krystalů nejvýš 31.',
+        why: [
+          'Čtyři krystaly unesou nejvýš 15. Na 18 je to málo.',
+          '',
+          'Šest krystalů unese až 63. Na 18 jich stačí méně.',
+          'Osm krystalů je bajt, ten unese až 255. Na 18 jich stačí méně.',
+        ],
         explain: '18 = 10010₂ má pět číslic. Nádoba s pěti krystaly unese až 31.',
       },
       {
@@ -353,6 +369,12 @@ const levels: LevelDef[] = [
         options: ['256', '0', '255', '1'],
         correct: 1,
         hint: '255 = 1111 1111. Přenos proběhne všemi osmi krystaly.',
+        why: [
+          '256 = 1 0000 0000₂ má devět číslic. Deváté světlo se do osmi krystalů nevejde a vyteče.',
+          '',
+          'Jednička se přičetla. Přenos proběhne všemi osmi krystaly a všechny zhasnou.',
+          'Přičtená jednička nezůstane vpravo. Přenos ji odnese přes všech osm krystalů až ven z nádoby.',
+        ],
         explain:
           '1111 1111 + 1 = 1 0000 0000. Deváté světlo se do osmi krystalů nevejde, vyteče a zůstane 0. Tomu se říká přetečení.',
       },
@@ -534,6 +556,8 @@ const levels: LevelDef[] = [
       solved: ['Odčítání je sčítání pozpátku: místo přenosu si půjčuješ.', 'Půjčené světlo váží ve sloupci vpravo dvě.'],
       skill: 'Každá výpůjčka napoprvé.',
     },
+    // Nový postup se ověří hned (D-II-18, K-II-16): rozdíl s výpůjčkou a výpůjčka přes nuly.
+    quiz: [qSubtract, qBorrows],
     kodex: 'odliv',
   },
   {
@@ -610,7 +634,7 @@ const levels: LevelDef[] = [
     },
     hints: [
       'Podívej se na druhý činitel. Které jeho krystaly svítí? A co znamená kopie posunutá o jedno místo?',
-      'Posun vlevo zdvojuje: kopie ×1 není posunutá, ×2 o jedno místo, ×4 o dvě. Rozsviť kopie, které patří k jedničkám druhého činitele, a sečti je jako obvykle.',
+      'Posun vlevo zdvojuje: kopie ·1 není posunutá, ·2 o jedno místo, ·4 o dvě. Rozsviť kopie, které patří k jedničkám druhého činitele, a sečti je jako obvykle.',
     ],
     echo: {
       intro: [
@@ -658,7 +682,7 @@ const levels: LevelDef[] = [
       remainder: true,
     },
     hints: [
-      'Kolikrát musíš rozpůlit, abys dělil čtyřmi? A kolikrát pro osm?',
+      'Kolikrát musíš rozpůlit, když chceš dělit čtyřmi? A kolikrát pro osm?',
       'Dělit 2ᵏ znamená posunout k-krát vpravo. Co spadne přes okraj, je zbytek: přesně těch k krystalů vpravo.',
     ],
     echo: {
@@ -719,6 +743,12 @@ const levels: LevelDef[] = [
         options: ['dole 1, o dvě místa 1', 'dole 1, vedle 2', 'dole 5', 'dole 0, vedle 1, o dvě místa 1'],
         correct: 0,
         hint: 'Pět je 101₂.',
+        why: [
+          '',
+          'Hodnota sedí, ale dvě světla se do jednoho krystalu vedle nevejdou. Slijí se a putují o dvě místa.',
+          'Do krystalu se vejde jediné světlo. Pět je 101₂: dole zůstane jen pravá jednička.',
+          'To je 110₂, tedy šest. Pět je 101₂: dole zůstane světlo a do sousedního sloupce nejde nic.',
+        ],
         explain: '5 = 101₂: pravá jednička zůstane dole, prostřední nula nepošle nic vedle a levá jednička putuje o dvě místa.',
       },
     ],
@@ -811,6 +841,8 @@ const levels: LevelDef[] = [
           conserve: true,
           overflow: true,
           // Horní řada kladná (do 7), spodní záporná: nejvyšší bit nese znaménko, jak říká Kodex.
+          // Zápisník proto píše spodní řadu se znaménkem (1101₂ −3) a výsledek jako rozdíl.
+          signed: true,
           tasks: [
             { op: 'add', operands: [0b0111, 0b1101] },
             { op: 'add', operands: [0b0110, 0b1011] },
@@ -831,13 +863,15 @@ const levels: LevelDef[] = [
         ],
         echo: {
           intro: ['Třetí zkouška: horní řada je kladné číslo, spodní doplněk toho, co se odečítá.'],
-          step: { 0: 'Přetečení spadlo do přepadu a v nádobě zbyl rozdíl.' },
+          // Přenos z nejvyššího sloupce není přetečení (D-II-09, K-II-04): tady se nic neztratilo.
+          step: { 0: 'Přenos z nejlevějšího sloupce spadl do přepadu. Tentokrát to není ztráta: v nádobě zbyl přesně rozdíl.' },
           complete: 'Žádná výpůjčka, jen sčítání a přepad.',
           solved: [],
         },
         quiz: [
           qNegative,
           qComplementSum,
+          qSignedOverflow,
         ],
       },
     ],
@@ -888,8 +922,9 @@ const levels: LevelDef[] = [
       ],
       skill: 'Misky se ani jednou nevrátily.',
     },
+    // Kvíz na vlastní téma komnaty (nejkratší cesta přes přestřelení); odčítání se zkouší už ve Výpůjčce.
     quiz: [
-      qSubtract,
+      qFateSteps,
       qFastMul,
     ],
   },
@@ -998,6 +1033,12 @@ const levels: LevelDef[] = [
           reset: 'Tahy došly a misky se vrátily. Promysli cestu dřív, než zatáhneš.',
           solved: [],
         },
+        // Dělení a doplněk se ve zkouškách brány nevrátí, kvíz je doplní (D-II-32): pak platí i závěr
+        // „Sčítat, odčítat, násobit i dělit umíš“.
+        quiz: [
+          qRemainder,
+          qComplementSum,
+        ],
       },
     ],
     kodex: 'pocetari-hloub',
@@ -1007,10 +1048,11 @@ const levels: LevelDef[] = [
 export const ACT_II: ActDef = {
   numeral: 'II',
   title: 'Síň Počtářů',
-  theme: 'Sčítání a přenos',
+  theme: 'Počítání ve dvojkové soustavě',
   glyphBase: 16,
   levels,
   lore: 'Pod Předsíní hučí voda. Lumenité tu světla sčítali, přelévali a posouvali.',
   preview: 'Sčítání pod sebou, přenos, přetečení nádoby a páky, které násobí a dělí dvěma.',
-  review: [qCombosNext, qRead, qWrite],
+  // Strážce schodů: váha souseda (z ní plyne zákon dvojice, posun i násobení), čtení a zápis (D-II-01).
+  review: [qNeighborWeight, qRead, qWrite],
 };

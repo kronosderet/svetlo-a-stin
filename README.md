@@ -3,16 +3,17 @@
 Didaktická hra o binární matematice, logice a výpočtech v atmosféře zapomenuté civilizace.
 Cílová skupina: sexta gymnázia. Herní design a plán vývoje jsou v [PLAN.md](PLAN.md).
 
-**Stav:** verze 0.4.4 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
+**Stav:** verze 0.4.5 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma
-směry), Hlubší síně (pátý krystal, přenos, bajt, Grayův kód, šestnáctková soustava a glyfy).
+směry), Hlubší síně (pátý krystal a mocniny dvojky, sudost a lichost, bajt, Grayův kód,
+šestnáctková soustava a glyfy).
 Akt II, Síň Počtářů: základ (sčítání s přenosem, přetečení, posuny ×2 a ÷2, smíšená brána),
 Hlubší síně (odčítání s výpůjčkou, stavba čísla, násobení s výběrem kopií, dělení posunem se
 zbytkem, tři řady, dvojkový doplněk, Váhy Osudu).
 Akt III, Zahrada Bran: základ (runy NOT, AND, OR, XOR jako spojky výrokové logiky, pravdivostní
-tabulky, skládání run do NAND a NOR, smíšená brána), Hlubší síně (De Morgan, ekvivalence
+tabulky, skládání run do NAND, NOR a XNOR, smíšená brána), Hlubší síně (De Morgan, ekvivalence
 a implikace, funkce většiny, univerzalita NAND, bitové masky, šifra XOR, zjednodušení obvodu).
 Akt IV, Hlubina Strojů: základ (poloviční a úplná sčítačka, řetěz sčítaček jako součástky,
 porovnávač, výhybka, rozdělovač, smíšená brána), Hlubší síně (ozvěna a tep, registr a posun,
@@ -126,7 +127,8 @@ licencí projektu i pod komerční licencí.
 ```
 src/
   core/        čistá logika bez UI (bity, logika run, všechny archetypy) + testy
-  content/     data levelů po patrech (act1.ts až act3.ts) a Kodexu; přidání levelu = úprava dat
+  content/     data levelů po patrech (act1.ts až act4.ts) a Kodexu; přidání levelu = úprava dat
+               (pravidla textů ze slovníčku v PLAN.md, kap. 2.3, hlídá texty.test.ts)
   game/        reaktivní stav: hra, postup, nastavení, Echo, navigace, PWA (pwa.svelte.ts)
   audio/       procedurální zvuk (Web Audio, pentatonika)
   ui/          komponenty a obrazovky (Svelte 5, SVG)

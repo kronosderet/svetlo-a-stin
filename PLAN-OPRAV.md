@@ -2,7 +2,7 @@
 
 Schváleno autorem 20. 11. 2026, rozhodnutí jsou v kap. 3.1.
 
-**Stav:** balíky A a B jsou hotové (verze 0.4.4). Navíc proti plánu: jeden krok na stisk platí i v Oltáři, Nápisu, Kaskádě a Přílivu (R2 „ve všech archetypech“); nápověda 2 v IV-7 (Porovnávač, Cesty) zůstala návodem, protože A7 jmenuje jen sedm komnat. Další je balík C (0.4.5).
+**Stav:** balíky A a B jsou hotové (verze 0.4.4), balík C také (verze 0.4.5). Navíc proti plánu v 0.4.4: jeden krok na stisk platí i v Oltáři, Nápisu, Kaskádě a Přílivu (R2 „ve všech archetypech“); nápověda 2 v IV-7 (Porovnávač, Cesty) zůstala návodem, protože A7 jmenuje jen sedm komnat. Balík C jinak než plán: slovníček v PLAN.md kap. 2.3 má navíc pravidla C6 (co se tiskne) a C7 (why), zápis značek a otevřená slova; společný test textů (src/content/texty.test.ts, pravidla v src/content/textRules.ts) projde i hlášky a ukázky kroku, protože každou část odehraje podle ukázky kroku s jednou chybou na úlohu, a testy pater berou zakázané obraty z textRules.ts; why má každý distraktor i u losovaných otázek, ne jen u pevných; test odkazů našel „oktávu“ v kvízech IV-3 a IV-4 na základní cestě (oktávu zavádí až I-10) a „Bránu Síně“ v úvodu II-1, texty jsou opravené; „nižší řád“ místo „spodní číslice“ platí i v patře IV (IV-1, IV-2, Kodex Malého počtáře); dělení dvěma v Převodu je ve vzorci krok po kroku pod sebou (vzorec smí mít řádky), ne ve větě modern; otázka na výpůjčky přes nuly v II-8 je losovaná (qBorrows); testy C2 až C9 jsou v src/content/v045patroI až IV.test.ts místo recenzeII.test.ts a quizzes.test.ts. Další je balík D (0.4.6).
 
 Podklady: `RECENZE.md` (kap. 3 až 6), `recenze/<recenzent>-<patro>.md`, `PLAN.md`, `PLAYTEST.md`, opravy verze 0.4.3 alpha (commit 31a05e4) a inventura nevyřešených nálezů po patrech. Odkazy soubor:řádek platí pro verzi 0.4.3 alpha.
 
@@ -223,7 +223,7 @@ Doporučené pořadí: **A → B → C → D → E → F**.
 - Hlášení po splněné zkoušce (tideEvents.ts:52) neprozradí cíl, který kolo skrývá: „Na krystalech je 50, kolo žádá ÷ 8.“
 - Ukázka kroku s task.show (stepWords.ts:107-120): „Nejkratší cesta k −3 (1101₂ = 13) …“.
 - Zápisník Přílivu píše „3 → −3“ (src/ui/tide/TideLedger.svelte:33-43).
-- Třetí zkouška II-13: příznak signed v CascadeConfig a v genII13Add (act2.ts:825-836, generators.ts:403-417). CascadeLedger (CascadeLedger.svelte:15-33) pak píše „1101₂ −3“ a „4, tedy 7 − 3 (přenos zahozen)“.
+- Třetí zkouška II-13: příznak signed v CascadeConfig a v genII13Add (act2.ts:825-836, generators.ts:403-417). CascadeLedger (CascadeLedger.svelte:15-33) pak píše „1101₂ −3“ a „4 = 7 − 3“ s nezlomitelnými mezerami ve výrazu; zahozený přenos nese značka (1) u dvojkového zápisu (kontrola 0.4.5: delší „4, tedy 7 − 3 (přenos zahozen)“ se ve sloupci 270 px lámal na tři řádky).
 - Test v recenzeII.test.ts: hlášení po kroku v II-11 a II-13 neprozradí cílovou váhu.
 
 **C4 Jména a pojmy: moderní jména v patře IV, IV-10, parita, téma patra II (V)**: M. Patro IV, IV-10, I-9, karta patra II. K-IV-13, K-IV-19, K-I-08 (také příprava V), K-II-23 (téma). Převzato: „Oba názvy v textech“, „Řada ozvěn“.

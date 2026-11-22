@@ -1,6 +1,17 @@
-import type { TideEvent, TideOp, TideState } from '../../../core/puzzles/tide';
+import type { TideConfig, TideEvent, TideOp, TideState } from '../../../core/puzzles/tide';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx, type SaidFlags } from './context';
+
+/**
+ * Hlášení po splněné zkoušce. Kolo s vlastním nápisem (÷ 8, −3) cíl záměrně skrývá, a tak ho
+ * neprozradí ani čtečka: „Na krystalech je 50, kolo žádá ÷ 8.“ (H-II-08).
+ */
+export function tideStepAnnounce(cfg: TideConfig, state: TideState): string {
+  const upcoming = cfg.tasks[state.step];
+  if (!upcoming || state.complete) return 'Správně.';
+  if (upcoming.show) return `Správně. Na krystalech je ${state.value}, kolo žádá ${upcoming.show}.`;
+  return `Správně. Teď z ${state.value} na ${upcoming.target}.`;
+}
 
 /** Části, ve kterých Echo už řeklo repliku o +1 z jedničky (ctx.said se s každou částí založí znovu). */
 const toldIncFromOne = new WeakSet<SaidFlags>();
@@ -56,8 +67,7 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
       ctx.stepFx('.register');
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
-      const upcoming = cfg.tasks[state.step];
-      ctx.announce(upcoming && !state.complete ? `Správně. Teď z ${state.value} na ${upcoming.target}.` : 'Správně.');
+      ctx.announce(tideStepAnnounce(cfg, state));
       break;
     }
     case 'complete':

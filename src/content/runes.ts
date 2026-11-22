@@ -55,7 +55,10 @@ export const RUNE_PATH: Record<Rune, string> = {
   imp: 'M3 9H16 M3 15H16 M14 6L20 12L14 18',
 };
 
-/** Záznam Kodexu, který runu „přeloží“ (pak se pod ní ukáže i moderní značka). */
+/**
+ * Záznam Kodexu, který runu „přeloží“ (pak se pod ní ukáže i moderní značka).
+ * Rovnost vzniká v Řetězech na základní cestě, a tak ji přeloží jejich záznam (K-III-12).
+ */
 export const RUNE_KODEX: Record<Rune, string | null> = {
   id: null,
   not: 'obracec',
@@ -64,6 +67,6 @@ export const RUNE_KODEX: Record<Rune, string | null> = {
   xor: 'vyluka',
   nand: 'retezy',
   nor: 'retezy',
-  xnor: 'spojky',
+  xnor: 'retezy',
   imp: 'spojky',
 };

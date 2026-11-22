@@ -2,7 +2,7 @@
  * Rozměry prvků na desce Dílny (v pixelech při měřítku 1). Používá je deska i test,
  * který hlídá, že se prvky žádného stroje nepřekrývají.
  */
-import { PARTS, type Machine, type MachineNode } from '../../core/puzzles/machine';
+import { LIGHT, PARTS, SHADOW, stoneNo, type Machine, type MachineNode } from '../../core/puzzles/machine';
 
 /** Jednotka mřížky: souřadnice v obsahu jsou v násobcích G. */
 export const G = 40;
@@ -64,6 +64,33 @@ export function sharedLetter(m: Machine, id: string): boolean {
   const inp = m.inputs.find((i) => i.id === id);
   const name = inp?.label ?? id;
   return m.inputs.filter((i) => (i.label ?? i.id) === name).length > 1;
+}
+
+/** Váha krystalu nebo lampy, která je součástí čísla. */
+export function weightsOf(m: Machine): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const g of m.numbers ?? []) g.bits.forEach((id, i) => (out[id] = 2 ** (g.bits.length - 1 - i)));
+  return out;
+}
+
+/** Značka zdroje na točitém kameni: krystal, nebo krátký text s indexem. */
+export type SourceMark = { text: string; sub: string; gem?: 'on' | 'off' };
+
+/**
+ * Krátký název zdroje na točitém kameni. Stálé světlo a stín jsou plný a prázdný krystal, výstup
+ * kamene „k1“ (u sčítačky i s výstupem, „k2P“): samotné číslice by se pletly, „1“ bylo stálé světlo
+ * i kámen 1 (H-IV-06). Vstupy se stejným písmenem (A₂ a A₁, O₂ a O₁) dostanou váhu jako index,
+ * jinak by kámen ukazoval u obou voleb totéž.
+ */
+export function sourceMark(m: Machine, src: string): SourceMark {
+  if (src === SHADOW || src === LIGHT) return { text: '', sub: '', gem: src === LIGHT ? 'on' : 'off' };
+  const inp = m.inputs.find((i) => i.id === src);
+  if (inp) {
+    const w = weightsOf(m)[inp.id];
+    return { text: inp.label ?? inp.id, sub: sharedLetter(m, inp.id) && w ? String(w) : '' };
+  }
+  const [id, out] = src.split('.');
+  return { text: `k${stoneNo(m, id)}${out ?? ''}`, sub: '' };
 }
 
 /**

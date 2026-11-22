@@ -25,6 +25,7 @@ import { genII10, genII12, genII13Add, genII13Negate, genII14, genII15Fate, genI
 import { KODEX } from './kodex';
 import { getLevel, isGateRoom, partsOf } from './levels';
 import { seeded, type Rng } from './random';
+import { FORBIDDEN } from './textRules';
 import type { CascadeLevel, PuzzleLevel, TideLevel } from './types';
 
 const SEEDS = 200;
@@ -32,8 +33,7 @@ const forSeeds = (fn: (seed: number) => void) => {
   for (let seed = 1; seed <= SEEDS; seed++) fn(seed);
 };
 
-/** Rodově zatížené oslovení a „klikni“ na dotykovém displeji (jako v recenzeI.test.ts). */
-const FORBIDDEN = /\b(prošel|zvládl|sám|udělal|Klikni|klikni|kliknout)\b/;
+// Zakázané obraty (FORBIDDEN) jsou společné pro všechna patra: textRules.ts, test texty.test.ts.
 
 const part = (id: string, title?: string): PuzzleLevel => partsOf(getLevel(id)!).find((p) => !title || p.title === title)!;
 const cascadeOf = (id: string, title?: string): CascadeLevel => part(id, title) as CascadeLevel;
@@ -133,7 +133,8 @@ describe('B1: výsledek rozsvícený před přenosem pošle k přenosu (H-II-04,
 
 describe('B1: první chyba v buňce dá otázku, druhá jmenuje krystal (D-II-06)', () => {
   const ASK = 'Ve sloupci vpravo se slila dvě světla. Do jednoho krystalu se nevejdou: kam přeteče dvojice?';
-  const TELL = 'Ve sloupci vpravo se slila dvě světla a jedno přeteklo. Nad druhým sloupcem zprava chybí krystal přenosu.';
+  // 0.4.5 (C2, K-II-19): dvojice přetekla jako jedno světlo, ne „jedno přeteklo“.
+  const TELL = 'Ve sloupci vpravo se slila dvě světla a dvojice přetekla jako jedno světlo. Nad druhým sloupcem zprava chybí krystal přenosu.';
 
   it('II-3: chybějící přenos nejdřív otázkou, podruhé konkrétně, ukázka kroku hned konkrétně', () => {
     const cfg = cascadeOf('II-3').config;

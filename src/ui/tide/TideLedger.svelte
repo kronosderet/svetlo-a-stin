@@ -3,23 +3,26 @@
   import Arrow from '../Arrow.svelte';
   import Rich from '../Rich.svelte';
   import { toBinaryString } from '../../core/bits';
-  import { taskStart, type TideConfig, type TideOp } from '../../core/puzzles/tide';
+  import { targetLabel, taskStart, type TideConfig, type TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
 
   interface Props {
     cfg: TideConfig;
     trails: TideOp[][];
-    /** Jak se páky zapisují: šipkami (posun teprve objevuješ), nebo ×2, ÷2, +1, −1. */
+    /** Jak se páky zapisují: šipkami (posun teprve objevuješ), nebo ·2, :2, +1, −1. */
     levers: 'shift' | 'math';
   }
 
   let { cfg, trails, levers }: Props = $props();
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  /** Zápisník píše školně · a : (R7); páky a kolo mají lumenitské ×2 a ÷2. */
   const MARK: Record<'shift' | 'math', Record<TideOp, string>> = {
     shift: { shl: '←', shr: '→', inc: '+1', dec: '−1', not: '¬' },
-    math: { shl: '×2', shr: '÷2', inc: '+1', dec: '−1', not: '¬' },
+    math: { shl: '·2', shr: ':2', inc: '+1', dec: '−1', not: '¬' },
   };
+  /** Čtečka slyší páky tak, jak se jmenují na stěně. */
+  const LEVER: Record<TideOp, string> = { shl: '×2', shr: '÷2', inc: '+1', dec: '−1', not: '¬' };
 </script>
 
 <!-- Zápisník: odkud kam a kterými pákami. -->
@@ -29,8 +32,9 @@
   {#if trails.length === 0}
     <p class="empty">Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.</p>
   {/if}
+  <!-- Ve volné hře má konfigurace jen úlohy do prohlížené (freeShow): zápisník ukáže jen ty, jako Kaskáda. -->
   <ol>
-    {#each trails as trail, k (k)}
+    {#each trails.slice(0, cfg.tasks.length) as trail, k (k)}
       {@const from = taskStart(cfg, k)}
       {@const to = cfg.tasks[k].target}
       <li in:fade={{ duration: 500 * m }}>
@@ -39,8 +43,8 @@
           <span class="arrow"><Arrow label="na" /></span>
           <span class="bin to">{toBinaryString(to, cfg.bits)}<sub>2</sub></span>
         </span>
-        <span class="dec">{from} <Arrow label="na" /> {to}</span>
-        <span class="ops" aria-label="páky: {trail.map((o) => MARK.math[o]).join(', ')}">
+        <span class="dec">{from} <Arrow label="na" /> {targetLabel(cfg.tasks[k])}</span>
+        <span class="ops" aria-label="páky: {trail.map((o) => LEVER[o]).join(', ')}">
           {#each trail as op, j (j)}<span class="op"><Rich text={MARK[levers][op]} /></span>{/each}
         </span>
       </li>

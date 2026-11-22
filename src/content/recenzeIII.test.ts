@@ -232,10 +232,8 @@ describe('K-III-07: zákony run mluví o vstupech', () => {
 });
 
 describe('texty patra III', () => {
-  it('dotek místo kliknutí (H-I-23)', () => expect(allText).not.toMatch(/[Kk]likn/));
-  it('bez zakázaných obratů a mužského rodu (D-III-05, D-III-12)', () => {
-    expect(allText).not.toMatch(/[Pp]ostavíš ho|postav sám/);
-  });
+  // Dotek místo kliknutí (H-I-23), zakázané obraty a mužský rod (D-III-05, D-III-12) hlídá pro všechna
+  // patra společný test textů (texty.test.ts) podle pravidel v textRules.ts.
   it('shoda a velká písmena (D-III-20, H-III-09, H-III-24)', () => {
     expect(allText).not.toContain('Rozcestí jsou');
     expect(level('III-9').title).toBe('Rovnost a Důsledek');
