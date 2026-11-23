@@ -21,6 +21,8 @@ import {
   slotNodes as machineSlots,
   sockets as machineSockets,
   solutions as machineSolutions,
+  stoneNo,
+  type Machine,
 } from '../core/puzzles/machine';
 import { hintBit as maskHint } from '../core/puzzles/mask';
 import { tableOf } from '../core/puzzles/table';
@@ -31,7 +33,7 @@ import { CascadeGame } from '../game/cascadeGame.svelte.ts';
 import { GateGame } from '../game/gateGame.svelte.ts';
 import { InscriptionGame } from '../game/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/machineGame.svelte.ts';
-import { fromWhyWords, fromWords } from '../game/machineWords';
+import { crystalWords, fromWhyWords, fromWords, seatWords } from '../game/machineWords';
 import { resetLine } from '../game/altarWords';
 import levelSource from '../ui/screens/Level.svelte?raw';
 import workshopSource from '../ui/machine/Workshop.svelte?raw';
@@ -137,6 +139,12 @@ interface Log {
 }
 
 const newLog = (): Log => ({ used: new Set(), bare: new Set(), masks: [], texts: [], returns: 0, glyphTexts: 0 });
+
+/** Kde točitý kámen sedí, jak to říká ukázka kroku (vsuvka s čárkou se uzavře čárkou). */
+const seatPart = (m: Machine, key: string): string => {
+  const seat = seatWords(m, key);
+  return seat.includes(',') ? `${seat},` : seat;
+};
 
 /**
  * Ukázka kroku na stupni 3: zvýrazněný prvek musí odpovídat textu. Bez textu musí zaznít třetí
@@ -329,12 +337,14 @@ function look(g: Game, log: Log, where: string) {
       }
       if ('input' in h || 'pulse' in h) {
         expect(task.mode, where).not.toBe('build');
-        expect(text, `${where}: zkoumání a cíle mají jen třetí nápovědu`).toBeNull();
+        // 0.4.6 (E4, H-IV-14): zkoumání a cíle mají ukázku se slovy, jmenuje krystal nebo tep.
+        expect(text, at).toMatch('pulse' in h ? /udeř tepem/ : new RegExp(`[Pp]řepni ${crystalWords(task.machine, h.input)}\\.`));
         return;
       }
       expect(text, `${where}: stavba má ukázku kroku vždy se slovy`).toBeTruthy();
-      if ('node' in h) expect(text, at).toContain(`Do zvýrazněného kamene patří ${RUNE_NAME[h.rune]}:`);
-      else expect(text, at).toContain(`Zvýrazněný točitý kámen natoč tak, aby světlo teklo ${fromWords(task.machine, h.source)}`);
+      // 0.4.6 (E4): ukázka jmenuje místo, číslo kamene nebo kde točitý kámen sedí.
+      if ('node' in h) expect(text, at).toContain(`Do zvýrazněného kamene ${stoneNo(task.machine, h.node)} patří ${RUNE_NAME[h.rune]}:`);
+      else expect(text, at).toContain(`Zvýrazněný točitý kámen ${seatPart(task.machine, h.socket)} natoč tak, aby světlo teklo ${fromWords(task.machine, h.source)}`);
       return;
     }
   }
@@ -785,8 +795,9 @@ describe('Kontrola 0.4.4: nálezy kontrolorů', () => {
       const h = g.hintTarget;
       if (!h || !('socket' in h)) continue;
       const sol = machineNearest(task, g.state)!;
-      expect(g.stepHint).toBe(`Zvýrazněný točitý kámen natoč tak, aby světlo teklo ${fromWhyWords(m, h.source, sol.runes, sol.wires)}.`);
-      if (g.stepHint !== `Zvýrazněný točitý kámen natoč tak, aby světlo teklo ${fromWhyWords(m, h.source, sol.runes, wires)}.`) differs++;
+      const head = `Zvýrazněný točitý kámen ${seatPart(m, h.socket)} natoč tak, aby světlo teklo`;
+      expect(g.stepHint).toBe(`${head} ${fromWhyWords(m, h.source, sol.runes, sol.wires)}.`);
+      if (g.stepHint !== `${head} ${fromWhyWords(m, h.source, sol.runes, wires)}.`) differs++;
     }
     expect(differs).toBeGreaterThan(0);
     // Scénář z kontroly: každý točitý kámen jednou pootočený (S do kamene 2, R do kamene 1).

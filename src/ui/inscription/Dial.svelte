@@ -4,6 +4,7 @@
   import Icon from '../Icon.svelte';
   import { toHex } from '../../core/bits';
   import { settings } from '../../game/settings.svelte.ts';
+  import { glyphWords } from '../../game/text';
 
   interface Props {
     value: number;
@@ -34,6 +35,8 @@
   }
 
   const face = (d: number): string => (radix === 16 ? toHex(d) : String(d));
+  /** Čtečka: u glyfu i svítící strany, které vidící hráč na kotouči vidí („A: svítí horní a dolní strana“). */
+  const spoken = (d: number): string => (radix === 16 ? `${toHex(d)}: ${glyphWords([d])}` : String(d));
 
   function nudge(w: number, delta: number) {
     if (disabled) return;
@@ -64,7 +67,7 @@
         tabindex={disabled ? -1 : 0}
         aria-label="Kotouč: {place(w)}"
         aria-valuenow={d}
-        aria-valuetext={face(d)}
+        aria-valuetext={spoken(d)}
         aria-valuemin={0}
         aria-valuemax={radix - 1}
         onkeydown={(e) => onKey(e, w)}

@@ -337,9 +337,10 @@ Herní encyklopedie, která se plní objevy:
 - Lokální metriky levelů (viz kap. 14) pro ladění obtížnosti. Postup u každé komnaty ukládá, kolikrát
   ji hráč otevřel a dokončil, tahy nad ideál, nápovědy, ukázky kroku a chyby v kvízu.
 - **Přehled třídy** (učitelský režim): učitel přetáhne soubory s postupem od studentů a vidí tabulku
-  studentů (patra, pečetě, kde kdo je) a komnat (kolik prošlo, kolik se zaseklo, průměr ukázek kroku,
-  tahů navíc a chyb v kvízu). Komnaty, kde se zasekla víc než třetina nebo kde v průměru potřebovali
-  ukázat krok, jsou zvýrazněné. Nic se neodesílá, data zůstávají v okně prohlížeče.
+  studentů (patra, pečetě, další komnata na základní cestě, výsledky Strážce schodů) a komnat (kolik
+  prošlo, kolik nedokončilo, průměr ukázek kroku, tahů navíc a chyb v kvízu). Komnaty, které víc než
+  třetina studentů otevřela aspoň dvakrát a nedokončila, nebo kde v průměru potřebovali ukázat krok,
+  jsou zvýrazněné. Nic se neodesílá, data zůstávají v okně prohlížeče.
 
 ---
 
@@ -897,6 +898,16 @@ export default {
 
 - Uložení: verzované schéma v localStorage s migracemi. Ve webové aplikaci (PWA) je hra
   i s postupem uložená v zařízení; nainstalovaná hra žádá o trvalé úložiště.
+- **Formát postupu (od 0.4.6):** nové pole v postupu je vždy volitelné. Soubor bez něj se načte
+  a starší verze hry ho přeskočí. Tak přibyl výsledek Strážce schodů po patrech (`stairs`: kolik
+  otázek hráč trefil napoprvé při prvním průchodu, z kolika a počet průchodů; další průchod
+  sloučí `mergeStairs` v `src/game/migrate.ts`). Výsledek zkoušky zasvěcení přibude s patrem V
+  (PLAN-OPRAV.md, R3) jako další volitelné pole.
+- **S vydáním patra V se `LAYOUT` (`src/game/migrate.ts`) zvýší na 6**, i když se žádná komnata
+  nepřečísluje. Starší verze pak soubor s postupem odmítne (`parseProgress` v
+  `src/game/progressFile.ts`) a nepřepíše ho průběžným ukládáním (`src/game/progressLink.svelte.ts`).
+  Bez zvýšení by komnaty patra V, které nezná, při načtení zahodila a soubor potom přepsala.
+  Totéž platí pro každé další patro a každé přečíslování komnat.
 - **Pečetní kód:** progres exportovaný jako krátký hex řetězec. Je tematický a umožní přenos mezi
   zařízeními bez serveru.
 - Lokalizace: čeština primárně, angličtina sekundárně. Žádný text není vložený do obrázků.
@@ -1115,7 +1126,10 @@ osnovy nejde naučit těmi stávajícími.
     páky ×2 a ÷2). D: karta patra pro učitele bez RVP, závěrečná karta prototypu, přehled třídy a list.
     E: čtečka, dotyk a telefon na šířku a tablet. F: mechaniky komnat včetně těžších velkých bran, druhá
     zpráva v Tajné řeči je EXIL. Po 0.4.6 playtest se studenty. Zkouška zasvěcení přijde s patrem V.
-    Hotovo: balíky A a B (verze 0.4.4 alpha), balík C (verze 0.4.5 alpha).
+    Hotovo: balíky A a B (verze 0.4.4 alpha), balík C (verze 0.4.5 alpha), balík D a E1 až E6
+    (verze 0.4.6 alpha, s opravou glyfů v Kodexu: glyf záznamu je glyf komnaty, která ho přeloží).
 20. **Akt V, Archiv Hlasů:** nová osnova v rozdělení 0–15 (kap. 6, 17. 11. 2026). Po stavbě
     playtest kompletního průchodu jen základní cestou Aktů I až V a Finále: ověří, že základní cesta
-    Archivu nic z Hlubších síní nepotřebuje.
+    Archivu nic z Hlubších síní nepotřebuje. Každá komnata patra V dostane záznam pro kartu patra
+    v `src/content/teacher.ts` (nový pojem, formální zápis, co ověřuje kvíz, cíle z kap. 1.1) a patro
+    odhad času. Chybějící záznam nebo kvíz, který nesedí, najde test `src/game/v046ucitel.test.ts`.

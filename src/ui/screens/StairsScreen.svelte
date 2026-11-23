@@ -10,6 +10,7 @@
   import type { QuizQuestion } from '../../content/types';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go } from '../../game/nav.svelte.ts';
+  import { recordStairs } from '../../game/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/text';
   import * as sound from '../../audio/sound';
@@ -18,6 +19,7 @@
    * Schody mezi patry: karta patra (jméno, věta z příběhu, co čeká) a Strážce schodů,
    * tři rychlé otázky ze zákonů, které hráč už zná. Bez pečetí a dá se přeskočit: jde jen o to,
    * aby se staré zákony nevypařily (čtení čísel z Předsíně potřebuje celá Hlubina).
+   * Kolik otázek hráč trefil napoprvé, se uloží do postupu (recordStairs) a ukáže přehled třídy.
    */
   let { act: index }: { act: number } = $props();
 
@@ -43,6 +45,8 @@
     if (k === q.correct) {
       answered = true;
       if (wrong.length === 0) clean += 1;
+      // Výsledek se uloží hned po poslední odpovědi, i když hráč pak odejde bez tlačítka Hotovo.
+      if (at === questions.length - 1) recordStairs(act.numeral, clean, questions.length);
       sound.playChime();
     } else {
       wrong = [...wrong, k];

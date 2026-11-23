@@ -40,7 +40,7 @@ export function onGate(ctx: LevelCtx, ev: GateEvent, state: GateState): void {
     }
     case 'wrong': {
       ctx.failFx('.trow.failed', '.circuit');
-      const why = gateWrongWords(ev.failed.length, ev.empty, ev.unwired);
+      const why = gateWrongWords(ev.failed.length, ev.empty, ev.unwired, ev.failed.map((r) => rowWords(circuit.inputs, r)));
       ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong && !ev.empty && !ev.unwired ? level.echo.wrong : why]);
       ctx.announce(`Brána se nepohnula. ${why}`);
       break;

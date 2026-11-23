@@ -2,13 +2,13 @@
   import { untrack } from 'svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
-  import { ACTS, basicRooms, partsOf } from '../../content/levels';
-  import { shuffleOptions, shuffled } from '../../content/random';
-  import type { QuizItem, QuizQuestion } from '../../content/types';
+  import { ACTS, GATE, GREAT_GATE } from '../../content/levels';
+  import { WORKSHEET_SCOPES, drawWorksheet, worksheetSources, type WorksheetScope } from '../../content/teacher';
   import { go } from '../../game/nav.svelte.ts';
 
   /**
-   * Pracovní list k tisku: otázky z kvízů základní cesty patra, každý tisk s jinými čísly.
+   * Pracovní list k tisku: otázky z kvízů patra, každý tisk s jinými čísly. Přepínač vybere
+   * základní cestu, Hlubší síně, nebo obojí, a záhlaví listu řekne, co list pokrývá (PLAN-OPRAV.md, D5).
    * Na konci je klíč odpovědí pro učitele (na samostatné stránce). Krátký test bez hry na konci
    * hodiny rozliší, kdo bránou prošel autopilotem a kdo to umí.
    */
@@ -17,20 +17,27 @@
   const COUNT = 8;
   const act = untrack(() => ACTS[index] ?? ACTS[0]);
   const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const first = `${act.numeral}-0`;
+  const covers: Record<WorksheetScope, string> = {
+    basic: `základní cestu (komnaty ${first} až ${act.numeral}-${GATE})`,
+    deep: `Hlubší síně (komnaty ${act.numeral}-${GATE + 1} až ${act.numeral}-${GREAT_GATE})`,
+    all: `celé patro, základní cestu i Hlubší síně (komnaty ${first} až ${act.numeral}-${GREAT_GATE})`,
+  };
 
-  /** Otázky základní cesty; losované generátory dávají při každém tisku jiná čísla. */
-  function draw(): QuizQuestion[] {
-    const items: QuizItem[] = basicRooms(act).flatMap((l) => partsOf(l).flatMap((p) => p.quiz ?? []));
-    const picked = shuffled(Math.random, items).slice(0, COUNT);
-    return picked.map((q) => shuffleOptions(typeof q === 'function' ? q(Math.random) : q));
-  }
-
-  let questions = $state(draw());
+  let scope: WorksheetScope = $state('basic');
+  let questions = $state(drawWorksheet(act, 'basic', COUNT, Math.random));
   let variant = $state(1);
+  const sources = $derived(worksheetSources(act, scope));
 
   function another() {
-    questions = draw();
+    questions = drawWorksheet(act, scope, COUNT, Math.random);
     variant += 1;
+  }
+
+  function choose(s: WorksheetScope) {
+    if (s === scope) return;
+    scope = s;
+    another();
   }
 </script>
 
@@ -46,12 +53,32 @@
     </button>
   </header>
 
+  <div class="scopes" role="group" aria-label="Které komnaty list pokrývá">
+    {#each WORKSHEET_SCOPES as s (s.id)}
+      <button
+        type="button"
+        class="scope"
+        aria-pressed={scope === s.id}
+        disabled={worksheetSources(act, s.id).length === 0}
+        onclick={() => choose(s.id)}
+      >
+        {s.label}
+      </button>
+    {/each}
+  </div>
+
   <article class="sheet parchment">
     <p class="eyebrow">Světlo &amp; Stín · Patro {act.numeral} · {act.theme} · varianta {variant}</p>
     <h1>{act.title}: pracovní list</h1>
+    <p class="covers">
+      Pokrývá {covers[scope]}. Otázky jsou z kvízů komnat {sources.join(', ')}.
+    </p>
     <p class="who">Jméno: <span class="line"></span> Třída: <span class="line short"></span></p>
     <p class="note">Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.</p>
 
+    {#if questions.length === 0}
+      <p class="note">Tahle část patra zatím kvíz nemá.</p>
+    {/if}
     <ol class="questions">
       {#each questions as q, k (k)}
         <li>
@@ -66,7 +93,7 @@
     </ol>
 
     <section class="key">
-      <h2>Klíč pro učitele · varianta {variant}</h2>
+      <h2>Klíč pro učitele · {WORKSHEET_SCOPES.find((s) => s.id === scope)?.label} · varianta {variant}</h2>
       <ol>
         {#each questions as q, k (k)}
           <li><strong>{LETTERS[q.correct]})</strong> <Rich text={q.options[q.correct]} /> · <Rich text={q.explain} /></li>
@@ -92,8 +119,35 @@
     color: var(--text-muted);
     text-transform: uppercase;
   }
+  .scopes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .scope {
+    min-height: 44px;
+    padding: 6px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.6);
+    border-radius: 6px;
+    background: var(--stone-600);
+    font: inherit;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .scope[aria-pressed='true'] {
+    border-color: var(--lumen);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--lumen);
+  }
+  .scope:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
   .sheet {
-    margin-top: 22px;
+    margin-top: 16px;
     padding: clamp(18px, 4vw, 40px);
     border-radius: 4px;
     color: var(--ink);
@@ -110,6 +164,11 @@
     margin: 0 0 8px;
     font-size: var(--fs-lg);
     color: var(--ink);
+  }
+  .covers {
+    margin: 0 0 10px;
+    font-size: var(--fs-sm);
+    color: var(--ink-muted);
   }
   .who {
     display: flex;
@@ -175,7 +234,8 @@
     }
   }
   @media print {
-    .topbar {
+    .topbar,
+    .scopes {
       display: none;
     }
     .worksheet-screen {

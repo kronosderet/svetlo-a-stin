@@ -40,7 +40,8 @@ describe('přehled třídy', () => {
 
   it('najde komnatu, ve které se třída zasekla nebo potřebovala ukázku kroku', () => {
     const rooms = roomSummaries([jana, petr, student('Ema', ['I-1'], { 'I-2': stats({}) })], [getLevel('I-2')!, getLevel('I-3')!]);
-    expect(rooms[0]).toMatchObject({ reached: 3, solved: 2, stuck: 1, stepHints: 1, extra: 3 });
+    // Ema I-2 otevřela jednou: nedokončila, ale zaseknutá ještě není (D4).
+    expect(rooms[0]).toMatchObject({ reached: 3, solved: 2, unfinished: 1, stuck: 0, stepHints: 1, extra: 3 });
     expect(isTroublesome(rooms[0])).toBe(true);
     expect(rooms[1]).toMatchObject({ reached: 2, solved: 1, stuck: 1 });
   });

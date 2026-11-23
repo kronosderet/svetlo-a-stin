@@ -227,7 +227,8 @@ export function mux(top: Pin = 'nv', bottom: Pin = 'V', join: Rune | Rune[] = 'o
       { id: 'g2', rune: 'and', in: ['B', bottom], x: 7.6, y: 4.4 },
       { id: 'j', ...stone(join), in: ['g1', 'g2'], x: 11.2, y: 2.8 },
     ],
-    lamps: [{ id: 'q', label: 'lampa', in: 'j', x: 14.6, y: 2.8 }],
+    // Lampa se jmenuje Q jako výstup ve vzorci Kodexu: se jménem „lampa“ by čtečka hlásila „lampa lampa“ (H-IV-20).
+    lamps: [{ id: 'q', label: 'Q', in: 'j', x: 14.6, y: 2.8 }],
   };
 }
 

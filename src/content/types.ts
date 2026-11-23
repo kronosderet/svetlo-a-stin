@@ -219,7 +219,10 @@ export interface ActDef {
 
 export interface KodexEntry {
   id: string;
-  /** Hodnota čtveřicového glyfu 0–15. */
+  /**
+   * Glyf záznamu: stejný jako glyf komnaty, která záznam přeloží (glyphBase patra + číslo komnaty,
+   * čtyři strany 0–15 a znak patra ve středu). Hlídá to v046tok.test.ts.
+   */
   glyph: number;
   ancientName: string;
   modernName: string;

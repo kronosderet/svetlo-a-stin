@@ -13,7 +13,9 @@
   import { settings } from '../../game/settings.svelte.ts';
   import type { InscriptionGame } from '../../game/inscriptionGame.svelte.ts';
   import { demandLabel } from '../../game/inscriptionWords';
+  import { upFirst } from '../../game/text';
   import { aidOn } from '../../content/types';
+  import { inscriptionCrystal, inscriptionWeightOf, inscriptionWeights, presentedTask } from '../screens/level/inscriptionEvents';
 
   let { game, pulse, onNudge }: { game: InscriptionGame; pulse: number; onNudge: (wheel: number, delta: number) => void } =
     $props();
@@ -31,10 +33,10 @@
   /** Řeč glyfů: kotouče a brána mluví šestnáctkovými glyfy. */
   const hex = $derived(cfg.radix === 16);
   const fmt = (v: number): string => (hex ? toHex(v, game.wheels) : String(v));
-  const taskText = $derived(reading ? level.presentation.task : (level.presentation.writeTask ?? level.presentation.task));
+  const taskText = $derived(presentedTask(level, st.step));
   const m = $derived(settings.reducedMotion ? 0 : 1);
-  /** Opory, které v komnatě postupně mizí (Čtení nápisů: nejdřív váhy, pak velikosti). */
-  const fadeWeights = $derived(aidOn(level.presentation, 'weights', st.step));
+  /** Opory, které v komnatě postupně mizí (Čtení nápisů: nejdřív váhy, pak velikosti); váhy i natrvalo v nastavení. */
+  const shownWeights = $derived(inscriptionWeights(level, st.step));
   const sizes = $derived(aidOn(level.presentation, 'sizes', st.step) ? 'weighted' : level.presentation.sizes);
 
   let readerEl: HTMLElement | undefined = $state();
@@ -60,10 +62,10 @@
   });
 
   /** Glyfy se čtou po čtveřicích: pod krystaly každé čtveřice váhy 8, 4, 2, 1, stejně jako v ukázce kroku. */
-  const weightOf = (i: number): number => (hex ? 2 ** (i % 4) : 2 ** i);
+  const weightOf = (i: number): number => inscriptionWeightOf(cfg, i);
 
   function weightState(i: number): WeightState {
-    if (settings.alwaysWeights || fadeWeights) return 'known';
+    if (shownWeights) return 'known';
     return game.hintWeights && isBitSet(game.mask, i) ? 'known' : 'hidden';
   }
 
@@ -71,10 +73,10 @@
     return digits ? toBinaryString(mask, bits) : patternWords(mask, bits);
   }
 
-  function crystalLabel(i: number, k: number): string {
-    const weight = weightState(i) === 'known' ? `, váha ${weightOf(i)}` : '';
-    if (reading) return `Nápis, krystal ${k + 1} zleva: ${isBitSet(game.mask, i) ? 'světlo' : 'stín'}${weight}`;
-    return `Krystal ${k + 1} zleva${weight}`;
+  /** Krystal pro čtečku jako v hlášení po doteku: zprava, s váhou, když je pod krystalem vidět. */
+  function crystalLabel(i: number): string {
+    const name = inscriptionCrystal(cfg, i, weightState(i) === 'known');
+    return reading ? `Nápis, ${name}: ${isBitSet(game.mask, i) ? 'světlo' : 'stín'}` : upFirst(name);
   }
 </script>
 

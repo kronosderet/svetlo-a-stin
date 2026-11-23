@@ -46,9 +46,7 @@ import { qAdd, qRead, qRuneByRule } from './quizzes';
 import type { ActDef, LevelDef, Presentation } from './types';
 
 const TWO: Rune[] = ['and', 'or', 'xor'];
-const STEP_HINT = 'Zvýrazněný je další krok: krystal, nebo tep.';
-/** Počítadlo hvězd nemá krystaly, jediný krok je tep. */
-const BEAT_HINT = 'Zvýrazněný je další krok: tlačítko Tep.';
+// Třetí nápověda u zkoumání a cílů není: ukázka kroku tu má vlastní větu (machineWords.moveStepWords, E4).
 
 /** Prezentace Dílny: číslice 0/1, váhy u čísel a živé hodnoty čísel pod deskou. */
 const bench = (task: string, more: Partial<Presentation> = {}): Presentation => ({
@@ -99,11 +97,11 @@ const levels: LevelDef[] = [
     hints: [
       'Každým dotekem přepni jeden krystal a podívej se na obě lampy.',
       'Kombinace jsou čtyři: nic, jen A, jen B, obojí. Lampy mají váhy 2 a 1.',
-      'Zvýrazněný krystal vede k nové kombinaci.',
     ],
     echo: {
       intro: [
-        'Hlubina Strojů. Lumenité tu z run skládali stroje.',
+        // Srdce zazní už na základní cestě (D2, H-IV-09): stroje patra k němu směřují.
+        'Hlubina Strojů. Lumenité tu z run skládali stroje. Největší z nich, Srdce Observatoře, mlčí.',
         'Hotový stroj pak zabalili do jediného kamene. Říkali tomu {{abstrakce|soucastka}}.',
         'Tenhle má dvě lampy s vahami 2 a 1. Co asi dělá?',
       ],
@@ -198,7 +196,6 @@ const levels: LevelDef[] = [
         hints: [
           'Přepínej jeden krystal po druhém a sleduj obě lampy.',
           'Kombinací je osm. Měň vždy jen jeden krystal, ať žádnou nevynecháš.',
-          'Zvýrazněný krystal vede k nové kombinaci.',
         ],
         echo: {
           intro: ['Tři vstupy, osm kombinací.'],
@@ -320,7 +317,6 @@ const levels: LevelDef[] = [
         hints: [
           'Přepínej krystaly po jednom a sleduj lampu.',
           'Kombinace jsou čtyři. Lampa svítí ve dvou z nich. Co mají společného?',
-          'Zvýrazněný krystal vede k nové kombinaci.',
         ],
         echo: {
           intro: ['Rovnost. V Řetězech to byla Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?'],
@@ -418,7 +414,6 @@ const levels: LevelDef[] = [
         hints: [
           'Přepínej krystaly a sleduj, které Pouto (AND) propouští světlo.',
           'Volič ve stínu otevře horní cestu (A), volič ve světle dolní (B).',
-          'Zvýrazněný krystal je další krok.',
         ],
         echo: {
           intro: ['Zkus, co volič dělá.'],
@@ -521,6 +516,9 @@ const levels: LevelDef[] = [
       solved: [
         'Brána Hlubiny je otevřená.',
         'Sčítačka, výhybka (multiplexor), rozdělovač (dekodér) a porovnávač. Z takových součástek je složený každý počítač.',
+        // Konec základní cesty: Srdce, které v IV-0 mlčelo, je složené ze stejných součástek. Že se pohnulo,
+        // řekne až závěrečná karta (ending.ts), ať to nezazní dvakrát za sebou; v IV-9 a IV-15 už tluče.
+        'Srdce Observatoře také. Poslouchej.',
       ],
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
@@ -631,7 +629,6 @@ const levels: LevelDef[] = [
         hints: [
           'Rozsviť S, pak R, a vždy je zase zhasni. Sleduj lampu.',
           'Obě Zavřená rozcestí (NOR) si vracejí světlo do kruhu. Když vstupy mlčí, kruh drží, co v něm bylo.',
-          'Zvýrazněný krystal je další krok.',
         ],
         echo: {
           intro: ['Ozvěna. Dvě runy, které si navzájem vracejí světlo.'],
@@ -757,7 +754,6 @@ const levels: LevelDef[] = [
         hints: [
           'Ozvěna s tepem se změní jen při tepu. Přepni D a pak udeř tepem.',
           'Lampa ukazuje, co bylo na D při posledním tepu.',
-          STEP_HINT,
         ],
         echo: {
           intro: [
@@ -833,7 +829,7 @@ const levels: LevelDef[] = [
           ],
         },
         presentation: bench('Splň cíle. Číslo nastavíš krystaly D a tep je uloží do paměti.'),
-        hints: ['Nastav číslo krystaly D a pak udeř tepem.', 'Krystaly mají váhy 4, 2 a 1. Paměť se změní jen při tepu.', STEP_HINT],
+        hints: ['Nastav číslo krystaly D a pak udeř tepem.', 'Krystaly mají váhy 4, 2 a 1. Paměť se změní jen při tepu.'],
         echo: {
           intro: ['Paměť na celé číslo: každá ozvěna si pamatuje jeden krystal D.'],
           found: {
@@ -913,7 +909,7 @@ const levels: LevelDef[] = [
           ],
         },
         presentation: bench('Splň cíle. Každý tep přidá jednu hvězdu.'),
-        hints: ['Udeř tepem a sleduj lampy.', 'Každý tep přičte jedničku. Po sedmičce počítadlo přeteče.', BEAT_HINT],
+        hints: ['Udeř tepem a sleduj lampy.', 'Každý tep přičte jedničku. Po sedmičce počítadlo přeteče.'],
         echo: {
           intro: ['Tohle počítadlo je hotové. Vyzkoušej, jak počítá.'],
           found: { 1: 'Tři tepy, tři hvězdy.', 2: 'Šest.' },
@@ -1179,7 +1175,7 @@ export const ACT_IV: ActDef = {
   theme: 'Obvody a paměť',
   glyphBase: 48,
   levels,
-  lore: 'Nejhlubší patro. Z run tu Lumenité stavěli stroje, které počítají a pamatují si.',
+  lore: 'Nejhlubší patro. Z run tu Lumenité stavěli stroje, které počítají a pamatují si. Největší z nich, Srdce Observatoře, už dlouho mlčí.',
   preview: 'Sčítačky z run, porovnávač, výhybka, rozdělovač a v Hlubších síních paměť a tep.',
   // Strážce schodů (C9, D-IV-19): sčítání s přenosem místo počtu řádků desky. Na něm stojí
   // sčítačky IV-1 až IV-3 a kvíz brány, naposledy se opakovalo na schodech do III.

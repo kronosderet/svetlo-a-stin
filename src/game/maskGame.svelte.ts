@@ -96,7 +96,8 @@ export class MaskGame extends BaseGame<MaskLevel> {
       const task = this.view.task;
       this.state = { ...this.state, mask };
       const result = applyMask(task.op, task.value, mask);
-      this.emit({ kind: 'mask', event: { type: 'toggle', bit, on: ((mask >> bit) & 1) === 1, result }, state: this.state });
+      const index = Math.min(this.state.step, this.level.config.tasks.length - 1);
+      this.emit({ kind: 'mask', event: { type: 'toggle', bit, on: ((mask >> bit) & 1) === 1, result, index }, state: this.state });
       return;
     }
     if (!this.playing) return;

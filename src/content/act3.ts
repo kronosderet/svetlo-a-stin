@@ -40,7 +40,7 @@ const levels: LevelDef[] = [
       ledger: false,
     },
     hints: [
-      'Dotkni se krystalu vstupu A a sleduj lampu vpravo.',
+      'Dotkni se krystalu vstupu A a sleduj lampu na konci světlovodu.',
       'Kombinace jsou dvě: vstup svítí, nebo mlčí. Zkus obě.',
       'Zvýrazněný vstup vede k nové kombinaci.',
     ],
@@ -93,7 +93,7 @@ const levels: LevelDef[] = [
       ],
     },
     presentation: {
-      task: 'Vlož runy do prázdných kamenů tak, aby lampa svítila přesně tak, jak žádá brána vpravo. Pak spusť Zkoušku.',
+      task: 'Vlož runy do prázdných kamenů tak, aby lampa svítila přesně podle panelu Brána žádá. Pak spusť Zkoušku.',
       showDigits: true,
       showSum: false,
       sizes: 'equal',
@@ -106,7 +106,7 @@ const levels: LevelDef[] = [
     echo: {
       intro: [
         'Obraceč. První runa Zahrady.',
-        'Brána vpravo říká, kdy má lampa svítit. Zkus, co runa se světlem udělá.',
+        'Panel Brána žádá ukazuje, kdy má lampa svítit. Zkus, co runa se světlem udělá.',
       ],
       step: { 0: 'Obraceč: kde bylo světlo, je stín. A naopak.', 1: 'Dva Obraceče za sebou se navzájem zruší.' },
       wrong: 'Brána se nepohnula. Přepni vstup a porovnej lampu s bránou.',
@@ -405,7 +405,7 @@ const levels: LevelDef[] = [
     },
     generate: genIII6,
     presentation: {
-      task: 'Runy se tu řadí za sebe. Osaď kameny tak, aby lampa svítila podle brány vpravo.',
+      task: 'Runy se tu řadí za sebe. Osaď kameny tak, aby lampa svítila podle panelu Brána žádá.',
       showDigits: true,
       showSum: false,
       sizes: 'equal',
@@ -497,7 +497,7 @@ const levels: LevelDef[] = [
         },
         generate: genIII7Fill,
         presentation: {
-          task: 'První zkouška: vyplň desku zákona pro obvod vlevo. Lampa je pod závojem, výsledek slož z run.',
+          task: 'První zkouška: vyplň desku zákona podle obvodu. Lampa je pod závojem, výsledek slož z run.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
@@ -526,7 +526,7 @@ const levels: LevelDef[] = [
           ],
         },
         generate: genIII7Gate,
-        presentation: { task: 'Druhá zkouška: osaď kameny tak, aby lampa svítila podle brány vpravo.', showDigits: true, showSum: false, sizes: 'equal', ledger: false },
+        presentation: { task: 'Druhá zkouška: osaď kameny tak, aby lampa svítila podle panelu Brána žádá.', showDigits: true, showSum: false, sizes: 'equal', ledger: false },
         hints: [
           'Začni od lampy: kdy má svítit?',
           'Najdi runu s touhle deskou, nebo s deskou obrácenou, a za ni dej Obraceč.',
@@ -803,7 +803,7 @@ const levels: LevelDef[] = [
     kind: 'gate',
     config: { tasks: [nandOnly('not'), nandOnly('and'), nandOnly('or')] },
     presentation: {
-      task: 'Máš jen Zlomená pouta. Natoč točité kameny u jejich vstupů tak, aby lampa svítila podle brány vpravo.',
+      task: 'Máš jen Zlomená pouta. Natoč točité kameny u jejich vstupů tak, aby lampa svítila podle panelu Brána žádá.',
       showDigits: true,
       showSum: false,
       sizes: 'equal',
@@ -939,7 +939,7 @@ const levels: LevelDef[] = [
       ledger: false,
     },
     hints: [
-      'Klíč je napsaný vpravo. Rozsviť masku přesně podle něj. U neznámého klíče porovnej šifru s písmenem E krystal po krystalu.',
+      'Klíč je v panelu Klíč. Rozsviť masku přesně podle něj. U neznámého klíče porovnej šifru s písmenem E krystal po krystalu.',
       'Výluka s klíčem písmeno zašifruje a stejný klíč ho vrátí. Neznámý klíč svítí právě tam, kde se šifra a písmeno E liší.',
     ],
     echo: {
@@ -984,7 +984,7 @@ const levels: LevelDef[] = [
       ledger: false,
     },
     hints: [
-      'Deska brány vpravo je deska starého obvodu. Kdy lampa svítí?',
+      'Panel Brána žádá je deska starého obvodu. Kdy lampa svítí?',
       'Najdi runu se stejnou deskou. Pomůžou zrcadla: obrácené vstupy a obrácený výstup prohodí Pouto s Rozcestím.',
     ],
     echo: {

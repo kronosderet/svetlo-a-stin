@@ -3,9 +3,19 @@
   import Icon from '../Icon.svelte';
   import { ACTS, BASIC_PATH, LEVELS, actOf, roomNumber } from '../../content/levels';
   import { KODEX } from '../../content/kodex';
-  import { floorProgress, isTroublesome, nextBasicRoom, roomSummaries, sealTotal, type Student } from '../../game/classOverview';
+  import {
+    floorProgress,
+    isTroublesome,
+    nextBasicRoom,
+    roomSummaries,
+    sealTotal,
+    stairsOf,
+    stairsSummary,
+    type Student,
+  } from '../../game/classOverview';
   import { go } from '../../game/nav.svelte.ts';
   import { parseProgress } from '../../game/progressFile';
+  import type { StairsResult } from '../../game/roomStats';
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/text';
 
@@ -16,6 +26,20 @@
 
   const rooms = $derived(roomSummaries(students, LEVELS));
   const fmt = (n: number) => (n ? n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : '–');
+  /** Patra se Strážcem schodů (do prvního patra schody nevedou). */
+  const guarded = ACTS.filter((a, i) => i > 0 && (a.review?.length ?? 0) > 0);
+  /** Strážce u studenta: napoprvé z kolika, v závorce průchody, když jich bylo víc. */
+  const fmtStairs = (r: StairsResult | null) => (r ? `${r.clean}/${r.total}${r.tries > 1 ? ` (${r.tries}×)` : ''}` : '–');
+  const stairsLine = $derived(
+    guarded
+      .map((a) => ({ numeral: a.numeral, sum: stairsSummary(students, a.numeral) }))
+      .filter(({ sum }) => sum.students > 0)
+      .map(
+        ({ numeral, sum }) =>
+          `do ${numeral} ${Math.round((100 * sum.clean) / sum.total)} % napoprvé (${sum.students} ${plural(sum.students, 'student', 'studenti', 'studentů')})`,
+      )
+      .join(' · '),
+  );
 
   async function addFiles(files: FileList | File[]) {
     const fresh: Student[] = [];
@@ -109,6 +133,9 @@
                 <th scope="col">Pečetě</th>
                 <th scope="col">Další na základní cestě</th>
                 <th scope="col">Ukázky kroku</th>
+                {#if guarded.length}
+                  <th scope="col">Strážce schodů<span class="sub">do {guarded.map((a) => a.numeral).join(' · ')}</span></th>
+                {/if}
               </tr>
             </thead>
             <tbody>
@@ -123,16 +150,26 @@
                   <td>{sealTotal(s)}</td>
                   <td>{here ? `${here.id} ${here.title}` : 'základ hotov'}</td>
                   <td>{Object.values(s.data.stats).reduce((n, st) => n + st.stepHints, 0) || '–'}</td>
+                  {#if guarded.length}
+                    <td>{guarded.map((a) => fmtStairs(stairsOf(s, a.numeral))).join(' · ')}</td>
+                  {/if}
                 </tr>
               {/each}
             </tbody>
           </table>
         </div>
+        <p class="lead small">
+          Strážce schodů: otázky trefené napoprvé při prvním průchodu schody do patra (ukáže, co vydrželo přes přestávku).
+          V závorce je počet průchodů, když jich bylo víc. Pomlčka: na schodech zatím žádné odpovědi, nebo přeskočené otázky.
+          {#if stairsLine}<br />Třída: {stairsLine}.{/if}
+        </p>
 
         <h2>Komnaty</h2>
         <p class="lead">
-          Zvýrazněné komnaty dělají třídě potíže: víc než třetina se v nich zasekla, nebo v průměru potřebovali ukázat krok.
-          Ukázky kroku jsou průměr na studenta, který do komnaty vstoupil; kroky nad ideál a chyby v kvízu na jedno dokončení.
+          Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Zvýrazněné
+          komnaty dělají třídě potíže: víc než třetina je otevřela aspoň dvakrát a pořád nedokončila, nebo v průměru potřebovali
+          ukázat krok. Ukázky kroku jsou průměr na studenta, který do komnaty vstoupil; kroky nad ideál a chyby v kvízu na
+          jedno dokončení.
         </p>
         <div class="scroll">
           <table class="rooms">
@@ -140,7 +177,7 @@
               <tr>
                 <th scope="col">Komnata</th>
                 <th scope="col">Prošlo</th>
-                <th scope="col">Zaseklo se</th>
+                <th scope="col">Nedokončili</th>
                 <th scope="col">Ø ukázek kroku</th>
                 <th scope="col">Ø kroků nad ideál</th>
                 <th scope="col">Ø chyb v kvízu</th>
@@ -154,7 +191,7 @@
                       <span class="room"><Glyph value={actOf(r.level.id).glyphBase + roomNumber(r.level.id)} size={18} /> {r.level.id} {r.level.title}</span>
                     </th>
                     <td>{r.solved} / {students.length}</td>
-                    <td>{r.stuck || '–'}</td>
+                    <td>{r.unfinished || '–'}</td>
                     <td>{fmt(r.stepHints)}</td>
                     <td>{fmt(r.extra)}</td>
                     <td>{fmt(r.quizMistakes)}</td>
@@ -165,8 +202,9 @@
           </table>
         </div>
         <p class="lead small">
-          Do komnat, které tu chybí, zatím nikdo nevstoupil. Statistiky se sbírají od verze s přehledem třídy; starší soubory
-          ukážou jen hotové komnaty ({plural(students.length, 'soubor', 'soubory', 'souborů')}: {students.length}).
+          Do komnat, které tu chybí, zatím nikdo nevstoupil. Statistiky se sbírají od verze s přehledem třídy, výsledky Strážce
+          schodů od verze 0.4.6; starší soubory ukážou jen hotové komnaty ({plural(students.length, 'soubor', 'soubory', 'souborů')}:
+          {students.length}).
         </p>
       {/if}
     {/if}

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { rowCount, type Rune } from '../core/logic';
 import { examine, settle, slotNodes, sockets, solutions, type MachineTask } from '../core/puzzles/machine';
 import { extraTaskFor } from '../game/extraTask';
+import { MachineGame } from '../game/machineGame.svelte.ts';
 import { failureWords, lampsWords, rowWords, triedWords } from '../game/machineWords';
 import { ACT_IV } from './act4';
 import { genIV7Route, qCounter, routeTasks, subtractTask } from './generators4';
@@ -197,11 +198,14 @@ describe('H-IV-17: Počítadlo hvězd nemá krystaly', () => {
     }
   });
 
-  it('nápověda 3 v cílech mluví o tepu, ne o krystalu', () => {
+  // 0.4.6 (E4): třetí nápověda v cílech zmizela, místo ní mluví ukázka kroku podle zvýrazněného kroku.
+  it('ukázka kroku v cílech mluví o tepu, ne o krystalu', () => {
     const goals = part('IV-11', 'Počítání');
     expect(goals.config.tasks[0].machine.inputs).toHaveLength(0);
-    expect(goals.hints[2]).toContain('Tep');
-    expect(goals.hints[2]).not.toContain('krystal');
+    const g = new MachineGame(goals, () => {});
+    for (let k = 0; k < 3; k++) g.useHint();
+    expect(g.stepHint).toContain('Tep');
+    expect(g.stepHint).not.toContain('krystal');
   });
 });
 

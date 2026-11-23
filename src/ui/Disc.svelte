@@ -2,6 +2,7 @@
   import { fade } from 'svelte/transition';
   import Glyph from './Glyph.svelte';
   import { settings } from '../game/settings.svelte.ts';
+  import { glyphWords } from '../game/text';
 
   interface Props {
     /** Požadované číslo (nebo nápis jako „÷ 8“); null = hotovo (✓). */
@@ -9,7 +10,7 @@
     /** Pootočení kamenného kola ve stupních. */
     turn?: number;
     label: string;
-    /** Řeč glyfů: číslo se ukáže jako glyfy čtveřic (s šestnáctkovým zápisem pod nimi). */
+    /** Řeč glyfů: číslo se ukáže jako glyfy čtveřic (s šestnáctkovým zápisem pod nimi); čtečka slyší i svítící strany. */
     glyphs?: number[] | null;
   }
 
@@ -62,7 +63,7 @@
     <span class="disc-face stone-inset">
       {#key value}
         <span class="value inlaid" class:long={value !== null && String(value).length >= 3} in:fade={{ duration: 300 * m, delay: 250 * m }}>
-          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label="hotovo" role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" aria-label={String(value)}>
+          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label="hotovo" role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
               <span class="glyph-row">{#each glyphs as g, k (k)}<Glyph value={g} size={glyphs.length > 1 ? 30 : 40} />{/each}</span>
               <span class="glyph-text">{value}</span>
             </span>{:else}{value}{/if}

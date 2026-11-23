@@ -2,11 +2,14 @@
   import { fly } from 'svelte/transition';
   import Arrow from '../Arrow.svelte';
   import Board from './Board.svelte';
+  import RuneIcon from './RuneIcon.svelte';
   import MiniPattern from '../MiniPattern.svelte';
   import Pips from '../Pips.svelte';
   import Quiz from '../altar/Quiz.svelte';
-  import { inputBit, rowCount } from '../../core/logic';
-  import { evaluate } from '../../core/puzzles/gate';
+  import { inputBit, rowCount, type Rune } from '../../core/logic';
+  import { evaluate, slotNodes } from '../../core/puzzles/gate';
+  import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
+  import { progress } from '../../game/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import type { GateGame } from '../../game/gateGame.svelte.ts';
 
@@ -30,6 +33,28 @@
   });
   const lampAt = (r: number) => evaluate(circuit, view.runes, r, view.wires)[circuit.output] ?? 0;
   const label = (r: number) => circuit.inputs.map((name, i) => `${name} ${inputBit(r, i, n) ? 'světlo' : 'stín'}`).join(', ');
+
+  /**
+   * Kámen s mnoha runami (Méně je víc má šest): pod deskou je nabídka run jako na Desce zákona,
+   * ať se na dotykové obrazovce nemusí runy proklikávat dokola (E5). Dotek na kámen dál střídá
+   * runy, šipka vlevo jde zpět. Nabídka patří kameni, kterého se hráč dotkl naposledy.
+   */
+  const MENU_FROM = 4;
+  const menuSlots = $derived(explore ? [] : slotNodes(circuit).filter((g) => (g.choices?.length ?? 0) >= MENU_FROM));
+  let picking: string | null = $state(null);
+  const pickSlot = $derived(menuSlots.find((g) => g.id === picking) ?? menuSlots[0] ?? null);
+  const pickHint = (rune: Rune) => {
+    const h = game.hintTarget;
+    return !!h && 'node' in h && h.node === pickSlot?.id && h.rune === rune;
+  };
+
+  function onSlot(id: string, back: boolean) {
+    if (menuSlots.some((g) => g.id === id)) picking = id;
+    game.cycleRune(id, back);
+  }
+
+  /** Moderní značka runy se ukáže, až ji Kodex přeloží (nebo když hráč chce vždy moderní zápis). */
+  const translated = (r: Rune) => !!RUNE_MODERN[r] && (settings.alwaysDigits || progress.kodex.includes(RUNE_KODEX[r] ?? ''));
 </script>
 
 <div class="gate">
@@ -64,7 +89,7 @@
           highlight={hl}
           celebrate={game.phase === 'solved'}
           onInput={(i) => game.toggleInput(i)}
-          onSlot={(id) => game.cycleRune(id)}
+          {onSlot}
           onSocket={(key) => game.cycleWire(key)}
         />
       </div>
@@ -93,27 +118,64 @@
         </div>
       </div>
     {:else}
-      <!-- Deska zákona: kdy má lampa svítit. Po Zkoušce se nesedící řádky rozsvítí okrově. -->
+      <!-- Deska zákona: kdy má lampa svítit. Po Zkoušce se nesedící řádky rozsvítí okrově
+           a čtečka u nich slyší „nesedí“ (barva je jen pro oko). -->
       <div class="side">
         <p class="side-title carved">Brána žádá</p>
-        <div class="tests stone" role="table" aria-label="Kdy má lampa svítit">
+        <div class="tests stone" role="table" aria-label="Brána žádá: kdy má lampa svítit">
           <div class="trow head" role="row">
             {#each circuit.inputs as name (name)}<span role="columnheader">{name}</span>{/each}
             <span role="columnheader">lampa</span>
           </div>
           {#each rows as r (r)}
-            <div class="trow" class:failed={view.failed?.includes(r)} class:live={r === view.inputs} role="row">
+            {@const failed = !!view.failed?.includes(r)}
+            <div class="trow" class:failed class:live={r === view.inputs} role="row">
               {#each circuit.inputs as name, i (name)}
                 <span class="bit" class:one={inputBit(r, i, n) === 1} role="cell">{modern ? inputBit(r, i, n) : inputBit(r, i, n) ? '●' : '○'}</span>
               {/each}
-              <span role="cell"><span class="dot" class:on={task.target?.[r] === 1} aria-label={task.target?.[r] ? 'svítí' : 'mlčí'}></span></span>
+              <span role="cell"
+                ><span class="dot" class:on={task.target?.[r] === 1} role="img" aria-label="{task.target?.[r] ? 'svítí' : 'mlčí'}{failed ? ', nesedí' : ''}"></span
+                ></span
+              >
             </div>
           {/each}
         </div>
-        <button type="button" class="btn btn-primary btn-lg" class:hl={game.hintTest} onclick={() => game.test()} disabled={!game.playing}>Zkouška</button>
+        <button
+          type="button"
+          class="btn btn-primary btn-lg"
+          class:hl={game.hintTest}
+          aria-label={game.hintTest ? 'Zkouška, ukázka kroku' : undefined}
+          onclick={() => game.test()}
+          disabled={!game.playing}>Zkouška</button
+        >
       </div>
     {/if}
   </div>
+
+  {#if pickSlot && (game.phase === 'play' || game.free)}
+    <!-- Nabídka run pro kámen s mnoha runami: pod celou deskou, jako výběr run na Desce zákona. -->
+    {@const no = menuSlots.length > 1 ? ` ${menuSlots.indexOf(pickSlot) + 1}` : ''}
+    <div class="pick">
+      <p class="side-title carved">Runa do kamene{no}</p>
+      <div class="choices" role="group" aria-label="Runy do kamene{no}">
+        {#each pickSlot.choices ?? [] as rune (rune)}
+          <button
+            type="button"
+            class="choice"
+            class:on={view.runes[pickSlot.id] === rune}
+            class:hl={pickHint(rune)}
+            aria-pressed={view.runes[pickSlot.id] === rune}
+            aria-label="{RUNE_NAME[rune]}{pickHint(rune) ? ', ukázka kroku' : ''}"
+            disabled={!game.playing && !game.free}
+            onclick={() => game.placeRune(pickSlot.id, rune)}
+          >
+            <RuneIcon {rune} size={28} />
+            <span>{RUNE_NAME[rune]}{#if translated(rune)}<span class="modern"> · {RUNE_MODERN[rune]}</span>{/if}</span>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -285,6 +347,48 @@
     .trow {
       min-height: 26px;
     }
+  }
+  /* Nabídka run pod deskou (kámen s mnoha runami), stejná jako výběr run na Desce zákona. */
+  .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 620px;
+  }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px 4px 8px;
+    border: 1px solid rgba(255, 236, 200, 0.18);
+    border-radius: 8px;
+    background: linear-gradient(160deg, #5a4f42, #3c342b);
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .choice:hover:not(:disabled) {
+    border-color: var(--lumen);
+  }
+  .choice.on {
+    border-color: var(--lumen);
+    box-shadow: 0 0 8px rgba(255, 210, 130, 0.45);
+  }
+  .choice:disabled {
+    cursor: default;
+  }
+  .modern {
+    font-family: var(--font-mono);
+    color: var(--lumen);
   }
   /* Ukázka kroku: obvod je hotový, zbývá Zkouška. */
   .hl {

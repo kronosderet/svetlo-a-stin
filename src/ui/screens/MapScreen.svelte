@@ -44,6 +44,11 @@
   const deepDone = $derived(deep.filter((l) => progress.levels[l.id]).length);
   /** Brána patra je otevřená: schody vedou dál a Hlubší síně se otevřely. */
   const actDone = $derived(!!progress.levels[gateOf(act)]);
+  /**
+   * První Hlubší síň zobrazeného patra, do které jde vstoupit: razítko Vstoupit dostane i ona (vedle
+   * schodů Jít dál), i když další komnata základní cesty leží v jiném patře.
+   */
+  const deepNext = $derived(actDone ? (deep.find((l) => open(l.id))?.id ?? null) : null);
   const roomIds = $derived(act.levels.map((l) => l.id));
   /** Místa pro Hlubší síně 8–15; komnaty, které prototyp ještě nemá, jsou zapečetěné. */
   const deepSlots = $derived(
@@ -274,7 +279,7 @@
                       {#each SEALS as s (s)}<span class="s" class:on={rec?.seals[s]}></span>{/each}
                     </span>
                   </span>
-                  {#if l.id === nextId}<span class="go">Vstoupit</span>{/if}
+                  {#if l.id === nextId || l.id === deepNext}<span class="go">Vstoupit</span>{/if}
                 </button>
               </li>
             {:else}

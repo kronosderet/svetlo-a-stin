@@ -3,7 +3,7 @@
  * ho zase načte. Čistá logika bez prohlížeče: zápis, kontrola a porovnání.
  */
 import { LAYOUT, mergeCounts, mergeSeals, migrateKodexIds, migrateLevelIds } from './migrate';
-import type { LevelRecord, ProgressData, RoomStats } from './progress.svelte.ts';
+import type { LevelRecord, ProgressData, RoomStats, StairsResult } from './progress.svelte.ts';
 
 export const FILE_NAME = 'Svetlo-a-Stin-postup.json';
 
@@ -21,11 +21,13 @@ const FORMAT = 'svetlo-a-stin-postup-2';
 const LEGACY_FORMAT = 'svetlo-a-stin-postup';
 
 export function serializeProgress(p: ProgressData, now = new Date()): string {
+  // Volitelná pole se zapíšou, jen když něco nesou: soubor bez nich je stejný jako ze starší verze.
+  const stairs = p.stairs && Object.keys(p.stairs).length ? { stairs: p.stairs } : {};
   const file = {
     format: FORMAT,
     verze: 3,
     ulozeno: now.toISOString(),
-    postup: { version: 1, layout: LAYOUT, name: p.name, levels: p.levels, stats: p.stats, kodex: p.kodex, seen: p.seen },
+    postup: { version: 1, layout: LAYOUT, name: p.name, levels: p.levels, stats: p.stats, ...stairs, kodex: p.kodex, seen: p.seen },
   };
   return JSON.stringify(file, null, 2);
 }
@@ -59,10 +61,10 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
       levels[id] = { seals: { solved: true, skill: rec.seals.skill === true, pure: rec.seals.pure === true } };
     }
   }
+  const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
   const stats: Record<string, RoomStats> = {};
   if (isRecord(src.stats)) {
     const saved = src.layout === LAYOUT ? src.stats : migrateLevelIds(src.stats, src.layout, mergeCounts);
-    const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
     for (const [id, st] of Object.entries(saved)) {
       if (!levelIds.includes(id) || !isRecord(st)) continue;
       stats[id] = {
@@ -75,13 +77,34 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
       };
     }
   }
+  // Strážce schodů (volitelné pole od 0.4.6): jen patra, která hra zná, a jen smysluplné počty.
+  const stairs: Record<string, StairsResult> = {};
+  if (isRecord(src.stairs)) {
+    const floors = new Set(levelIds.map((id) => id.slice(0, id.indexOf('-'))));
+    for (const [floor, r] of Object.entries(src.stairs)) {
+      if (!floors.has(floor) || !isRecord(r)) continue;
+      const total = count(r.total);
+      const clean = count(r.clean);
+      if (total < 1 || clean > total) continue;
+      stairs[floor] = { clean, total, tries: Math.max(1, count(r.tries)) };
+    }
+  }
   const name = typeof src.name === 'string' ? src.name.trim().slice(0, 40) : '';
   // Záznamy Kodexu sloučených komnat přejdou na nový záznam, neznámé se zahodí.
   const known = (list: unknown, ids: string[]) =>
     Array.isArray(list) ? migrateKodexIds(list.filter((k): k is string => typeof k === 'string')).filter((k) => ids.includes(k)) : [];
   return {
     ok: true,
-    data: { version: 1, layout: LAYOUT, levels, stats, name, kodex: known(src.kodex, kodexIds), seen: known(src.seen, kodexIds) },
+    data: {
+      version: 1,
+      layout: LAYOUT,
+      levels,
+      stats,
+      ...(Object.keys(stairs).length ? { stairs } : {}),
+      name,
+      kodex: known(src.kodex, kodexIds),
+      seen: known(src.seen, kodexIds),
+    },
   };
 }
 

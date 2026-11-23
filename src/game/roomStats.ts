@@ -16,3 +16,16 @@ export interface RoomStats {
 }
 
 export const emptyStats = (): RoomStats => ({ entered: 0, solved: 0, extra: 0, hints: 0, stepHints: 0, quizMistakes: 0 });
+
+/**
+ * Strážce schodů do patra (pro přehled třídy). Platí výsledek prvního průchodu: ten ukáže,
+ * co z minulých pater vydrželo přes přestávku. Další průchody jen zvýší počet pokusů (mergeStairs).
+ */
+export interface StairsResult {
+  /** Kolik otázek hráč trefil napoprvé. */
+  clean: number;
+  /** Kolik otázek Strážce dal. */
+  total: number;
+  /** Kolikrát hráč odpověděl na všechny otázky. */
+  tries: number;
+}

@@ -1,6 +1,7 @@
 /**
  * Pravidla herních textů podle slovníčku pojmů a značek (PLAN.md, kap. 2.3; PLAN-OPRAV.md, C1).
- * Hlídá je společný test textů (src/content/texty.test.ts). Testy jednotlivých pater a ukázky
+ * Hlídá je společný test textů (src/content/texty.test.ts) v obsahu, v hláškách i v textech
+ * komponent .svelte (aria-label, title, šablony; od 0.4.6, E4). Testy jednotlivých pater a ukázky
  * kroku berou zakázané obraty odsud, ať se pravidla nedublují. Platí i pro texty patra V.
  */
 

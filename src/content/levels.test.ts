@@ -36,10 +36,11 @@ const lastParts = new Set(LEVELS.flatMap((l) => (l.kind === 'mixed' ? [partKey(l
 /**
  * A8: kde ukázka kroku nemusí mít vlastní větu (stepHint vrátí null) a zazní místo ní třetí text
  * nápovědy. Oltář má větu, kdykoli zná váhu zvýrazněného krystalu, takže chybí jen u vah, které
- * hráč teprve objevuje (reveal solo, I-4 a I-5). Brána má větu jen u kamenů (slots), Dílna jen při
- * stavbě (build): zkoumání a cíle zvýrazní krok bez věty. Nápis, Kaskáda, Příliv, Deska a Maska
- * větu mají vždy (na hotové desce místo ukázky promluví settledHint). Ověřuje to i hra jen podle
- * ukázky (v044ukazka.test.ts), která hlídá, kdy stepHint opravdu vrátí null.
+ * hráč teprve objevuje (reveal solo, I-4 a I-5). Brána má větu jen u kamenů (slots): zkoumání
+ * zvýrazní krok bez věty. Dílna má větu vždy, od 0.4.6 i při zkoumání a v cílech (E4, H-IV-14).
+ * Nápis, Kaskáda, Příliv, Deska a Maska větu mají vždy (na hotové desce místo ukázky promluví
+ * settledHint). Ověřuje to i hra jen podle ukázky (v044ukazka.test.ts), která hlídá, kdy stepHint
+ * opravdu vrátí null.
  * Vrací, jestli smí mít třetí text nápovědy komnaty a každé úlohy s vlastními nápovědami.
  */
 function bareSteps(level: PuzzleLevel): { level: boolean; tasks: (boolean | null)[] } {
@@ -47,14 +48,14 @@ function bareSteps(level: PuzzleLevel): { level: boolean; tasks: (boolean | null
     const { goal, reveal, bits, initialRevealed } = level.config;
     return { level: goal.kind === 'value' && reveal === 'solo' && (initialRevealed ?? 0) !== 2 ** bits - 1, tasks: [] };
   }
-  if (level.kind === 'gate' || level.kind === 'machine') {
-    const worded = level.kind === 'gate' ? 'slots' : 'build';
+  if (level.kind === 'gate') {
     const tasks: { mode: string; hints?: unknown }[] = level.config.tasks;
     return {
-      level: tasks.some((t) => !t.hints && t.mode !== worded),
-      tasks: tasks.map((t) => (t.hints ? t.mode !== worded : null)),
+      level: tasks.some((t) => !t.hints && t.mode !== 'slots'),
+      tasks: tasks.map((t) => (t.hints ? t.mode !== 'slots' : null)),
     };
   }
+  if (level.kind === 'machine') return { level: false, tasks: level.config.tasks.map((t) => (t.hints ? false : null)) };
   return { level: false, tasks: [] };
 }
 

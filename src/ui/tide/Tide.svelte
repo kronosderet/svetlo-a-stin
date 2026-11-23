@@ -12,6 +12,7 @@
   import MiniPattern from '../MiniPattern.svelte';
   import type { TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
+  import { crystalName, upFirst } from '../../game/text';
   import type { TideGame } from '../../game/tideGame.svelte.ts';
 
   let { game, pulse }: { game: TideGame; pulse: number } = $props();
@@ -58,8 +59,10 @@
     return settings.alwaysWeights ? 'known' : 'hidden';
   }
 
-  function crystalLabel(i: number, k: number): string {
-    return `Krystal ${k + 1} zleva: ${isBitSet(value, i) ? 'světlo' : 'stín'}`;
+  /** Zprava jako na ostatních deskách; váhu jen s nastavením „váhy vždy“, jinak ji Příliv neukazuje. */
+  function crystalLabel(i: number): string {
+    const name = crystalName(i, weightState() === 'known' ? 2 ** i : null, cfg.bits);
+    return `${upFirst(name)}: ${isBitSet(value, i) ? 'světlo' : 'stín'}`;
   }
 
   function leverLabel(op: TideOp): string {

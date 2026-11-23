@@ -128,6 +128,14 @@ export function tableStep(circuit: Circuit, row: number): string {
   return `${head} ${steps.join(', ')}. Lampa ${lamp ? 'svítí' : 'mlčí'}.`;
 }
 
+/**
+ * Deska zákona: hlášení výběru řádku pro čtečku (H-III-26). Kterou kombinaci obvod ukazuje a co
+ * dělá jeho lampa; lamp null = lampa pod závojem (vyplňuje se bez ní, nic se neprozradí).
+ */
+export function deskRowWords(names: string[], row: number, lamp: number | null): string {
+  return `Obvod ukazuje ${rowWords(names, row)}. Lampa obvodu ${lamp === null ? 'je pod závojem' : lamp ? 'svítí' : 'mlčí'}.`;
+}
+
 /** Runa pod závojem: jméno a zákon. */
 export function identifyStep(rune: Rune): string {
   return `Pod závojem je ${RUNE_NAME[rune]}: ${RUNE_RULE[rune]}.`;
@@ -185,12 +193,21 @@ export function inputWords(circuit: Circuit, runes: Record<string, Rune>, wires:
   return `Vstup ${circuit.inputs[index]}: ${on ? 'světlo' : 'stín'}. Lampa ${lamp === 1 ? 'svítí' : 'mlčí'}.`;
 }
 
-/** Brána po neúspěšné Zkoušce: prázdný kámen, nenatočený točitý kámen, nebo kolik řádků nesedí. */
-export function gateWrongWords(failed: number, empty: boolean, unwired: boolean): string {
+/**
+ * Brána po neúspěšné Zkoušce: prázdný kámen, nenatočený točitý kámen, nebo kolik řádků nesedí.
+ * rows: nesedící řádky slovy (rowWords). Hláška jmenuje nejvýš dva, ať čtečka ví, podle čeho
+ * vstupy přepnout (barva řádků v panelu Brána žádá je jen pro oko, H-III-21).
+ */
+export function gateWrongWords(failed: number, empty: boolean, unwired: boolean, rows: string[] = []): string {
   if (empty) return 'Některý kámen je prázdný. Bez runy jím světlo neprojde.';
   if (unwired) return 'Některý točitý kámen ještě není natočený. Dokud neukazuje vstup nebo runu, světlo jím neprojde.';
-  if (failed === 1) return 'Lampa nesvítí správně v jednom řádku desky. Přepni vstupy na ten řádek a sleduj, kudy světlo teče.';
-  return `Lampa nesvítí správně ${inNum(failed)} ${failed} řádcích desky. Přepínej vstupy na ty řádky jeden po druhém a sleduj, kudy světlo teče.`;
+  if (failed === 1) {
+    const which = rows.length ? `: ${rows[0]}` : '';
+    return `Lampa nesvítí správně v jednom řádku desky${which}. Přepni vstupy na ten řádek a sleduj, kudy světlo teče.`;
+  }
+  // Řádky se oddělují středníkem: uvnitř řádku jsou vstupy oddělené čárkou („A stín, B světlo“).
+  const which = rows.length < 2 ? '' : failed === 2 ? `: ${rows[0]}; ${rows[1]}` : `. První dva: ${rows[0]}; ${rows[1]}`;
+  return `Lampa nesvítí správně ${inNum(failed)} ${failed} řádcích desky${which}. Přepínej vstupy na ty řádky jeden po druhém a sleduj, kudy světlo teče.`;
 }
 
 /**

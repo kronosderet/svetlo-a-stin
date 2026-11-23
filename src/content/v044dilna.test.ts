@@ -138,12 +138,13 @@ describe('A3: jeden krok na stisk', () => {
   });
 });
 
+// 0.4.6 (E4, H-IV-14): ukázka jmenuje i místo (číslo kamene, kde točitý kámen sedí), texty proto s ním.
 describe('A4: ukázka u točitého kamene řekne, co ze zdroje teče', () => {
   it('IV-6: Obraceč na krystalu s váhou 2', () => {
     const cfg = part('IV-6').config;
     const st = startOf(cfg);
     expect(buildStepWords(cfg.tasks[0].machine, hint(cfg, st), st.runes, st.wires)).toBe(
-      'Zvýrazněný točitý kámen natoč tak, aby světlo teklo z kamene 1, kde Obraceč obrací světlo ze vstupu A s váhou 2.',
+      'Zvýrazněný točitý kámen u kamene 3, horní vstup, natoč tak, aby světlo teklo z kamene 1, kde Obraceč obrací světlo ze vstupu A s váhou 2.',
     );
   });
 
@@ -151,10 +152,10 @@ describe('A4: ukázka u točitého kamene řekne, co ze zdroje teče', () => {
     const cfg = part('IV-5', 'Stavba').config;
     const m = cfg.tasks[0].machine;
     let st = startOf(cfg);
-    expect(buildStepWords(m, hint(cfg, st), st.runes, st.wires)).toBe('Do zvýrazněného kamene patří Rozcestí: svítí, když svítí aspoň jeden vstup.');
+    expect(buildStepWords(m, hint(cfg, st), st.runes, st.wires)).toBe('Do zvýrazněného kamene 4 patří Rozcestí: svítí, když svítí aspoň jeden vstup.');
     st = setRune(cfg, st, 'j', 'or').state;
     expect(buildStepWords(m, hint(cfg, st), st.runes, st.wires)).toBe(
-      'Zvýrazněný točitý kámen natoč tak, aby světlo teklo z kamene 1, kde Obraceč obrací světlo ze vstupu V.',
+      'Zvýrazněný točitý kámen u kamene 2 natoč tak, aby světlo teklo z kamene 1, kde Obraceč obrací světlo ze vstupu V.',
     );
   });
 
@@ -163,7 +164,7 @@ describe('A4: ukázka u točitého kamene řekne, co ze zdroje teče', () => {
     const k = startOf(kruh);
     // 0.4.5 (C5): kameny se číslují podle polohy, horní runa kruhu je kámen 1.
     expect(buildStepWords(kruh.tasks[0].machine, hint(kruh, k), k.runes, k.wires)).toBe(
-      'Zvýrazněný točitý kámen natoč tak, aby světlo teklo z kamene 1, kde Zavřené rozcestí bere světlo ze vstupu R a z točitého kamene.',
+      'Zvýrazněný točitý kámen u kamene 2 natoč tak, aby světlo teklo z kamene 1, kde Zavřené rozcestí bere světlo ze vstupu R a z točitého kamene.',
     );
     const mul = part('IV-14').config;
     const s = startOf(mul);

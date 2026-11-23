@@ -198,6 +198,15 @@ export function nextRune(cfg: GateConfig, st: GateState, node: string): Rune | n
   return slot.choices[(k + 1) % slot.choices.length];
 }
 
+/** Předchozí runa v nabídce kamene (klávesnice: šipka vlevo; z prázdného kamene poslední runa). */
+export function prevRune(cfg: GateConfig, st: GateState, node: string): Rune | null {
+  const task = currentTask(cfg, st);
+  const slot = task ? slotNodes(task.circuit).find((s) => s.id === node) : undefined;
+  if (!slot?.choices?.length) return null;
+  const k = st.runes[node] ? slot.choices.indexOf(st.runes[node]) : 0;
+  return slot.choices[(k - 1 + slot.choices.length) % slot.choices.length];
+}
+
 /** Zkouška: lampa projde všechny kombinace vstupů. Každá Zkouška je jeden tah. */
 export function test(cfg: GateConfig, st: GateState): Result {
   const task = currentTask(cfg, st);

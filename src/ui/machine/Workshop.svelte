@@ -111,7 +111,7 @@
             class:thump={game.beats > 0}
             disabled={!touch}
             onclick={() => game.pulse()}
-            aria-label="Tep Srdce (klávesa T)"
+            aria-label="Tep Srdce (klávesa T){hlPulse ? ', ukázka kroku' : ''}"
             title="Tep Srdce (T)"
           >
             <Icon name="heart" size={26} />
@@ -140,7 +140,7 @@
             celebrate={game.phase === 'solved'}
             bind:scale={boardScale}
             onInput={(i) => game.toggleInput(i)}
-            onSlot={(id) => game.cycleRune(id)}
+            onSlot={(id, back) => game.cycleRune(id, back)}
             onSocket={(key) => game.cycleWire(key)}
           />
         </div>
@@ -285,7 +285,14 @@
           </button>
         {/if}
         {#if game.phase === 'play'}
-          <button type="button" class="btn btn-primary btn-lg" class:hl={game.hintTest} onclick={() => game.test()} disabled={!game.playing}>Zkouška</button>
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            class:hl={game.hintTest}
+            aria-label={game.hintTest ? 'Zkouška, ukázka kroku' : undefined}
+            onclick={() => game.test()}
+            disabled={!game.playing}>Zkouška</button
+          >
         {/if}
       </div>
     {/if}

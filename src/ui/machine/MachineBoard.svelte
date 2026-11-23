@@ -44,7 +44,8 @@
     /** Měřítko desky (Dílna podle něj pod deskou ukáže legendu zkratek součástek). */
     scale?: number;
     onInput?: (index: number) => void;
-    onSlot?: (node: string) => void;
+    /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
+    onSlot?: (node: string, back: boolean) => void;
     onSocket?: (key: string) => void;
   }
 
@@ -251,12 +252,34 @@
       return `Součástka ${nodeNo(g.id)}: ${partWords(g.part)}. ${outs}.`;
     }
     const r = runeOf(g);
-    if (!g.rune) return r ? `Kámen ${nodeNo(g.id)} s runou ${RUNE_NAME[r]}. Kliknutím vyber jinou.` : `Prázdný kámen ${nodeNo(g.id)}. Kliknutím vlož runu.`;
+    if (!g.rune) {
+      const step = stepMark(!!highlight && 'node' in highlight && highlight.node === g.id);
+      return r
+        ? `Kámen ${nodeNo(g.id)} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.`
+        : `Prázdný kámen ${nodeNo(g.id)}${step}. Dotykem vlož runu.`;
+    }
     return `Runa ${RUNE_NAME[r!]}${g.note ? `, ${g.note}` : ''}`;
   }
 
+  function inputLabel(inp: MachineInput, i: number): string {
+    const step = stepMark(!!highlight && 'input' in highlight && highlight.input === i);
+    return `Vstup ${inp.label ?? inp.id}${weightOf[inp.id] ? ` s váhou ${weightOf[inp.id]}` : ''}: ${inputOn(i) ? 'světlo' : 'stín'}${step}`;
+  }
+
   function seatLabel(s: Seat): string {
-    return `Točitý kámen ${seatWords(machine, s.key)}: ${s.src ? `světlo teče ${fromWords(machine, s.src)}` : 'nenastavený'}. Kliknutím pootočíš.`;
+    const step = stepMark(!!highlight && 'socket' in highlight && highlight.socket === s.key);
+    return `Točitý kámen ${seatWords(machine, s.key)}: ${s.src ? `světlo teče ${fromWords(machine, s.src)}` : 'nenastavený'}${step}. Dotykem pootočíš.`;
+  }
+
+  /** Zvýrazněný prvek řekne čtečce, že na něj ukazuje ukázka kroku (zvýraznění je jen pro oko, H-IV-14). */
+  const stepMark = (on: boolean) => (on ? ', ukázka kroku' : '');
+
+  /** Klávesnice na kameni: šipky listují runami oběma směry (Enter a mezerník dál jen dopředu). */
+  function slotKey(e: KeyboardEvent, id: string) {
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+    if (!back && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    onSlot?.(id, back);
   }
 
   const translated = (r: Rune) => !!RUNE_MODERN[r] && (settings.alwaysDigits || progress.kodex.includes(RUNE_KODEX[r] ?? ''));
@@ -286,7 +309,7 @@
         class:hl={highlight && 'input' in highlight && highlight.input === i}
         disabled={!canToggle}
         aria-pressed={inputOn(i)}
-        aria-label="Vstup {inp.label ?? inp.id}{weightOf[inp.id] ? ` s váhou ${weightOf[inp.id]}` : ''}: {inputOn(i) ? 'světlo' : 'stín'}"
+        aria-label={inputLabel(inp, i)}
         onclick={() => onInput?.(i)}
       >
         <span class="name carved">{inp.label ?? inp.id}{#if indexed}<sub>{weightOf[inp.id]}</sub>{/if}</span>
@@ -359,7 +382,8 @@
           class:hl={highlight && 'node' in highlight && highlight.node === g.id}
           disabled={!!g.rune || !canPlace}
           aria-label={nodeLabel(g)}
-          onclick={() => onSlot?.(g.id)}
+          onclick={(e) => onSlot?.(g.id, e.shiftKey)}
+          onkeydown={(e) => slotKey(e, g.id)}
         >
           <RuneIcon rune={r} />
           {#if numbered}<span class="no" aria-hidden="true">k{nodeNo(g.id)}</span>{/if}

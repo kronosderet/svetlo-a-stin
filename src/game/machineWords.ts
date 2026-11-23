@@ -80,13 +80,39 @@ export function fromWhyWords(m: Machine, src: string, runes: Record<string, Rune
 
 /**
  * Ukázka kroku při stavbě slovy: jaká runa patří do zvýrazněného kamene a proč, kam natočit
- * točitý kámen a co z toho místa teče, nebo že je stroj hotový a zbývá Zkouška.
+ * točitý kámen a co z toho místa teče, nebo že je stroj hotový a zbývá Zkouška. Místo se jmenuje
+ * (číslo kamene, seatWords), ať ho najde i čtečka: zvýraznění je jen pro oko (H-IV-14).
  */
 export function buildStepWords(m: Machine, h: MachineHint | null, runes: Record<string, Rune>, wires: Record<string, string>): string | null {
   if (!h) return 'Stroj je hotový. Spusť Zkoušku.';
-  if ('node' in h) return `Do zvýrazněného kamene patří ${RUNE_NAME[h.rune]}: ${RUNE_RULE[h.rune]}.`;
-  if ('socket' in h) return `Zvýrazněný točitý kámen natoč tak, aby světlo teklo ${fromWhyWords(m, h.source, runes, wires)}.`;
+  if ('node' in h) return `Do zvýrazněného kamene ${stoneNo(m, h.node)} patří ${RUNE_NAME[h.rune]}: ${RUNE_RULE[h.rune]}.`;
+  if ('socket' in h) {
+    // „u kamene 3, horní vstup“ má čárku uvnitř: vsuvka se uzavře druhou čárkou.
+    const seat = seatWords(m, h.socket);
+    return `Zvýrazněný točitý kámen ${seat}${seat.includes(',') ? ',' : ''} natoč tak, aby světlo teklo ${fromWhyWords(m, h.source, runes, wires)}.`;
+  }
   return null;
+}
+
+/** Krystal vstupu slovy: „krystal A“, u krystalu, který patří k číslu, i s váhou („krystal D s váhou 4“). */
+export function crystalWords(m: Machine, index: number): string {
+  const inp = m.inputs[index];
+  const w = weightIn(m, inp.id);
+  return `krystal ${inputName(m, inp.id)}${w ? ` s váhou ${w}` : ''}`;
+}
+
+/**
+ * Ukázka kroku při zkoumání a v cílech slovy (místo obecné třetí nápovědy): který krystal
+ * přepnout, nebo udeřit tepem, a proč. why: 'new' přepnutí dá novou kombinaci, 'toward' je
+ * krok k nevyzkoušené kombinaci (žádný soused nový není), 'goal' krok k cíli.
+ */
+export function moveStepWords(m: Machine, h: MachineHint | null, why: 'new' | 'toward' | 'goal'): string | null {
+  if (!h) return null;
+  if ('pulse' in h) return 'Další krok k cíli: udeř tepem (tlačítko Tep).';
+  if (!('input' in h)) return null;
+  const crystal = crystalWords(m, h.input);
+  if (why === 'goal') return `Další krok k cíli: přepni ${crystal}.`;
+  return why === 'new' ? `Přepni ${crystal}. Tak vznikne nová kombinace.` : `Přepni ${crystal}. Je to krok k nevyzkoušené kombinaci.`;
 }
 
 /** Kde točitý kámen sedí: „u vstupu P úplné sčítačky 2“, „u kamene 3, horní vstup“, „u lampy Q“. */

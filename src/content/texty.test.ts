@@ -9,7 +9,9 @@
  *   src/game/*.svelte.ts) a události jdou přes obsluhu komnaty (src/ui/screens/level/*.ts)
  *   s náhradním rozhraním, které jen zapisuje, co Echo řekne a co slyší čtečka. Na začátku každé
  *   úlohy hráč jednou udělá chybu (potvrdí prázdnou desku, spustí Zkoušku, táhne jinou pákou),
- *   ať zazní i hlášky po chybě.
+ *   ať zazní i hlášky po chybě;
+ * - statické texty slovníků hlášek a všech komponent .svelte v src/ui (aria-label, title,
+ *   popisky a texty v šablonách, od 0.4.6 podle E4).
  * Hlídá zakázané obraty (textRules.ts), záměny ze slovníčku, značky × a ÷ v Kodexu a kvízech,
  * odkazy na komnaty a záznamy Kodexu, které hráč na cestě ještě nepotkal, a why u kvízů (C7).
  * Testy pater (recenze*.test.ts, v044*.test.ts, v045*.test.ts) berou zakázané obraty z textRules.ts.
@@ -434,6 +436,24 @@ describe('C1: společný test textů', () => {
     expect(count).toBeGreaterThan(200);
     expect(bad).toEqual([]);
   });
+
+  it('komponenty .svelte: aria-label, title, popisky a texty v šablonách (E4)', () => {
+    // Čtečka slyší aria-label a hráč čte šablony stejně jako texty komnat („Kliknutím“ bylo jen tady).
+    // Výjimky nejsou potřeba: komentáře a styly se nečtou a zbylé řetězce (třídy, cesty v SVG)
+    // žádný zakázaný obrat neobsahují. Kdyby nějaký přibyl, patří sem s komentářem proč.
+    const bad: string[] = [];
+    let count = 0;
+    for (const [file, src] of Object.entries(SVELTE_SOURCES)) {
+      for (const text of svelteTexts(src)) {
+        count++;
+        const why = [...forbiddenIn(text), ...CONFUSIONS.filter((c) => c.name.startsWith('spodní') && c.re.test(text)).map((c) => c.name)];
+        if (why.length) bad.push(`${file} [${why.join('; ')}]: ${text}`);
+      }
+    }
+    expect(Object.keys(SVELTE_SOURCES).length).toBeGreaterThan(40);
+    expect(count).toBeGreaterThan(500);
+    expect(bad).toEqual([]);
+  });
 });
 
 /** Zdroje hlášek a ukázek kroku: slovníky src/game/*Words.ts, settledHint.ts a obsluha komnat. */
@@ -442,6 +462,9 @@ const WORD_SOURCES = import.meta.glob<string>(['../game/*Words.ts', '../game/set
   import: 'default',
   eager: true,
 });
+
+/** Komponenty rozhraní (src/ui/**): aria-label, title, popisky a texty v šablonách. */
+const SVELTE_SOURCES = import.meta.glob<string>('../ui/**/*.svelte', { query: '?raw', import: 'default', eager: true });
 
 /** Řetězcové literály zdroje, které hráč čte ('…', "…" a statické části `…`), bez komentářů. */
 function literals(src: string): string[] {
@@ -481,6 +504,61 @@ function literals(src: string): string[] {
   return out.filter(isText);
 }
 
+/** Konec řetězce '…', "…" nebo `…` (u šablony i s vnořenými ${…}), který začíná na start. */
+function stringEnd(src: string, start: number): number {
+  const q = src[start];
+  for (let j = start + 1; j < src.length; j++) {
+    if (src[j] === '\\') j++;
+    else if (src[j] === q) return j;
+    else if (q === '`' && src[j] === '$' && src[j + 1] === '{') j = exprEnd(src, j + 1);
+  }
+  return src.length - 1;
+}
+
+/** Konec výrazu {…}, který začíná na start: vnořené závorky a řetězce s } uvnitř se přeskočí. */
+function exprEnd(src: string, start: number): number {
+  let depth = 0;
+  for (let j = start; j < src.length; j++) {
+    const c = src[j];
+    if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return j;
+    else if (c === "'" || c === '"' || c === '`') j = stringEnd(src, j);
+  }
+  return src.length - 1;
+}
+
+/**
+ * Texty komponenty .svelte, které hráč čte nebo slyší čtečkou: řetězce ve skriptu (literals),
+ * řetězce ve výrazech {…} šablony, hodnoty atributů (aria-label, title, label…) a text mezi
+ * značkami. Místo {…} v atributu nebo textu tři tečky. Styly a komentáře (HTML, řádkové
+ * i blokové) se nečtou.
+ */
+function svelteTexts(src: string): string[] {
+  const out: string[] = [];
+  const markup = src
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/g, '')
+    .replace(/<script[^>]*>([\s\S]*?)<\/script>/g, (_, code: string) => {
+      out.push(...literals(code));
+      return '';
+    })
+    .replace(/<!--[\s\S]*?-->/g, '');
+  let flat = '';
+  for (let i = 0; i < markup.length; i++) {
+    if (markup[i] !== '{') {
+      flat += markup[i];
+      continue;
+    }
+    const end = exprEnd(markup, i);
+    out.push(...literals(markup.slice(i + 1, end)));
+    flat += '…';
+    i = end;
+  }
+  for (const m of flat.matchAll(/=\s*"([^"]*)"|=\s*'([^']*)'/g)) out.push(m[1] ?? m[2]);
+  out.push(...flat.split(/<[^>]*>/).map((s) => s.replace(/\s+/g, ' ').trim()));
+  // Bez písmen (jen tři tečky za výrazy, značky ● a ○) to není text.
+  return out.filter((s) => isText(s) && /\p{L}/u.test(s));
+}
+
 describe('C1: pravidla textů sama (kontrola 0.4.5)', () => {
   it('rod k hráči i v podmiňovacím a zvratném tvaru, „sám“ i s velkým písmenem, hovorové „taky“', () => {
     for (const bad of [
@@ -505,6 +583,28 @@ describe('C1: pravidla textů sama (kontrola 0.4.5)', () => {
   it('× a ÷ jen hned za pákou nebo kolem, i na začátku věty, ne uvnitř slova', () => {
     for (const ok of ['Páka ×2 zdvojí celé číslo.', 'Kolo žádá ÷ 8.', 'Tahle páka ×2 posune světla.', 'na kole ÷2']) expect(signsIn(ok), ok).toEqual([]);
     for (const bad of ['Ve škole × znamená totéž co ·', 'okolo ×2', 'Spočítej 6 × 2.']) expect(signsIn(bad), bad).not.toEqual([]);
+  });
+
+  it('texty komponent .svelte: skript, výrazy, atributy a text, bez stylů a komentářů (0.4.6)', () => {
+    const src = [
+      '<script lang="ts">',
+      '  // Kliknutím v komentáři nevadí.',
+      "  const label = (on: boolean) => (on ? `Kámen ${1} s runou. Kliknutím vyber jinou.` : 'Prázdný kámen.');",
+      '</script>',
+      '<!-- Klik v komentáři šablony také ne. -->',
+      '<button aria-label="Vstup {name}: {on ? \'světlo\' : \'stín\'}" title="Tep Srdce (T)">Zkouška</button>',
+      '<p class="note">Vyber řádek a {what} se ukáže.</p>',
+      '<style>/* kliknutím se pootočí */ .a { color: red; }</style>',
+    ].join('\n');
+    const texts = svelteTexts(src);
+    expect(texts).toEqual(
+      expect.arrayContaining(['Kámen … s runou. Kliknutím vyber jinou.', 'Prázdný kámen.', 'světlo', 'stín', 'Vstup …: …', 'Tep Srdce (T)', 'Vyber řádek a … se ukáže.']),
+    );
+    expect(texts.filter((t) => forbiddenIn(t).length)).toEqual(['Kámen … s runou. Kliknutím vyber jinou.']);
+    // Skutečné komponenty: aria-label z funkce ve skriptu i text v šabloně.
+    const board = svelteTexts(SVELTE_SOURCES['../ui/gate/Board.svelte']);
+    expect(board).toContain('Točitý kámen …. vstupu runy …: ……. Dotykem pootočíš.');
+    expect(svelteTexts(SVELTE_SOURCES['../ui/gate/Gate.svelte'])).toContain('Brána žádá');
   });
 });
 

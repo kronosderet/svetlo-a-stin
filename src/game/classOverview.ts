@@ -5,7 +5,7 @@
  */
 import type { ActDef, LevelDef } from '../content/types';
 import type { ProgressData } from './progress.svelte.ts';
-import { emptyStats, type RoomStats } from './roomStats';
+import { emptyStats, type RoomStats, type StairsResult } from './roomStats';
 
 export interface Student {
   /** Jméno ze souboru, nebo název souboru, když jméno chybí. */
@@ -47,13 +47,38 @@ export function nextBasicRoom(student: Student, basicPath: LevelDef[]): LevelDef
   return basicPath.find((l) => !student.data.levels[l.id]) ?? null;
 }
 
+/** Výsledek Strážce schodů do patra (číslice patra), nebo null: student schody neprošel, nebo otázky přeskočil. */
+export function stairsOf(student: Student, floor: string): StairsResult | null {
+  return student.data.stairs?.[floor] ?? null;
+}
+
+export interface StairsSummary {
+  /** Kolik studentů Strážci odpovídalo. */
+  students: number;
+  /** Otázky trefené napoprvé a všechny otázky, součet přes třídu (první průchod). */
+  clean: number;
+  total: number;
+}
+
+/** Strážce schodů do patra přes celou třídu. */
+export function stairsSummary(students: Student[], floor: string): StairsSummary {
+  const results = students.map((s) => stairsOf(s, floor)).filter((r): r is StairsResult => !!r);
+  return {
+    students: results.length,
+    clean: results.reduce((n, r) => n + r.clean, 0),
+    total: results.reduce((n, r) => n + r.total, 0),
+  };
+}
+
 export interface RoomSummary {
   level: LevelDef;
   /** Kolik studentů komnatu otevřelo. */
   reached: number;
   /** Kolik ji dokončilo. */
   solved: number;
-  /** Otevřeli, ale nedokončili (tady se zasekli). */
+  /** Otevřeli, ale nedokončili (i ti, kdo ji právě hrají, když hodina skončila). */
+  unfinished: number;
+  /** Otevřeli ji aspoň dvakrát a pořád ji nedokončili: tady se opravdu zasekli. */
   stuck: number;
   /** Ukázky kroku: průměr na studenta, který do komnaty vstoupil (i když ji nedokončil). */
   stepHints: number;
@@ -67,6 +92,7 @@ export function roomSummaries(students: Student[], levels: LevelDef[]): RoomSumm
   return levels.map((level) => {
     let reached = 0;
     let solved = 0;
+    let stuck = 0;
     const total: RoomStats = emptyStats();
     for (const s of students) {
       const st = s.data.stats[level.id];
@@ -74,6 +100,7 @@ export function roomSummaries(students: Student[], levels: LevelDef[]): RoomSumm
       if (done || (st && st.entered > 0)) reached++;
       if (done) solved++;
       if (!st) continue;
+      if (!done && st.entered >= 2) stuck++;
       total.solved += st.solved;
       total.stepHints += st.stepHints;
       total.extra += st.extra;
@@ -84,7 +111,8 @@ export function roomSummaries(students: Student[], levels: LevelDef[]): RoomSumm
       level,
       reached,
       solved,
-      stuck: reached - solved,
+      unfinished: reached - solved,
+      stuck,
       stepHints: reached ? total.stepHints / reached : 0,
       extra: per(total.extra),
       quizMistakes: per(total.quizMistakes),
@@ -92,7 +120,11 @@ export function roomSummaries(students: Student[], levels: LevelDef[]): RoomSumm
   });
 }
 
-/** Komnata, která třídě dělá potíže: víc než třetina se v ní zasekla, nebo v průměru chtěla ukázku kroku. */
+/**
+ * Komnata, která třídě dělá potíže: víc než třetina se v ní zasekla (otevřeli ji aspoň dvakrát
+ * a nedokončili), nebo v průměru chtěla ukázku kroku. Komnata, kterou třída jen rozehrála,
+ * když skončila hodina, se nezvýrazní (K-I-07).
+ */
 export function isTroublesome(r: RoomSummary): boolean {
   return (r.reached >= 3 && r.stuck / r.reached > 1 / 3) || r.stepHints >= 1;
 }

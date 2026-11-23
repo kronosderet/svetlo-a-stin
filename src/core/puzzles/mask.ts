@@ -46,7 +46,8 @@ export interface MaskState {
 }
 
 export type MaskEvent =
-  | { type: 'toggle'; bit: number; on: boolean; result: number }
+  /** index: úloha, ve které se krystal přepnul (když ji přepnutí vyřeší, stav už ukazuje další). */
+  | { type: 'toggle'; bit: number; on: boolean; result: number; index: number }
   | { type: 'step'; index: number; result: number }
   | { type: 'complete' };
 
@@ -99,7 +100,7 @@ export function toggle(cfg: MaskConfig, st: MaskState, bit: number): Result {
   if (!task || bit < 0 || bit >= cfg.bits) return { state: st, events: [] };
   const mask = flipBit(st.mask, bit);
   const result = applyMask(task.op, task.value, mask);
-  const events: MaskEvent[] = [{ type: 'toggle', bit, on: isBitSet(mask, bit), result }];
+  const events: MaskEvent[] = [{ type: 'toggle', bit, on: isBitSet(mask, bit), result, index: st.step }];
   const next = { ...st, mask, moves: st.moves + 1 };
   if (!solved(task, mask)) return { state: next, events };
   return advance(cfg, next, events, result);

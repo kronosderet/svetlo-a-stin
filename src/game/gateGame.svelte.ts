@@ -8,9 +8,11 @@ import {
   nextRune,
   nextSource,
   par as computePar,
+  prevRune,
   setRune,
   setWire,
   shownTask,
+  slotNodes,
   solutions,
   type GateConfig,
   test as runTest,
@@ -149,18 +151,24 @@ export class GateGame extends BaseGame<GateLevel> {
     this.#apply(flipInput(this.level.config, $state.snapshot(this.state) as GateState, index));
   }
 
-  /** Kliknutí na prázdný kámen: další runa z nabídky. */
-  cycleRune(node: string): void {
+  /** Dotek na kámen: další runa z nabídky; back (šipka vlevo, Shift) předchozí. */
+  cycleRune(node: string, back = false): void {
+    const step = back ? prevRune : nextRune;
+    const rune = step(this.level.config, this.free ? this.#live : this.state, node);
+    if (rune) this.placeRune(node, rune);
+  }
+
+  /** Runa vybraná z nabídky pod deskou (kámen s mnoha runami) nebo dotekem na kámen. */
+  placeRune(node: string, rune: Rune): void {
     if (this.free) {
-      const rune = nextRune(this.level.config, this.#live, node);
-      if (!rune) return;
+      const slot = slotNodes(this.view.task.circuit).find((s) => s.id === node);
+      if (!slot?.choices?.includes(rune) || this.state.runes[node] === rune) return;
       this.state = { ...this.state, runes: { ...this.state.runes, [node]: rune } };
       this.emit({ kind: 'gate', event: { type: 'rune', node, rune }, state: this.state });
       return;
     }
     if (!this.playing) return;
-    const rune = nextRune(this.level.config, this.state, node);
-    if (rune) this.#apply(setRune(this.level.config, $state.snapshot(this.state) as GateState, node, rune));
+    this.#apply(setRune(this.level.config, $state.snapshot(this.state) as GateState, node, rune));
   }
 
   /** Kliknutí na točitý kámen: pootočí ho k dalšímu zdroji světla. */

@@ -23,8 +23,14 @@
     hasNext: boolean;
     /** Otevřela se brána patra: schody vedou dál (nebo prototyp končí) a otevřely se Hlubší síně. */
     floorDone: { numeral: string; next: string | null } | null;
+    /** Po velké bráně: Hlubší síně patra jsou celé, základní cesta čeká v patře next (null = je hotová). */
+    deepDone?: { numeral: string; next: { numeral: string; title: string } | null } | null;
+    /** Další komnata leží v pozdějším patře: tlačítko zní Další patro. */
+    nextFloor?: boolean;
     /** Po bráně patra: rovnocenná cesta do první nehotové Hlubší síně (vedle Dalšího patra). */
     onDeep?: () => void;
+    /** Brány posledního patra: místo cesty dál vede tlačítko Dál na závěrečnou kartu prototypu. */
+    onEnd?: () => void;
     onNext: () => void;
     onMap: () => void;
     onReplay: () => void;
@@ -32,7 +38,7 @@
     onBack?: () => void;
   }
 
-  let { level, result, lines, kodex, hasNext, floorDone, onDeep, onNext, onMap, onReplay, onBack }: Props = $props();
+  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, onEnd, onNext, onMap, onReplay, onBack }: Props = $props();
 
   /** Escape zavře výsledek a vrátí hráče do otevřené komnaty. */
   function onKey(e: KeyboardEvent) {
@@ -126,14 +132,17 @@
     <div class="actions">
       {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>Zpět do komnaty</button>{/if}
       <button type="button" class="btn btn-ghost" onclick={onReplay}>Hrát znovu</button>
-      {#if hasNext}
+      {#if onEnd}
+        <!-- Brány posledního patra: cesty dál (Hlubší síně, mapa) nabídne závěrečná karta. -->
+        <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>Dál</button>
+      {:else if hasNext}
         <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
         {#if onDeep}
           <!-- Po bráně patra dvě rovnocenné cesty: dolů do Hlubších síní, nebo nahoru do dalšího patra. -->
           <button type="button" class="btn btn-primary" onclick={onDeep}>Do Hlubších síní</button>
         {/if}
         <button type="button" class="btn btn-primary" onclick={onNext} use:autofocus>
-          {floorDone ? 'Další patro' : 'Další komnata'}
+          {nextFloor ? 'Další patro' : 'Další komnata'}
         </button>
       {:else if onDeep}
         <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
@@ -159,10 +168,17 @@
         Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}. Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.
       </p>
     {:else if floorDone}
+      <!-- Že prototyp končí a další patro spí, řekne u brány posledního patra závěrečná karta. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená a s ní i Hlubší síně tohoto patra. Dál prototyp zatím nevede{floorDone.next
-          ? `, ${floorDone.next} ještě spí`
-          : ''}.
+        Brána patra {floorDone.numeral} je otevřená a s ní i Hlubší síně tohoto patra.{onEnd
+          ? ''
+          : ` Dál prototyp zatím nevede${floorDone.next ? `, ${floorDone.next} ještě spí` : ''}.`}
+      </p>
+    {:else if deepDone}
+      <p class="proto">
+        Všechny Hlubší síně patra {deepDone.numeral} jsou prozkoumané.{deepDone.next
+          ? ` Základní cesta pokračuje v patře ${deepDone.next.numeral}: ${deepDone.next.title}.`
+          : ''}
       </p>
     {/if}
   </div>

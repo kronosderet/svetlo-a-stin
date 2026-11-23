@@ -5,6 +5,7 @@
   import Rich from '../Rich.svelte';
   import { ACTS, advancedRooms, basicRooms } from '../../content/levels';
   import { kodexById } from '../../content/kodex';
+  import { TEACHER_FLOORS, cardRows, deepOnlyGoals, goalsIn, type CardRow, type GoalUse } from '../../content/teacher';
   import type { KodexEntry, LevelDef } from '../../content/types';
   import { go } from '../../game/nav.svelte.ts';
   import { progress } from '../../game/progress.svelte.ts';
@@ -19,6 +20,14 @@
     levels.flatMap((l) => (l.kodex ? [kodexById(l.kodex)] : [])).filter((e): e is KodexEntry => !!e && shown(e));
   const basic = $derived(entries(basicRooms(act)));
   const deep = $derived(entries(advancedRooms(act)));
+
+  // Karta patra pro učitele (PLAN-OPRAV.md, D6): jen v učitelském režimu, tiskne se na samostatnou stránku.
+  const time = $derived(TEACHER_FLOORS[act.numeral]);
+  const basicGoals = $derived(goalsIn(basicRooms(act)));
+  const deepGoals = $derived(deepOnlyGoals(act));
+  const basicRows = $derived(cardRows(basicRooms(act)));
+  const deepRows = $derived(cardRows(advancedRooms(act)));
+  const goalText = (g: GoalUse) => `${g.label} (${g.rooms.join(', ')})`;
 </script>
 
 {#snippet laws(list: KodexEntry[])}
@@ -38,6 +47,23 @@
       </li>
     {/each}
   </ol>
+{/snippet}
+
+{#snippet rows(list: CardRow[])}
+  {#each list as r (r.level.id)}
+    <tr>
+      <th scope="row"><span class="code">{r.level.id}</span> {r.level.title}</th>
+      <td><Rich text={r.note?.concept ?? ''} /></td>
+      <td class="notation">{#if r.note?.notation}<Rich text={r.note.notation} />{:else}–{/if}</td>
+      <td>
+        {#if r.quiz.length}
+          <ul class="quiz">
+            {#each r.quiz as q, k (k)}<li><Rich text={q.text} />{#if q.drawn}<span class="drawn"> (losovaná čísla)</span>{/if}</li>{/each}
+          </ul>
+        {:else}–{/if}
+      </td>
+    </tr>
+  {/each}
 {/snippet}
 
 <div class="summary-screen">
@@ -65,6 +91,47 @@
     {#if deep.length}
       <h2>Hlubší síně</h2>
       {@render laws(deep)}
+    {/if}
+
+    {#if settings.teacher}
+      <section class="teacher-card" aria-labelledby="teacher-card-title">
+        <h2 id="teacher-card-title">Karta patra pro učitele</h2>
+        {#if time}
+          <p><strong>Odhad času:</strong> základní cesta {time.basic}; Hlubší síně {time.deep}.</p>
+        {/if}
+        <p>
+          <strong>Cíle hry na základní cestě:</strong>
+          {#if basicGoals.length}<Rich text={basicGoals.map(goalText).join('; ')} />{:else}–{/if}
+        </p>
+        <p>
+          <strong>Jen v Hlubších síních:</strong>
+          {#if deepGoals.length}<Rich text={deepGoals.map(goalText).join('; ')} />{:else}nic, cíle patra pokrývá základní cesta{/if}
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Komnata</th>
+                <th scope="col">Nový pojem</th>
+                <th scope="col">Formální zápis</th>
+                <th scope="col">Kvíz ověřuje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="part"><th colspan="4" scope="rowgroup">Základní cesta</th></tr>
+              {@render rows(basicRows)}
+              {#if deepRows.length}
+                <tr class="part"><th colspan="4" scope="rowgroup">Hlubší síně (nepovinné)</th></tr>
+                {@render rows(deepRows)}
+              {/if}
+            </tbody>
+          </table>
+        </div>
+        <p class="small">
+          Cíle jsou ze seznamu vzdělávacích cílů hry (PLAN.md, kap. 1.1). Čas je odhad z modelového playtestu a recenze,
+          upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude jejich znění ověřené.
+        </p>
+      </section>
     {/if}
   </article>
 </div>
@@ -150,9 +217,77 @@
     font-size: var(--fs-sm) !important;
     color: var(--ink-muted);
   }
+  .teacher-card {
+    margin-top: 32px;
+    padding-top: 6px;
+    border-top: 2px dashed rgba(92, 74, 51, 0.4);
+  }
+  .teacher-card p {
+    margin: 0 0 8px;
+    font-size: var(--fs-md);
+    line-height: 1.45;
+  }
+  .teacher-card .small {
+    margin-top: 10px;
+    font-size: var(--fs-sm);
+    color: var(--ink-muted);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .teacher-card table {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+  .teacher-card th,
+  .teacher-card td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(92, 74, 51, 0.25);
+    text-align: left;
+    vertical-align: top;
+  }
+  .teacher-card thead th {
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .teacher-card tbody th {
+    font-weight: 700;
+  }
+  .teacher-card tr.part th {
+    padding-top: 12px;
+    font-family: var(--font-display);
+    color: var(--ink-red);
+  }
+  .teacher-card .code {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .teacher-card .notation {
+    font-family: var(--font-mono);
+  }
+  .quiz {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  .drawn {
+    color: var(--ink-muted);
+  }
   @media print {
     .topbar {
       display: none;
+    }
+    /* Karta pro učitele na samostatné stránce: shrnutí pro žáky jde vytisknout bez ní. */
+    .teacher-card {
+      break-before: page;
+      border-top: 0;
+    }
+    .teacher-card tr {
+      break-inside: avoid;
     }
     .summary-screen {
       max-width: none;

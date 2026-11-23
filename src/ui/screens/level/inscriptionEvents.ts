@@ -1,6 +1,9 @@
-import { maxValue, toHex } from '../../../core/bits';
-import { dialWheels, readSlip, type InscriptionEvent, type InscriptionState } from '../../../core/puzzles/inscription';
+import { maxValue, nibbles, toHex } from '../../../core/bits';
+import { dialWheels, readSlip, type InscriptionConfig, type InscriptionEvent, type InscriptionState } from '../../../core/puzzles/inscription';
+import { aidOn, type InscriptionLevel, type PuzzleLevel } from '../../../content/types';
 import { demandLabel, readSlipLine, writeSlipLine } from '../../../game/inscriptionWords';
+import { settings } from '../../../game/settings.svelte.ts';
+import { crystalName, glyphWords, upFirst } from '../../../game/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 
@@ -13,6 +16,42 @@ export function dialText(ctx: LevelCtx, v: number): string {
   return level.kind === 'inscription' && level.config.radix === 16 ? `${toHex(v, Math.ceil(ctx.bits() / 4))} šestnáctkově` : String(v);
 }
 
+/**
+ * Zadání nad deskou. Nápis má pro zápis vlastní writeTask, takže zadání řídí směr úlohy
+ * (Inscription.svelte, hlášení při přechodu části: Oktáva v I-15 začíná zápisem, H-I-19).
+ */
+export function presentedTask(level: PuzzleLevel, step = 0): string {
+  if (level.kind !== 'inscription') return level.presentation.task;
+  const tasks = level.config.tasks;
+  const task = tasks[Math.min(step, tasks.length - 1)];
+  return task?.dir === 'write' ? (level.presentation.writeTask ?? level.presentation.task) : level.presentation.task;
+}
+
+/** Váhy pod krystaly Nápisu: natrvalo v nastavení, nebo jako mizící opora prvních úloh (Čtení nápisů). */
+export function inscriptionWeights(level: InscriptionLevel, step: number): boolean {
+  return settings.alwaysWeights || aidOn(level.presentation, 'weights', step);
+}
+
+/** Váha pod krystalem Nápisu: glyfy se čtou po čtveřicích 8, 4, 2, 1, čísla 1, 2, 4… */
+export const inscriptionWeightOf = (cfg: InscriptionConfig, i: number): number => (cfg.radix === 16 ? 2 ** (i % 4) : 2 ** i);
+
+/**
+ * Krystal Nápisu pro čtečku: s váhou, když je pod krystalem vidět. Dvojznak má váhy 8, 4, 2, 1
+ * v každé čtveřici, proto řekne i čtveřici („krystal s váhou 4 v levé čtveřici“).
+ */
+export function inscriptionCrystal(cfg: InscriptionConfig, i: number, known: boolean): string {
+  if (!known) return crystalName(i, null, cfg.bits);
+  const name = crystalName(i, inscriptionWeightOf(cfg, i));
+  return cfg.radix === 16 && cfg.bits === 8 ? `${name} ${i >= 4 ? 'v levé' : 'v pravé'} čtveřici` : name;
+}
+
+/** Co žádá další úloha zápisu; u glyfů i svítící strany, které vidící hráč vidí na kole (D-I-23). */
+export function writeDemandLine(level: InscriptionLevel, value: number): string {
+  const cfg = level.config;
+  if (cfg.radix !== 16) return `${demandLabel(level.id)} ${value}.`;
+  return `${demandLabel(level.id)} ${toHex(value, Math.ceil(cfg.bits / 4))} šestnáctkově: ${glyphWords(nibbles(value, cfg.bits))}.`;
+}
+
 /** Nápis: čtení na kotoučích a zápis krystaly. */
 export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: InscriptionState): void {
   const level = ctx.level();
@@ -22,7 +61,7 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
   switch (ev.type) {
     case 'toggle':
       sound.playBit(ev.bit, ev.on);
-      ctx.announce(`Krystal ${bits - ev.bit} zleva ${ev.on ? 'rozsvícen' : 'zhasnut'}.`);
+      ctx.announce(`${upFirst(inscriptionCrystal(cfg, ev.bit, inscriptionWeights(level, state.step)))} ${ev.on ? 'rozsvícen' : 'zhasnut'}.`);
       break;
     case 'wrong': {
       ctx.failFx('.dial', '.wall');
@@ -56,7 +95,7 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       const upcoming = cfg.tasks[state.step];
       if (!upcoming) ctx.announce('Správně.');
       else if (upcoming.dir === 'read') ctx.announce(`Správně. Další nápis: ${ctx.words(upcoming.value)}.`);
-      else ctx.announce(`Správně. ${demandLabel(level.id)} ${dialText(ctx, upcoming.value)}.`);
+      else ctx.announce(`Správně. ${writeDemandLine(level, upcoming.value)}`);
       break;
     }
     case 'complete':

@@ -13,7 +13,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'svit-stin',
-    glyph: 0b1010,
+    glyph: 0b0010,
     ancientName: 'Světlo a stín',
     modernName: '1 a 0',
     ancient: 'Lumenité psali jen dvěma znaky: světlem a stínem.',
@@ -23,7 +23,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'podoby',
-    glyph: 0b0111,
+    glyph: 0b0011,
     ancientName: 'Zákon zdvojení',
     modernName: '2ⁿ kombinací',
     ancient: 'Každý nový krystal zdvojí svět.',
@@ -34,7 +34,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'vaha',
-    glyph: 0b1100,
+    glyph: 0b0100,
     ancientName: 'Váha světla',
     modernName: 'Poziční hodnota',
     ancient: 'Každý krystal váží dvakrát víc než soused po pravici.',
@@ -45,7 +45,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'prevod',
-    glyph: 0b1101,
+    glyph: 0b0101,
     ancientName: 'Hledání vah',
     modernName: 'Převod do dvojkové soustavy',
     ancient: 'Nejdřív nejtěžší kámen, který se vejde. Pak další.',
@@ -70,7 +70,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'cteni',
-    glyph: 0b1011,
+    glyph: 0b0110,
     ancientName: 'Čtení nápisu',
     modernName: 'Převod z dvojkové soustavy',
     ancient: 'Sečti váhy krystalů, které svítí. Stín neváží nic.',
@@ -82,7 +82,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'parita',
-    glyph: 0b0100,
+    glyph: 0b1001,
     ancientName: 'Sudá a lichá',
     modernName: 'Sudost a lichost, dělitelnost mocninami dvou',
     ancient: 'Lichost nese jediný krystal, ten nejlehčí. Všechny ostatní váhy jsou sudé.',
@@ -93,7 +93,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'venec',
-    glyph: 0b1111,
+    glyph: 0b1010,
     ancientName: 'Oktáva',
     modernName: 'Bajt',
     ancient: 'Osm krystalů v řadě. Nejtěžší světlo oktávy váží dvě stě padesát pět.',
@@ -105,7 +105,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'predsin',
-    glyph: 0b1001,
+    glyph: 0b0111,
     ancientName: 'Zákony Předsíně',
     modernName: 'Shrnutí patra I',
     ancient: 'Kdo projde Předsíní, umí světlem číst i psát.',
@@ -118,7 +118,7 @@ export const KODEX: KodexEntry[] = [
 
   {
     id: 'gray',
-    glyph: 0b0011,
+    glyph: 0b1011,
     ancientName: 'Tichý krok',
     modernName: 'Grayův kód',
     ancient: 'Každým krokem jediná změna a žádná kombinace dvakrát.',
@@ -130,7 +130,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'glyf',
-    glyph: 0b1110,
+    glyph: 0b1101,
     ancientName: 'Čtveřicový glyf',
     modernName: 'Šestnáctková číslice',
     ancient: 'Čtyři strany, čtyři světla, šestnáct znaků.',
@@ -141,7 +141,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'dvojznak',
-    glyph: 0b0110,
+    glyph: 0b1110,
     ancientName: 'Dvojznak',
     modernName: 'Bajt šestnáctkově',
     ancient: 'Oktáva se dá napsat dvěma glyfy.',
@@ -152,7 +152,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'predsin-hloub',
-    glyph: 0b0101,
+    glyph: 0b1111,
     ancientName: 'Hlubší zákony Předsíně',
     modernName: 'Shrnutí Hlubších síní I',
     ancient: 'Velkou bránou Předsíně projde, kdo nosí váhy v hlavě, pozná lichost podle jediného krystalu, chodí tichým krokem, čte oktávy a píše glyfy.',
@@ -177,7 +177,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'preliti',
-    glyph: 0b11000,
+    glyph: 0b10001,
     ancientName: 'Předání',
     modernName: 'Přenos (carry)',
     ancient: 'Když krystal přeteče, zhasne a předá světlo sousedovi vlevo.',
@@ -201,7 +201,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'kaskada',
-    glyph: 0b11111,
+    glyph: 0b10100,
     ancientName: 'Kaskáda',
     modernName: 'Řetězení přenosu',
     ancient: 'Přenos padá ze stupně na stupeň jako voda.',
@@ -213,7 +213,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'nadoba',
-    glyph: 0b10000,
+    glyph: 0b10101,
     ancientName: 'Přetékající nádoba',
     modernName: 'Přetečení (overflow)',
     ancient: 'Co se do nádoby nevejde, vyteče a je navždy ztracené.',
@@ -226,7 +226,7 @@ export const KODEX: KodexEntry[] = [
   {
     // Id zůstává kvůli uloženému postupu; „odliv“ ve hře znamená jen posun vpravo (Příliv a odliv).
     id: 'odliv',
-    glyph: 0b10001,
+    glyph: 0b11000,
     ancientName: 'Výpůjčka',
     modernName: 'Odčítání s výpůjčkou',
     ancient: 'Kde nemáš z čeho brát, půjč si od souseda vlevo.',
@@ -249,7 +249,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'zdvojeni',
-    glyph: 0b11011,
+    glyph: 0b11001,
     ancientName: 'Zdvojení',
     modernName: 'Zápis jako návod',
     ancient: 'Z jediného světla vystavíš každé číslo. Návod je v jeho zápisu.',
@@ -261,7 +261,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'nasobeni',
-    glyph: 0b11110,
+    glyph: 0b11010,
     ancientName: 'Lumenitské násobení',
     modernName: 'Násobení posunem a sčítáním',
     ancient: 'Kdo umí posouvat a sčítat, nepotřebuje násobilku.',
@@ -272,7 +272,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'pocetari',
-    glyph: 0b11001,
+    glyph: 0b10111,
     ancientName: 'Zákony Síně',
     modernName: 'Shrnutí patra II',
     ancient: 'Kdo projde bránou Síně Počtářů, umí světla sčítat, zdvojovat i půlit.',
@@ -284,7 +284,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'deleni',
-    glyph: 0b10100,
+    glyph: 0b11011,
     ancientName: 'Miska zbytku',
     modernName: 'Dělení posunem',
     ancient: 'Co spadne přes okraj, je zbytek.',
@@ -306,7 +306,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'doplnek',
-    glyph: 0b11010,
+    glyph: 0b11101,
     ancientName: 'Doplněk',
     modernName: 'Dvojkový doplněk',
     ancient: 'Odečíst znamená přičíst doplněk a zahodit, co přeteče.',
@@ -318,7 +318,7 @@ export const KODEX: KodexEntry[] = [
   },
   {
     id: 'pocetari-hloub',
-    glyph: 0b10111,
+    glyph: 0b11111,
     ancientName: 'Hlubší zákony Síně',
     modernName: 'Shrnutí Hlubších síní II',
     ancient: 'Kdo projde velkou bránou Síně, umí světla ubírat, násobit i dělit.',

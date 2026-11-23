@@ -15,6 +15,7 @@ import {
   setWire,
   settle,
   shownTask,
+  slotNodes,
   solutions,
   test as runTest,
   toggleInput as flipInput,
@@ -27,7 +28,15 @@ import {
 } from '../core/puzzles/machine';
 import type { MachineLevel } from '../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
-import { buildStepWords } from './machineWords';
+import { buildStepWords, moveStepWords } from './machineWords';
+
+/** Předchozí runa v nabídce kamene (protějšek nextRune z jádra; z prázdného kamene poslední runa). */
+function prevRune(task: MachineTask, st: Pick<MachineState, 'runes'>, node: string): Rune | null {
+  const choices = slotNodes(task.machine).find((s) => s.id === node)?.choices;
+  if (!choices?.length) return null;
+  const k = st.runes[node] ? choices.indexOf(st.runes[node]) : 0;
+  return choices[(k - 1 + choices.length) % choices.length];
+}
 
 export interface MachineView {
   task: MachineTask;
@@ -99,17 +108,25 @@ export class MachineGame extends BaseGame<MachineLevel> {
   }
 
   /**
-   * Ukázka kroku slovy při stavbě: jaká runa patří do zvýrazněného kamene a proč, kam natočit
-   * točitý kámen a co z toho místa teče, nebo že je stroj hotový a zbývá Zkouška. Jinde platí
-   * nápověda komnaty. Co teče do kamene, odkud má světlo téct, se popisuje podle řešení, ke kterému
-   * ukázka míří: jiný točitý kámen může být na desce ještě natočený špatně.
+   * Ukázka kroku slovy. Při stavbě: jaká runa patří do kterého kamene a proč, kam natočit točitý
+   * kámen a co z toho místa teče, nebo že je stroj hotový a zbývá Zkouška. Co teče do kamene,
+   * odkud má světlo téct, se popisuje podle řešení, ke kterému ukázka míří: jiný točitý kámen může
+   * být na desce ještě natočený špatně. Při zkoumání a v cílech: který krystal přepnout, nebo tep
+   * (E4, H-IV-14: čtečka jinak neví, kde zvýraznění je).
    */
   get stepHint(): string | null {
     if (!this.playing || this.hintLevel < 3) return null;
     const task = currentTask(this.level.config, this.state);
-    if (task?.mode !== 'build') return null;
+    if (!task) return null;
+    const h = hint(this.level.config, this.state);
+    if (task.mode === 'goals') return moveStepWords(task.machine, h, 'goal');
+    if (task.mode === 'explore') {
+      const n = task.machine.inputs.length;
+      const fresh = !!h && 'input' in h && !this.state.tried.includes(this.state.inputs ^ (1 << (n - 1 - h.input)));
+      return moveStepWords(task.machine, h, fresh ? 'new' : 'toward');
+    }
     const sol = nearestSolution(task, this.state);
-    return buildStepWords(task.machine, hint(this.level.config, this.state), sol?.runes ?? this.state.runes, sol?.wires ?? this.state.wires);
+    return buildStepWords(task.machine, h, sol?.runes ?? this.state.runes, sol?.wires ?? this.state.wires);
   }
 
   /** Stavba je hotová a ukázka kroku ukazuje na Zkoušku. */
@@ -236,9 +253,10 @@ export class MachineGame extends BaseGame<MachineLevel> {
     this.#apply(fromDark(this.level.config, $state.snapshot(this.state) as MachineState));
   }
 
-  cycleRune(node: string): void {
+  /** Dotek na kámen: další runa z nabídky; back (šipka vlevo, Shift) předchozí. */
+  cycleRune(node: string, back = false): void {
     if (this.free) {
-      const rune = nextRune(this.#liveTask, this.state, node);
+      const rune = (back ? prevRune : nextRune)(this.#liveTask, this.state, node);
       if (!rune) return;
       this.#freeSettle({
         inputs: this.state.inputs,
@@ -254,7 +272,7 @@ export class MachineGame extends BaseGame<MachineLevel> {
     }
     const task = currentTask(this.level.config, this.state);
     if (!this.playing || !task) return;
-    const rune = nextRune(task, this.state, node);
+    const rune = (back ? prevRune : nextRune)(task, this.state, node);
     if (rune) this.#apply(setRune(this.level.config, $state.snapshot(this.state) as MachineState, node, rune));
   }
 

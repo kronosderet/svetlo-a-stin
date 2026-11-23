@@ -29,7 +29,8 @@
     highlight?: { input: number } | { node: string } | { socket: string } | null;
     celebrate?: boolean;
     onInput?: (index: number) => void;
-    onSlot?: (node: string) => void;
+    /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
+    onSlot?: (node: string, back: boolean) => void;
     onSocket?: (key: string) => void;
   }
 
@@ -132,9 +133,26 @@
     if (veiled) return 'Runa pod závojem';
     if (!g.rune) {
       const no = slotIds.length > 1 ? ` ${slotIds.indexOf(g.id) + 1} z ${slotIds.length}` : '';
-      return r ? `Kámen${no} s runou ${RUNE_NAME[r]}. Kliknutím vyber jinou.` : `Prázdný kámen${no}. Kliknutím vlož runu.`;
+      const step = stepMark(!!highlight && 'node' in highlight && highlight.node === g.id);
+      return r ? `Kámen${no} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.` : `Prázdný kámen${no}${step}. Dotykem vlož runu.`;
     }
     return `Runa ${RUNE_NAME[r!]}`;
+  }
+
+  function socketLabel(g: GateNode, j: number, src: string | undefined): string {
+    const step = stepMark(!!highlight && 'socket' in highlight && highlight.socket === socketKey(g.id, j));
+    return `Točitý kámen ${j + 1}. vstupu runy ${nodeNo(g.id)}: ${src ? `bere světlo ${sourceWords(circuit, src)}` : 'zatím nenatočený'}${step}. Dotykem pootočíš.`;
+  }
+
+  /** Zvýrazněný prvek řekne čtečce, že na něj ukazuje ukázka kroku (zvýraznění je jen pro oko). */
+  const stepMark = (on: boolean) => (on ? ', ukázka kroku' : '');
+
+  /** Klávesnice na kameni: šipky listují runami oběma směry (Enter a mezerník dál jen dopředu). */
+  function slotKey(e: KeyboardEvent, id: string) {
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+    if (!back && e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    onSlot?.(id, back);
   }
 
   /** Moderní značka runy se ukáže, až ji Kodex přeloží (nebo když hráč chce vždy moderní zápis). */
@@ -162,7 +180,7 @@
           class:hl={highlight && 'input' in highlight && highlight.input === i}
           disabled={!canToggle}
           aria-pressed={inputOn(i)}
-          aria-label="Vstup {name}: {inputOn(i) ? 'světlo' : 'stín'}"
+          aria-label="Vstup {name}: {inputOn(i) ? 'světlo' : 'stín'}{stepMark(!!highlight && 'input' in highlight && highlight.input === i)}"
           onclick={() => onInput?.(i)}
         >
           <span class="input-name carved">{name}</span>
@@ -189,7 +207,7 @@
             class:set={!!src}
             class:hl={highlight && 'socket' in highlight && highlight.socket === key}
             disabled={!canPlace}
-            aria-label="Točitý kámen {j + 1}. vstupu runy {nodeNo(g.id)}: {src ? `bere světlo ${sourceWords(circuit, src)}` : 'zatím nenatočený'}. Kliknutím pootočíš."
+            aria-label={socketLabel(g, j, src)}
             onclick={() => onSocket?.(key)}
           >{src ? sourceName(src) : '·'}</button>
         </div>
@@ -211,7 +229,8 @@
         class:hl={highlight && 'node' in highlight && highlight.node === g.id}
         disabled={!!g.rune || !canPlace || veiled}
         aria-label={nodeLabel(g)}
-        onclick={() => onSlot?.(g.id)}
+        onclick={(e) => onSlot?.(g.id, e.shiftKey)}
+        onkeydown={(e) => slotKey(e, g.id)}
       >
         {#if veiled}
           <span class="veil" aria-hidden="true">?</span>

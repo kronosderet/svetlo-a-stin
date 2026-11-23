@@ -2,6 +2,7 @@
  * Převod uloženého postupu na nové číslování komnat. Komnaty mají čísla podle glyfu:
  * nultá komnata 0, základní cesta 1–7 (7 = brána), Hlubší síně 8–15.
  */
+import type { StairsResult } from './roomStats';
 
 /**
  * Verze rozvržení komnat, kterou postup používá:
@@ -10,6 +11,8 @@
  *  3 = nultá komnata v každém patře, Probuzení se přestěhovalo z I-1 na I-0,
  *  4 = Počítadlo poutníků z I-9 do II-1, Soutok a Dvě řady sloučené do II-2, v I-9 nové Sudé a liché,
  *  5 = Soutok se sloučil s nultou komnatou II-0 (hračka se sčítáním dvou krystalů), v II-2 je nová komnata.
+ * S vydáním patra V se zvýší na 6, i bez přečíslování (PLAN.md, kap. 11.6): starší verze pak soubor
+ * odmítne, místo aby komnaty patra V, které nezná, zahodila a soubor průběžným ukládáním přepsala.
  */
 export const LAYOUT = 5;
 
@@ -96,4 +99,13 @@ export function mergeCounts<T>(a: T, b: T): T {
   const out: Record<string, unknown> = { ...a };
   for (const [k, v] of Object.entries(b)) if (typeof v === 'number' && typeof out[k] === 'number') out[k] = (out[k] as number) + v;
   return out as T;
+}
+
+/**
+ * Strážce schodů do téhož patra podruhé (nebo dva záznamy jednoho patra): zůstane výsledek
+ * dřívějšího průchodu, pokusy se sečtou. Výsledky jsou po patrech (klíč je číslice patra),
+ * takže je přečíslování komnat nemění, ani při zvýšení LAYOUT.
+ */
+export function mergeStairs(first: StairsResult, next: StairsResult): StairsResult {
+  return { clean: first.clean, total: first.total, tries: first.tries + next.tries };
 }

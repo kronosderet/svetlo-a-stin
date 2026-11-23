@@ -1,8 +1,35 @@
-import type { AltarEvent, AltarState } from '../../../core/puzzles/altar';
+import { isBitSet, patternWords } from '../../../core/bits';
+import type { AltarConfig, AltarEvent, AltarState } from '../../../core/puzzles/altar';
 import type { Echo } from '../../../game/echo.svelte.ts';
 import { foundLine, resetLine, sumShown } from '../../../game/altarWords';
+import { settings } from '../../../game/settings.svelte.ts';
+import { crystalName, upFirst } from '../../../game/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+
+/**
+ * Ukazuje oltář u krystalu váhu? Komnaty bez odhalování (reveal never) jen s nastavením „váhy vždy“
+ * a jen u cílů s váhou, ostatní od chvíle, kdy se váha krystalu odhalila (Altar.svelte i čtečka).
+ */
+export function altarWeightKnown(cfg: AltarConfig, revealed: number, i: number): boolean {
+  if (cfg.reveal === 'never') return settings.alwaysWeights && cfg.goal.kind === 'value';
+  return isBitSet(revealed, i);
+}
+
+/** Krystal oltáře pro čtečku (popisek i hlášení po doteku): s váhou, když je pod krystalem vidět. */
+export function altarCrystal(cfg: AltarConfig, revealed: number, i: number): string {
+  return upFirst(crystalName(i, altarWeightKnown(cfg, revealed, i) ? 2 ** i : null, cfg.bits));
+}
+
+/**
+ * Hlášení po přijatém cíli s dalším cílem. Vzor ze stěny slovy, ne číslem: čísla hra zavádí až
+ * ve Váze světla a vidící hráč vidí reliéf ve stěně, ne oltář s číslem (H-I-03).
+ */
+export function altarNextLine(cfg: AltarConfig, upcoming: number, counter: boolean, accepted: number): string {
+  if (counter) return `Přijato. Poutníků: ${accepted}. Přichází další.`;
+  if (cfg.goal.kind === 'pattern') return `Přijato. Stěna ukazuje: ${patternWords(upcoming, cfg.bits)}.`;
+  return `Přijato. Oltář žádá ${upcoming}.`;
+}
 
 /**
  * Echo, které právě ukázalo dopočet váhy. Události jednoho doteku jdou za sebou (toggle, reveal,
@@ -21,7 +48,7 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
     case 'toggle': {
       deducedBy = null;
       sound.playBit(ev.bit, ev.on);
-      let msg = `Krystal ${bits - ev.bit} zleva ${ev.on ? 'rozsvícen' : 'zhasnut'}.`;
+      let msg = `${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? 'rozsvícen' : 'zhasnut'}.`;
       // Součet jen tam, kde je i na obrazovce (ve Skrytých váhách po dvou cílech zmizí).
       if (sumShown(level.presentation, state.step)) msg += ` Světlo váží ${state.mask}.`;
       ctx.announce(msg);
@@ -86,9 +113,7 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       }
       const targets = cfg.goal.kind === 'all' ? [] : cfg.goal.targets;
       const upcoming = targets[state.step];
-      if (upcoming === undefined) ctx.announce('Přijato.');
-      else if (counter) ctx.announce(`Přijato. Poutníků: ${ev.target}. Přichází další.`);
-      else ctx.announce(`Přijato. Oltář žádá ${upcoming}.`);
+      ctx.announce(upcoming === undefined ? 'Přijato.' : altarNextLine(cfg, upcoming, counter, ev.target));
       break;
     }
     case 'complete':

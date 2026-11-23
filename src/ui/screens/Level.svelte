@@ -3,6 +3,7 @@
   import { fade } from 'svelte/transition';
   import Altar from '../altar/Altar.svelte';
   import LevelComplete from '../altar/LevelComplete.svelte';
+  import EndCard from '../altar/EndCard.svelte';
   import Inscription from '../inscription/Inscription.svelte';
   import Cascade from '../cascade/Cascade.svelte';
   import Tide from '../tide/Tide.svelte';
@@ -13,7 +14,7 @@
   import EchoBubble from '../EchoBubble.svelte';
   import FxLayer, { type Area, type Point } from '../FxLayer.svelte';
   import Icon from '../Icon.svelte';
-  import { ACTS, GATE, actOf, advancedRooms, getLevel, instantiate, nextLevelId, partsOf, roomNumber } from '../../content/levels';
+  import { ACTS, GATE, GREAT_GATE, actOf, advancedRooms, endsPrototype, entersByStairs, getLevel, instantiate, isLaterFloor, nextAfterSolved, partsOf, roomNumber } from '../../content/levels';
   import type { PuzzleLevel } from '../../content/types';
   import { kodexById } from '../../content/kodex';
   import { patternWords, toBinaryString } from '../../core/bits';
@@ -37,7 +38,7 @@
   import * as sound from '../../audio/sound';
   import { freshFlags, mergeSpeech, type LevelCtx } from './level/context';
   import { onAltar } from './level/altarEvents';
-  import { onInscription } from './level/inscriptionEvents';
+  import { onInscription, presentedTask } from './level/inscriptionEvents';
   import { onCascade } from './level/cascadeEvents';
   import { onTide } from './level/tideEvents';
   import { onGate, onTable } from './level/gateEvents';
@@ -52,10 +53,13 @@
   const room = instantiate(getLevel(untrack(() => id))!);
   /** Hádanky komnaty; smíšená brána jich má víc a hrají se po sobě. */
   const parts = partsOf(room);
-  const next = nextLevelId(room.id);
+  /** Kam vede deska: po velké bráně zpátky na základní cestu, k první neotevřené komnatě. */
+  const next = nextAfterSolved(room.id, isCompleted);
   const kodex = room.kodex ? (kodexById(room.kodex) ?? null) : null;
   const act = actOf(room.id);
   const isGate = roomNumber(room.id) === GATE;
+  /** Brány posledního patra: z desky se jde na závěrečnou kartu prototypu. */
+  const ending = endsPrototype(room.id);
 
   const bitsOf = (l: PuzzleLevel): number => {
     if (l.kind === 'cascade') return l.config.width;
@@ -73,6 +77,10 @@
   let result: LevelResult | null = $state(null);
   /** Po bráně patra: první nehotová Hlubší síň, do které už jde vstoupit. */
   const deepId = $derived(isGate && result ? (advancedRooms(act).find((l) => !isCompleted(l.id) && isUnlocked(l.id))?.id ?? null) : null);
+  /** Po velké bráně: všechny Hlubší síně patra jsou hotové. */
+  const deepDone = $derived(roomNumber(room.id) === GREAT_GATE && !!result && advancedRooms(act).every((l) => isCompleted(l.id)));
+  /** Místo vítězné desky je otevřená závěrečná karta (z desky tlačítkem Dál, zpátky Escapem). */
+  let endOpen = $state(false);
 
   let announcement = $state('');
   /** Hlášení z jedné chvíle (tah, replika Echa, nápověda): čtečka je dostane najednou a bez opakování. */
@@ -359,7 +367,8 @@
           echo.add(level.echo.intro);
           readOn(echo.serial, until, echo.serial === doneSerial ? Date.now() - said : 0);
         } else echo.say(level.echo.intro);
-        announce(`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${level.presentation.task}`);
+        // Zadání podle první úlohy části, jako nad deskou (Oktáva začíná zápisem, H-I-19).
+        announce(`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${presentedTask(level)}`);
       },
       settings.reducedMotion ? 400 : 1600,
     );
@@ -728,7 +737,15 @@
   <FxLayer bind:this={fx} />
 </div>
 
-{#if showComplete && result}
+<!-- Závěrečná karta prototypu zůstává pod showComplete: dokud je otevřená, komnata se chová jako pod deskou. -->
+{#if showComplete && result && endOpen}
+  <EndCard
+    level={room}
+    onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
+    onMap={() => go({ name: 'map' })}
+    onBack={() => (endOpen = false)}
+  />
+{:else if showComplete && result}
   <LevelComplete
     level={room}
     {result}
@@ -736,8 +753,11 @@
     {kodex}
     hasNext={next !== null}
     floorDone={isGate ? { numeral: act.numeral, next: next ? actOf(next).title : (act.nextAct?.title ?? null) } : null}
+    deepDone={deepDone ? { numeral: act.numeral, next: next ? { numeral: actOf(next).numeral, title: actOf(next).title } : null } : null}
+    nextFloor={next !== null && isLaterFloor(room.id, next)}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
-    onNext={() => next && enterThroughDoors(isGate ? { name: 'stairs', act: ACTS.indexOf(actOf(next)) } : { name: 'level', id: next })}
+    onEnd={ending ? () => (endOpen = true) : undefined}
+    onNext={() => next && enterThroughDoors(entersByStairs(next) ? { name: 'stairs', act: ACTS.indexOf(actOf(next)) } : { name: 'level', id: next })}
     onMap={() => go({ name: 'map' })}
     onReplay={restart}
     onBack={backToRoom}

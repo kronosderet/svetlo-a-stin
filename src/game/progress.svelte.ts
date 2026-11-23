@@ -1,6 +1,6 @@
-import { LAYOUT, mergeCounts, mergeSeals, migrateKodexIds, migrateLevelIds } from './migrate';
+import { LAYOUT, mergeCounts, mergeSeals, mergeStairs, migrateKodexIds, migrateLevelIds } from './migrate';
 import { settings } from './settings.svelte.ts';
-import { emptyStats, type RoomStats } from './roomStats';
+import { emptyStats, type RoomStats, type StairsResult } from './roomStats';
 import { unlockedIn } from './unlock';
 
 const KEY = 'svetlo-stin.progress.v1';
@@ -17,7 +17,7 @@ export interface LevelRecord {
   seals: Seals;
 }
 
-export { emptyStats, type RoomStats } from './roomStats';
+export { emptyStats, type RoomStats, type StairsResult } from './roomStats';
 
 export interface ProgressData {
   version: 1;
@@ -26,6 +26,11 @@ export interface ProgressData {
   levels: Record<string, LevelRecord>;
   /** Statistiky komnat (i těch rozehraných). */
   stats: Record<string, RoomStats>;
+  /**
+   * Strážce schodů po patrech (klíč je číslice patra, do kterého schody vedou). Volitelné pole:
+   * starší soubory ho nemají a starší verze hry ho přeskočí (PLAN.md, kap. 11.6).
+   */
+  stairs?: Record<string, StairsResult>;
   /** Jméno, pod kterým postup uvidí učitel v přehledu třídy (nepovinné). */
   name: string;
   /** Přeložené (odemčené) záznamy Kodexu. */
@@ -35,7 +40,7 @@ export interface ProgressData {
 }
 
 function empty(): ProgressData {
-  return { version: 1, layout: LAYOUT, levels: {}, stats: {}, name: '', kodex: [], seen: [] };
+  return { version: 1, layout: LAYOUT, levels: {}, stats: {}, stairs: {}, name: '', kodex: [], seen: [] };
 }
 
 function load(): ProgressData {
@@ -90,6 +95,7 @@ export function progressSnapshot(): ProgressData {
 export function replaceProgress(data: ProgressData): void {
   progress.levels = data.levels;
   progress.stats = data.stats;
+  progress.stairs = data.stairs ?? {};
   progress.name = data.name;
   progress.kodex = data.kodex;
   progress.seen = data.seen;
@@ -145,6 +151,14 @@ export function recordResult(levelId: string, result: ResultForRecord, kodexId?:
   save();
 }
 
+/** Strážce schodů do patra `floor` (číslice patra): kolik z `total` otázek hráč trefil napoprvé. */
+export function recordStairs(floor: string, clean: number, total: number): void {
+  const fresh: StairsResult = { clean, total, tries: 1 };
+  const prev = progress.stairs?.[floor];
+  progress.stairs = { ...progress.stairs, [floor]: prev ? mergeStairs(prev, fresh) : fresh };
+  save();
+}
+
 export function isCompleted(id: string): boolean {
   return !!progress.levels[id];
 }
@@ -184,6 +198,7 @@ export function resetProgress(): void {
   const e = empty();
   progress.levels = e.levels;
   progress.stats = e.stats;
+  progress.stairs = e.stairs;
   progress.name = e.name;
   progress.kodex = e.kodex;
   progress.seen = e.seen;

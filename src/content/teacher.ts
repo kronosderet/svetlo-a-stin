@@ -1,0 +1,485 @@
+/**
+ * Podklady pro učitele (PLAN-OPRAV.md, D5 a D6; rozhodnutí R4: karta patra bez RVP).
+ * - Karta patra: u každé komnaty nový pojem, formální zápis a co ověřuje kvíz, u patra odhad času.
+ *   Z dat skládá Shrnutí patra v učitelském režimu blok pro učitele (SummaryScreen.svelte), stejná
+ *   tabulka po patrech je v README. Které cíle z PLAN.md, kap. 1.1 jsou jen v Hlubších síních,
+ *   se počítá z cílů u komnat.
+ * - Pracovní list: otázky z kvízů zvolené části patra (WorksheetScreen.svelte).
+ * Šablona platí i pro patro V: jeho komnaty dostanou záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
+ * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/game/v046ucitel.test.ts.
+ * Data jsou tu, ne v act1.ts až act4.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
+ */
+import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
+import { shuffleOptions, shuffled, type Rng } from './random';
+import type { ActDef, LevelDef, QuizItem, QuizQuestion } from './types';
+
+/** Vzdělávací cíle z PLAN.md, kap. 1.1 (oblast a co hráč dokáže), v pořadí tabulky. */
+export const GOALS = [
+  { id: 'bit', area: 'Bit a stav', label: 'co je bit' },
+  { id: 'kombinace', area: 'Bit a stav', label: 'kolik stavů má n bitů (2ⁿ)' },
+  { id: 'bajt', area: 'Bit a stav', label: 'co je bajt' },
+  { id: 'dvojkova', area: 'Soustavy', label: 'převod mezi dvojkovou a desítkovou soustavou' },
+  { id: 'sestnactkova', area: 'Soustavy', label: 'šestnáctková soustava' },
+  { id: 'scitani', area: 'Aritmetika', label: 'sčítání s přenosem' },
+  { id: 'odcitani', area: 'Aritmetika', label: 'odčítání s výpůjčkou' },
+  { id: 'preteceni', area: 'Aritmetika', label: 'přetečení v pevném počtu bitů' },
+  { id: 'posun', area: 'Aritmetika', label: 'posun jako násobení a dělení dvěma' },
+  { id: 'hradla', area: 'Logika', label: 'NOT, AND, OR, XOR, NAND, NOR' },
+  { id: 'tabulka', area: 'Logika', label: 'pravdivostní tabulka' },
+  { id: 'demorgan', area: 'Logika', label: 'De Morganovy zákony' },
+  { id: 'scitacka', area: 'Obvody', label: 'poloviční a úplná sčítačka' },
+  { id: 'porovnavac', area: 'Obvody', label: 'porovnávač' },
+  { id: 'multiplexor', area: 'Obvody', label: 'multiplexor' },
+  { id: 'dekoder', area: 'Obvody', label: 'dekodér' },
+  { id: 'zpetnaVazba', area: 'Paměť', label: 'zpětná vazba' },
+  { id: 'klopnyObvod', area: 'Paměť', label: 'klopný obvod' },
+  { id: 'citac', area: 'Paměť', label: 'čítač' },
+  { id: 'ascii', area: 'Kódování', label: 'ASCII' },
+  { id: 'parita', area: 'Kódování', label: 'parita a oprava chyb' },
+  { id: 'obrazZvuk', area: 'Kódování', label: 'obraz a zvuk jako řady čísel' },
+  { id: 'doplnek', area: 'Kódování', label: 'záporná čísla ve dvojkovém doplňku' },
+  { id: 'soucastky', area: 'Abstrakce', label: 'skládání součástek z jednodušších' },
+  { id: 'program', area: 'Abstrakce', label: 'program jako posloupnost bitů' },
+] as const;
+
+export type GoalId = (typeof GOALS)[number]['id'];
+
+/** Co komnata učí, moderními slovy pro učitele. */
+export interface TeacherRoom {
+  /** Nový pojem komnaty; u nulté komnaty a bran, co ukazuje nebo shrnuje. */
+  concept: string;
+  /** Formální zápis, ke kterému komnata vede (jak ho píše Kodex nebo učebnice). */
+  notation?: string;
+  /** Co ověřuje kvíz: jedna položka na otázku, v pořadí kvízu komnaty (u smíšené komnaty přes všechny části). */
+  quiz?: string[];
+  /** Cíle z PLAN.md, kap. 1.1, které komnata pokrývá. */
+  goals?: GoalId[];
+}
+
+/** Odhad času patra podle modelového playtestu (PLAYTEST.md) a recenze kurikulisty. Ověří ho hodina se třídou. */
+export interface TeacherFloor {
+  basic: string;
+  deep: string;
+}
+
+export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
+  I: { basic: '10 až 40 minut, jedna vyučovací hodina', deep: '40 až 70 minut, další hodina nebo domácí práce' },
+  II: { basic: '40 až 50 minut, jedna hodina (pomalejším se brána nemusí vejít)', deep: 'hodina až hodina a půl' },
+  III: { basic: '12 až 45 minut, jedna hodina (pro slabší na hraně)', deep: 'jedna až dvě hodiny' },
+  IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny', deep: 'jedna až dvě hodiny, hodí se pro seminář' },
+};
+
+/** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */
+export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
+  // Patro I: Předsíň Prvního Světla
+  'I-0': { concept: 'Úvod: krystal se dá rozsvítit (bez nového pojmu)' },
+  'I-1': { concept: 'Bit: dva stavy, svítí, nebo mlčí', goals: ['bit'] },
+  'I-2': { concept: 'Hodnoty bitu 1 a 0, řada bitů jako kombinace', notation: 'světlo = 1, stín = 0', goals: ['bit'] },
+  'I-3': {
+    concept: 'Počet kombinací n bitů',
+    notation: 'počet kombinací = 2ⁿ',
+    quiz: ['počet kombinací o bit delší řady', 'počet kombinací n bitů'],
+    goals: ['kombinace'],
+  },
+  'I-4': { concept: 'Poziční hodnota: řád, váha řádu, základ soustavy 2', notation: '101₂ = 1·2² + 0·2¹ + 1·2⁰ = 5', goals: ['dvojkova'] },
+  'I-5': {
+    concept: 'Převod z desítkové do dvojkové soustavy (hladový postup, dělení dvěma)',
+    notation: '13 = 8 + 4 + 1 = 1101₂',
+    quiz: ['zápis čísla do 15 čtyřmi bity'],
+    goals: ['dvojkova'],
+  },
+  'I-6': {
+    concept: 'Převod z dvojkové do desítkové soustavy (Hornerovo schéma)',
+    notation: '1101₂ = 8 + 4 + 1 = 13',
+    quiz: ['přečtení čtyřbitového čísla'],
+    goals: ['dvojkova'],
+  },
+  'I-7': { concept: 'Brána: čtení i zápis čísel na čtyřech bitech, bez vah', notation: '1011₂ = 11; 6 = 0110₂', goals: ['dvojkova'] },
+  'I-8': { concept: 'Pátý bit a mocniny dvojky', notation: '2⁰ … 2¹⁰ = 1, 2, 4, …, 1024', goals: ['dvojkova'] },
+  'I-9': {
+    concept: 'Sudost a lichost podle nejnižšího bitu, dělitelnost mocninami dvou',
+    notation: '1100₂ = 12; 12 : 4 = 3',
+    quiz: ['liché číslo podle nejnižšího bitu', 'kolikrát jde číslo vydělit dvěma (nuly vpravo)'],
+  },
+  'I-10': {
+    concept: 'Bajt (osm bitů) a největší číslo n bitů',
+    notation: '1111 1111₂ = 2⁸ − 1 = 255',
+    quiz: ['největší číslo n bitů (2ⁿ − 1)', 'kolik bitů je potřeba na dané číslo'],
+    goals: ['bajt', 'kombinace'],
+  },
+  'I-11': {
+    concept: 'Grayův kód: sousední kombinace se liší jediným bitem',
+    notation: '00 → 01 → 11 → 10',
+    quiz: ['nejmenší počet kroků přes všech 2ⁿ kombinací', 'dvě kombinace, které se liší jediným bitem'],
+    goals: ['kombinace'],
+  },
+  'I-12': { concept: 'Převody oběma směry na osmi bitech (bajt)', notation: '201 = 128 + 64 + 8 + 1 = 1100 1001₂', goals: ['dvojkova', 'bajt'] },
+  'I-13': {
+    concept: 'Šestnáctková číslice: čtyři bity jako jeden znak',
+    notation: '1101₂ = 13 = D₁₆',
+    quiz: ['čtveřice bitů jako šestnáctková číslice', 'glyf jako čtveřice bitů (strany 8, 4, 2, 1)'],
+    goals: ['sestnactkova'],
+  },
+  'I-14': {
+    concept: 'Bajt jako dvě šestnáctkové číslice',
+    notation: '1011 0110₂ = B6₁₆ = 11 · 16 + 6 = 182',
+    quiz: ['bajt zapsaný dvěma šestnáctkovými číslicemi', 'hodnota bajtu 88₁₆ v barvě #FF8800'],
+    goals: ['sestnactkova', 'bajt'],
+  },
+  'I-15': { concept: 'Velká brána: Grayův kód, bajt a jeho šestnáctkový zápis', notation: '255 = 1111 1111₂ = FF₁₆', goals: ['bajt', 'sestnactkova'] },
+
+  // Patro II: Síň Počtářů
+  'II-0': { concept: 'Úvod: součet dvou bitů', notation: '1 + 1 = 10₂', goals: ['scitani'] },
+  'II-1': {
+    concept: 'Přičtení jedničky a přenos (carry)',
+    notation: '0111₂ + 1 = 1000₂ (7 + 1 = 8)',
+    quiz: ['kombinace po přičtení jedničky', 'kolik bitů změní přičtení jedničky'],
+    goals: ['scitani'],
+  },
+  'II-2': {
+    concept: 'Sčítání pod sebou ve dvojkové soustavě',
+    notation: '10₂ + 10₂ = 100₂; 1101₂ + 1001₂ = 10110₂',
+    quiz: ['součet dvou čtyřbitových čísel', 'do kterého řádu jde přenos ze sloupce'],
+    goals: ['scitani'],
+  },
+  'II-3': {
+    concept: 'Sčítání s přenosem: tři jedničky ve sloupci',
+    notation: '1 + 1 + 1 = 11₂: dole 1, přenos 1',
+    quiz: ['zápis a přenos, když se ve sloupci sečtou tři jedničky'],
+    goals: ['scitani'],
+  },
+  'II-4': {
+    concept: 'Řetězení přenosu přes víc sloupců',
+    notation: '011111₂ + 1 = 100000₂ (31 + 1 = 32)',
+    quiz: ['kolik bitů nejvýš potřebuje součet dvou n-bitových čísel'],
+    goals: ['scitani'],
+  },
+  'II-5': {
+    concept: 'Přetečení (overflow) v pevném počtu bitů',
+    notation: '1100₂ + 0110₂ = (1)0010₂, ve čtyřech bitech zbude 0010₂',
+    quiz: ['kolik bitů potřebuje součet, aby se vešel', '255 + 1 v jednom bajtu'],
+    goals: ['preteceni'],
+  },
+  'II-6': {
+    concept: 'Bitový posun: vlevo násobí dvěma, vpravo dělí dvěma',
+    notation: '0101₂ << 1 = 1010₂; 1101₂ >> 1 = 0110₂, zbytek 1',
+    quiz: ['posun vpravo jako dělení dvěma', 'posun o několik míst vlevo jako násobení mocninou dvojky'],
+    goals: ['posun'],
+  },
+  'II-7': {
+    concept: 'Brána: sčítání s přenosem a posuny',
+    notation: '0110₂ + 0111₂ = 1101₂; 0101₂ << 2 = 10100₂',
+    quiz: ['co po přetečení zůstane ve čtyřech bitech', 'posun vlevo o dvě nebo tři místa'],
+    goals: ['scitani', 'preteceni', 'posun'],
+  },
+  'II-8': {
+    concept: 'Odčítání s výpůjčkou',
+    notation: '1000₂ − 0001₂ = 0111₂ (8 − 1 = 7)',
+    quiz: ['rozdíl dvou čtyřbitových čísel', 'počet výpůjček v rozdílu'],
+    goals: ['odcitani'],
+  },
+  'II-9': {
+    concept: 'Dvojkový zápis jako návod: · 2 a + 1 (Hornerovo schéma)',
+    notation: '1 · 2 = 2; 2 · 2 + 1 = 5; 5 · 2 + 1 = 11',
+    quiz: ['posloupnost · 2 a + 1 podle dvojkového zápisu', 'nejmenší počet zdvojení z 1 na mocninu dvojky'],
+    goals: ['posun'],
+  },
+  'II-10': {
+    concept: 'Násobení posunem a sčítáním',
+    notation: '101₂ · 11₂ = 101₂ + 1010₂ = 1111₂ (5 · 3 = 15)',
+    quiz: ['počet posunutých kopií podle jedniček druhého činitele'],
+    goals: ['posun', 'scitani'],
+  },
+  'II-11': {
+    concept: 'Dělení mocninou dvojky posunem vpravo, zbytek',
+    notation: '45 : 4 = 11 zb. 1; 101101₂ >> 2 = 1011₂',
+    quiz: ['zbytek po dělení mocninou dvojky', 'dělitelnost osmi podle nul vpravo'],
+    goals: ['posun'],
+  },
+  'II-12': {
+    concept: 'Sčítání tří čísel: přenos o dvě místa',
+    notation: '1111₂ + 1111₂ + 1111₂ = 101101₂ (15 + 15 + 15 = 45)',
+    quiz: ['pět jedniček ve sloupci: zápis a přenos'],
+    goals: ['scitani'],
+  },
+  'II-13': {
+    concept: 'Dvojkový doplněk: záporná čísla, odčítání sčítáním, přetečení se znaménkem',
+    notation: '−3 = 1101₂; 7 − 3: 0111₂ + 1101₂ = (1)0100₂',
+    quiz: ['zápis záporného čísla ve čtyřech bitech', 'součet s doplňkem ve čtyřech bitech', 'přetečení se znaménkem (rozsah −8 až 7)'],
+    goals: ['doplnek'],
+  },
+  'II-14': {
+    concept: 'Nejkratší cesta mezi čísly: · 2, : 2, + 1, − 1',
+    notation: '12 · 2 · 2 − 1 = 47',
+    quiz: ['nejmenší počet tahů z čísla na číslo', 'násobení mocninou dvojky posunem vlevo'],
+    goals: ['posun'],
+  },
+  'II-15': {
+    concept: 'Velká brána: odčítání s výpůjčkou, násobení a nejkratší cesta',
+    notation: '101₂ · 110₂ = 1010₂ + 10100₂ = 11110₂ (5 · 6 = 30)',
+    quiz: ['zbytek po dělení mocninou dvojky', 'součet s doplňkem ve čtyřech bitech'],
+    goals: ['odcitani', 'posun', 'doplnek'],
+  },
+
+  // Patro III: Zahrada Bran
+  'III-0': { concept: 'Úvod: vstup a výstup obvodu' },
+  'III-1': { concept: 'NOT (negace)', notation: '¬0 = 1; ¬1 = 0; ¬¬A = A', quiz: ['dvojí negace'], goals: ['hradla'] },
+  'III-2': {
+    concept: 'AND (konjunkce) a pravdivostní tabulka',
+    notation: 'A ∧ B',
+    quiz: ['kdy platí AND', 'počet řádků tabulky pro n vstupů'],
+    goals: ['hradla', 'tabulka'],
+  },
+  'III-3': {
+    concept: 'OR (disjunkce)',
+    notation: 'A ∨ B',
+    quiz: ['kdy OR neplatí', 'řádky, ve kterých se liší AND a OR'],
+    goals: ['hradla', 'tabulka'],
+  },
+  'III-4': {
+    concept: 'XOR (vylučovací disjunkce)',
+    notation: 'A ⊻ B',
+    quiz: ['XOR dvou jedniček', 'čtení A ⊻ B jako výroku', 'XOR jako nižší řád součtu'],
+    goals: ['hradla', 'tabulka'],
+  },
+  'III-5': {
+    concept: 'Pravdivostní tabulka: poznat hradlo podle tabulky',
+    notation: 'n vstupů → 2ⁿ řádků',
+    quiz: ['v kolika řádcích platí AND, nebo OR se třemi či čtyřmi vstupy'],
+    goals: ['tabulka'],
+  },
+  'III-6': {
+    concept: 'Skládání hradel: NAND, NOR, XNOR',
+    notation: 'NAND = ¬(A ∧ B); NOR = ¬(A ∨ B); XNOR = ¬(A ⊻ B)',
+    quiz: ['kdy NAND dává 0', 'XOR a za ním NOT dá XNOR', 'zápis obvodu OR a za ním NOT'],
+    goals: ['hradla'],
+  },
+  'III-7': { concept: 'Brána: tabulka složeného obvodu a stavba podle tabulky', notation: '¬A; A ∧ B; A ∨ B; A ⊻ B', goals: ['hradla', 'tabulka'] },
+  'III-8': {
+    concept: 'De Morganovy zákony',
+    notation: '¬(A ∧ B) = ¬A ∨ ¬B; ¬(A ∨ B) = ¬A ∧ ¬B',
+    quiz: ['jiný zápis ¬(A ∨ B)', 'negace složeného výroku v češtině'],
+    goals: ['demorgan'],
+  },
+  'III-9': {
+    concept: 'Ekvivalence a implikace',
+    notation: 'A ⇔ B = ¬(A ⊻ B); A ⇒ B = ¬A ∨ B',
+    quiz: ['kdy implikace neplatí', 'ekvivalence jako negace XOR'],
+    goals: ['tabulka'],
+  },
+  'III-10': {
+    concept: 'Funkce většiny se třemi vstupy',
+    notation: 'M(A, B, C) = (A ∧ B) ∨ (A ∧ C) ∨ (B ∧ C)',
+    quiz: ['v kolika řádcích tabulky platí funkce většiny'],
+    goals: ['tabulka'],
+  },
+  'III-11': {
+    concept: 'NAND jako univerzální hradlo',
+    notation: '¬A = NAND(A, A); A ∨ B = NAND(¬A, ¬B)',
+    quiz: ['kolik NAND stačí na NOT', 'proč je NAND univerzální'],
+    goals: ['hradla'],
+  },
+  'III-12': {
+    concept: 'Bitové operace s maskou (AND, OR, XOR)',
+    notation: '1011 0110 AND 0000 1111 = 0000 0110',
+    quiz: ['maska, která vynuluje levou čtveřici', 'XOR s maskou samých jedniček'],
+    goals: ['hradla'],
+  },
+  'III-13': { concept: 'Šifra XOR, písmena jako čísla (ASCII)', notation: '(Z ⊻ K) ⊻ K = Z', quiz: ['dvojí XOR stejným klíčem'], goals: ['ascii'] },
+  'III-14': {
+    concept: 'Zjednodušení obvodu: stejná tabulka, méně hradel',
+    notation: '(A ∨ B) ∧ ¬(A ∧ B) = A ⊻ B',
+    quiz: ['kdy jde obvod nahradit jedním hradlem', 'obvod, který se zjednoduší na XOR'],
+    goals: ['tabulka'],
+  },
+  'III-15': {
+    concept: 'Velká brána: tabulka pod závojem, NAND a maska',
+    notation: '¬(A ∧ B) = ¬A ∨ ¬B; ¬A = NAND(A, A)',
+    goals: ['demorgan', 'hradla'],
+  },
+
+  // Patro IV: Hlubina Strojů
+  'IV-0': { concept: 'Úvod: obvod, který sečte dva bity', notation: '1 + 1 = 10₂', goals: ['scitacka'] },
+  'IV-1': {
+    concept: 'Poloviční sčítačka',
+    notation: 'S = A ⊻ B; P = A ∧ B',
+    quiz: ['proč na nižší řád součtu nestačí OR', 'proč poloviční sčítačka nedá 11₂'],
+    goals: ['scitacka'],
+  },
+  'IV-2': {
+    concept: 'Úplná sčítačka (se vstupem přenosu)',
+    notation: 'S = A ⊻ B ⊻ P; P doleva = (A ∧ B) ∨ (P ∧ (A ⊻ B))',
+    quiz: ['výstupy poloviční sčítačky pro dané vstupy', 'výstupy úplné sčítačky pro dané vstupy'],
+    goals: ['scitacka'],
+  },
+  'IV-3': {
+    concept: 'Součástka a abstrakce: řetěz úplných sčítaček',
+    notation: 'n sčítaček → n-bitová čísla, součet má n + 1 bitů',
+    quiz: ['počet sčítaček pro dvě osmibitová čísla', 'přenos 1 do nejnižší sčítačky přičte jedničku'],
+    goals: ['scitacka', 'soucastky'],
+  },
+  'IV-4': {
+    concept: 'Porovnávač (komparátor)',
+    notation: 'A = B ⇔ (A₂ ⇔ B₂) ∧ (A₁ ⇔ B₁)',
+    quiz: ['porovnání čísel, která se liší v jediném bitu'],
+    goals: ['porovnavac'],
+  },
+  'IV-5': {
+    concept: 'Multiplexor',
+    notation: 'Q = (A ∧ ¬V) ∨ (B ∧ V)',
+    quiz: ['k čemu je NOT na voliči', 'výstup multiplexoru pro dané vstupy'],
+    goals: ['multiplexor'],
+  },
+  'IV-6': {
+    concept: 'Dekodér',
+    notation: 'n bitů → 2ⁿ výstupů',
+    quiz: ['počet výstupů dekodéru pro n bitů', 'výstup, který rozsvítí dané číslo'],
+    goals: ['dekoder'],
+  },
+  'IV-7': {
+    concept: 'Brána: sčítačka, multiplexor a porovnávač',
+    notation: 'S = A ⊻ B ⊻ P; Q = (A ∧ ¬V) ∨ (B ∧ V)',
+    quiz: ['součet řetězem tří sčítaček', 'moderní jméno multiplexoru'],
+    goals: ['scitacka', 'porovnavac', 'multiplexor', 'soucastky'],
+  },
+  'IV-8': {
+    concept: 'Zpětná vazba a klopný obvod RS (paměť)',
+    notation: 'Q = ¬(R ∨ ¬Q); ¬Q = ¬(S ∨ Q)',
+    quiz: ['co klopný obvod RS drží, když S = R = 0'],
+    goals: ['zpetnaVazba', 'klopnyObvod'],
+  },
+  'IV-9': {
+    concept: 'Hodinový signál a klopný obvod D',
+    notation: 'při tepu Q ← D; jinak Q drží',
+    quiz: ['co ukazuje klopný obvod D mezi tepy'],
+    goals: ['klopnyObvod'],
+  },
+  'IV-10': {
+    concept: 'Registr a posuvný registr',
+    notation: '011₂ → 110₂ (3 · 2 = 6)',
+    quiz: ['obsah posuvného registru po jednom tepu'],
+    goals: ['klopnyObvod', 'posun'],
+  },
+  'IV-11': { concept: 'Čítač', notation: 'při tepu Q ← Q + 1 (mod 2ⁿ)', quiz: ['stav tříbitového čítače po několika tepech'], goals: ['citac'] },
+  'IV-12': {
+    concept: 'Sčítačka-odčítačka: odčítání přes dvojkový doplněk',
+    notation: 'A − B = A + ¬B + 1',
+    quiz: ['proč při odčítání vstupuje do nejnižší sčítačky přenos 1'],
+    goals: ['doplnek', 'soucastky'],
+  },
+  'IV-13': {
+    concept: 'ALU (její logická část) a kód operace',
+    notation: 'kód 00₂ → AND; 01₂ → OR; 10₂ → XOR; 11₂ → NAND',
+    quiz: ['čí výsledek pustí kód operace 10₂'],
+    goals: ['multiplexor', 'soucastky'],
+  },
+  'IV-14': {
+    concept: 'Násobička z AND a sčítaček',
+    notation: 'A·B = A·B₁ + 2·A·B₂ + 4·A·B₄ + …',
+    quiz: ['počet AND v násobičce dvou tříbitových čísel'],
+    goals: ['scitacka', 'soucastky'],
+  },
+  'IV-15': {
+    concept: 'Velká brána: čítač s chodem a ALU; kombinační a sekvenční obvod',
+    notation: 'registry + hodiny + ALU + řadič = procesor',
+    quiz: ['sekvenční obvod: který potřebuje hodinový signál'],
+    goals: ['citac', 'klopnyObvod', 'soucastky'],
+  },
+};
+
+// --- Karta patra ---
+
+/** Otázky kvízu komnaty, u smíšené komnaty ze všech částí v pořadí. */
+export const quizOf = (level: LevelDef): QuizItem[] => partsOf(level).flatMap((p) => p.quiz ?? []);
+
+/** Cíl z PLAN 1.1 a komnaty, které ho pokrývají. */
+export interface GoalUse {
+  id: GoalId;
+  area: string;
+  label: string;
+  rooms: string[];
+}
+
+/** Cíle, které vybrané komnaty pokrývají, v pořadí PLAN 1.1. */
+export function goalsIn(levels: LevelDef[], notes: Record<string, TeacherRoom> = TEACHER_ROOMS): GoalUse[] {
+  return GOALS.map((g) => ({ ...g, rooms: levels.filter((l) => notes[l.id]?.goals?.includes(g.id)).map((l) => l.id) })).filter(
+    (g) => g.rooms.length > 0,
+  );
+}
+
+/** Cíle, které patro pokrývá jen v Hlubších síních: hráč jen základní cesty celé hry je nepotká. */
+export function deepOnlyGoals(act: ActDef, notes: Record<string, TeacherRoom> = TEACHER_ROOMS, basicPath: LevelDef[] = BASIC_PATH): GoalUse[] {
+  const basic = new Set(goalsIn(basicPath, notes).map((g) => g.id));
+  return goalsIn(advancedRooms(act), notes).filter((g) => !basic.has(g.id));
+}
+
+/** Řádek karty: komnata, co učí a co ověřuje kvíz (drawn = losovaná čísla). */
+export interface CardRow {
+  level: LevelDef;
+  note: TeacherRoom | undefined;
+  quiz: { text: string; drawn: boolean }[];
+}
+
+export function cardRows(levels: LevelDef[], notes: Record<string, TeacherRoom> = TEACHER_ROOMS): CardRow[] {
+  return levels.map((level) => {
+    const note = notes[level.id];
+    return { level, note, quiz: quizOf(level).map((item, k) => ({ text: note?.quiz?.[k] ?? '', drawn: typeof item === 'function' })) };
+  });
+}
+
+// --- Pracovní list ---
+
+export type WorksheetScope = 'basic' | 'deep' | 'all';
+
+export const WORKSHEET_SCOPES: { id: WorksheetScope; label: string }[] = [
+  { id: 'basic', label: 'Základní cesta' },
+  { id: 'deep', label: 'Hlubší síně' },
+  { id: 'all', label: 'Vše' },
+];
+
+export function worksheetRooms(act: ActDef, scope: WorksheetScope): LevelDef[] {
+  return scope === 'basic' ? basicRooms(act) : scope === 'deep' ? advancedRooms(act) : act.levels;
+}
+
+/** Otázky z kvízů komnat, každá jen jednou (stejný generátor bývá ve víc komnatách). */
+const itemsIn = (levels: LevelDef[]): QuizItem[] => [...new Set(levels.flatMap(quizOf))];
+
+/** Odkud list bere otázky: id komnat s kvízem. */
+export const worksheetSources = (act: ActDef, scope: WorksheetScope): string[] =>
+  worksheetRooms(act, scope)
+    .filter((l) => quizOf(l).length > 0)
+    .map((l) => l.id);
+
+/**
+ * Vybere až count otázek s možnostmi v náhodném pořadí. Žádná otázka se neopakuje. Když jich část
+ * patra má málo (základ patra I), losované otázky přijdou znovu s jinými čísly.
+ */
+function draw(items: QuizItem[], count: number, rng: Rng): QuizQuestion[] {
+  const out: QuizQuestion[] = [];
+  const seen = new Set<string>();
+  const add = (item: QuizItem) => {
+    for (let t = 0; t < 6 && out.length < count; t++) {
+      const q = typeof item === 'function' ? item(rng) : item;
+      if (!seen.has(q.question)) {
+        seen.add(q.question);
+        out.push(shuffleOptions(q, rng));
+        return;
+      }
+      if (typeof item !== 'function') return;
+    }
+  };
+  for (const item of shuffled(rng, items)) add(item);
+  const drawn = items.filter((i) => typeof i === 'function');
+  for (let round = 0; round < 3 && out.length < count; round++) for (const item of shuffled(rng, drawn)) add(item);
+  return out;
+}
+
+/** Otázky pracovního listu. U „Vše“ půl ze základní cesty a půl z Hlubších síní (když jedna část nestačí, doplní ji druhá). */
+export function drawWorksheet(act: ActDef, scope: WorksheetScope, count: number, rng: Rng): QuizQuestion[] {
+  if (scope !== 'all') return draw(itemsIn(worksheetRooms(act, scope)), count, rng);
+  const deep = draw(itemsIn(advancedRooms(act)), Math.floor(count / 2), rng);
+  const basic = draw(itemsIn(basicRooms(act)), count - deep.length, rng);
+  const rest = count - basic.length - deep.length;
+  const more = rest > 0 ? draw(itemsIn(advancedRooms(act)), count, rng).filter((q) => !deep.some((d) => d.question === q.question)) : [];
+  return shuffled(rng, [...basic, ...deep, ...more.slice(0, rest)]);
+}

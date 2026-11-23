@@ -66,6 +66,59 @@ export function withNum(n: number): 's' | 'se' {
   return [2, 3, 4, 6, 7, 12, 13, 14, 16, 17].includes(head) ? 'se' : 's';
 }
 
+/** Řadové číslovky zprava pro čtečku (krystaly a sloupce desek). */
+const ORDINAL = ['první', 'druhý', 'třetí', 'čtvrtý', 'pátý', 'šestý', 'sedmý', 'osmý', 'devátý', 'desátý', 'jedenáctý', 'dvanáctý'];
+
+/** První písmeno velké (popis krystalu na začátku věty). */
+export const upFirst = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * Krystal pro čtečku obrazovky, na všech deskách stejně (PLAN 2.3, H-II-15): s váhou, když ji
+ * hra u krystalu už ukázala („krystal s váhou 4“), jinak pořadím zprava („třetí krystal zprava“).
+ * i: pořadí zprava od nuly (index bitu), weight: váha vidět pod krystalem, nebo null.
+ * bits: počet krystalů v řadě; jediný krystal je jen „krystal“.
+ */
+export function crystalName(i: number, weight: number | null, bits = 0): string {
+  if (weight !== null) return `krystal s váhou ${weight}`;
+  if (bits === 1) return 'krystal';
+  return `${ORDINAL[i] ?? `${i + 1}.`} krystal zprava`;
+}
+
+/** Sloupec desky zprava pro čtečku (Kaskáda): „nad třetím sloupcem zprava“, „ve třetím sloupci zprava“. */
+export function columnName(i: number, prep: 'nad' | 'v'): string {
+  const ord = ORDINAL[i];
+  if (!ord) return prep === 'nad' ? `nad ${i + 1}. sloupcem zprava` : `${inNum(i + 1)} ${i + 1}. sloupci zprava`;
+  const soft = ord.endsWith('í');
+  const stem = ord.slice(0, -1);
+  return prep === 'nad' ? `nad ${stem}${soft ? 'ím' : 'ým'} sloupcem zprava` : `${inNum(i + 1)} ${stem}${soft ? 'ím' : 'ém'} sloupci zprava`;
+}
+
+/** Strany čtveřicového glyfu (Glyph.svelte): horní 8, pravá 4, dolní 2, levá 1. */
+const GLYPH_SIDES: [number, string][] = [
+  [8, 'horní'],
+  [4, 'pravá'],
+  [2, 'dolní'],
+  [1, 'levá'],
+];
+
+/** Svítící strany jednoho glyfu v pořadí horní, pravá, dolní, levá: „svítí horní a dolní strana“. */
+function glyphSides(glyph: number): string {
+  const on = GLYPH_SIDES.filter(([w]) => (glyph & w) !== 0).map(([, side]) => side);
+  if (on.length === 0) return 'nesvítí žádná strana';
+  if (on.length === 4) return 'svítí všechny čtyři strany';
+  return `svítí ${on.length === 1 ? on[0] : `${on.slice(0, -1).join(', ')} a ${on[on.length - 1]}`} strana`;
+}
+
+/**
+ * Glyfy pro čtečku (kotouč, kolo, hlášení): vidící hráč vidí strany, ne jen znak (D-I-23).
+ * Jeden glyf: „svítí horní a dolní strana“; dvojznak: „vlevo svítí …, vpravo nesvítí žádná strana“.
+ */
+export function glyphWords(glyphs: number[]): string {
+  if (glyphs.length === 1) return glyphSides(glyphs[0]);
+  if (glyphs.length === 2) return `vlevo ${glyphSides(glyphs[0])}, vpravo ${glyphSides(glyphs[1])}`;
+  return glyphs.map((g, k) => `${k + 1}. glyf zleva: ${glyphSides(g)}`).join(', ');
+}
+
 const NB = '\u00A0';
 const ONE_LETTER = /(^|[\s(„‚[])([vszkouaiVSZKOUAI]) (?=\S)/g;
 const NUMBER_WORD = /(\d\.?) (?=\p{L})/gu;

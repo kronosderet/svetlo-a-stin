@@ -23,6 +23,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import type { CascadeGame } from '../../game/cascadeGame.svelte.ts';
   import { aidOn } from '../../content/types';
+  import { cascadeCrystal, cascadeWeights } from '../screens/level/cascadeEvents';
 
   let { game, pulse, wobble }: { game: CascadeGame; pulse: number; wobble: number } = $props();
 
@@ -54,7 +55,7 @@
     game.holding && game.held ? game.state.step - 1 : Math.min(game.state.step, cfg.tasks.length - 1),
   );
   /** Váhy pod krystaly výsledku: natrvalo, nebo jen v prvních úlohách komnaty (fade.weights, Dvě dvojky). */
-  const weights = $derived(!!pres.showWeights || aidOn(pres, 'weights', shownStep) || settings.alwaysWeights);
+  const weights = $derived(cascadeWeights(level, shownStep));
   const counts = $derived((!!pres.columnCounts || aidOn(pres, 'counts', shownStep)) && !sub);
   const values = $derived(!!pres.showValues);
   /** Sloupce zleva doprava jako indexy bitů (nejvyšší vlevo). */
@@ -255,11 +256,11 @@
 
   function sparkLabel(i: number): string {
     if (i === width) return 'Přepad: světlo, které vyteklo z nádoby';
-    return sub ? `Krystal výpůjčky ve sloupci ${i + 1} zprava` : `Krystal přenosu nad sloupcem ${i + 1} zprava`;
+    return cascadeCrystal(cfg, { row: 'carry', column: i }, sub, weights);
   }
 
   function farLabel(i: number): string {
-    return `Krystal přenosu o dvě místa nad sloupcem ${i + 1} zprava`;
+    return cascadeCrystal(cfg, { row: 'far', column: i }, sub, weights);
   }
 
   function copyLabel(j: number): string {
@@ -267,7 +268,7 @@
   }
 
   function resultLabel(i: number): string {
-    return `Výsledek, krystal ${i + 1} zprava${weights ? `, váha ${2 ** i}` : ''}`;
+    return cascadeCrystal(cfg, { row: 'result', column: i }, sub, weights);
   }
 
   const description = $derived.by(() => {

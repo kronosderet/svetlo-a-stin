@@ -1,7 +1,28 @@
-import { shownTask, type CascadeEvent, type CascadeState } from '../../../core/puzzles/cascade';
+import { shownTask, type CascadeCell, type CascadeConfig, type CascadeEvent, type CascadeState } from '../../../core/puzzles/cascade';
+import { aidOn, type CascadeLevel } from '../../../content/types';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 import { cascadeRefusal, cascadeWhy } from '../../../game/cascadeWords';
+import { settings } from '../../../game/settings.svelte.ts';
+import { columnName, crystalName } from '../../../game/text';
+
+/** Váhy pod krystaly výsledku: natrvalo, v nastavení, nebo jen v prvních úlohách komnaty (fade.weights, Dvě dvojky). */
+export function cascadeWeights(level: CascadeLevel, step: number): boolean {
+  const pres = level.presentation;
+  return !!pres.showWeights || aidOn(pres, 'weights', step) || settings.alwaysWeights;
+}
+
+/**
+ * Krystal Kaskády pro čtečku, popisek na desce i hlášení po doteku. Výsledek zprava, s váhou, když
+ * je pod krystalem vidět; přenosy a výpůjčky podle sloupce zprava, jak o nich mluví Echo
+ * („nad druhým sloupcem zprava“). Přepad a vypínače kopií mají vlastní popisek.
+ */
+export function cascadeCrystal(cfg: CascadeConfig, cell: CascadeCell, sub: boolean, weights: boolean): string {
+  const { row, column } = cell;
+  if (row === 'result') return `Výsledek, ${crystalName(column, weights ? 2 ** column : null, cfg.width)}`;
+  if (row === 'far') return `Krystal přenosu o dvě místa ${columnName(column, 'nad')}`;
+  return sub ? `Krystal výpůjčky ${columnName(column, 'v')}` : `Krystal přenosu ${columnName(column, 'nad')}`;
+}
 
 /** Kaskáda: počítání pod sebou. */
 export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState): void {
@@ -14,12 +35,13 @@ export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState):
       if (row === 'result') sound.playBit(column, ev.on);
       else sound.playSpark(ev.on);
       let what: string;
-      if (row === 'result') what = `Krystal výsledku ${column + 1} zprava`;
-      else if (row === 'copy') what = `Kopie krát ${2 ** column}`;
-      else if (row === 'far') what = `Krystal přenosu o dvě místa nad sloupcem ${column + 1} zprava`;
-      else if (column === cfg.width) what = 'Přepad';
-      else if (cfg.tasks[state.step]?.op === 'sub') what = `Krystal výpůjčky ve sloupci ${column + 1} zprava`;
-      else what = `Krystal přenosu nad sloupcem ${column + 1} zprava`;
+      if (row === 'copy') what = `Kopie krát ${2 ** column}`;
+      else if (row === 'carry' && column === cfg.width) what = 'Přepad';
+      else {
+        // Po dokončení (volná hra) ukazuje deska poslední úlohu, stejně jako Cascade.svelte.
+        const step = Math.min(state.step, cfg.tasks.length - 1);
+        what = cascadeCrystal(cfg, ev.cell, cfg.tasks[step]?.op === 'sub', cascadeWeights(level, step));
+      }
       const n = ev.dropped?.length ?? 0;
       // Zachování světla: se zhasnutým zdrojem zhasnou i krystaly, do kterých z něj teklo světlo.
       const lost = n === 0 ? '' : n === 1 ? ' Zhasl i krystal, do kterého odtud teklo světlo.' : ' Zhasly i krystaly, do kterých odtud teklo světlo.';

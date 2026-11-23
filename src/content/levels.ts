@@ -72,6 +72,34 @@ export function nextLevelId(id: string): string | null {
   return i >= 0 ? (BASIC_PATH[i + 1]?.id ?? null) : null;
 }
 
+/**
+ * Kam pošle vítězná deska vyřešené komnaty: jako nextLevelId, jen velká brána (15) vrací hráče
+ * na základní cestu, k první komnatě, kterou ještě neotevřel (napříč patry). Hlubší síně patra
+ * jsou po ní celé. Null, když je celá základní cesta hotová.
+ */
+export function nextAfterSolved(id: string, done: (id: string) => boolean): string | null {
+  if (roomNumber(id) !== GREAT_GATE) return nextLevelId(id);
+  return BASIC_PATH.find((l) => !done(l.id))?.id ?? null;
+}
+
+/** Do nulté komnaty patra se vstupuje po schodech (karta patra a Strážce schodů), kromě úplně první. */
+export function entersByStairs(id: string): boolean {
+  return roomNumber(id) === 0 && ACTS.indexOf(actOf(id)) > 0;
+}
+
+/** Leží komnata to v pozdějším patře než from? Deska pak místo Další komnaty nabídne Další patro. */
+export function isLaterFloor(from: string, to: string): boolean {
+  return ACTS.indexOf(actOf(to)) > ACTS.indexOf(actOf(from));
+}
+
+/**
+ * Brány posledního patra prototypu (7 i 15): po nich přijde závěrečná karta. Váže se na poslední
+ * patro v ACTS, takže se s novým patrem přesune sama.
+ */
+export function endsPrototype(id: string): boolean {
+  return actOf(id) === ACTS[ACTS.length - 1] && isGateRoom(id);
+}
+
 function instantiatePuzzle(level: PuzzleLevel, rng: Rng): PuzzleLevel {
   switch (level.kind) {
     case 'altar':

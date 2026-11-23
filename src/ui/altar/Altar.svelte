@@ -7,11 +7,12 @@
   import Pips from '../Pips.svelte';
   import Quiz from './Quiz.svelte';
   import Tally from './Tally.svelte';
-  import { combinations, isBitSet, patternWords, toBinaryString } from '../../core/bits';
+  import { combinations, patternWords, toBinaryString } from '../../core/bits';
   import { currentClass, currentTarget, goalCount } from '../../core/puzzles/altar';
   import { settings } from '../../game/settings.svelte.ts';
   import { sumShown } from '../../game/altarWords';
   import type { AltarGame } from '../../game/altarGame.svelte.ts';
+  import { altarCrystal, altarWeightKnown } from '../screens/level/altarEvents';
 
   let { game, pulse }: { game: AltarGame; pulse: number } = $props();
 
@@ -41,13 +42,12 @@
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
   function weightState(i: number): WeightState {
-    if (cfg.reveal === 'never') return settings.alwaysWeights && cfg.goal.kind === 'value' ? 'known' : 'hidden';
-    return isBitSet(st.revealed, i) ? 'known' : 'unknown';
+    if (altarWeightKnown(cfg, st.revealed, i)) return 'known';
+    return cfg.reveal === 'never' ? 'hidden' : 'unknown';
   }
 
-  function crystalLabel(i: number, k: number): string {
-    const known = weightState(i) === 'known';
-    return `Krystal ${k + 1} zleva${known ? `, váha ${2 ** i}` : ''}`;
+  function crystalLabel(i: number): string {
+    return altarCrystal(cfg, st.revealed, i);
   }
 
   function patternLabel(mask: number): string {

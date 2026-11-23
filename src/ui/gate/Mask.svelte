@@ -9,6 +9,7 @@
   import { applyMask } from '../../core/puzzles/mask';
   import { RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { settings } from '../../game/settings.svelte.ts';
+  import { maskCrystal, maskRows } from '../screens/level/maskEvents';
   import type { MaskGame } from '../../game/maskGame.svelte.ts';
 
   let { game, pulse }: { game: MaskGame; pulse: number } = $props();
@@ -31,9 +32,10 @@
       t.key !== undefined && !t.encrypt ? [k < done ? String.fromCharCode(t.value ^ t.key) : null] : [],
     );
   });
-  /** Popisky řádků: u šifry podle toho, jestli se šifruje, nebo rozšifrovává. */
-  const topLabel = $derived(task.encrypt ? 'Zpráva' : task.key !== undefined || cipher ? 'Šifra' : 'Nápis');
-  const bottomLabel = $derived(task.encrypt ? 'Šifra' : task.key !== undefined || cipher ? 'Zpráva' : 'Výsledek');
+  /** Popisky řádků: u šifry podle toho, jestli se šifruje, nebo rozšifrovává (stejně v hlášení po doteku). */
+  const rowLabels = $derived(maskRows(cfg, task));
+  const topLabel = $derived(rowLabels.top);
+  const bottomLabel = $derived(rowLabels.bottom);
 </script>
 
 <div class="mask-room">
@@ -55,7 +57,7 @@
     <div class="mask-rows stone" style:--bits={bits}>
       <div class="mrow">
         <span class="mlabel carved">{topLabel}{#if cipher}<span class="ascii">{ascii(task.value)}</span>{/if}</span>
-        <MiniPattern mask={task.value} {bits} size="lg" digits={true} label="Nápis {toBinaryString(task.value, bits)}" />
+        <MiniPattern mask={task.value} {bits} size="lg" digits={true} label="{topLabel} {toBinaryString(task.value, bits)}" />
       </div>
       <div class="mrow op">
         <span class="mlabel carved">Runa</span>
@@ -73,7 +75,7 @@
             disabled={!game.playing && !game.free}
             celebrate={game.phase === 'solved'}
             label="Maska"
-            crystalLabel={(i, k) => `Krystal masky ${k + 1} zleva`}
+            crystalLabel={(i) => `${maskCrystal(i, bits)}${game.hintTarget === i ? ', ukázka kroku' : ''}`}
             onToggle={(i) => game.toggle(i)}
           />
         </div>
@@ -81,7 +83,7 @@
       <div class="rule" aria-hidden="true"></div>
       <div class="mrow">
         <span class="mlabel carved">{bottomLabel}{#if cipher}<span class="ascii" class:hit={view.done}>{ascii(result)}</span>{/if}</span>
-        <MiniPattern mask={result} {bits} size="lg" digits={true} label="Výsledek {toBinaryString(result, bits)}" />
+        <MiniPattern mask={result} {bits} size="lg" digits={true} label="{bottomLabel} {toBinaryString(result, bits)}" />
       </div>
     </div>
 

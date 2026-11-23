@@ -10,6 +10,7 @@
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { progress } from '../../game/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
+  import { deskRowWords } from '../../game/stepWords';
   import type { TableGame } from '../../game/tableGame.svelte.ts';
 
   let { game, pulse }: { game: TableGame; pulse: number } = $props();
@@ -41,19 +42,33 @@
   let selected = $state(0);
   let preview: number | null = $state(null);
   const shownRow = $derived(preview ?? selected);
+  /** Hlášení výběru pro čtečku: kterou kombinaci obvod ukazuje a co dělá jeho lampa (H-III-26). */
+  let rowSpeech = $state('');
 
   $effect(() => {
     void task;
     selected = 0;
     preview = null;
+    rowSpeech = '';
   });
+
+  /** Lampa obvodu ve vybraném řádku, jak ji vidí oko (stejně jako lampVeiled u Board): pod závojem nic neprozradí. */
+  function sayRow(r: number) {
+    const veiledLamp = fill && !!level.presentation.veilLamp && game.playing;
+    const text = deskRowWords(circuit.inputs, r, veiledLamp ? null : answer[r]);
+    // Stejný text by živá oblast podruhé neohlásila: mezera navíc ho odliší.
+    rowSpeech = rowSpeech === text ? `${text} ` : text;
+  }
 
   function toggleInput(i: number) {
     selected ^= 1 << (n - 1 - i);
     preview = null;
+    sayRow(selected);
   }
 
   function choose(r: number) {
+    // Dotek na buňku už vybraného řádku obvod nemění: hlášení by jen přehlušilo hlášku buňky.
+    if (r !== selected || !rowSpeech) sayRow(r);
     selected = r;
     preview = null;
   }
@@ -98,7 +113,8 @@
 
     <div class="side">
       <p class="side-title carved">Deska zákona</p>
-      <p class="desk-note">Vyber řádek a obvod vlevo ukáže jeho kombinaci.</p>
+      <p class="desk-note">Vyber řádek a obvod ukáže jeho kombinaci.</p>
+      <p class="visually-hidden" aria-live="polite">{rowSpeech}</p>
       <div class="desk stone" role="table" aria-label="Deska zákona">
         <div class="drow head" role="row">
           <span role="columnheader" class="rowno" title="Řádek desky je dvojkové číslo: 10 = 2">#</span>
@@ -111,7 +127,7 @@
             class:wrong={view.wrongRow === r}
             class:now={shownRow === r}
             role="row"
-            tabindex="-1"
+            tabindex={fill ? -1 : 0}
             onclick={() => choose(r)}
             onkeydown={(e) => rowKey(e, r)}
             onpointerenter={(e) => e.pointerType === 'mouse' && (preview = r)}
@@ -132,7 +148,7 @@
                   class:hl={hint && 'row' in hint && hint.row === r}
                   disabled={!game.playing && !(game.free && fill)}
                   aria-pressed={lit(r)}
-                  aria-label="{rowLabel(r)}: lampa {lit(r) ? 'svítí' : 'mlčí'}"
+                  aria-label="{rowLabel(r)}: lampa {lit(r) ? 'svítí' : 'mlčí'}{hint && 'row' in hint && hint.row === r ? ', ukázka kroku' : ''}"
                   onclick={() => game.toggleCell(r)}
                 ></button>
               {:else}
@@ -161,6 +177,7 @@
                 class:wrong={view.wrongPicks.includes(rune)}
                 class:hl={hint && 'rune' in hint && hint.rune === rune}
                 disabled={!game.playing || view.wrongPicks.includes(rune)}
+                aria-label={hint && 'rune' in hint && hint.rune === rune ? `${RUNE_NAME[rune]}, ukázka kroku` : undefined}
                 onclick={() => game.pick(rune)}
               >
                 <RuneIcon {rune} size={28} />
@@ -292,7 +309,7 @@
     outline: none;
     transition: background var(--t-fast);
   }
-  /* Řádek, jehož kombinaci právě ukazuje obvod vlevo. */
+  /* Řádek, jehož kombinaci právě ukazuje obvod. */
   .drow.now {
     background: rgba(255, 217, 138, 0.12);
     box-shadow: inset 0 0 0 1px rgba(255, 217, 138, 0.35);
