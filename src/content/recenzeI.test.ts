@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { flipBit, hamming, isBitSet } from '../core/bits';
-import { hintBit, initAltar, par as altarPar, strictDeadEnd, toggle as toggleAltar, type AltarConfig, type AltarState } from '../core/puzzles/altar';
+import { backSteps, hintBit, initAltar, par as altarPar, stepBack, strictDeadEnd, toggle as toggleAltar, type AltarConfig, type AltarState } from '../core/puzzles/altar';
 import {
   initInscription,
   mirrored,
@@ -246,7 +246,8 @@ describe('D-I-06: ze slepé uličky tichého kroku ukázka neslibuje cestu', () 
   ];
 
   for (const [name, cfg] of strict) {
-    it(`${name}: ukázka buď vede k dokončení, nebo cestu vědomě přeruší`, () => {
+    // 0.4.7 (playtest): ze slepé uličky ukázka nezvýrazní krystal, který cestu přeruší, ale pošle ke Zpět.
+    it(`${name}: ukázka buď vede k dokončení, nebo pošle ke Zpět o tolik kroků, kolik je potřeba`, () => {
       const total = 2 ** cfg.bits;
       let deadEnds = 0;
       for (let seed = 1; seed <= SEEDS; seed++) {
@@ -255,16 +256,22 @@ describe('D-I-06: ze slepé uličky tichého kroku ukázka neslibuje cestu', () 
         // Náhodná cesta bez opakování, dokud nejde dál.
         for (let n = 0; n < total; n++) {
           const dead = strictDeadEnd(cfg, st);
-          const bit = hintBit(cfg, st)!;
+          const bit = hintBit(cfg, st);
           const text = allStep(cfg, st, bit);
-          const r = toggleAltar(cfg, st, bit);
           if (dead) {
             deadEnds++;
-            expect(text).toMatch(/nevede/);
-            expect(r.events.some((e) => e.type === 'reset')).toBe(true);
+            expect(bit).toBeNull();
+            expect(text).toMatch(/nevede\. Vrať se o (krok|\d+ krok\p{L}*) tlačítkem Zpět\.$/u);
+            // Zpět tolikrát, kolik ukázka řekne: odtud cesta zase jde dokončit, o krok méně ne.
+            const back = backSteps(cfg, st);
+            expect(text).toContain(back === 1 ? 'o krok' : `o ${back} krok`);
+            const undo = (k: number) => Array.from({ length: k }).reduce<AltarState>((s) => stepBack(cfg, s).state, st);
+            expect(strictDeadEnd(cfg, undo(back))).toBe(false);
+            expect(strictDeadEnd(cfg, undo(back - 1))).toBe(true);
           } else {
             expect(text).toMatch(/bez opakování/);
-            expect(r.events.some((e) => e.type === 'reset')).toBe(false);
+            const r = toggleAltar(cfg, st, bit!);
+            expect(r.events.some((e) => e.type === 'refuse')).toBe(false);
             expect(r.state.complete || !strictDeadEnd(cfg, r.state)).toBe(true);
           }
           const free = Array.from({ length: cfg.bits }, (_, i) => i).filter((i) => !st.found.includes(flipBit(st.mask, i)));

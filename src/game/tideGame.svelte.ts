@@ -1,7 +1,10 @@
 import {
   applyOp,
+  awaitsConfirm,
   bestOp,
+  confirm as confirmTide,
   currentTarget,
+  halvings,
   initTide,
   par as computePar,
   pathFits,
@@ -10,6 +13,7 @@ import {
   taskStart,
   type Spill,
   type TideConfig,
+  type TideEvent,
   type TideOp,
   type TideState,
 } from '../core/puzzles/tide';
@@ -17,7 +21,7 @@ import type { TideLevel } from '../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
 import { tideStep } from './stepWords';
 
-/** Reaktivní obal kolem Přílivu: páky posunu a ±1. */
+/** Reaktivní obal kolem Přílivu: páky posunu a ±1, v Dělení posunem i Potvrdit. */
 export class TideGame extends BaseGame<TideLevel> {
   readonly kind = 'tide';
 
@@ -64,11 +68,13 @@ export class TideGame extends BaseGame<TideLevel> {
     return t ? (t.show ?? t.target) : null;
   }
 
-  /** Miska zbytku: světla, která v aktuální zkoušce spadla přes pravý okraj (při samých posunech vpravo). */
+  /**
+   * Miska zbytku: světla, která v aktuální zkoušce spadla přes pravý okraj (při samých posunech vpravo).
+   * Nejvýš tolik krystalů, kolik má řada: s Potvrdit (II-11) jde páku tahat i po nule.
+   */
   get remainder(): { bits: number; value: number } {
     const start = this.holding && this.held ? this.held.start : taskStart(this.level.config, this.state.step);
-    const trail = this.holding && this.held ? this.held.trail : this.state.trail;
-    const bits = trail.filter((o) => o === 'shr').length;
+    const bits = Math.min(halvings(this.holding && this.held ? this.held.trail : this.state.trail), this.level.config.bits);
     return { bits, value: start & ((1 << bits) - 1) };
   }
 
@@ -95,9 +101,19 @@ export class TideGame extends BaseGame<TideLevel> {
     return bestOp(this.level.config, this.state);
   }
 
-  /** Ukázka kroku s důvodem: nejkratší cesta k cíli a její první páka. */
+  /** Ukázka kroku s důvodem: nejkratší cesta k cíli a její první páka, na cíli s Potvrdit „Stačí potvrdit.“ */
   get stepHint(): string | null {
     return this.playing && this.hintLevel >= 3 ? tideStep(this.level.config, this.state) : null;
+  }
+
+  /** Potvrdit (II-11): světlo váží, kolik zkouška žádá, a chybí jen potvrzení. */
+  get awaiting(): boolean {
+    return this.playing && awaitsConfirm(this.level.config, this.state);
+  }
+
+  /** Ukázka kroku ukazuje na Potvrdit (páku nezvýrazní). */
+  get hintConfirm(): boolean {
+    return this.hintLevel >= 3 && this.awaiting;
   }
 
   /** Ve Vahách Osudu se tahy nevracejí. */
@@ -127,6 +143,23 @@ export class TideGame extends BaseGame<TideLevel> {
     if (shown === op) this.hintLevel = 2;
     const pulled = events[0].type === 'pull' ? events[0] : null;
     if (pulled) this.lastPull = { op, spill: pulled.spill, n: (this.lastPull?.n ?? 0) + 1 };
+    this.#apply(state, events);
+  }
+
+  /**
+   * Potvrdit (jen s confirm, II-11): na shodě uzavře zkoušku, jinak hláška, kolik posunů dělitel
+   * chce. Chybné potvrzení světlo nehne, Zpět dál vrací poslední tah pákou.
+   */
+  confirm(): void {
+    if (!this.playing) return;
+    const { state, events } = confirmTide(this.level.config, $state.snapshot(this.state) as TideState);
+    if (events.length === 0) return;
+    if (events.some((e) => e.type === 'step')) this.history = [];
+    this.#apply(state, events);
+  }
+
+  /** Splněná zkouška zůstane chvíli na krystalech (zápisník, miska), pak události pro obrazovku. */
+  #apply(state: TideState, events: TideEvent[]): void {
     for (const e of events) {
       if (e.type !== 'step') continue;
       this.hintLevel = 0;

@@ -5,7 +5,7 @@
 import { popcount } from '../core/bits';
 import type { Rune } from '../core/logic';
 import { lampTable, type Circuit, type GateConfig, type GateTask } from '../core/puzzles/gate';
-import type { MaskConfig } from '../core/puzzles/mask';
+import type { MaskConfig, MaskTask } from '../core/puzzles/mask';
 import type { TableConfig, TableTask } from '../core/puzzles/table';
 import { int, pick, shuffled, type Rng } from './random';
 
@@ -255,12 +255,17 @@ const LONG_FORMS: { rune: Rune; circuit: Circuit }[] = [
 
 const ONE_RUNE: Rune[] = ['and', 'or', 'xor', 'nand', 'nor', 'xnor'];
 
+/**
+ * Úloha Méně je víc: jediný kámen se šesti runami. Deska brány je pod závojem až do první
+ * Zkoušky (D-III-07): runu hráč vybere podle starého obvodu, ne podle hotové desky.
+ */
 function shorter(form: { rune: Rune; circuit: Circuit }): GateTask {
   return {
     mode: 'slots',
     circuit: { inputs: ['A', 'B'], nodes: [{ id: 'r', choices: ONE_RUNE, from: ['A', 'B'], col: 1, row: 0.5 }], output: 'r' },
     target: tableFrom(form.circuit),
     reference: form.circuit,
+    veilTarget: true,
   };
 }
 
@@ -287,7 +292,22 @@ const subsetOf = (rng: Rng, v: number, k: number): number => {
   return s;
 };
 
-/** III-12 Masky: dvakrát vybrat (AND), dvakrát rozsvítit (OR), dvakrát přepnout (XOR). */
+/**
+ * Druhý nápis pro tutéž masku (F4, K-III-18): svítí všude, kde první nápis mlčel, takže obě úlohy
+ * spolu projdou jen s maskou 0000 1111, ne s krystaly opsanými z prvního nápisu. V pravé čtveřici
+ * aspoň jedno světlo (úloha není splněná prázdnou maskou).
+ */
+const sameMask = (rng: Rng, first: number): number => {
+  let v = 0;
+  do v = (~first & 0xff) | (first & int(rng, 0, 255));
+  while (popcount(v) < 3 || popcount(v) > 6 || (v & 0x0f) === 0);
+  return v;
+};
+
+/**
+ * III-12 Masky: dvakrát vybrat (AND), dvakrát rozsvítit (OR), dvakrát přepnout (XOR). Za prvním
+ * vybráním přijde druhý nápis se stejnou maskou (carry): maska platí pro každý nápis.
+ */
 export function genIII12(rng: Rng): MaskConfig {
   const a1 = octave(rng, 5, 7);
   const a2 = octave(rng, 4, 6);
@@ -307,23 +327,25 @@ export function genIII12(rng: Rng): MaskConfig {
     while (popcount(e) < 2);
     return v | e;
   };
-  return {
-    bits: 8,
-    tasks: [
-      { value: a1, op: 'and', target: a1 & 0x0f, ideal: 0x0f, say: 'Nech svítit jen pravou čtveřici.' },
-      { value: a2, op: 'and', target: subsetOf(rng, a2, 2), say: 'Nech svítit jen ta světla, která žádá oltář.' },
-      { value: o1 || 0x05, op: 'or', target: (o1 || 0x05) | 0xf0, ideal: 0xf0, say: 'Rozsviť celou levou čtveřici.' },
-      { value: o2, op: 'or', target: extra(o2), say: 'Přidej světla, která žádá oltář. Svítící zůstanou.' },
-      { value: x1, op: 'xor', target: x1 ^ 0xff, ideal: 0xff, say: 'Převrať všechny krystaly.' },
-      { value: x2, op: 'xor', target: x2 ^ flip(rng), say: 'Přepni jen ty krystaly, které se mají změnit.' },
-    ],
-  };
+  const tasks: MaskTask[] = [
+    { value: a1, op: 'and', target: a1 & 0x0f, ideal: 0x0f, say: 'Nech svítit jen pravou čtveřici.' },
+    { value: a2, op: 'and', target: subsetOf(rng, a2, 2), say: 'Nech svítit jen ta světla, která žádá oltář.' },
+    { value: o1 || 0x05, op: 'or', target: (o1 || 0x05) | 0xf0, ideal: 0xf0, say: 'Rozsviť celou levou čtveřici.' },
+    { value: o2, op: 'or', target: extra(o2), say: 'Přidej světla, která žádá oltář. Svítící zůstanou.' },
+    { value: x1, op: 'xor', target: x1 ^ 0xff, ideal: 0xff, say: 'Převrať všechny krystaly.' },
+    { value: x2, op: 'xor', target: x2 ^ flip(rng), say: 'Přepni jen ty krystaly, které se mají změnit.' },
+  ];
+  // Druhý nápis se losuje až nakonec, ať ostatní úlohy zůstanou pro stejné semínko stejné.
+  const b1 = sameMask(rng, a1);
+  const say = 'Maska zůstala, nápis je nový. Nech svítit jen pravou čtveřici.';
+  tasks.splice(1, 0, { value: b1, op: 'and', target: b1 & 0x0f, ideal: 0x0f, carry: true, say });
+  return { bits: 8, tasks };
 }
 
 /** Zpráva Lumenitů: ECHO v ASCII. */
 const ECHO = [0x45, 0x43, 0x48, 0x4f];
 
-/** III-13 Tajná řeč: zašifrovat E klíčem a pak rozšifrovat E, C, H, O stejným klíčem. */
+/** III-13 Tajná řeč: zašifrovat E klíčem, rozšifrovat E, C, H, O stejným klíčem a najít klíč druhé zprávy. */
 export function genIII13(rng: Rng): MaskConfig {
   const draw = (not = -1) => {
     let key = 0;
@@ -335,10 +357,14 @@ export function genIII13(rng: Rng): MaskConfig {
   return secretSpeech(key, draw(key));
 }
 
+/** Druhá zpráva Lumenitů: EXIL v ASCII (rozhodnutí autora, patro V ho může rozvést). */
+const EXIL = [0x45, 0x58, 0x49, 0x4c];
+
 /**
  * Tajná řeč: hráč zašifruje první písmeno a klíč zůstane v masce. Tentýž klíč pak sám rozšifruje
- * celou zprávu písmeno po písmenu (E, C, H, O). Nakonec přijde zpráva s jiným klíčem: hráč zná jen
- * první písmeno, a z něj klíč najde (útok známým textem).
+ * celou zprávu písmeno po písmenu (E, C, H, O). Pak přijde druhá zpráva s jiným klíčem: hráč zná jen
+ * první písmeno, a z něj klíč najde (útok známým textem). Nalezený klíč zůstane v masce a sám
+ * rozšifruje zbytek druhé zprávy (X, I, L, F4): jeden klíč na celou zprávu prozradí jediné písmeno.
  */
 export function secretSpeech(key: number, other: number): MaskConfig {
   return {
@@ -347,11 +373,18 @@ export function secretSpeech(key: number, other: number): MaskConfig {
       { value: ECHO[0], op: 'xor', key, encrypt: true, say: 'Zašifruj první písmeno: nastav masku na klíč.' },
       ...ECHO.map((c) => ({ value: c ^ key, op: 'xor' as const, key, carry: true, say: 'Klíč zůstal v masce. Co udělá se šifrou?' })),
       {
-        value: ECHO[0] ^ other,
+        value: EXIL[0] ^ other,
         op: 'xor',
-        target: ECHO[0],
-        say: 'Nová zpráva má jiný klíč, který neznáš. Víš jen, že začíná písmenem E (0100 0101). Najdi klíč.',
+        target: EXIL[0],
+        say: 'Druhá zpráva má jiný klíč, který neznáš. Víš jen, že začíná písmenem E (0100 0101). Najdi klíč.',
       },
+      ...EXIL.slice(1).map((c) => ({
+        value: c ^ other,
+        op: 'xor' as const,
+        key: other,
+        carry: true,
+        say: 'Nalezený klíč zůstal v masce. Co udělá se zbytkem zprávy?',
+      })),
     ],
   };
 }
@@ -380,8 +413,11 @@ export function genIII15Nand(rng: Rng): GateConfig {
   return { tasks: [{ ...task, circuit: { ...task.circuit, nodes } }] };
 }
 
-/** III-15 (maska): jedno vybrání nebo rozsvícení a jedno přepnutí. */
+/**
+ * III-15 (maska): jedno vybrání nebo rozsvícení a jedno přepnutí. Úlohy z genIII12 podle oltáře:
+ * 2 vybrání, 4 rozsvícení, 6 přepnutí (1 je druhý nápis se stejnou maskou a bez první úlohy nedává smysl).
+ */
 export function genIII15Mask(rng: Rng): MaskConfig {
   const full = genIII12(rng);
-  return { bits: 8, tasks: [full.tasks[pick(rng, [1, 3])], full.tasks[5]] };
+  return { bits: 8, tasks: [full.tasks[pick(rng, [2, 4])], full.tasks[6]] };
 }

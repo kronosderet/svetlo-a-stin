@@ -40,15 +40,21 @@ export function onMask(ctx: LevelCtx, ev: MaskEvent, state: MaskState): void {
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       const solvedTask = cfg.tasks[ev.index];
-      const letter = solvedTask.key !== undefined && !solvedTask.encrypt && ev.result >= 32 && ev.result < 127 ? String.fromCharCode(ev.result) : null;
+      // Písmeno hlásí každá úloha, pod jejíž maskou je Zpráva, i ta s neznámým klíčem (klíč nalezen).
+      const decoded = !solvedTask.encrypt && maskRows(cfg, solvedTask).bottom === 'Zpráva';
+      const letter = decoded && ev.result >= 32 && ev.result < 127 ? String.fromCharCode(ev.result) : null;
+      // Další úloha s maskou z minulé (carry): hráč se dozví, že maska zůstala.
+      const kept = !state.complete && !!cfg.tasks[ev.index + 1]?.carry;
       ctx.announce(
         letter
-          ? `Klíč sedí. Rozšifrované písmeno: ${letter}.`
+          ? `${solvedTask.key === undefined ? 'Klíč nalezen' : 'Klíč sedí'}. Rozšifrované písmeno: ${letter}.${solvedTask.key === undefined && kept ? ' Klíč zůstává v masce.' : ''}`
           : solvedTask.encrypt
             ? 'Písmeno je zašifrované. Klíč zůstává v masce.'
             : state.complete
               ? 'Výsledek sedí.'
-              : 'Výsledek sedí. Ve stěně je další nápis.',
+              : kept
+                ? 'Výsledek sedí. Ve stěně je další nápis, maska zůstává.'
+                : 'Výsledek sedí. Ve stěně je další nápis.',
       );
       break;
     }

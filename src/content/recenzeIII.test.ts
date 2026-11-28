@@ -186,9 +186,10 @@ describe('K-III-19: ukázka kroku rozliší dva Obraceče', () => {
 });
 
 describe('K-III-20: ukázka kroku v Tajné řeči mluví o šifře a zprávě', () => {
-  it('poslední úloha (klíč neznámý)', () => {
+  it('úloha s neznámým klíčem', () => {
     const cfg = secretSpeech(0b10110001, 0b01011010);
-    const task = cfg.tasks[cfg.tasks.length - 1];
+    // 0.4.7 (F4): úloha s neznámým klíčem už není poslední, za ní se rozšifruje zbytek druhé zprávy.
+    const task = cfg.tasks.find((t) => t.key === undefined)!;
     for (let bit = 0; bit < 8; bit++) {
       for (const goal of [true, false]) {
         const text = maskStep(task, bit, goal, true);

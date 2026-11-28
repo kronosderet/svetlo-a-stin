@@ -35,8 +35,9 @@ export interface AltarConfig {
   /** Pořadí, ve kterém nápověda vede krystaly: high = od nejtěžšího, low = zprava (přenos). */
   hintOrder?: 'high' | 'low';
   /**
-   * Tichý krok (jen goal all): návrat na kombinaci, kterou deska už zná, přeruší cestu
-   * a všechno začíná znovu. Hráč tak hledá cestu přes všechny kombinace bez opakování (Grayův kód).
+   * Tichý krok (jen goal all): krystal, který by vedl na kombinaci, kterou deska už zná, se nepohne
+   * (tah se počítá, ale nic neruší) a Zpět vrací kroky cesty. Hráč tak hledá cestu přes všechny
+   * kombinace bez opakování (Grayův kód).
    */
   strict?: boolean;
   /**
@@ -50,7 +51,10 @@ export interface AltarState {
   mask: number;
   /** Index aktuálního cíle (pattern/value). */
   step: number;
-  /** Nalezené kombinace (all), u skupin čísla, která oltář přijal (class). */
+  /**
+   * Nalezené kombinace v pořadí nalezení (all; v tichém kroku je to cesta a poslední je na krystalech),
+   * u skupin čísla, která oltář přijal (class).
+   */
   found: number[];
   /** Pozice, jejichž váha je odhalená. */
   revealed: number;
@@ -69,13 +73,15 @@ export type AltarEvent =
   | { type: 'reveal'; bit: number; allRevealed: boolean; source: 'solo' | 'altar' | 'deduce'; known?: number }
   | { type: 'found'; pattern: number; count: number }
   | { type: 'repeat'; pattern: number }
+  /** Tichý krok: krystal by vedl na kombinaci pattern, kterou deska už zná, a proto se nepohnul. */
+  | { type: 'refuse'; bit: number; pattern: number }
+  /** Tichý krok, Zpět: krystal bit se vrátil (on = svítí po návratu) a kombinace pattern zmizela z desky. */
+  | { type: 'back'; bit: number; on: boolean; pattern: number }
   /**
-   * Tichý krok se přerušil: deska se vymaže a krystaly se vrátí na začátek. deadEnd: cesta před
-   * přerušením byla slepá ulička (strictDeadEnd), Zpět ji proto nevrací.
+   * Další zbytečný dotek (slips) nebo odmítnutý tah tichého kroku (bez target): nic neříká,
+   * jen rozzáří Nápovědu.
    */
-  | { type: 'reset'; to: number; deadEnd: boolean }
-  /** Další zbytečný dotek (slips): nic neříká, jen rozzáří Nápovědu. */
-  | { type: 'slip'; mask: number; target: number }
+  | { type: 'slip'; mask: number; target?: number }
   | { type: 'step'; index: number; target: number }
   | { type: 'complete' };
 
@@ -122,6 +128,10 @@ export function toggle(
   if (st.complete || bit < 0 || bit >= cfg.bits) return { state: st, events: [] };
 
   const mask = flipBit(st.mask, bit);
+  // Tichý krok: na známou kombinaci krystal nevede. Cesta zůstane, tah se počítá (zbytečný dotek).
+  if (cfg.goal.kind === 'all' && cfg.strict && st.found.includes(mask)) {
+    return { state: { ...st, moves: st.moves + 1 }, events: [{ type: 'refuse', bit, pattern: mask }, { type: 'slip', mask }] };
+  }
   const events: AltarEvent[] = [{ type: 'toggle', bit, on: isBitSet(mask, bit) }];
   let { step, found, revealed } = st;
   let complete = false;
@@ -151,11 +161,6 @@ export function toggle(
   }
 
   if (cfg.goal.kind === 'all') {
-    if (found.includes(mask) && cfg.strict) {
-      const to = cfg.initial ?? 0;
-      events.push({ type: 'repeat', pattern: mask }, { type: 'reset', to, deadEnd: strictDeadEnd(cfg, st) });
-      return { state: { ...st, mask: to, found: [to], moves: st.moves + 1 }, events };
-    }
     if (found.includes(mask)) {
       events.push({ type: 'repeat', pattern: mask });
     } else {
@@ -202,15 +207,32 @@ export function toggle(
  *  - goal:   splněný cíl, nápověda začne znovu od náznaku a Zpět ho nevrátí,
  *  - path:   další kombinace u cíle „všechny“; ukázka kroku dává jeden krok na stisk, takže se
  *            stupeň nápovědy vrátí nejvýš na 2 a další stisk ukáže další krok,
- *  - broken: tichý krok se přerušil; Zpět vrátí cestu před přerušením (tah se počítá dál), ale jen
- *            když nebyla slepou uličkou (reset.deadEnd): odtud cesta dál stejně nevede,
- *  - null:   tah uvnitř cíle.
+ *  - null:   tah uvnitř cíle (i odmítnutý tah tichého kroku, který nic nezměnil).
  */
-export function toggleOutcome(events: AltarEvent[]): 'goal' | 'path' | 'broken' | null {
-  if (events.some((e) => e.type === 'reset')) return 'broken';
+export function toggleOutcome(events: AltarEvent[]): 'goal' | 'path' | null {
   if (events.some((e) => e.type === 'found')) return 'path';
   if (events.some((e) => e.type === 'step')) return 'goal';
   return null;
+}
+
+/** Tichý krok: jde se vrátit o krok cesty? Na začátku cesty (jen výchozí kombinace) ne. */
+export function canStepBack(cfg: AltarConfig, st: AltarState): boolean {
+  return cfg.goal.kind === 'all' && !!cfg.strict && !st.complete && st.found.length > 1;
+}
+
+/**
+ * Tichý krok, Zpět: vrátí poslední krok cesty. Kombinace zmizí z desky a krystaly ukážou předchozí
+ * (deska zná kombinace v pořadí cesty, poslední je ta na krystalech). Počítá se jako tah.
+ */
+export function stepBack(cfg: AltarConfig, st: AltarState): { state: AltarState; events: AltarEvent[] } {
+  if (!canStepBack(cfg, st)) return { state: st, events: [] };
+  const found = st.found.slice(0, -1);
+  const mask = found[found.length - 1];
+  const bit = Math.log2(mask ^ st.mask);
+  return {
+    state: { ...st, mask, found, moves: st.moves + 1 },
+    events: [{ type: 'back', bit, on: isBitSet(mask, bit), pattern: st.mask }],
+  };
 }
 
 /** Nejmenší možný počet doteků k vyřešení (pro pečeť přesnosti). */
@@ -242,7 +264,8 @@ function lowestDiff(a: number, b: number, bits: number): number | null {
 export function hintBit(cfg: AltarConfig, st: AltarState): number | null {
   if (st.complete) return null;
 
-  if (cfg.goal.kind === 'all' && cfg.strict) return hamiltonStep(cfg.bits, st.mask, st.found) ?? breakStep(cfg.bits, st.mask, st.found);
+  // Tichý krok: ze slepé uličky žádný krystal nevede (null), ukázka kroku pošle ke Zpět (backSteps).
+  if (cfg.goal.kind === 'all' && cfg.strict) return hamiltonStep(cfg.bits, st.mask, st.found);
 
   if (cfg.goal.kind === 'all') {
     // Nejdřív soused, který ještě není nalezený, od nejlehčího krystalu: vede zrcadlovým
@@ -324,16 +347,29 @@ function classCosts(cfg: AltarConfig): number[][] {
 
 /**
  * Tichý krok: rozehraná cesta už nejde dokončit bez opakování (slepá ulička). Ukázka kroku to
- * pak řekne a zvýrazní krystal, který cestu vědomě přeruší, místo aby slibovala pokračování.
+ * pak řekne a pošle ke Zpět, místo aby slibovala pokračování.
  */
 export function strictDeadEnd(cfg: AltarConfig, st: AltarState): boolean {
   return cfg.goal.kind === 'all' && !!cfg.strict && !st.complete && hamiltonStep(cfg.bits, st.mask, st.found) === null;
 }
 
-/** Ze slepé uličky: krystal, který vede na kombinaci z desky, takže tichý krok přeruší hned. */
-function breakStep(bits: number, mask: number, found: number[]): number {
-  for (let i = 0; i < bits; i++) if (found.includes(flipBit(mask, i))) return i;
-  return bits - 1;
+/**
+ * Tichý krok ze slepé uličky: o kolik kroků se cesta musí vrátit (Zpět), aby zase šla dokončit
+ * bez opakování. Mimo slepou uličku 0. Z výchozí kombinace cesta vede vždy (Grayův kód).
+ */
+export function backSteps(cfg: AltarConfig, st: AltarState): number {
+  if (!strictDeadEnd(cfg, st)) return 0;
+  for (let k = 1; k < st.found.length; k++) {
+    const found = st.found.slice(0, -k);
+    if (hamiltonStep(cfg.bits, found[found.length - 1], found) !== null) return k;
+  }
+  return st.found.length - 1;
+}
+
+/** Tichý krok: všechny kombinace, kam odtud vede jeden dotek, už deska zná (každý dotek se odmítne). */
+export function strictStuck(cfg: AltarConfig, st: AltarState): boolean {
+  if (cfg.goal.kind !== 'all' || !cfg.strict || st.complete) return false;
+  return Array.from({ length: cfg.bits }, (_, i) => flipBit(st.mask, i)).every((m) => st.found.includes(m));
 }
 
 /**

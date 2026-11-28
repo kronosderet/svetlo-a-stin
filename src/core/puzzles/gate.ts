@@ -45,6 +45,11 @@ export interface GateTask {
   say?: string;
   /** Nápovědy úlohy, když se liší od nápověd komnaty (zkoumání nebo větvení mezi řetězy). Třetí jen u zkoumání. */
   hints?: [string, string, string?];
+  /**
+   * Deska brány je pod závojem až do první Zkoušky v úloze (Méně je víc, D-III-07): hráč si ji
+   * odvodí ze starého obvodu a runu vybere dřív, než desku uvidí.
+   */
+  veilTarget?: boolean;
 }
 
 export interface GateConfig {
@@ -65,6 +70,8 @@ export interface GateState {
   mistakes: number;
   /** slots: řádky, ve kterých lampa při poslední Zkoušce nesvítila správně. */
   failed: number[] | null;
+  /** slots: v aktuální úloze už proběhla Zkouška (deska pod závojem se jí odhalí). */
+  tested: boolean;
   complete: boolean;
 }
 
@@ -73,8 +80,11 @@ export type GateEvent =
   | { type: 'tried'; row: number; count: number; lamp: number }
   | { type: 'rune'; node: string; rune: Rune }
   | { type: 'wire'; key: string; source: string }
-  /** empty: některý kámen nemá runu; unwired: některý točitý kámen ještě neukazuje zdroj. */
-  | { type: 'wrong'; failed: number[]; empty: boolean; unwired: boolean }
+  /**
+   * empty: některý kámen nemá runu; unwired: některý točitý kámen ještě neukazuje zdroj;
+   * unveiled: Zkouška právě odhalila desku, která byla pod závojem (veilTarget).
+   */
+  | { type: 'wrong'; failed: number[]; empty: boolean; unwired: boolean; unveiled: boolean }
   | { type: 'step'; index: number }
   | { type: 'complete' };
 
@@ -134,7 +144,7 @@ export function shownTask(cfg: GateConfig, st: GateState): GateTask {
 }
 
 export function initGate(): GateState {
-  return { step: 0, inputs: 0, runes: {}, wires: {}, tried: [0], moves: 0, mistakes: 0, failed: null, complete: false };
+  return { step: 0, inputs: 0, runes: {}, wires: {}, tried: [0], moves: 0, mistakes: 0, failed: null, tested: false, complete: false };
 }
 
 function advance(cfg: GateConfig, st: GateState, events: GateEvent[]): Result {
@@ -144,7 +154,7 @@ function advance(cfg: GateConfig, st: GateState, events: GateEvent[]): Result {
     events.push({ type: 'complete' });
     return { state: { ...st, step, failed: null, complete: true }, events };
   }
-  return { state: { ...st, step, inputs: 0, runes: {}, wires: {}, tried: [0], failed: null }, events };
+  return { state: { ...st, step, inputs: 0, runes: {}, wires: {}, tried: [0], failed: null, tested: false }, events };
 }
 
 /** Přepne krystal vstupu. Při zkoumání je to tah a nová kombinace se zapíše; jinak jen zkouška naživo. */
@@ -218,7 +228,11 @@ export function test(cfg: GateConfig, st: GateState): Result {
     // Prázdný kámen a nenatočený točitý kámen mají každý svou hlášku (v Prapečeti prázdný kámen není).
     const empty = slotNodes(task.circuit).some((s) => !st.runes[s.id]);
     const unwired = sockets(task.circuit).some((s) => !st.wires[s.key]);
-    return { state: { ...st, moves, mistakes: st.mistakes + 1, failed }, events: [{ type: 'wrong', failed, empty, unwired }] };
+    const unveiled = !!task.veilTarget && !st.tested;
+    return {
+      state: { ...st, moves, mistakes: st.mistakes + 1, failed, tested: true },
+      events: [{ type: 'wrong', failed, empty, unwired, unveiled }],
+    };
   }
   return advance(cfg, { ...st, moves }, []);
 }

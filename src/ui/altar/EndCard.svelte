@@ -3,6 +3,7 @@
   import { fade, fly } from 'svelte/transition';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
+  import DeepBranch from './DeepBranch.svelte';
   import { autofocus } from '../actions';
   import { ACTS, actOf, roomNumber } from '../../content/levels';
   import { deepLine, endEcho, floorTally, sleepLine, totalTally } from '../../content/ending';
@@ -16,6 +17,8 @@
     level: LevelDef;
     /** Po bráně patra: do první nehotové Hlubší síně, dokud nějaká zbývá. */
     onDeep?: () => void;
+    /** Hlubší síň, kam odbočka vede (glyf na dveřích). */
+    deepId?: string | null;
     onMap: () => void;
     /** Zpátky na vítěznou desku komnaty. */
     onBack: () => void;
@@ -23,7 +26,7 @@
     test?: Snippet;
   }
 
-  let { level, onDeep, onMap, onBack, test }: Props = $props();
+  let { level, onDeep, deepId, onMap, onBack, test }: Props = $props();
 
   /**
    * Závěrečná karta prototypu: Echo, souhrn pečetí a přeložených zákonů po patrech s odkazem
@@ -34,6 +37,8 @@
   const floors = $derived(ACTS.map((a) => floorTally(a, progress.levels, progress.kodex)));
   const total = $derived(totalTally(floors));
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  /** Glyf dveří odbočky: Hlubší síň, kam vede, jinak první z nich (komnata 8). */
+  const deepGlyph = $derived(act.glyphBase + (deepId ? roomNumber(deepId) : 8));
 
   /** Escape vrátí hráče na vítěznou desku. */
   function onKey(e: KeyboardEvent) {
@@ -64,7 +69,6 @@
       {#each echo.lines as l, k (k)}<p>{l}</p>{/each}
       <cite>Echo</cite>
     </blockquote>
-    {#if onDeep}<p class="note">{deepLine(act)}</p>{/if}
 
     <section class="tally parchment" aria-labelledby="ec-tally">
       <h3 id="ec-tally">Patra observatoře</h3>
@@ -88,11 +92,15 @@
     <!-- Místo pro zkoušku zasvěcení: stejné úlohy na začátku a na konci hry (PLAN 3.8, R3). -->
     {#if test}<div class="test">{@render test()}</div>{/if}
 
+    {#if onDeep}
+      <!-- Stejná odbočka jako na vítězné desce. Základní cesta tu končí, takže fokus dostane ona. -->
+      <DeepBranch text={deepLine(act)} glyph={deepGlyph} {onDeep} focus />
+    {/if}
+
     <div class="actions">
       <button type="button" class="btn btn-ghost" onclick={onBack}>Zpět k výsledku</button>
       {#if onDeep}
         <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
-        <button type="button" class="btn btn-primary" onclick={onDeep} use:autofocus>Do Hlubších síní</button>
       {:else}
         <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>Zpět na mapu</button>
       {/if}

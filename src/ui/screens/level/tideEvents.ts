@@ -1,5 +1,6 @@
-import type { TideConfig, TideEvent, TideOp, TideState } from '../../../core/puzzles/tide';
+import { divisorOf, halvings, taskStart, type TideConfig, type TideEvent, type TideOp, type TideState } from '../../../core/puzzles/tide';
 import * as sound from '../../../audio/sound';
+import { plural } from '../../../game/text';
 import { sayComplete, type LevelCtx, type SaidFlags } from './context';
 
 /**
@@ -11,6 +12,24 @@ export function tideStepAnnounce(cfg: TideConfig, state: TideState): string {
   if (!upcoming || state.complete) return 'Správně.';
   if (upcoming.show) return `Správně. Na krystalech je ${state.value}, kolo žádá ${upcoming.show}.`;
   return `Správně. Teď z ${state.value} na ${upcoming.target}.`;
+}
+
+/**
+ * Hláška po chybném potvrzení (F2, II-11): kolik posunů dělení chce a kolik krystalů má teď miska
+ * zbytku (při dělení 2ᵏ jich má mít k). Podíl neprozradí. Zkouška bez dělení řekne váhu a nápis kola.
+ */
+export function tideWrongWords(cfg: TideConfig, state: TideState): string {
+  const task = cfg.tasks[state.step];
+  if (!task) return 'Ještě ne.';
+  const d = divisorOf(task);
+  if (!d) return `Ještě ne. Světlo váží ${state.value}, kolo žádá ${task.show ?? task.target}.`;
+  const k = Math.log2(d);
+  // Miska má nejvýš tolik krystalů, kolik má řada (páka jde tahat i po nule), stejně jako na desce.
+  const n = Math.min(halvings(state.trail), cfg.bits);
+  const crystals = (c: number) => `${c} ${plural(c, 'krystal', 'krystaly', 'krystalů')}`;
+  const want = `Dělení ${taskStart(cfg, state.step)} : ${d} chce ${k} ${plural(k, 'posun', 'posuny', 'posunů')} vpravo, miska zbytku pak má ${crystals(k)}.`;
+  const now = n ? `Teď má miska ${crystals(n)}.` : 'Teď je miska prázdná.';
+  return n > k ? `Posunů bylo víc, než je potřeba. ${want} ${now} Vrať tah tlačítkem Zpět.` : `Ještě ne. ${want} ${now}`;
 }
 
 /** Části, ve kterých Echo už řeklo repliku o +1 z jedničky (ctx.said se s každou částí založí znovu). */
@@ -60,6 +79,14 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
       if (level.echo.reset) ctx.echo.say([level.echo.reset]);
       ctx.announce(`Tahy došly. Světlo se vrátilo na ${ev.to}.`);
       break;
+    case 'wrong': {
+      // Potvrdit mimo podíl (II-11): řada se otřese a Echo řekne, kolik posunů dělení chce.
+      ctx.failFx('.register');
+      const why = tideWrongWords(cfg, state);
+      ctx.echo.say([why]);
+      ctx.announce(`Výsledek nepřijat. ${why}`);
+      break;
+    }
     case 'step': {
       sound.playChord(ev.target, bits, 0.1);
       sound.playGrind(0.8);

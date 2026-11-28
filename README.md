@@ -3,7 +3,7 @@
 Didaktická hra o binární matematice, logice a výpočtech v atmosféře zapomenuté civilizace.
 Cílová skupina: sexta gymnázia. Herní design a plán vývoje jsou v [PLAN.md](PLAN.md).
 
-**Stav:** verze 0.4.6 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
+**Stav:** verze 0.4.7 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma
@@ -95,9 +95,14 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
   (ukázky na projektoru) a zpřístupní **Přehled třídy**: přetáhněte do něj soubory s postupem od
   studentů a uvidíte, kdo je kde a ve kterých komnatách se třída zasekává. Nic se neodesílá.
   Sloupec Nedokončili počítá každého, kdo komnatu otevřel a nedokončil, i když ji třeba hrál
-  na konci hodiny. Zvýrazní se jen komnata, kterou víc než třetina třídy otevřela aspoň dvakrát
-  a nedokončila, nebo kde v průměru potřebovali ukázat krok. Sloupec Strážce schodů ukáže, kolik
-  otázek student trefil napoprvé na schodech do patra II, III a IV (soubory od verze 0.4.6).
+  na konci hodiny. O zvýraznění komnaty rozhoduje podíl studentů, kteří do ní vstoupili, ne průměr,
+  který zkreslí jeden student (od verze 0.4.7): ukázku kroku chtěl aspoň každý třetí, aspoň každý
+  třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl tři a více pokusů
+  bez dokončení (pokus je vstup do komnaty i nový začátek tlačítkem Znovu). Vždy jde aspoň o dva
+  studenty a pod názvem komnaty stojí, proč je zvýrazněná. U ukázek kroku a kroků nad ideál je
+  vedle průměru i počet studentů, ať je vidět, když průměr táhne nahoru jediný student. Sloupec
+  Strážce schodů ukáže, kolik otázek student trefil napoprvé na schodech do patra II, III a IV
+  (soubory od verze 0.4.6).
   Od verze 0.4.4 dá ukázka kroku po každém stisku Nápovědy jen jeden krok a počítá se každý stisk.
   Průměr ukázek kroku proto vyjde vyšší než se soubory ze starších verzí.
 - **Shrnutí patra** (tlačítko na mapě) vytiskne přeložené zákony patra na jednu stránku.
@@ -111,16 +116,18 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
 ### Patra pro učitele
 
 Stejná data jako karta patra ve Shrnutí patra (`src/content/teacher.ts`), tady po patrech. Základní
-cesta (komnaty 0–7) je povinná, Hlubší síně (8–15) nepovinné. Čas je odhad z modelového playtestu
-(`PLAYTEST.md`) a recenze kurikulisty, upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude
-jejich znění ověřené.
+cesta (komnaty 0–7) je povinná, Hlubší síně (8–15) nepovinné. Čas patra I vychází z playtestu
+se třídou 24. 11. 2026 (18 žáků, hra 0.4.6, hodina 45 minut): základní cestu patra I dohráli všichni,
+12 z 18 po bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé, za 45
+minut žáci dohráli 9 až 22 komnat (medián kolem 15). Čas ostatních pater je odhad bez měření z modelového playtestu (`PLAYTEST.md`) a recenze
+kurikulisty, upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude jejich znění ověřené.
 
 | Patro | Základní cesta: nové pojmy | Hlubší síně: nové pojmy | Odhad času | Cíle z PLAN 1.1 jen v Hlubších síních |
 |---|---|---|---|---|
-| I Předsíň Prvního Světla | bit, 2ⁿ kombinací, poziční hodnota, převody mezi dvojkovou a desítkovou soustavou | mocniny dvojky, sudost a lichost, bajt, Grayův kód, šestnáctková soustava | základ 10 až 40 minut (jedna hodina), Hlubší síně 40 až 70 minut | bajt (I-10, I-12, I-14, I-15), šestnáctková soustava (I-13 až I-15) |
-| II Síň Počtářů | sčítání s přenosem, přetečení, bitový posun | odčítání s výpůjčkou, násobení a dělení posunem, sčítání tří čísel, dvojkový doplněk | základ 40 až 50 minut (jedna hodina), Hlubší síně hodina až hodina a půl | odčítání s výpůjčkou (II-8, II-15), dvojkový doplněk (II-13, II-15) |
-| III Zahrada Bran | NOT, AND, OR, XOR, pravdivostní tabulka, NAND, NOR, XNOR | De Morganovy zákony, ekvivalence a implikace, funkce většiny, univerzální NAND, masky, šifra XOR a ASCII, zjednodušení obvodu | základ 12 až 45 minut (jedna hodina), Hlubší síně jedna až dvě hodiny | De Morganovy zákony (III-8, III-15), ASCII (III-13) |
-| IV Hlubina Strojů | poloviční a úplná sčítačka, součástka a abstrakce, porovnávač, multiplexor, dekodér | klopné obvody RS a D, registr, čítač, sčítačka-odčítačka, ALU, násobička | základ 25 až 60 minut (pro běžnou třídu dvě hodiny), Hlubší síně jedna až dvě hodiny | zpětná vazba (IV-8), klopný obvod (IV-8 až IV-10, IV-15), čítač (IV-11, IV-15), dvojkový doplněk (IV-12) |
+| I Předsíň Prvního Světla | bit, 2ⁿ kombinací, poziční hodnota, převody mezi dvojkovou a desítkovou soustavou | mocniny dvojky, sudost a lichost, bajt, Grayův kód, šestnáctková soustava | základ asi 20 až 40 minut, Hlubší síně asi 20 až 30 minut (playtest 24. 11. 2026) | bajt (I-10, I-12, I-14, I-15), šestnáctková soustava (I-13 až I-15) |
+| II Síň Počtářů | sčítání s přenosem, přetečení, bitový posun | odčítání s výpůjčkou, násobení a dělení posunem, sčítání tří čísel, dvojkový doplněk | základ 40 až 50 minut (jedna hodina), Hlubší síně hodina až hodina a půl (odhad bez měření) | odčítání s výpůjčkou (II-8, II-15), dvojkový doplněk (II-13, II-15) |
+| III Zahrada Bran | NOT, AND, OR, XOR, pravdivostní tabulka, NAND, NOR, XNOR | De Morganovy zákony, ekvivalence a implikace, funkce většiny, univerzální NAND, masky, šifra XOR a ASCII, zjednodušení obvodu | základ 12 až 45 minut (jedna hodina), Hlubší síně jedna až dvě hodiny (odhad bez měření) | De Morganovy zákony (III-8, III-15), ASCII (III-13) |
+| IV Hlubina Strojů | poloviční a úplná sčítačka, součástka a abstrakce, porovnávač, multiplexor, dekodér | klopné obvody RS a D, registr, čítač, sčítačka-odčítačka, ALU, násobička | základ 25 až 60 minut (pro běžnou třídu dvě hodiny), Hlubší síně jedna až dvě hodiny (odhad bez měření) | zpětná vazba (IV-8), klopný obvod (IV-8 až IV-10, IV-15), čítač (IV-11, IV-15), dvojkový doplněk (IV-12) |
 
 ## Autoři a licence
 

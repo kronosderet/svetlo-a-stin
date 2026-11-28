@@ -6,7 +6,7 @@
 import { isBitSet } from '../core/bits';
 import { ARITY, inputBit, runeTable, type Rune } from '../core/logic';
 import { evaluate, sourcesOf, type Circuit } from '../core/puzzles/gate';
-import { applyOp, type TideConfig, type TideOp, type TideState, bestOp, currentTarget, pathFits, taskLimit, taskStart } from '../core/puzzles/tide';
+import { applyOp, type TideConfig, type TideOp, type TideState, bestOp, currentTarget, divisorOf, halvings, pathFits, taskLimit, taskStart } from '../core/puzzles/tide';
 import type { MaskTask } from '../core/puzzles/mask';
 import { RUNE_NAME, RUNE_RULE } from '../content/runes';
 import { inNum, plural } from './text';
@@ -240,19 +240,32 @@ const pathWords = (path: number[]): string => (path.length > 9 ? [...path.slice(
  * nevejde, řekne, že se misky vrátí, a ukáže cestu od začátku zkoušky (páka se pak nezvýrazní).
  * Když k cíli žádná cesta nevede (světlo spadlo přes okraj), pošle ke Zpět.
  * Kolo s vlastním nápisem mluví jako kolo (K-II-17, D-II-28): u doplňku „k −3 (1101₂ = 13)“,
- * u dělení „Kolo žádá 45 : 4, to je dvakrát rozpůlit.“
+ * u dělení „Kolo žádá 45 : 4, to je dvakrát rozpůlit.“ S Potvrdit (II-11, F2) na cíli řekne, že
+ * stačí potvrdit (hra zvýrazní Potvrdit), a po přestřelení, kolikrát je světlo rozpůlené.
  */
 export function tideStep(cfg: TideConfig, st: TideState): string | null {
   const target = currentTarget(cfg, st);
   if (target === null) return null;
   const show = cfg.tasks[st.step]?.show;
-  const divisor = show?.startsWith('÷') ? Number(show.slice(1).trim()) : null;
+  const divisor = divisorOf(cfg.tasks[st.step]);
+  const start = taskStart(cfg, st.step);
   const goal = show?.startsWith('−') ? `${show} (${target.toString(2).padStart(cfg.bits, '0')}₂ = ${target})` : String(target);
+  // Kolikrát rozpůlit: dělení 2, 4, 8, 16, přestřelení až šestkrát.
+  // Po nule jde páka tahat dál (s Potvrdit), proto i víc než šestkrát; značka × patří jen pákám (R7).
+  const times = (n: number): string => ['', 'jednou', 'dvakrát', 'třikrát', 'čtyřikrát', 'pětkrát', 'šestkrát'][n] ?? `${n}krát`;
+  if (cfg.confirm && st.value === target) {
+    return divisor ? `Podíl ${start} : ${divisor} už je na krystalech. Stačí potvrdit.` : `Světlo už váží ${goal}. Stačí potvrdit.`;
+  }
   const first = bestOp(cfg, st);
   // Jen tam, kde jsou samé posuny: ztracené světlo už žádná páka nevrátí. Váhy Osudu mají ±1, tam to nenastane.
   if (!first) {
     if (cfg.strict) return null;
-    const where = divisor ? `k podílu ${taskStart(cfg, st.step)} : ${divisor}` : `k ${goal}`;
+    // Dělení s Potvrdit: přestřelený podíl. Posunů vpravo bylo víc, než dělitel chce.
+    const done = halvings(st.trail);
+    if (divisor && done > Math.log2(divisor)) {
+      return `Kolo žádá ${start} : ${divisor}, to je ${times(Math.log2(divisor))} rozpůlit. Světlo je rozpůlené už ${times(done)}. Vrať tah tlačítkem Zpět.`;
+    }
+    const where = divisor ? `k podílu ${start} : ${divisor}` : `k ${goal}`;
     return `Odsud ${where} cesta nevede: část světla spadla přes okraj. Vrať tah tlačítkem Zpět.`;
   }
   const route = (from: number): number[] => {
@@ -270,14 +283,11 @@ export function tideStep(cfg: TideConfig, st: TideState): string | null {
   if (!pathFits(cfg, st)) {
     const need = path.length - 1;
     const left = (taskLimit(cfg, st) ?? 0) - st.taskMoves;
-    const start = taskStart(cfg, st.step);
     return `Nejkratší cesta odsud má ${need} ${plural(need, 'tah', 'tahy', 'tahů')}, Osud dovolí už jen ${left}. Až tahy dojdou, misky se vrátí na ${start}. Odtud vede cesta ${pathWords(route(start))}.`;
   }
   const long = path.length > 9 ? ` má ${path.length - 1} ${plural(path.length - 1, 'tah', 'tahy', 'tahů')}` : '';
   if (divisor) {
-    // Kolikrát rozpůlit při dělení 2, 4, 8, 16.
-    const halvings = ['', 'jednou', 'dvakrát', 'třikrát', 'čtyřikrát', 'pětkrát'][Math.log2(divisor)] ?? `${Math.log2(divisor)}×`;
-    return `Kolo žádá ${taskStart(cfg, st.step)} : ${divisor}, to je ${halvings} rozpůlit. Nejkratší cesta odsud${long}: ${pathWords(path)}. První krok je páka ${LEVER[first]}.`;
+    return `Kolo žádá ${start} : ${divisor}, to je ${times(Math.log2(divisor))} rozpůlit. Nejkratší cesta odsud${long}: ${pathWords(path)}. První krok je páka ${LEVER[first]}.`;
   }
   return `Nejkratší cesta k ${goal}${long}: ${pathWords(path)}. První krok je páka ${LEVER[first]}.`;
 }
@@ -292,11 +302,12 @@ export function maskStep(task: MaskTask, bit: number, goalOn: boolean, cipher = 
   const v = isBitSet(task.value, bit);
   const t = isBitSet(task.target ?? 0, bit);
   let why: string;
+  // Kde na masce nezáleží, vede ukázka k masce ze zadání; ta tu může svítit i mlčet (maska z minulé úlohy).
   if (task.op === 'and') {
-    if (!v) why = 'Nápis tu mlčí, maska ze zadání tu ale svítí.';
+    if (!v) why = goalOn ? 'Nápis tu mlčí, maska ze zadání tu ale svítí.' : 'Nápis tu mlčí a maska ze zadání tu mlčí také.';
     else why = t ? 'Tady má výsledek svítit. Pouto pustí světlo nápisu jen tam, kde svítí maska.' : 'Tady má výsledek zhasnout. Pouto zhasne, kde maska mlčí.';
   } else if (task.op === 'or') {
-    if (v) why = 'Nápis tu svítí i bez masky, maska ze zadání tu ale svítí také.';
+    if (v) why = goalOn ? 'Nápis tu svítí i bez masky, maska ze zadání tu ale svítí také.' : 'Nápis tu svítí i bez masky a maska ze zadání tu mlčí.';
     else why = t ? 'Tady má výsledek svítit a nápis mlčí. Rozcestí rozsvítí, kde svítí maska.' : 'Tady má výsledek mlčet, a tak musí mlčet i maska.';
   } else if (cipher) {
     why = v !== t ? 'Tady se zpráva liší od šifry. Výluka krystal přepne, kde svítí maska.' : 'Tady má zpráva zůstat jako šifra, a tak maska musí mlčet.';

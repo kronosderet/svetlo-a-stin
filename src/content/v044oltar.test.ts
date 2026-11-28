@@ -26,7 +26,7 @@ import {
   writeSlip,
   type InscriptionConfig,
 } from '../core/puzzles/inscription';
-import { foundLine, resetLine, sumShown } from '../game/altarWords';
+import { foundLine, refuseLine, sumShown } from '../game/altarWords';
 import { readSlipLine } from '../game/inscriptionWords';
 import { counterStep, glyphStep } from '../game/stepWords';
 import { ACT_I } from './act1';
@@ -135,17 +135,20 @@ describe('A1: Tichý krok a deska kombinací jdou zrcadlovým Grayovým kódem',
     const all = altar('I-3');
     expect(toggleOutcome(toggleAltar(all, initAltar(all), 0).events)).toBe('path');
     expect(toggleOutcome(toggleAltar(all, play(all, [0]), 0).events)).toBeNull();
+    // 0.4.7: odmítnutý tah tichého kroku nic nezmění (dřív cestu přerušil, 'broken').
     const strict = altar('I-11');
-    expect(toggleOutcome(toggleAltar(strict, play(strict, [0]), 0).events)).toBe('broken');
+    expect(toggleOutcome(toggleAltar(strict, play(strict, [0]), 0).events)).toBeNull();
     const value = altar('I-4');
     expect(toggleOutcome(toggleAltar(value, play(value, [2]), 0).events)).toBe('goal');
     expect(toggleOutcome(toggleAltar(value, initAltar(value), 1).events)).toBeNull();
   });
 
-  it('přerušená cesta: replika řekne, že Zpět vrátí cestu před přerušením (ze slepé uličky ne)', () => {
+  // 0.4.7 (playtest): cesta se už nepřerušuje, tah na známou kombinaci se jen odmítne. Odmítnutí
+  // a Zpět hlídá v047oltar.test.ts.
+  it('odmítnutý tah: replika pošle k jinému krystalu', () => {
     for (const l of [room('I-11'), room('I-15', 'Tichý krok')]) {
-      expect(resetLine(l.echo.reset, false)).toMatch(/Zpět vrátí cestu před přerušením\.$/);
-      expect(resetLine(l.echo.reset, true)).not.toMatch(/Zpět/);
+      expect(l.echo.reset).toBeUndefined();
+      expect(refuseLine((l as AltarLevel).config, play((l as AltarLevel).config, [0]), l.echo.repeat)).toMatch(/jiného krystalu\.$/);
     }
   });
 });
@@ -520,9 +523,9 @@ describe('Nové texty Oltáře a Nápisu', () => {
     const texts = [
       ...['I-3', 'I-8', 'I-9', 'I-11', 'II-1'].flatMap((id) => {
         const l = room(id);
-        return [l.presentation.task, ...l.hints, ...Object.values(l.echo.step ?? {}), l.echo.reset ?? ''];
+        return [l.presentation.task, ...l.hints, ...Object.values(l.echo.step ?? {}), l.echo.repeat ?? ''];
       }),
-      ...[room('I-15', 'Tichý krok')].flatMap((l) => [l.presentation.task, ...l.hints, l.echo.reset ?? '']),
+      ...[room('I-15', 'Tichý krok')].flatMap((l) => [l.presentation.task, ...l.hints, l.echo.repeat ?? '']),
       readSlipLine({ bits: 8, radix: 16, tasks: [] }, { kind: 'decimal' }, 0x60, 0x3c),
       counterStep(4, 0, 0b0011),
       counterStep(4, 2, 0b0000),

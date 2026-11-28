@@ -1128,6 +1128,9 @@ osnovy nejde naučit těmi stávajícími.
     zpráva v Tajné řeči je EXIL. Po 0.4.6 playtest se studenty. Zkouška zasvěcení přijde s patrem V.
     Hotovo: balíky A a B (verze 0.4.4 alpha), balík C (verze 0.4.5 alpha), balík D a E1 až E6
     (verze 0.4.6 alpha, s opravou glyfů v Kodexu: glyf záznamu je glyf komnaty, která ho přeloží).
+    Playtest se třídou 24. 11. 2026 (PLAYTEST.md, kap. 11). Verze 0.4.7 alpha: F1 až F4, úpravy z playtestu
+    (Tichý krok odmítne tah místo zahození cesty, deska po bráně s Hlubšími síněmi jako odbočkou, přehled
+    třídy podle podílu žáků) a dotykové plochy 44 px; zbytek E7 čeká na zkoušku na telefonu.
 20. **Akt V, Archiv Hlasů:** nová osnova v rozdělení 0–15 (kap. 6, 17. 11. 2026). Po stavbě
     playtest kompletního průchodu jen základní cestou Aktů I až V a Finále: ověří, že základní cesta
     Archivu nic z Hlubších síní nepotřebuje. Každá komnata patra V dostane záznam pro kartu patra

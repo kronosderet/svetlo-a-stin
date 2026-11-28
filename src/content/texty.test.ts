@@ -231,6 +231,8 @@ function spoil(g: Game) {
     case 'machine':
       return g.view.task.mode === 'build' ? g.test() : g.toggleInput(0);
     case 'tide':
+      // Dělení posunem (F2): i předčasné Potvrdit, ať hláška po chybném potvrzení projde pravidly.
+      if (g.level.config.confirm) g.confirm();
       return g.pull(g.level.config.ops[0]);
     case 'altar':
     case 'mask':
@@ -285,6 +287,7 @@ function finish(g: Game, where: string) {
     case 'cascade':
     case 'table':
     case 'inscription':
+    case 'tide':
       return g.confirm();
     case 'gate':
     case 'machine':

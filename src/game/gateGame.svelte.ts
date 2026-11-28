@@ -33,6 +33,8 @@ export interface GateView {
   wires: Record<string, string>;
   tried: number[];
   failed: number[] | null;
+  /** Deska brány je pod závojem (úloha s veilTarget před první Zkouškou). */
+  veiled: boolean;
 }
 
 /** Reaktivní obal kolem Brány: zkoumání run a vkládání run do kamenů. */
@@ -61,8 +63,9 @@ export class GateGame extends BaseGame<GateLevel> {
 
   get view(): GateView {
     if (this.holding && this.held) return this.held;
-    const { inputs, runes, wires, tried, failed } = this.state;
-    return { task: shownTask(this.level.config, this.state), inputs, runes, wires, tried, failed };
+    const { inputs, runes, wires, tried, failed, tested, complete } = this.state;
+    const task = shownTask(this.level.config, this.state);
+    return { task, inputs, runes, wires, tried, failed, veiled: !!task.veilTarget && !tested && !complete };
   }
 
   /** Nápovědy aktuální úlohy, když má vlastní (zkoumání nebo větvení mezi řetězy); jinak null. Třetí jen u zkoumání. */
@@ -206,6 +209,8 @@ export class GateGame extends BaseGame<GateLevel> {
         wires: before.wires,
         tried: tried ? [...before.tried, tried.row] : before.tried,
         failed: null,
+        // Splněná úloha prošla Zkouškou: deska je odhalená.
+        veiled: false,
       };
       this.hold();
     }

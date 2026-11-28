@@ -1,13 +1,16 @@
 import {
+  canStepBack,
   currentClass,
   currentTarget,
   goalCount,
   hintBit,
   initAltar,
   par as computePar,
+  stepBack,
   toggle as toggleAltar,
   toggleOutcome,
   type AltarConfig,
+  type AltarEvent,
   type AltarState,
 } from '../core/puzzles/altar';
 import type { AltarLevel } from '../content/types';
@@ -22,6 +25,8 @@ export class AltarGame extends BaseGame<AltarLevel> {
 
   state: AltarState = $state(null as unknown as AltarState);
   history: AltarState[] = $state([]);
+  /** Tichý krok: krystal, který se nepohnul (vedl by na známou kombinaci); n = kolikrát, ať se zatřese i podruhé. */
+  refused: { bit: number; n: number } | null = $state(null);
 
   constructor(level: AltarLevel, emit: (e: GameEvent) => void) {
     super(level, computePar, emit);
@@ -46,11 +51,13 @@ export class AltarGame extends BaseGame<AltarLevel> {
    * zprava. Dokud hráč váhy teprve objevuje (I-4), zůstane u holého zvýraznění, ať ukázka váhu neprozradí.
    */
   get stepHint(): string | null {
-    const bit = this.hintTarget;
-    if (bit === null) return null;
+    if (this.phase !== 'play' || this.hintLevel < 3) return null;
     const cfg = this.level.config;
-    const on = isBitSet(this.state.mask, bit);
+    const bit = this.hintTarget;
+    // Tichý krok ze slepé uličky nezvýrazní krystal: text pošle ke Zpět.
     if (cfg.goal.kind === 'all') return allStep(cfg, this.state, bit);
+    if (bit === null) return null;
+    const on = isBitSet(this.state.mask, bit);
     if (cfg.goal.kind === 'pattern') return on ? 'Ve stěně je tenhle krystal zhasnutý: zvýrazněný krystal zhasni.' : 'Ve stěně tenhle krystal svítí: zvýrazněný krystal rozsviť.';
     if (cfg.goal.kind === 'class') {
       const group = currentClass(cfg, this.state);
@@ -64,8 +71,10 @@ export class AltarGame extends BaseGame<AltarLevel> {
     return valueStep(target, bit, !on);
   }
 
+  /** Zpět: v tichém kroku krok cesty, jinak tah uvnitř cíle. */
   get canUndo(): boolean {
-    return this.phase === 'play' && this.history.length > 0;
+    if (this.phase !== 'play') return false;
+    return this.level.config.strict ? canStepBack(this.level.config, this.state) : this.history.length > 0;
   }
 
   toggle(bit: number): void {
@@ -81,19 +90,25 @@ export class AltarGame extends BaseGame<AltarLevel> {
     const before = $state.snapshot(this.state) as AltarState;
     const { state, events } = toggleAltar(this.level.config, before, bit);
     if (events.length === 0) return;
+    // Tichý krok: krystal na známou kombinaci nevede. Zatřese se, tah se počítá, nic se neruší.
+    if (events.some((e) => e.type === 'refuse')) {
+      this.refused = { bit, n: (this.refused?.n ?? 0) + 1 };
+      return this.#apply(state, events);
+    }
 
-    // Undo funguje jen v rámci aktuálního cíle; splněný cíl ani nalezená kombinace se nevrací.
-    // Přerušený tichý krok Zpět vrátí: v historii zůstane cesta před přerušením. Ze slepé uličky
-    // ne: ukázka kroku tam sama radí cestu přerušit a Zpět by do uličky jen vrátilo.
+    // Undo funguje jen v rámci aktuálního cíle; splněný cíl ani nalezená kombinace se nevrací
+    // (v tichém kroku Zpět vrací kroky cesty, viz undo).
     const outcome = toggleOutcome(events);
-    const deadEnd = events.some((e) => e.type === 'reset' && e.deadEnd);
-    this.history = outcome === 'broken' ? (deadEnd ? [] : [before]) : outcome ? [] : [...this.history, before];
+    this.history = outcome ? [] : [...this.history, before];
     // Nový cíl začne od náznaku. Jinak dává ukázka kroku jeden krok na stisk (R2): po nalezené
     // kombinaci a po doteku zvýrazněného krystalu se stupeň vrátí na 2.
     if (outcome === 'goal') this.hintLevel = 0;
     else if (outcome || shown === bit) this.hintLevel = Math.min(this.hintLevel, 2);
-    this.state = state;
+    this.#apply(state, events);
+  }
 
+  #apply(state: AltarState, events: AltarEvent[]): void {
+    this.state = state;
     for (const event of events) this.emit({ kind: 'altar', event, state });
     if (state.complete) this.solve();
   }
@@ -123,6 +138,14 @@ export class AltarGame extends BaseGame<AltarLevel> {
 
   undo(): void {
     if (!this.canUndo) return;
+    const cfg = this.level.config;
+    if (cfg.strict) {
+      // Tichý krok: Zpět vrátí poslední krok cesty a kombinace zmizí z desky. Počítá se jako tah.
+      // Ukázka kroku poslala ze slepé uličky ke Zpět: jeden krok na stisk i tady (R2).
+      if (this.hintLevel >= 3 && this.hintTarget === null) this.hintLevel = 2;
+      const { state, events } = stepBack(cfg, $state.snapshot(this.state) as AltarState);
+      return this.#apply(state, events);
+    }
     const prev = this.history[this.history.length - 1];
     this.history = this.history.slice(0, -1);
     // Odhalené váhy zůstávají: co hráč zjistil, už ví. Vrácený dotek se do tahů (i zbytečných) počítá dál.

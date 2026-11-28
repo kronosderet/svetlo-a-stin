@@ -1,36 +1,44 @@
 /**
  * Oltář slovy: ukázka kroku při hledání všech kombinací (Kolik kombinací?, Tichý krok), repliky
- * k nalezeným kombinacím a součet pod krystaly.
+ * k nalezeným a odmítnutým kombinacím, deska kombinací pro čtečku a součet pod krystaly.
  * Čisté funkce nad stavem oltáře, ať jdou vyzkoušet bez prohlížeče.
  */
 import { combinations, flipBit } from '../core/bits';
-import { strictDeadEnd, type AltarConfig, type AltarState } from '../core/puzzles/altar';
+import { backSteps, strictStuck, type AltarConfig, type AltarState } from '../core/puzzles/altar';
 import { aidOn, type Presentation } from '../content/types';
+import { plural } from './text';
 
 /**
- * Proč právě zvýrazněný krystal. Ze slepé uličky tichého kroku řekne, že cesta dál nevede,
- * místo aby slibovala pokračování. Bez přísného režimu přizná, když zvýrazněný krystal vede
- * přes kombinaci, kterou deska už zná.
+ * Proč právě zvýrazněný krystal (bit). Ze slepé uličky tichého kroku se nic nezvýrazní (bit null):
+ * text řekne, že cesta dál nevede, a o kolik kroků se vrátit tlačítkem Zpět. Bez přísného režimu
+ * přizná, když zvýrazněný krystal vede přes kombinaci, kterou deska už zná.
  */
-export function allStep(cfg: AltarConfig, st: AltarState, bit: number): string {
+export function allStep(cfg: AltarConfig, st: AltarState, bit: number | null): string | null {
   if (cfg.strict) {
-    return strictDeadEnd(cfg, st)
-      ? 'Odtud už cesta bez opakování nevede. Zvýrazněný krystal ji přeruší. Pak začni znovu, třeba zrcadlem.'
-      : 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná, a odtud jde cesta dál bez opakování.';
+    const back = backSteps(cfg, st);
+    if (back > 0) {
+      const steps = back === 1 ? 'o krok' : `o ${back} ${plural(back, 'krok', 'kroky', 'kroků')}`;
+      return `Odtud už cesta bez opakování nevede. Vrať se ${steps} tlačítkem Zpět.`;
+    }
   }
+  if (bit === null) return null;
+  if (cfg.strict) return 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná, a odtud jde cesta dál bez opakování.';
   return st.found.includes(flipBit(st.mask, bit))
     ? 'Všichni sousedé už na desce jsou. Zvýrazněný krystal vede přes známou kombinaci k té, která chybí.'
     : 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná.';
 }
 
 /**
- * Replika po přerušeném tichém kroku (line = replika komnaty). Že Zpět vrátí cestu před
- * přerušením, dodá jen tehdy, když ta cesta nebyla slepá ulička: odtud ji ukázka kroku sama
- * radí přerušit a Zpět ji tam nevrací.
+ * Replika po odmítnutém tahu tichého kroku (line = replika komnaty, echo.repeat). Když deska zná
+ * všechny kombinace, kam odtud vede jeden dotek, jiný krystal nepomůže: replika pošle ke Zpět.
  */
-export function resetLine(line: string | undefined, deadEnd: boolean): string | null {
-  if (!line) return null;
-  return deadEnd ? line : `${line} Zpět vrátí cestu před přerušením.`;
+export function refuseLine(cfg: AltarConfig, st: AltarState, line?: string, pattern?: number): string {
+  if (strictStuck(cfg, st)) return 'Deska už zná všechny kombinace, kam odtud vede jeden dotek. Vrať se o krok tlačítkem Zpět.';
+  // Klepnutí zpátky na krystal, kterým cesta právě přišla: hráč se chce vrátit, na to je Zpět (playtest 0.4.7).
+  if (pattern !== undefined && st.found.length > 1 && st.found[st.found.length - 2] === pattern) {
+    return 'Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.';
+  }
+  return line ?? 'Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.';
 }
 
 /**
@@ -43,6 +51,24 @@ export function foundLine(cfg: AltarConfig, found: number[], line?: string): str
   const mirror = !!cfg.strict && found.length === combinations(cfg.bits) / 2 && found.every((p) => (p & left) === 0);
   if (!mirror) return line ?? null;
   return line ? `${line} Teď přijde zrcadlo.` : 'Teď přijde zrcadlo.';
+}
+
+/** n kombinací se správným tvarem slova. */
+const combos = (n: number): string => `${n} ${plural(n, 'kombinace', 'kombinace', 'kombinací')}`;
+
+/**
+ * Deska kombinací pro čtečku (aria-label). Rostoucí deska (growBoard, Kolik kombinací?) neřekne,
+ * kolik kombinací je celkem: to ukáže až rozdělená deska.
+ */
+export function boardLabel(pres: Presentation, found: number, total: number, split: boolean): string {
+  if (!pres.growBoard) return `Deska kombinací: nalezeno ${found} z ${total}`;
+  return split ? `Deska kombinací: ${combos(found)}, rozdělená podle levého krystalu` : `Deska kombinací: zatím ${combos(found)}`;
+}
+
+/** Hlášení čtečce po nalezené kombinaci. Rostoucí deska počet všech kombinací neprozradí. */
+export function foundNews(pres: Presentation, found: number, total: number): string {
+  if (!pres.growBoard) return `Nová kombinace. Nalezeno ${found} z ${total}.`;
+  return `Nová kombinace. Na desce ${plural(found, 'je', 'jsou', 'je')} ${combos(found)}.`;
 }
 
 /** Svítí pod krystaly součet? Natrvalo (showSum), nebo jen v prvních cílech komnaty (fade.sum, Skryté váhy). */

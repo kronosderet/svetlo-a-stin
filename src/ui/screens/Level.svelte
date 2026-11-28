@@ -742,6 +742,7 @@
   <EndCard
     level={room}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
+    {deepId}
     onMap={() => go({ name: 'map' })}
     onBack={() => (endOpen = false)}
   />
@@ -756,6 +757,7 @@
     deepDone={deepDone ? { numeral: act.numeral, next: next ? { numeral: actOf(next).numeral, title: actOf(next).title } : null } : null}
     nextFloor={next !== null && isLaterFloor(room.id, next)}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
+    {deepId}
     onEnd={ending ? () => (endOpen = true) : undefined}
     onNext={() => next && enterThroughDoors(entersByStairs(next) ? { name: 'stairs', act: ACTS.indexOf(actOf(next)) } : { name: 'level', id: next })}
     onMap={() => go({ name: 'map' })}

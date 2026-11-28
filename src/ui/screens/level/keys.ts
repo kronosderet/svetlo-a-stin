@@ -81,6 +81,14 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
       game.pull(op);
       return true;
     }
+    // Potvrdit (Dělení posunem): páku vybranou klávesnicí stiskne Enter sám, jinak Enter potvrdí.
+    if (ev.key === 'Enter' && game.playing && game.level.config.confirm) {
+      const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+      if (!keyboardFocus) {
+        game.confirm();
+        return true;
+      }
+    }
   }
   return false;
 }

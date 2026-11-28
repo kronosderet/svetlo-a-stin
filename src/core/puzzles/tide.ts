@@ -2,6 +2,7 @@
  * Archetyp „Příliv“: páky posouvají všechna světla v řadě najednou (vlevo = ×2, vpravo = ÷2)
  * nebo přidají či uberou jedničku. Cílem je dostat se k požadované váze co nejméně tahy.
  * Ve „Vahách Osudu“ (strict) dovolí každá zkouška jen ideální počet tahů, pak se vrátí na začátek.
+ * V „Dělení posunem“ (confirm) zkoušku uzavře až Potvrdit, ne samotná shoda váhy.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
  */
 import { isBitSet, maxValue } from '../bits';
@@ -22,6 +23,11 @@ export interface TideConfig {
   tasks: TideTask[];
   /** Každá zkouška dovolí jen ideální počet tahů. Kdo ho přečerpá, začíná zkoušku znovu. */
   strict?: boolean;
+  /**
+   * Zkoušku uzavře až Potvrdit (II-11, F2): shoda váhy sama nestačí, kdy přestat, rozhodne hráč.
+   * Přestřelení jde vrátit Zpět. Každé potvrzení je jeden tah, chybné vrátí událost wrong.
+   */
+  confirm?: boolean;
 }
 
 export interface TideState {
@@ -43,6 +49,8 @@ export type Spill = 'left' | 'right' | 'wrap' | null;
 export type TideEvent =
   | { type: 'pull'; op: TideOp; from: number; to: number; spill: Spill }
   | { type: 'reset'; to: number }
+  /** Potvrdit ve chvíli, kdy světlo váží jinak, než zkouška žádá. */
+  | { type: 'wrong'; index: number; value: number }
   | { type: 'step'; index: number; target: number; trail: TideOp[] }
   | { type: 'complete' };
 
@@ -72,6 +80,14 @@ export function applyOp(op: TideOp, value: number, bits: number): { value: numbe
 export function targetLabel(task: TideTask): string {
   return task.show?.startsWith('−') ? task.show : String(task.target);
 }
+
+/** Dělitel z nápisu na kole (÷ 4 → 4), u jiných zkoušek null. */
+export function divisorOf(task: TideTask | undefined): number | null {
+  return task?.show?.startsWith('÷') ? Number(task.show.slice(1).trim()) : null;
+}
+
+/** Kolikrát zápisník zkoušky posunul vpravo (při dělení tolik krystalů leží v misce zbytku). */
+export const halvings = (trail: readonly TideOp[]): number => trail.filter((o) => o === 'shr').length;
 
 /** Výchozí váha zkoušky: zadaná, nebo cíl předchozí zkoušky. */
 export function taskStart(cfg: TideConfig, index: number): number {
@@ -114,9 +130,15 @@ export function distance(cfg: TideConfig, from: number, to: number): number {
   return distancesTo(cfg, to)[from];
 }
 
-/** Ideál: součet nejkratších cest všech zkoušek. */
+/** Ideál: součet nejkratších cest všech zkoušek, s Potvrdit navíc jedno potvrzení na zkoušku. */
 export function par(cfg: TideConfig): number {
-  return cfg.tasks.reduce((sum, t, k) => sum + distance(cfg, taskStart(cfg, k), t.target), 0);
+  const pulls = cfg.tasks.reduce((sum, t, k) => sum + distance(cfg, taskStart(cfg, k), t.target), 0);
+  return cfg.confirm ? pulls + cfg.tasks.length : pulls;
+}
+
+/** S Potvrdit: světlo váží, kolik zkouška žádá, a chybí jen potvrzení. */
+export function awaitsConfirm(cfg: TideConfig, st: TideState): boolean {
+  return !!cfg.confirm && currentTarget(cfg, st) === st.value;
 }
 
 /** Kolik tahů dovolí aktuální zkouška (jen strict). */
@@ -157,16 +179,8 @@ export function pull(cfg: TideConfig, st: TideState, op: TideOp): Result {
     trail: [...st.trail, op],
   };
 
-  if (value === target) {
-    events.push({ type: 'step', index: st.step, target, trail: next.trail });
-    const step = st.step + 1;
-    const complete = step >= cfg.tasks.length;
-    if (complete) {
-      events.push({ type: 'complete' });
-      return { state: { ...next, step, complete }, events };
-    }
-    return { state: { ...next, step, value: taskStart(cfg, step), taskMoves: 0, trail: [] }, events };
-  }
+  // S Potvrdit zkouška na shodě čeká: hráč rozhodne, kdy přestat (a může přestřelit).
+  if (value === target && !cfg.confirm) return advance(cfg, next, events);
 
   const limit = taskLimit(cfg, st);
   if (limit !== null && next.taskMoves >= limit) {
@@ -175,4 +189,25 @@ export function pull(cfg: TideConfig, st: TideState, op: TideOp): Result {
     return { state: { ...next, value: to, taskMoves: 0, trail: [], resets: st.resets + 1 }, events };
   }
   return { state: next, events };
+}
+
+/** Potvrdit (jen s confirm): při shodě uzavře zkoušku, jinak událost wrong. Každé potvrzení je jeden tah. */
+export function confirm(cfg: TideConfig, st: TideState): Result {
+  const target = currentTarget(cfg, st);
+  if (!cfg.confirm || target === null) return { state: st, events: [] };
+  const next: TideState = { ...st, moves: st.moves + 1 };
+  if (st.value === target) return advance(cfg, next, []);
+  return { state: next, events: [{ type: 'wrong', index: st.step, value: st.value }] };
+}
+
+/** Splněná zkouška: další začne od svého startu, po poslední je konec. */
+function advance(cfg: TideConfig, st: TideState, events: TideEvent[]): Result {
+  events.push({ type: 'step', index: st.step, target: cfg.tasks[st.step].target, trail: st.trail });
+  const step = st.step + 1;
+  const complete = step >= cfg.tasks.length;
+  if (complete) {
+    events.push({ type: 'complete' });
+    return { state: { ...st, step, complete }, events };
+  }
+  return { state: { ...st, step, value: taskStart(cfg, step), taskMoves: 0, trail: [] }, events };
 }

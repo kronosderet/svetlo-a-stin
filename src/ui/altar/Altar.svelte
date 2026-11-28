@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { fly } from 'svelte/transition';
   import CrystalRow, { type WeightState } from '../CrystalRow.svelte';
   import Disc from '../Disc.svelte';
@@ -10,7 +11,7 @@
   import { combinations, patternWords, toBinaryString } from '../../core/bits';
   import { currentClass, currentTarget, goalCount } from '../../core/puzzles/altar';
   import { settings } from '../../game/settings.svelte.ts';
-  import { sumShown } from '../../game/altarWords';
+  import { boardLabel, sumShown } from '../../game/altarWords';
   import type { AltarGame } from '../../game/altarGame.svelte.ts';
   import { altarCrystal, altarWeightKnown } from '../screens/level/altarEvents';
 
@@ -33,6 +34,12 @@
   const slots = $derived(Array.from({ length: combinations(bits) }, (_, p) => p));
   /** Plná deska kombinací se rozdělí podle levého krystalu (I-3). */
   const split = $derived(!!level.presentation.splitBoard && st.found.length === slots.length);
+  /**
+   * Rostoucí deska (I-3): jen nalezené kombinace v pořadí nalezení, bez prázdných výklenků, ať
+   * počet neprozradí předem. Rozdělená deska pak ukáže všechny popořadě po polovinách.
+   */
+  const grow = $derived(!!level.presentation.growBoard && !split);
+  const niches = $derived(grow ? st.found : slots);
   /** Některá váha je ještě neznámá: pod krystaly je popisek, jak ji zjistit. */
   const unknownWeights = $derived(cfg.reveal === 'solo' && slots.length - 1 !== st.revealed);
   /** Počítadlo: kolik poutníků už je vyrytých. */
@@ -53,6 +60,34 @@
   function patternLabel(mask: number): string {
     return digits ? `Kombinace ${toBinaryString(mask, bits)}` : `Kombinace: ${patternWords(mask, bits)}`;
   }
+
+  /**
+   * Tichý krok: krystal, který by vedl na známou kombinaci, se v podstavci zatřese (jako odmítnutý
+   * krystal v Kaskádě). Odmítnutí z doby před připojením desky se nepřehrává.
+   */
+  let mainEl: HTMLElement | undefined = $state();
+  let seenRefusal = untrack(() => game.refused?.n ?? 0);
+  $effect(() => {
+    const r = game.refused;
+    if (!r || r.n === seenRefusal) return;
+    seenRefusal = r.n;
+    untrack(() => {
+      // Řada krystalů jde zleva od nejtěžšího: krystal r.bit je (bits − 1 − r.bit)-tý zleva.
+      const el = mainEl?.querySelectorAll('.crystal .gem-wrap')[bits - 1 - r.bit];
+      if (!el || !m) return;
+      el.animate(
+        [
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-6px)' },
+          { transform: 'translateX(5px)' },
+          { transform: 'translateX(-3px)' },
+          { transform: 'translateX(2px)' },
+          { transform: 'translateX(0)' },
+        ],
+        { duration: 380, easing: 'ease-out' },
+      );
+    });
+  });
 </script>
 
 <div
@@ -65,7 +100,7 @@
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
 
-  <section class="main">
+  <section class="main" bind:this={mainEl}>
     <header class="task">
       <p class="task-text carved">{level.presentation.task}</p>
 
@@ -99,17 +134,19 @@
           class="registry stone"
           class:dense={slots.length > 8}
           class:split
+          class:grow
           role="list"
-          aria-label="Deska kombinací: nalezeno {st.found.length} z {slots.length}"
+          aria-label={boardLabel(level.presentation, st.found.length, slots.length, split)}
         >
-          {#each slots as p (p)}
+          {#each niches as p (p)}
             {#if split && p % (slots.length / 2) === 0}
               <!-- Plná deska: horní polovina má levý krystal ve stínu, dolní ve světle. -->
               <p class="half-cap carved" in:fly={{ y: -6, duration: 300 * m }}>
                 Levý krystal {p ? 've světle' : 've stínu'}: {slots.length / 2} kombinace ostatních
               </p>
             {/if}
-            <div class="niche stone-inset" class:found={st.found.includes(p)} class:current={p === st.mask} role="listitem">
+            <!-- Nový výklenek přiletí jen na rostoucí desce: jinak jsou výklenky na desce od začátku. -->
+            <div class="niche stone-inset" class:found={st.found.includes(p)} class:current={p === st.mask} role="listitem" in:fly={{ y: -10, duration: 320 * m }}>
               {#if st.found.includes(p)}
                 <span in:fly={{ y: -10, duration: 320 * m }}><MiniPattern mask={p} {bits} size={slots.length > 8 ? 'sm' : 'md'} {digits} label={patternLabel(p)} /></span>
               {:else}
@@ -292,6 +329,13 @@
   .registry.split .half-cap ~ .niche {
     border-color: transparent;
   }
+  /*
+   * Rostoucí deska (I-3, osm kombinací): místo na dvě řady je od začátku, prázdné, bez výklenků,
+   * ať krystaly pod deskou neposkočí, když přibude druhá řada.
+   */
+  .registry.grow {
+    grid-template-rows: repeat(2, minmax(64px, auto));
+  }
   .weight-note {
     margin: -6px 0 0;
     font-size: var(--fs-sm);
@@ -407,6 +451,9 @@
     .niche {
       min-width: 0;
       min-height: 56px;
+    }
+    .registry.grow {
+      grid-template-rows: repeat(2, minmax(56px, auto));
     }
   }
 </style>

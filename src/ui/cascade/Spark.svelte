@@ -50,6 +50,16 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Dotyková plocha aspoň 44 × 44 px (E7, H-II-24) bez změny vzhledu i rozvržení: krystal zůstává 40 px. */
+  .spark::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
   .spark:disabled {
     cursor: default;
   }

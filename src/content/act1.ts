@@ -101,6 +101,7 @@ const levels: LevelDef[] = [
       sizes: 'equal',
       ledger: false,
       splitBoard: true,
+      growBoard: true,
     },
     hints: [
       'Nech levý krystal ve stínu. Kolik kombinací dají dva pravé krystaly?',
@@ -111,7 +112,8 @@ const levels: LevelDef[] = [
         'Tři krystaly. Kolik různých kombinací dokážou utvořit?',
         'Každou novou kombinaci si deska zapamatuje. I tma, ve které stojíš, je kombinace. Ta první.',
       ],
-      found: { 4: 'Polovina desky.', 7: 'Chybí jediná.' },
+      // Bez počtu: deska roste a kolik kombinací je, má hráč zjistit (D-I-07). Osm řekne až complete.
+      found: { 4: 'Deska roste. Kde asi skončí?', 7: 'Pořád roste. Kolik kombinací tři krystaly vůbec mají?' },
       repeat: 'Tuhle kombinaci už deska zná.',
       complete: 'Osm kombinací. Podívej se na desku: nahoře má levý krystal stín, dole světlo. V každé půlce jsou čtyři kombinace dvou krystalů.',
       solved: ['Každý krystal zdvojí svět. To byl první zákon Lumenitů.'],
@@ -418,7 +420,7 @@ const levels: LevelDef[] = [
     kind: 'altar',
     config: { bits: 4, goal: { kind: 'all' }, reveal: 'never', strict: true },
     presentation: {
-      task: 'Projdi všech šestnáct kombinací tak, aby se žádná neopakovala.',
+      task: 'Projdi všech šestnáct kombinací tak, aby se žádná neopakovala. Tlačítko Zpět vrátí poslední krok.',
       showDigits: true,
       showSum: false,
       sizes: 'equal',
@@ -431,10 +433,10 @@ const levels: LevelDef[] = [
     echo: {
       intro: [
         'Tichý krok. Tudy Lumenité chodili po špičkách: každým krokem jediná změna.',
-        'Šestnáct kombinací a ani jedna dvakrát. Kdo se vrátí, začíná znovu.',
+        'Šestnáct kombinací a ani jedna dvakrát. Krystal, který vede na známou kombinaci, se nepohne.',
       ],
-      // „Zpět vrátí cestu před přerušením.“ přidá altarWords.resetLine, jen když cesta nebyla slepá ulička.
-      reset: 'Tuhle kombinaci deska už znala. Tichý krok se přerušil, začni znovu.',
+      // Odmítnutý tah. Když deska zná všechny sousední kombinace, pošle altarWords.refuseLine ke Zpět.
+      repeat: 'Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.',
       // „Teď přijde zrcadlo.“ přidá altarWords.foundLine, jen když první polovina měla stín vlevo.
       found: { 8: 'Polovina cesty.', 15: 'Poslední krok.' },
       complete: 'Šestnáct kombinací a každá právě jednou.',
@@ -604,19 +606,19 @@ const levels: LevelDef[] = [
         kind: 'altar',
         config: { bits: 3, goal: { kind: 'all' }, reveal: 'never', strict: true },
         presentation: {
-          task: 'První zkouška: projdi všech osm kombinací tak, aby se žádná neopakovala.',
+          task: 'První zkouška: projdi všech osm kombinací tak, aby se žádná neopakovala. Tlačítko Zpět vrátí poslední krok.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
           ledger: false,
         },
         hints: [
-          'Deska nesmí žádnou kombinaci dostat dvakrát. Projdi nejdřív všechny kombinace se stínem vlevo.',
+          'Vzpomeň si na Kolik kombinací: deska se rozdělila podle levého krystalu. Projdi nejdřív všechny kombinace se stínem vlevo.',
           'Zrcadlo: projdi čtyři kombinace dvou pravých krystalů, rozsviť levý a projdi je pozpátku.',
         ],
         echo: {
           intro: ['První zkouška: tichý krok přes osm kombinací.'],
-          reset: 'Tuhle kombinaci deska už znala. Začni znovu.',
+          repeat: 'Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.',
           solved: ['Tichý krok zvládnutý. Teď oktáva.'],
         },
       },

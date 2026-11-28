@@ -6,7 +6,9 @@
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
   import Seal from '../Seal.svelte';
+  import DeepBranch from './DeepBranch.svelte';
   import { autofocus } from '../actions';
+  import { actOf, roomNumber } from '../../content/levels';
   import { openKodex } from '../../game/nav.svelte.ts';
   import { fileLink, saveToFile } from '../../game/progressLink.svelte.ts';
   import { plural } from '../../game/text';
@@ -27,8 +29,13 @@
     deepDone?: { numeral: string; next: { numeral: string; title: string } | null } | null;
     /** Další komnata leží v pozdějším patře: tlačítko zní Další patro. */
     nextFloor?: boolean;
-    /** Po bráně patra: rovnocenná cesta do první nehotové Hlubší síně (vedle Dalšího patra). */
+    /**
+     * Po bráně patra: odbočka do první nehotové Hlubší síně. Stojí ve vlastním rámu nad tlačítky,
+     * místo Další komnaty patří vždy základní cestě (Další patro).
+     */
     onDeep?: () => void;
+    /** Hlubší síň, kam odbočka vede (glyf na dveřích). */
+    deepId?: string | null;
     /** Brány posledního patra: místo cesty dál vede tlačítko Dál na závěrečnou kartu prototypu. */
     onEnd?: () => void;
     onNext: () => void;
@@ -38,7 +45,13 @@
     onBack?: () => void;
   }
 
-  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, onEnd, onNext, onMap, onReplay, onBack }: Props = $props();
+  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, deepId, onEnd, onNext, onMap, onReplay, onBack }: Props = $props();
+
+  /** Odbočka do Hlubších síní; u brány posledního patra ji nabídne až závěrečná karta. */
+  const branch = $derived(onDeep && !onEnd ? onDeep : null);
+  const act = $derived(actOf(level.id));
+  /** Glyf dveří: Hlubší síň, kam odbočka vede, jinak první z nich (komnata 8). */
+  const deepGlyph = $derived(act.glyphBase + (deepId ? roomNumber(deepId) : 8));
 
   /** Escape zavře výsledek a vrátí hráče do otevřené komnaty. */
   function onKey(e: KeyboardEvent) {
@@ -129,6 +142,11 @@
       </div>
     {/if}
 
+    {#if branch}
+      <!-- Po bráně patra: odbočka mimo řadu tlačítek, na místě Další komnaty zůstává Další patro. -->
+      <DeepBranch text="Otevřely se Hlubší síně patra {act.numeral}: nepovinné komnaty pro zvídavé." glyph={deepGlyph} onDeep={branch} />
+    {/if}
+
     <div class="actions">
       {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>Zpět do komnaty</button>{/if}
       <button type="button" class="btn btn-ghost" onclick={onReplay}>Hrát znovu</button>
@@ -137,16 +155,9 @@
         <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>Dál</button>
       {:else if hasNext}
         <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
-        {#if onDeep}
-          <!-- Po bráně patra dvě rovnocenné cesty: dolů do Hlubších síní, nebo nahoru do dalšího patra. -->
-          <button type="button" class="btn btn-primary" onclick={onDeep}>Do Hlubších síní</button>
-        {/if}
         <button type="button" class="btn btn-primary" onclick={onNext} use:autofocus>
           {nextFloor ? 'Další patro' : 'Další komnata'}
         </button>
-      {:else if onDeep}
-        <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
-        <button type="button" class="btn btn-primary" onclick={onDeep} use:autofocus>Do Hlubších síní</button>
       {:else}
         <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>Zpět na mapu</button>
       {/if}
@@ -164,8 +175,11 @@
     {#if fileLink.message && !fileLink.name}<p class="save-note" class:err={fileLink.error} role="status">{fileLink.message}</p>{/if}
 
     {#if floorDone && hasNext}
+      <!-- Že se otevřely Hlubší síně, říká odbočka nad tlačítky; tady jen, když odbočka není. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}. Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.
+        Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}.{branch
+          ? ''
+          : ' Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.'}
       </p>
     {:else if floorDone}
       <!-- Že prototyp končí a další patro spí, řekne u brány posledního patra závěrečná karta. -->

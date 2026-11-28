@@ -144,19 +144,32 @@
       {/if}
       </div>
 
-      <div class="levers" role="group" aria-label="Páky" style:--n={cfg.ops.length}>
-        {#each cfg.ops as op (op)}
-          <Lever
-            symbol={levers === 'math' ? LEVER[op].math : LEVER[op].shift}
-            caption={LEVER[op].caption}
-            keyHint={LEVER[op].key}
-            highlight={game.hintOp === op}
-            disabled={!game.playing && !game.free}
-            label={leverLabel(op)}
-            swing={op === 'shl' ? 'left' : 'right'}
-            onPull={() => game.pull(op)}
-          />
-        {/each}
+      <div class="controls">
+        <div class="levers" role="group" aria-label="Páky" style:--n={cfg.ops.length}>
+          {#each cfg.ops as op (op)}
+            <Lever
+              symbol={levers === 'math' ? LEVER[op].math : LEVER[op].shift}
+              caption={LEVER[op].caption}
+              keyHint={LEVER[op].key}
+              highlight={game.hintOp === op}
+              disabled={!game.playing && !game.free}
+              label={leverLabel(op)}
+              swing={op === 'shl' ? 'left' : 'right'}
+              onPull={() => game.pull(op)}
+            />
+          {/each}
+        </div>
+        {#if cfg.confirm}
+          <!-- Dělení posunem: zkoušku uzavře až Potvrdit, kdy přestat, rozhodne hráč (F2). Enter potvrdí i z klávesnice. -->
+          <button
+            type="button"
+            class="btn btn-primary btn-lg confirm"
+            class:hl={game.hintConfirm}
+            aria-label={game.hintConfirm ? 'Potvrdit, ukázka kroku' : undefined}
+            onclick={() => game.confirm()}
+            disabled={!game.playing}>Potvrdit</button
+          >
+        {/if}
       </div>
 
       {#if game.limit !== null && game.movesLeft !== null}
@@ -316,12 +329,35 @@
     font-style: italic;
     font-size: var(--fs-sm);
   }
+  /* Páky a vedle nich Potvrdit (Dělení posunem); na úzkém displeji Potvrdit sjede pod páky. */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px 28px;
+    width: 100%;
+  }
   .levers {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 26px 16px;
     padding-top: 14px;
+  }
+  .confirm {
+    margin-top: 14px;
+  }
+  /* Ukázka kroku: světlo už váží, kolik zkouška žádá, zbývá Potvrdit. */
+  .hl {
+    outline: 3px solid var(--ok);
+    outline-offset: 3px;
+    animation: hl 1.6s ease-in-out infinite;
+  }
+  @keyframes hl {
+    50% {
+      outline-offset: 6px;
+    }
   }
   .fate {
     display: flex;
@@ -441,6 +477,9 @@
   @media (max-height: 820px) {
     .levers {
       padding-top: 10px;
+    }
+    .confirm {
+      margin-top: 10px;
     }
     .sum {
       padding: 2px 16px;

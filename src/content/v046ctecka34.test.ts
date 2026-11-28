@@ -148,8 +148,9 @@ describe('E3: čtečka v Zahradě', () => {
   it('Tajná řeč: hlášení po doteku jmenuje řadu pod maskou jako deska, i když dotek úlohu vyřeší', () => {
     const level = part('III-13') as MaskLevel;
     const cfg = level.config;
-    // Nejdřív se šifruje (pod maskou Šifra), pak rozšifrovává (Zpráva), i poslední úloha bez klíče.
-    expect(cfg.tasks.map((t) => maskRows(cfg, t).bottom)).toEqual(['Šifra', 'Zpráva', 'Zpráva', 'Zpráva', 'Zpráva', 'Zpráva']);
+    // Nejdřív se šifruje (pod maskou Šifra), pak rozšifrovává (Zpráva), i úloha bez klíče a zbytek
+    // druhé zprávy (0.4.7, F4: devět úloh).
+    expect(cfg.tasks.map((t) => maskRows(cfg, t).bottom)).toEqual(['Šifra', ...Array(8).fill('Zpráva')]);
     const masks = (part('III-12') as MaskLevel).config;
     expect(maskRows(masks, masks.tasks[0])).toEqual({ top: 'Nápis', bottom: 'Výsledek' });
 

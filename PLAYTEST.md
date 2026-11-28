@@ -9,6 +9,8 @@
 > a 3 popisují stejné patro ze simulace podle textů.
 >
 > Verze 4 · 17. 11. 2026: všechny zbývající návrhy z kapitol 4 až 9 jsou ve hře (kap. 10).
+>
+> Verze 5 · 28. 11. 2026: playtest se třídou, 18 žáků ve dvou vyučovacích hodinách (kap. 11).
 
 ---
 
@@ -831,6 +833,68 @@ Zbytek (závoj lampy, Tajná řeč, Masky, nadpis kvízu, pečeť přesnosti) je
 
 ### 10.8 Co zbývá
 
-- Vyzkoušet hru se skutečnou třídou a na školním počítači (kap. 7 a 8.5).
+- Vyzkoušet hru se skutečnou třídou a na školním počítači (kap. 7 a 8.5). První playtest se třídou
+  proběhl 24. 11. 2026 (kap. 11).
 - Sdílený přehled třídy bez ručního sbírání souborů potřebuje server. Hra je záměrně bez něj.
 
+---
+
+## 11. Playtest se třídou (24. 11. 2026)
+
+### 11.0 Jak to proběhlo
+
+- Dvě skupiny po devíti žácích, každá jednu vyučovací hodinu (45 minut), hra verze 0.4.6 online.
+  Na konci hodiny si každý uložil postup do souboru. Rozbor je z 18 souborů, žáci jsou tu jen jako
+  S01 až S18. Hra se líbila všem.
+- Soubory nemají časy po komnatách. Čísla níže jsou počty vstupů, dohrání, tahů navíc, náznaků,
+  ukázek kroku a chyb v kvízu. Vstup se počítá při každém otevření komnaty, takže opakované vstupy
+  mohou znamenat i hraní znovu kvůli pečetím, ne jen zaseknutí.
+
+### 11.1 Kam se kdo dostal
+
+- Základní cestu patra I dohráli všichni (18 z 18). Za 45 minut žáci dohráli 9 až 22 komnat,
+  medián 15. Odhad z kap. 1.3 (Akt I za jednu hodinu) platí s rezervou.
+- 12 z 18 po bráně I-7 pokračovalo do Hlubších síní patra I a deset z nich je prošlo celé nebo skoro
+  celé. Do patra II se pak dostali jen k II-0 až II-3. Šest žáků šlo z brány rovnou do patra II a ti
+  došli nejdál (II-5, II-6, III-0, III-3).
+- Druhou skupinu musel učitel upozornit, kudy dál: tlačítko Do Hlubších síní stálo na vítězné desce
+  po bráně na místě, kde je jinak Další komnata, a žáci ho mačkali ze zvyku.
+- Strážce schodů do patra II prošlo 11 žáků: osm odpovědělo na všechny tři otázky napoprvé, dva na
+  dvě a jeden na jednu.
+
+### 11.2 Komnaty, které stojí za pozornost
+
+| Komnata | Co ukazují data |
+|---|---|
+| I-3 Kolik kombinací? | pečeť přesnosti 6 z 18, šest žáků komnatu hrálo znovu |
+| I-4 Váhy kamenů | pečeť přesnosti 7 z 18, jeden žák komnatu dohrál čtrnáctkrát (nejspíš kvůli pečeti) |
+| I-9 Sudé a liché | pečeť přesnosti 2 z 13, v kvízu průměrně jedna chyba |
+| I-10 Nejvyšší světlo | 12 tahů navíc na dohrání, v kvízu průměrně 1,8 chyby (nejvíc ze všech komnat) |
+| I-11 Tichý krok | 28 tahů navíc na dohrání (jeden žák 132), pečeť přesnosti 1 z 11, v kvízu 1,6 chyby |
+| I-12 Velký nápis | 18 tahů navíc na dohrání (jeden žák 141), pečeť přesnosti 2 z 11 |
+| I-15 Velká brána Předsíně | dva z devíti nedohráli: jeden začal komnatu třináctkrát a nepožádal o nápovědu, druhý použil 11 ukázek kroku; pečeť přesnosti 0 ze 7 |
+| II-1 Počítadlo poutníků | 13 tahů navíc na dohrání (dva žáci přes 70), pečeť přesnosti 5 z 11 |
+| II-3 Krystaly přenosu | vstoupilo 9, dohrálo 5; dva žáci vstoupili sedmkrát a desetkrát, čtyři tu skončili hodinu |
+| II-5 až II-7 | v kvízu průměrně 1,2 až 1,5 chyby |
+
+### 11.3 Pomoc a Kodex
+
+- Ukázku kroku skoro nikdo nepotřeboval: na základní cestě patra I má pečeť odvahy 18 z 18 žáků.
+  Dva žáci ukázku používali hodně (25 a 26 ukázek), jeden z nich dohrál jen devět komnat. Žák typu
+  Nikola z kap. 1 ve třídě je.
+- Kodex: 8 z 18 žáků neotevřelo žádný záznam. Celkem si žáci přečetli 101 z 246 přeložených záznamů
+  (41 %).
+- Přehled třídy zvýraznil I-8, I-11, I-15 a II-7. I-8 jen kvůli průměru ukázek kroku, který vytáhl
+  jediný žák s 16 ukázkami. II-3 zvýrazněná nebyla, protože dva žáci s opakovanými vstupy komnatu
+  nakonec dohráli.
+
+### 11.4 Co z toho plyne (verze 0.4.7)
+
+- Vítězná deska po bráně patra: na obvyklém místě Další komnata je vždy Další patro, Hlubší síně jsou
+  samostatná a dobře viditelná odbočka mimo řadu hlavních tlačítek (rozhodnutí autora).
+- Tichý krok: tah na kombinaci, kterou deska zná, se odmítne a cesta zůstane. Ze slepé uličky vede
+  Zpět (rozhodnutí autora).
+- Přehled třídy zvýrazňuje komnaty podle podílu žáků, ne podle průměru (rozhodnutí autora).
+- Odhad času na kartě patra I pro učitele podle playtestu.
+- Sledovat při dalším playtestu: proč žáci opakovaně vstupují do II-3, tahy navíc v II-1 a I-12,
+  kvíz v I-10 a honbu za pečetí přesnosti v I-4.

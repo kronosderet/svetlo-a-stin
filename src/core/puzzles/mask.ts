@@ -22,8 +22,9 @@ export interface MaskTask {
   /** Šifra: ve stěně je čitelná zpráva a výsledkem je šifra (jinak naopak). */
   encrypt?: boolean;
   /**
-   * Maska zůstane z minulé úlohy. Když už úlohu splní (stejný klíč), úloha se vyřeší sama,
-   * jakmile se objeví: hráč vidí, že tentýž klíč šifru zase odemkne.
+   * Maska zůstane z minulé úlohy. Když už úlohu splní (stejný klíč, nebo obecná maska na novém
+   * nápisu), úloha se vyřeší sama, jakmile se objeví: hráč vidí, že tentýž klíč šifru zase odemkne
+   * a že maska ze zadání platí pro každý nápis.
    */
   carry?: boolean;
   /**
@@ -125,6 +126,33 @@ export function arrive(cfg: MaskConfig, st: MaskState): Result {
   const task = currentTask(cfg, st);
   if (!task?.carry || !solved(task, st.mask)) return { state: st, events: [] };
   return advance(cfg, st, [], applyMask(task.op, task.value, st.mask));
+}
+
+/** Rozšifrovaná zpráva (Tajná řeč): klíč, úlohy, které ji odemykají, a kódy jejích písmen (ASCII). */
+export interface CipherWord {
+  key: number;
+  tasks: number[];
+  codes: number[];
+}
+
+/**
+ * Zprávy v šifře: písmena se stejným klíčem patří k jedné zprávě. U úlohy s neznámým klíčem
+ * rozhoduje klíč, který z ní vyjde (šifra ⊻ písmeno). Šifrování písmene do zprávy nepatří.
+ * Bez úlohy s klíčem (Masky) žádná zpráva není.
+ */
+export function cipherWords(cfg: MaskConfig): CipherWord[] {
+  if (!cfg.tasks.some((t) => t.key !== undefined)) return [];
+  const words: CipherWord[] = [];
+  cfg.tasks.forEach((t, k) => {
+    if (t.op !== 'xor' || t.encrypt) return;
+    const key = t.key ?? (t.target === undefined ? null : t.value ^ t.target);
+    if (key === null) return;
+    let word = words.find((w) => w.key === key);
+    if (!word) words.push((word = { key, tasks: [], codes: [] }));
+    word.tasks.push(k);
+    word.codes.push(t.value ^ key);
+  });
+  return words;
 }
 
 /**

@@ -867,6 +867,8 @@ const levels: LevelDef[] = [
       bits: 8,
       tasks: [
         { value: 0b10110110, op: 'and', target: 0b00000110, ideal: 0b00001111, say: 'Nech svítit jen pravou čtveřici.' },
+        // Druhý nápis se stejnou maskou (F4, K-III-18): svítí tam, kde první v pravé čtveřici mlčel.
+        { value: 0b11011001, op: 'and', target: 0b00001001, ideal: 0b00001111, carry: true, say: 'Maska zůstala, nápis je nový. Nech svítit jen pravou čtveřici.' },
         { value: 0b11011010, op: 'and', target: 0b01001000, say: 'Nech svítit jen ta světla, která žádá oltář.' },
         { value: 0b00000101, op: 'or', target: 0b11110101, ideal: 0b11110000, say: 'Rozsviť celou levou čtveřici.' },
         { value: 0b00100100, op: 'or', target: 0b10100110, say: 'Přidej světla, která žádá oltář. Svítící zůstanou.' },
@@ -889,7 +891,12 @@ const levels: LevelDef[] = [
     echo: {
       intro: ['Masky. Lumenité nepřepínali krystaly po jednom, ale všech osm naráz.', 'Maska řekne runě, kde má zasáhnout.'],
       // Po poslední masce přijde step i complete naráz a complete repliku kroku přebije: patří do závěru.
-      step: { 1: 'Pouto vybírá: kde maska mlčí, světlo zhasne.', 3: 'Rozcestí rozsvěcí: kde maska svítí, je světlo.' },
+      // Úloha 1 je druhý nápis se stejnou maskou (F4), repliky dalších kroků se proto posunuly o jednu.
+      step: {
+        1: 'Maska 0000 1111 vybere pravou čtveřici z každého nápisu.',
+        2: 'Pouto vybírá: kde maska mlčí, světlo zhasne.',
+        4: 'Rozcestí rozsvěcí: kde maska svítí, je světlo.',
+      },
       complete: 'Výluka přepíná. Šest masek, tři runy.',
       solved: ['Pouto s maskou vybírá, Rozcestí rozsvěcí, Výluka přepíná.', 'Moderní stroje tak pracují s bajty: AND, OR a XOR s maskou.'],
       skill: 'Ani jeden zbytečný krystal masky.',
@@ -939,17 +946,20 @@ const levels: LevelDef[] = [
       ledger: false,
     },
     hints: [
-      'Klíč je v panelu Klíč. Rozsviť masku přesně podle něj. U neznámého klíče porovnej šifru s písmenem E krystal po krystalu.',
+      'Klíč je v panelu Klíč. Rozsviť masku přesně podle něj. Klíč druhé zprávy neznáš: porovnej šifru s písmenem E krystal po krystalu.',
       'Výluka s klíčem písmeno zašifruje a stejný klíč ho vrátí. Neznámý klíč svítí právě tam, kde se šifra a písmeno E liší.',
     ],
     echo: {
       intro: ['Tajná řeč. Tady si Lumenité posílali zprávy, které nikdo jiný nepřečetl.', 'Nejdřív jedno písmeno zašifruj.'],
+      // Klíč nalezený z písmene E rozšifruje celou druhou zprávu EXIL (F4, D-III-10). Závěr jen naznačí:
+      // slovo může rozvést patro V.
       step: {
         0: 'Písmeno je k nepoznání. Klíč nechám v masce. Sleduj, co udělá se zprávou.',
         1: 'E. Stejný klíč, který písmeno zamkl, ho zase odemkl.',
         4: 'E, C, H, O. To jsem já. Tak mě Lumenité pojmenovali.',
+        5: 'Klíč je venku a zůstane v masce. Sleduj zbytek zprávy.',
       },
-      complete: 'Stačilo jedno známé písmeno a klíč byl venku. Proto se dobrý klíč nepoužívá dvakrát.',
+      complete: 'Jedno známé písmeno prozradilo klíč a klíč celou zprávu: EXIL. Lumenité zmizeli. Tohle slovo po nich zůstalo.',
       solved: ['Výluka s klíčem šifruje a stejný klíč šifru zase odemkne.', 'Písmena jsou jen čísla: E je 69, tedy 0100 0101.'],
       skill: 'Oba klíče napoprvé.',
     },
@@ -961,7 +971,7 @@ const levels: LevelDef[] = [
         why: [
           '',
           'Samé stíny dá zpráva přepnutá sama sebou. Tady se dvakrát přidá klíč a jeho dvě přepnutí se vyruší.',
-          'Klíč vyjde, když se šifra přepne původní zprávou. Tak se klíč hledal v poslední úloze.',
+          'Klíč vyjde, když se šifra přepne původní zprávou. Tak se hledal klíč druhé zprávy.',
           'Převrácenou zprávu dá maska samých jedniček. Klíč přepne jen některé krystaly a druhé přepnutí je vrátí.',
         ],
         hint: 'Co udělá dvakrát přepnutý krystal?',
@@ -983,12 +993,13 @@ const levels: LevelDef[] = [
       sizes: 'equal',
       ledger: false,
     },
+    // Deska brány je pod závojem až do první Zkoušky (F3, D-III-07): nápověda 1 vede ke starému obvodu.
     hints: [
-      'Panel Brána žádá je deska starého obvodu. Kdy lampa svítí?',
+      'Panel Brána žádá ukáže desku až po první Zkoušce. Do té doby pusť v duchu světlo starým obvodem, kombinaci po kombinaci: kdy lampa svítí?',
       'Najdi runu se stejnou deskou. Pomůžou zrcadla: obrácené vstupy a obrácený výstup prohodí Pouto s Rozcestím.',
     ],
     echo: {
-      intro: ['Méně je víc. Staré obvody Lumenitů byly zbytečně dlouhé.', 'Kde stačí jedna runa, nestav čtyři.'],
+      intro: ['Méně je víc. Staré obvody Lumenitů byly zbytečně dlouhé.', 'Kde stačí jedna runa, nestav čtyři.', 'Desku brány uvidíš až po první Zkoušce.'],
       // Starý obvod se losuje (dvě až čtyři runy), replika proto počet neříká.
       step: { 0: 'Celý obvod, a přitom stačila jediná runa.' },
       wrong: 'Brána se nepohnula. Porovnej desku runy s deskou brány.',

@@ -149,11 +149,12 @@ describe('oltář: pořadí nápovědy', () => {
 describe('oltář: tichý krok (Grayův kód)', () => {
   const cfg: AltarConfig = { bits: 3, goal: { kind: 'all' }, reveal: 'never', strict: true };
 
-  it('návrat na známou kombinaci cestu přeruší a vrátí krystaly na začátek', () => {
+  // 0.4.7 (playtest): tah na známou kombinaci se neprovede a cesta zůstane, dřív se celá zahodila.
+  it('tah na známou kombinaci se neprovede, cesta zůstane a tah se počítá', () => {
     const r = toggle(cfg, play(cfg, [0]), 0);
-    expect(r.events.map((e) => e.type)).toEqual(['toggle', 'repeat', 'reset']);
-    expect(r.state.mask).toBe(0);
-    expect(r.state.found).toEqual([0]);
+    expect(r.events.map((e) => e.type)).toEqual(['refuse', 'slip']);
+    expect(r.state.mask).toBe(1);
+    expect(r.state.found).toEqual([0, 1]);
     expect(r.state.moves).toBe(2);
   });
 

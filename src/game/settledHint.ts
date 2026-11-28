@@ -4,14 +4,21 @@ import { currentTask as tableTask, firstWrongRow, type TableState } from '../cor
 import { currentTask as inscriptionTask, type InscriptionState } from '../core/puzzles/inscription';
 import { currentTask as gateTask, hint as gateHint, type GateState } from '../core/puzzles/gate';
 import { currentTask as machineTask, hint as machineHint, type MachineState } from '../core/puzzles/machine';
+import { awaitsConfirm, divisorOf, type TideState } from '../core/puzzles/tide';
 
 /**
  * Ukázka kroku, která nemá co ukázat: deska sedí a chybí jen potvrzení (u obvodu Zkouška).
  * Vrátí, co má hra říct místo ní (ukázka se pak nezapočítá), jinak null. Oltář, zápis nápisu,
- * Příliv a Maska se posunou samy, jakmile výsledek sedí, takže tam to nenastane.
+ * Příliv bez Potvrdit a Maska se posunou samy, jakmile výsledek sedí, takže tam to nenastane.
  */
 export function settledHint(level: PuzzleLevel, state: unknown): string | null {
   switch (level.kind) {
+    case 'tide': {
+      // Dělení posunem (F2): podíl je na krystalech, zbývá Potvrdit.
+      const st = state as TideState;
+      if (!awaitsConfirm(level.config, st)) return null;
+      return divisorOf(level.config.tasks[st.step]) ? 'Podíl je na krystalech. Stačí potvrdit.' : 'Světlo váží, kolik kolo žádá. Stačí potvrdit.';
+    }
     case 'cascade': {
       const st = state as CascadeState;
       return cascadeTask(level.config, st) && !firstWrong(level.config, st) ? 'Všechno sedí. Stačí potvrdit.' : null;

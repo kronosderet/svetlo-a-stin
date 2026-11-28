@@ -670,10 +670,12 @@ const levels: LevelDef[] = [
         { start: 38, target: 19, show: '÷ 2' },
         { start: 61, target: 3, show: '÷ 16' },
       ],
+      // F2 (D-II-22, H-II-05): podíl hráč potvrdí sám, jde tedy přestřelit a pečeť přesnosti něco znamená.
+      confirm: true,
     },
     generate: genII11,
     presentation: {
-      task: 'Vyděl světlo číslem na kole. Co spadne přes okraj, chytí miska zbytku.',
+      task: 'Vyděl světlo číslem na kole a podíl potvrď. Co spadne přes okraj, chytí miska zbytku.',
       showDigits: true,
       showSum: true,
       sizes: 'equal',
@@ -686,7 +688,10 @@ const levels: LevelDef[] = [
       'Dělit 2ᵏ znamená posunout k-krát vpravo. Co spadne přes okraj, je zbytek: přesně těch k krystalů vpravo.',
     ],
     echo: {
-      intro: ['Dělení posunem. Tady Lumenité dělili, a zbytek jim padal do misky.', 'Jediná páka: rozpůlit. Kolikrát za ni zatáhneš?'],
+      intro: [
+        'Dělení posunem. Tady Lumenité dělili, a zbytek jim padal do misky.',
+        'Jediná páka: rozpůlit. Kolikrát za ni zatáhneš? Až bude podíl na krystalech, dotkni se tlačítka Potvrdit.',
+      ],
       spill: 'Světlo spadlo do misky. To je zbytek, který se do podílu nevešel.',
       step: { 0: 'Podíl je na krystalech, zbytek v misce.' },
       complete: 'Poslední podíl. Zbytek zůstal v misce.',
@@ -694,7 +699,7 @@ const levels: LevelDef[] = [
         'Dělit dvěma, čtyřmi nebo osmi znamená posouvat vpravo.',
         'Co spadne přes okraj, je zbytek: krystaly, které stály úplně vpravo.',
       ],
-      skill: 'Ani jeden posun navíc.',
+      skill: 'Žádný posun ani potvrzení navíc.',
     },
     quiz: [
       qRemainder,

@@ -273,6 +273,11 @@ function tideChecks(level: TideLevel) {
     let st = tide.initTide(cfg);
     let guard = 0;
     while (!st.complete && guard++ < 300) {
+      // Dělení posunem (F2): na shodě zkoušku uzavře až Potvrdit, ideál s ním počítá.
+      if (tide.awaitsConfirm(cfg, st)) {
+        st = tide.confirm(cfg, st).state;
+        continue;
+      }
       const op = tide.bestOp(cfg, st);
       expect(op).not.toBeNull();
       st = tide.pull(cfg, st, op!).state;

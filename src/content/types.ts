@@ -34,6 +34,11 @@ export interface Presentation {
    * (připraveno pro Glyfy znám ve V-1, PLAN.md:440).
    */
   knownBoard?: true | { kodex: string };
+  /**
+   * Oltář (všechny kombinace): deska kreslí jen nalezené kombinace, bez prázdných výklenků, a čtečka
+   * neřekne, kolik jich je celkem. Počet ukáže až rozdělená deska (Kolik kombinací?, D-I-07).
+   */
+  growBoard?: boolean;
   task: string;
   /** Zadání pro zápis (jen u Nápisu, který střídá čtení a zápis). */
   writeTask?: string;

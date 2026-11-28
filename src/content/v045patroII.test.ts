@@ -6,7 +6,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it, vi } from 'vitest';
 import { answer, type CascadeConfig } from '../core/puzzles/cascade';
-import { applyOp, bestOp, distance, initTide, pull, targetLabel, taskStart, type TideConfig, type TideOp, type TideState } from '../core/puzzles/tide';
+import { applyOp, awaitsConfirm, bestOp, confirm, distance, initTide, pull, targetLabel, taskStart, type TideConfig, type TideOp, type TideState } from '../core/puzzles/tide';
 import { cascadeWhy, ledgerLines } from '../game/cascadeWords';
 import { tideStep } from '../game/stepWords';
 import { TideGame } from '../game/tideGame.svelte.ts';
@@ -209,7 +209,8 @@ function announcements(cfg: TideConfig): { text: string; next: TideConfig['tasks
   let st = initTide(cfg);
   let guard = 0;
   while (!st.complete && guard++ < 200) {
-    const r = pull(cfg, st, bestOp(cfg, st)!);
+    // Dělení posunem (F2): zkoušku na shodě uzavře až Potvrdit.
+    const r = awaitsConfirm(cfg, st) ? confirm(cfg, st) : pull(cfg, st, bestOp(cfg, st)!);
     st = r.state;
     if (r.events.some((e) => e.type === 'step') && !st.complete) out.push({ text: tideStepAnnounce(cfg, st), next: cfg.tasks[st.step], state: st });
   }
@@ -293,6 +294,7 @@ describe('C3: doplněk a dělení mluví jako kolo', () => {
         const game = new TideGame(tide, () => {});
         for (let guard = 0; game.phase === 'play' && guard < 300; guard++) {
           if (game.holding) vi.advanceTimersByTime(2000);
+          else if (game.awaiting) game.confirm();
           else game.pull(bestOp(game.level.config, game.state)!);
         }
         vi.advanceTimersByTime(2000);

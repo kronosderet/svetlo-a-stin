@@ -24,7 +24,7 @@ import {
   stoneNo,
   type Machine,
 } from '../core/puzzles/machine';
-import { hintBit as maskHint } from '../core/puzzles/mask';
+import { cipherWords, hintBit as maskHint } from '../core/puzzles/mask';
 import { tableOf } from '../core/puzzles/table';
 import { applyOp, bestOp, distance, initTide, pathFits, taskStart, type TideOp } from '../core/puzzles/tide';
 import { AltarGame } from '../game/altarGame.svelte.ts';
@@ -34,7 +34,6 @@ import { GateGame } from '../game/gateGame.svelte.ts';
 import { InscriptionGame } from '../game/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/machineGame.svelte.ts';
 import { crystalWords, fromWhyWords, fromWords, seatWords } from '../game/machineWords';
-import { resetLine } from '../game/altarWords';
 import levelSource from '../ui/screens/Level.svelte?raw';
 import workshopSource from '../ui/machine/Workshop.svelte?raw';
 import { MaskGame } from '../game/maskGame.svelte.ts';
@@ -167,6 +166,13 @@ function look(g: Game, log: Log, where: string) {
     case 'altar': {
       const cfg = g.level.config;
       const bit = g.hintTarget;
+      if (cfg.strict && bit === null) {
+        // 0.4.7: Tichý krok ze slepé uličky nezvýrazní krystal, ukázka pošle ke Zpět.
+        expect(strictDeadEnd(cfg, g.state), at).toBe(true);
+        expect(text, at).toMatch(/nevede\. Vrať se o .+ tlačítkem Zpět\.$/);
+        expect(g.canUndo, at).toBe(true);
+        return;
+      }
       expect(bit, where).not.toBeNull();
       const on = isBitSet(g.state.mask, bit!);
       if (!text) {
@@ -243,6 +249,14 @@ function look(g: Game, log: Log, where: string) {
       const cfg = g.level.config;
       expect(text, `${where}: Příliv má ukázku kroku vždy se slovy`).toBeTruthy();
       const op = g.hintOp;
+      if (g.hintConfirm) {
+        // Dělení posunem (F2): světlo už váží, kolik zkouška žádá. Ukázka zvýrazní Potvrdit, páku ne.
+        expect(cfg.confirm, at).toBe(true);
+        expect(op, at).toBeNull();
+        expect(g.state.value, at).toBe(g.target);
+        expect(text, at).toMatch(/Stačí potvrdit\.$/);
+        return;
+      }
       if (!op && /Zpět\.$/.test(text!)) {
         // Světlo spadlo přes okraj a k cíli žádná cesta nevede: ukázka pošle ke Zpět, páku nezvýrazní.
         expect(cfg.strict, at).toBeFalsy();
@@ -287,6 +301,8 @@ function look(g: Game, log: Log, where: string) {
     case 'gate': {
       const h = g.hintTarget;
       const task = g.view.task;
+      // 0.4.7 (F3): deska Méně je víc je pod závojem, dokud v úloze neproběhla Zkouška. Ukázka kroku ji neodhalí.
+      expect(g.view.veiled, `${where}: deska pod závojem`).toBe(!!task.veilTarget && !g.state.tested);
       if (!h) {
         expect(g.hintTest, where).toBe(true);
         return;
@@ -322,6 +338,8 @@ function look(g: Game, log: Log, where: string) {
     case 'mask': {
       const bit = g.hintTarget;
       const task = g.view.task;
+      // 0.4.7 (F4): zbytek zprávy (klíč z minulé úlohy) rozšifruje nalezený klíč sám, ukázku nepotřebuje.
+      expect(!!task.carry && task.key !== undefined, `${where}: úloha s klíčem z minulé úlohy čeká na ukázku`).toBe(false);
       expect(bit, where).not.toBeNull();
       expect(text, `${where}: Maska má ukázku kroku vždy se slovy`).toBeTruthy();
       expect(verbOf(text!), at).toBe(isBitSet(g.state.mask, bit!) ? 'zhasni' : 'rozsviť');
@@ -357,7 +375,9 @@ function look(g: Game, log: Log, where: string) {
 function act(g: Game, log: Log): { done: boolean } {
   switch (g.kind) {
     case 'altar': {
-      g.toggle(g.hintTarget!);
+      // Tichý krok ze slepé uličky: ukázka poslala ke Zpět (0.4.7).
+      if (g.hintTarget === null && /Zpět\.$/.test(g.stepHint ?? '')) g.undo();
+      else g.toggle(g.hintTarget!);
       log.masks.push(g.state.mask);
       return { done: true };
     }
@@ -382,7 +402,12 @@ function act(g: Game, log: Log): { done: boolean } {
         g.pull(op);
         return { done: true };
       }
-      // Cesta nevede (světlo spadlo přes okraj): ukázka poslala ke Zpět.
+      // Dělení posunem (F2): ukázka zvýraznila Potvrdit.
+      if (g.hintConfirm) {
+        g.confirm();
+        return { done: true };
+      }
+      // Cesta nevede (světlo spadlo přes okraj, v dělení přestřelený podíl): ukázka poslala ke Zpět.
       if (/Zpět\.$/.test(g.stepHint ?? '')) {
         g.undo();
         return { done: true };
@@ -454,6 +479,7 @@ function finish(g: Game, where: string) {
     case 'cascade':
     case 'table':
     case 'inscription':
+    case 'tide':
       g.confirm();
       return;
     case 'gate':
@@ -470,8 +496,9 @@ const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state
 
 /**
  * Typický chybný stav na začátku úlohy: tah nebo dva mimo ukázku kroku. Oltář dotkne krystal,
- * který s cílem sedí, Tichý krok dojde do slepé uličky, Nápis zrcadlí, Kaskáda rozsvítí výsledek
- * před přenosem a potvrdí, Příliv táhne jinou pákou (Váhy Osudu dvakrát), Brána a Dílna dají
+ * který s cílem sedí, Tichý krok se vrátí na známou kombinaci a dojde do slepé uličky, Nápis zrcadlí,
+ * Kaskáda rozsvítí výsledek před přenosem a potvrdí, Příliv táhne jinou pákou (Váhy Osudu dvakrát,
+ * Dělení posunem potvrdí moc brzy a podíl přestřelí), Brána a Dílna dají
  * do kamene jinou runu nebo jiný zdroj, Deska přepne sedící řádek nebo zvolí jinou runu.
  */
 function spoil(g: Game, rng: Rng) {
@@ -482,12 +509,16 @@ function spoil(g: Game, rng: Rng) {
       const cfg = g.level.config;
       if (cfg.goal.kind === 'all') {
         if (!cfg.strict) return g.toggle(cfg.bits - 1);
-        // Tichý krok: náhodná cesta bez opakování, dokud nedojde do slepé uličky.
-        for (let k = 0; k < 2 ** cfg.bits && same() && !strictDeadEnd(cfg, g.state); k++) {
+        // Tichý krok (0.4.7): tah zpátky na známou kombinaci (krystal se odmítne), pak náhodná cesta
+        // bez opakování, dokud nevede dál žádný krystal, a v té slepé uličce ještě jeden odmítnutý dotek.
+        g.toggle(0);
+        g.toggle(0);
+        for (let k = 0; k < 2 ** cfg.bits && same(); k++) {
           const free = Array.from({ length: cfg.bits }, (_, i) => i).filter((i) => !g.state.found.includes(flipBit(g.state.mask, i)));
           if (!free.length) break;
           g.toggle(free[Math.floor(rng() * free.length)]);
         }
+        if (same()) g.toggle(0);
         return;
       }
       const hb = altarHint(cfg, g.state);
@@ -526,6 +557,13 @@ function spoil(g: Game, rng: Rng) {
     }
     case 'tide': {
       const cfg = g.level.config;
+      if (cfg.confirm) {
+        // Dělení posunem (F2): Potvrdit moc brzy, pak podíl přestřelený o jeden posun.
+        g.confirm();
+        for (let k = 0; k < 2 ** cfg.bits && same() && !g.awaiting; k++) g.pull(bestOp(cfg, g.state)!);
+        if (same()) g.pull(cfg.ops[0]);
+        return;
+      }
       for (let k = 0; k < (cfg.strict ? 2 : 1) && same(); k++) {
         const best = bestOp(cfg, g.state);
         const op = cfg.ops.find((o) => o !== best);
@@ -713,12 +751,15 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
     }
   });
 
-  it('Tichý krok ze slepé uličky: ukázka cestu přeruší a pak dovede do konce', () => {
+  // 0.4.7 (playtest): cesta se nepřerušuje, ukázka ze slepé uličky pošle ke Zpět (i o víc kroků).
+  it('Tichý krok z typické chyby (tah na známou kombinaci, slepá ulička): ukázka pošle ke Zpět a pak dovede do konce', () => {
     for (const [id, title] of [['I-11'], ['I-15', 'Tichý krok']] as [string, string?][]) {
       const part = findPart(id, title);
       const log = newLog();
       for (let seed = 1; seed <= 20; seed++) play(part, seed, true, log);
-      expect(log.texts.some((t) => /nevede/.test(t)), id).toBe(true);
+      expect(log.texts.some((t) => /nevede\. Vrať se o krok tlačítkem Zpět\.$/.test(t)), id).toBe(true);
+      // Ve čtyřech krystalech bývá potřeba vrátit se o víc kroků najednou.
+      if (id === 'I-11') expect(log.texts.some((t) => /Vrať se o \d+ krok(y|ů) tlačítkem Zpět\.$/.test(t)), id).toBe(true);
     }
   });
 
@@ -744,6 +785,26 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
       returns += log.returns;
     }
     expect(returns).toBeGreaterThan(0);
+  });
+
+  it('Tajná řeč: druhá zpráva je EXIL a klíč nalezený z písmene E ji celou rozšifruje (0.4.7, F4)', () => {
+    const { level, k } = locate('III-13');
+    for (const v of variants(level, k)) {
+      for (const wrong of [false, true]) {
+        const where = `III-13 (semínko ${v.seed}${wrong ? ', z chybného stavu' : ''})`;
+        const g = play(v.part, v.seed, wrong, newLog());
+        if (g.kind !== 'mask') throw new Error(where);
+        const cfg = g.level.config;
+        const words = cipherWords(cfg);
+        expect(words.map((w) => String.fromCharCode(...w.codes)), where).toEqual(['ECHO', 'EXIL']);
+        // Klíč hráč našel z písmene E (úloha bez klíče). Zůstal v masce a zbytek zprávy rozšifroval sám.
+        const found = cfg.tasks[words[1].tasks[0]];
+        expect(found.key, where).toBeUndefined();
+        expect(found.target, where).toBe('E'.charCodeAt(0));
+        expect(g.state.mask, where).toBe(words[1].key);
+        for (const t of words[1].tasks.slice(1)) expect(cfg.tasks[t], where).toMatchObject({ carry: true, key: words[1].key });
+      }
+    }
   });
 });
 
@@ -809,18 +870,20 @@ describe('Kontrola 0.4.4: nálezy kontrolorů', () => {
     expect(g.stepHint).not.toContain('ze vstupu R a ze vstupu R');
   });
 
-  it('Tichý krok: po přerušení ze slepé uličky Zpět slepou uličku nevrací a Echo ho nenabízí', () => {
+  // 0.4.7 (playtest): slepá ulička se už nepřerušuje. Krystaly se odmítnou a Zpět vrací kroky cesty.
+  it('Tichý krok: ze slepé uličky se krystaly odmítnou, ukázka pošle ke Zpět a Zpět vrátí krok cesty', () => {
     for (const [id, title] of [['I-11'], ['I-15', 'Tichý krok']] as [string, string?][]) {
       const part = findPart(id, title);
       if (part.kind !== 'altar') throw new Error(id);
       const cfg = part.config;
-      // Slepá ulička: náhodná cesta bez opakování, dokud dál nevede.
+      // Slepá ulička: náhodná cesta bez opakování, dokud nevede dál žádný krystal.
       let dead: AltarGame | null = null;
       for (let seed = 1; seed <= 50 && !dead; seed++) {
         const rng = seeded(seed);
         const g = new AltarGame(part, () => {});
-        while (!g.state.complete && !strictDeadEnd(cfg, g.state)) {
+        for (;;) {
           const free = Array.from({ length: cfg.bits }, (_, i) => i).filter((i) => !g.state.found.includes(flipBit(g.state.mask, i)));
+          if (g.state.complete || !free.length) break;
           g.toggle(free[Math.floor(rng() * free.length)]);
         }
         if (!g.state.complete) dead = g;
@@ -829,21 +892,29 @@ describe('Kontrola 0.4.4: nálezy kontrolorů', () => {
       const events: GameEvent[] = [];
       const g = new AltarGame(part, (e) => events.push(e));
       g.state = { ...dead.state };
+      const before = g.state;
       for (let k = 0; k < 3; k++) g.useHint();
-      expect(g.stepHint, id).toMatch(/nevede/);
-      g.toggle(g.hintTarget!);
-      const reset = events.flatMap((e) => (e.kind === 'altar' && e.event.type === 'reset' ? [e.event] : []));
-      expect(reset, id).toEqual([{ type: 'reset', to: cfg.initial ?? 0, deadEnd: true }]);
-      expect(g.canUndo, `${id}: Zpět by vrátilo slepou uličku`).toBe(false);
-      expect(resetLine(part.echo.reset, true), id).not.toMatch(/Zpět/);
-      // Přerušení uprostřed cesty (překlep): Zpět cestu vrátí a Echo to řekne.
-      const h: GameEvent[] = [];
-      const typo = new AltarGame(part, (e) => h.push(e));
+      expect(g.hintTarget, id).toBeNull();
+      expect(g.stepHint, id).toMatch(/nevede\. Vrať se o .+ tlačítkem Zpět\.$/);
+      // Každý krystal vede na známou kombinaci: odmítne se, cesta zůstane, tah se počítá.
+      for (let i = 0; i < cfg.bits; i++) g.toggle(i);
+      expect(g.state.mask, id).toBe(before.mask);
+      expect(g.state.found, id).toEqual(before.found);
+      expect(g.state.moves, id).toBe(before.moves + cfg.bits);
+      expect(events.filter((e) => e.kind === 'altar' && e.event.type === 'refuse'), id).toHaveLength(cfg.bits);
+      // Zpět: poslední kombinace zmizí z desky, počítá se jako tah a další krok ukáže až další stisk (R2).
+      expect(g.canUndo, id).toBe(true);
+      g.undo();
+      expect(g.state.found, id).toEqual(before.found.slice(0, -1));
+      expect(g.state.mask, id).toBe(before.found.at(-2));
+      expect(g.state.moves, id).toBe(before.moves + cfg.bits + 1);
+      expect(g.hintLevel, id).toBe(2);
+      // Překlep uprostřed cesty: tah zpátky se odmítne a cesta zůstane, jak byla.
+      const typo = new AltarGame(part, () => {});
       typo.toggle(0);
       typo.toggle(0);
-      expect(h.some((e) => e.kind === 'altar' && e.event.type === 'reset' && !e.event.deadEnd), id).toBe(true);
-      expect(typo.canUndo, id).toBe(true);
-      expect(resetLine(part.echo.reset, false), id).toMatch(/Zpět vrátí cestu před přerušením\.$/);
+      expect(typo.state.found, id).toEqual([cfg.initial ?? 0, flipBit(cfg.initial ?? 0, 0)]);
+      expect(typo.state.moves, id).toBe(2);
     }
   });
 

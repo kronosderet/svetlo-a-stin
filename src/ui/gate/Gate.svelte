@@ -119,10 +119,15 @@
       </div>
     {:else}
       <!-- Deska zákona: kdy má lampa svítit. Po Zkoušce se nesedící řádky rozsvítí okrově
-           a čtečka u nich slyší „nesedí“ (barva je jen pro oko). -->
+           a čtečka u nich slyší „nesedí“ (barva je jen pro oko). Pod závojem (Méně je víc) je
+           místo lampy otazník, dokud hráč poprvé nespustí Zkoušku. -->
       <div class="side">
         <p class="side-title carved">Brána žádá</p>
-        <div class="tests stone" role="table" aria-label="Brána žádá: kdy má lampa svítit">
+        <div
+          class="tests stone"
+          role="table"
+          aria-label={view.veiled ? 'Brána žádá: deska je pod závojem, ukáže se po první Zkoušce' : 'Brána žádá: kdy má lampa svítit'}
+        >
           <div class="trow head" role="row">
             {#each circuit.inputs as name (name)}<span role="columnheader">{name}</span>{/each}
             <span role="columnheader">lampa</span>
@@ -134,12 +139,17 @@
                 <span class="bit" class:one={inputBit(r, i, n) === 1} role="cell">{modern ? inputBit(r, i, n) : inputBit(r, i, n) ? '●' : '○'}</span>
               {/each}
               <span role="cell"
-                ><span class="dot" class:on={task.target?.[r] === 1} role="img" aria-label="{task.target?.[r] ? 'svítí' : 'mlčí'}{failed ? ', nesedí' : ''}"></span
-                ></span
+                >{#if view.veiled}<span class="veil carved" role="img" aria-label="pod závojem">?</span>{:else}<span
+                    class="dot"
+                    class:on={task.target?.[r] === 1}
+                    role="img"
+                    aria-label="{task.target?.[r] ? 'svítí' : 'mlčí'}{failed ? ', nesedí' : ''}"
+                  ></span>{/if}</span
               >
             </div>
           {/each}
         </div>
+        {#if view.veiled}<p class="veil-note" aria-hidden="true">Deska se ukáže po první Zkoušce.</p>{/if}
         <button
           type="button"
           class="btn btn-primary btn-lg"
@@ -301,6 +311,24 @@
   .dot.on {
     background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 50%, #c98a2a);
     box-shadow: 0 0 8px rgba(255, 210, 130, 0.8);
+  }
+  /* Deska pod závojem: otazník místo lampy, dokud hráč poprvé nespustí Zkoušku. */
+  .veil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--stone-400);
+  }
+  .veil-note {
+    margin: 0;
+    max-width: 200px;
+    font-size: var(--fs-xs);
+    text-align: center;
+    color: var(--text-muted);
   }
   .tests {
     display: flex;

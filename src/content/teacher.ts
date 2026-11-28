@@ -56,17 +56,27 @@ export interface TeacherRoom {
   goals?: GoalId[];
 }
 
-/** Odhad času patra podle modelového playtestu (PLAYTEST.md) a recenze kurikulisty. Ověří ho hodina se třídou. */
+/**
+ * Odhad času patra. Patro I vychází z playtestu se třídou 24. 11. 2026 (18 žáků, hra 0.4.6, dvě
+ * skupiny, každá jednu hodinu po 45 minutách): základní cestu patra I dohráli všichni, 12 z 18 po
+ * bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé (PLAYTEST.md,
+ * kap. 11.1). Za 45 minut žáci dohráli 9 až 22 komnat (medián kolem 15).
+ * Ostatní patra jsou odhad bez měření (modelový playtest v PLAYTEST.md a recenze kurikulisty).
+ * Text stojí ve větě „Odhad času: základní cesta …; Hlubší síně …“ (SummaryScreen.svelte).
+ */
 export interface TeacherFloor {
   basic: string;
   deep: string;
 }
 
 export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
-  I: { basic: '10 až 40 minut, jedna vyučovací hodina', deep: '40 až 70 minut, další hodina nebo domácí práce' },
-  II: { basic: '40 až 50 minut, jedna hodina (pomalejším se brána nemusí vejít)', deep: 'hodina až hodina a půl' },
-  III: { basic: '12 až 45 minut, jedna hodina (pro slabší na hraně)', deep: 'jedna až dvě hodiny' },
-  IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny', deep: 'jedna až dvě hodiny, hodí se pro seminář' },
+  I: {
+    basic: 'asi 20 až 40 minut (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejší skoro celou hodinu)',
+    deep: 'asi 20 až 30 minut (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)',
+  },
+  II: { basic: '40 až 50 minut, jedna hodina, pomalejším se brána nemusí vejít (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
+  III: { basic: '12 až 45 minut, jedna hodina, pro slabší na hraně (odhad bez měření)', deep: 'jedna až dvě hodiny (odhad bez měření)' },
+  IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)', deep: 'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)' },
 };
 
 /** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */

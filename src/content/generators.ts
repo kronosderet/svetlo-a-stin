@@ -358,6 +358,7 @@ export function genII14(rng: Rng): TideConfig {
 /**
  * II-11, Dělení posunem: dělí se 4, 8, 2 a 16; jednou beze zbytku, jinak zbytek padá do misky.
  * První a poslední dělení mají zbytek vždy: Echo po nich mluví o misce („Zbytek zůstal v misce.“).
+ * Podíl hráč potvrdí sám (confirm, F2).
  */
 export function genII11(rng: Rng): TideConfig {
   const shifts = [2, 3, 1, 4];
@@ -372,7 +373,7 @@ export function genII11(rng: Rng): TideConfig {
       return rems[0] !== 0 && rems[3] !== 0 && rems.filter((r) => r === 0).length === 1 && new Set(ts.map((t) => t.start)).size === ts.length;
     },
   );
-  return { bits: 6, ops: ['shr'], tasks };
+  return { bits: 6, ops: ['shr'], tasks, confirm: true };
 }
 
 /** II-12, Tři řady: dvě losované trojice se sloupcem čtyř a víc světel; na konci vždy 15 + 15 + 15. */

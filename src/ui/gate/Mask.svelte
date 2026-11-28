@@ -6,7 +6,7 @@
   import Quiz from '../altar/Quiz.svelte';
   import RuneIcon from './RuneIcon.svelte';
   import { toBinaryString, toHex } from '../../core/bits';
-  import { applyMask } from '../../core/puzzles/mask';
+  import { applyMask, cipherWords } from '../../core/puzzles/mask';
   import { RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { settings } from '../../game/settings.svelte.ts';
   import { maskCrystal, maskRows } from '../screens/level/maskEvents';
@@ -24,14 +24,18 @@
   /** Šifra (Tajná řeč): u řad je i číslo a znak podle ASCII, nahoře přibývá rozluštěné slovo. */
   const cipher = $derived(cfg.tasks.some((t) => t.key !== undefined));
   const ascii = (v: number) => `${v} · ${v >= 33 && v < 127 ? String.fromCharCode(v) : '–'}`;
-  /** Rozšifrovaná písmena: hotové úlohy, které zprávu odemykaly, a prázdná místa pro ty, co čekají. */
-  const word = $derived.by(() => {
-    if (!cipher) return [];
+  /**
+   * Rozšifrované zprávy: písmena hotových úloh a prázdná místa pro ty, co čekají. Každá zpráva má
+   * svůj řádek; druhá (s jiným klíčem) se ukáže, až na ni přijde řada.
+   */
+  const words = $derived.by(() => {
     const done = game.state.step;
-    return cfg.tasks.flatMap((t, k) =>
-      t.key !== undefined && !t.encrypt ? [k < done ? String.fromCharCode(t.value ^ t.key) : null] : [],
-    );
+    return cipherWords(cfg)
+      .filter((w, k) => k === 0 || w.tasks[0] <= done)
+      .map((w) => w.codes.map((c, j) => (w.tasks[j] < done ? String.fromCharCode(c) : null)));
   });
+  /** Tajná řeč: po posledním písmenu zůstanou zprávy během pauzy vidět celé (EXIL), kvíz přijde po ní. */
+  const quizShown = $derived(game.phase === 'quiz' && !!game.question && !(cipher && game.holding));
   /** Popisky řádků: u šifry podle toho, jestli se šifruje, nebo rozšifrovává (stejně v hlášení po doteku). */
   const rowLabels = $derived(maskRows(cfg, task));
   const topLabel = $derived(rowLabels.top);
@@ -87,7 +91,7 @@
       </div>
     </div>
 
-    {#if game.phase === 'quiz' && game.question}
+    {#if quizShown}
       {#key game.quizIndex}
         <Quiz {game} />
       {/key}
@@ -106,15 +110,16 @@
             {#if cipher}<span class="hex">{ascii(task.target)}</span>{/if}
           </div>
         {/if}
-        {#if word.length}
-          <!-- Rozluštěné slovo roste s každým písmenem: E, EC, ECH… -->
-          <p class="side-title carved">Rozšifrováno</p>
-          <p class="word" aria-label="Rozšifrováno: {word.filter(Boolean).join('') || 'zatím nic'}">
+        {#each words as word, w (w)}
+          <!-- Rozluštěné slovo roste s každým písmenem: E, EC, ECH… Druhá zpráva má vlastní řádek. -->
+          {@const title = w === 0 ? 'Rozšifrováno' : 'Druhá zpráva'}
+          <p class="side-title carved">{title}</p>
+          <p class="word" aria-label="{title}: {word.filter(Boolean).join('') || 'zatím nic'}">
             {#each word as ch, k (k)}
               {#if ch}<span class="letter" in:fly={{ y: 10, duration: 400 * m }}>{ch}</span>{:else}<span class="letter blank">·</span>{/if}
             {/each}
           </p>
-        {/if}
+        {/each}
       </div>
     {/if}
   </div>
@@ -297,6 +302,13 @@
     }
     .mask-rows .mask-line :global(.byte .crystals) {
       --crystal-w: 26px !important;
+    }
+    /* Dvě zprávy pod klíčem se musí vejít na výšku. */
+    .side {
+      gap: 4px;
+    }
+    .letter {
+      font-size: var(--fs-2xl);
     }
   }
   /*

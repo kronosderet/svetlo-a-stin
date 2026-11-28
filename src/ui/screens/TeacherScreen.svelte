@@ -4,13 +4,14 @@
   import { ACTS, BASIC_PATH, LEVELS, actOf, roomNumber } from '../../content/levels';
   import { KODEX } from '../../content/kodex';
   import {
+    RETRIES,
     floorProgress,
-    isTroublesome,
     nextBasicRoom,
     roomSummaries,
     sealTotal,
     stairsOf,
     stairsSummary,
+    troubleNotes,
     type Student,
   } from '../../game/classOverview';
   import { go } from '../../game/nav.svelte.ts';
@@ -166,10 +167,16 @@
 
         <h2>Komnaty</h2>
         <p class="lead">
-          Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Zvýrazněné
-          komnaty dělají třídě potíže: víc než třetina je otevřela aspoň dvakrát a pořád nedokončila, nebo v průměru potřebovali
-          ukázat krok. Ukázky kroku jsou průměr na studenta, který do komnaty vstoupil; kroky nad ideál a chyby v kvízu na
-          jedno dokončení.
+          Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je
+          každý vstup do komnaty i nový začátek tlačítkem Znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl
+          studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí,
+          aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl {RETRIES} a více pokusů bez
+          dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.
+        </p>
+        <p class="lead small">
+          Ukázky kroku: průměr na studenta, který do komnaty vstoupil, a pod ním kolik studentů ukázku chtělo. Kroky nad
+          ideál: průměr na jedno dokončení a kolik studentů z těch, kdo komnatu dokončili, šlo nad ideál. Chyby v kvízu:
+          průměr na jedno dokončení.
         </p>
         <div class="scroll">
           <table class="rooms">
@@ -178,22 +185,30 @@
                 <th scope="col">Komnata</th>
                 <th scope="col">Prošlo</th>
                 <th scope="col">Nedokončili</th>
-                <th scope="col">Ø ukázek kroku</th>
-                <th scope="col">Ø kroků nad ideál</th>
+                <th scope="col">Opakované pokusy<span class="sub">{RETRIES} a více bez dokončení</span></th>
+                <th scope="col">Ukázky kroku<span class="sub">průměr · studentů</span></th>
+                <th scope="col">Kroky nad ideál<span class="sub">průměr · studentů</span></th>
                 <th scope="col">Ø chyb v kvízu</th>
               </tr>
             </thead>
             <tbody>
               {#each rooms as r (r.level.id)}
                 {#if r.reached > 0}
-                  <tr class:trouble={isTroublesome(r)}>
+                  {@const why = troubleNotes(r)}
+                  <tr class:trouble={why.length > 0}>
                     <th scope="row">
                       <span class="room"><Glyph value={actOf(r.level.id).glyphBase + roomNumber(r.level.id)} size={18} /> {r.level.id} {r.level.title}</span>
+                      {#if why.length}<span class="why">Potíže: {why.join('; ')}</span>{/if}
                     </th>
                     <td>{r.solved} / {students.length}</td>
                     <td>{r.unfinished || '–'}</td>
-                    <td>{fmt(r.stepHints)}</td>
-                    <td>{fmt(r.extra)}</td>
+                    <td>{r.retried ? `${r.retried} z ${r.reached}` : '–'}</td>
+                    <td>
+                      {fmt(r.stepHints)}{#if r.hinted}<span class="share">{r.hinted} z {r.reached}</span>{/if}
+                    </td>
+                    <td>
+                      {fmt(r.extra)}{#if r.overPar}<span class="share">{r.overPar} z {r.finishers}</span>{/if}
+                    </td>
                     <td>{fmt(r.quizMistakes)}</td>
                   </tr>
                 {/if}
@@ -326,6 +341,20 @@
   }
   tr.trouble th {
     color: var(--ink-red);
+  }
+  /* Proč je komnata zvýrazněná: slovy, ne jen barvou (čtečka i tisk černobíle). */
+  .why {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.9em;
+    font-weight: 400;
+    white-space: normal;
+  }
+  /* Podíl studentů pod průměrem: jeden student s mnoha ukázkami je vidět hned. */
+  .share {
+    display: block;
+    font-size: 0.85em;
+    color: var(--ink-muted);
   }
   @media print {
     .topbar,

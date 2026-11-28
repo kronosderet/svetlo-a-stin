@@ -1,7 +1,7 @@
 import { isBitSet, patternWords } from '../../../core/bits';
 import type { AltarConfig, AltarEvent, AltarState } from '../../../core/puzzles/altar';
 import type { Echo } from '../../../game/echo.svelte.ts';
-import { foundLine, resetLine, sumShown } from '../../../game/altarWords';
+import { foundLine, foundNews, refuseLine, sumShown } from '../../../game/altarWords';
 import { settings } from '../../../game/settings.svelte.ts';
 import { crystalName, upFirst } from '../../../game/text';
 import * as sound from '../../../audio/sound';
@@ -74,14 +74,26 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       ctx.stepFx('.niche.current', '.row');
       const line = foundLine(cfg, state.found, level.echo.found?.[ev.count]);
       if (line) ctx.echo.say([line]);
-      ctx.announce(`Nová kombinace. Nalezeno ${ev.count} z ${2 ** bits}.`);
+      ctx.announce(foundNews(level.presentation, ev.count, 2 ** bits));
       break;
     }
     case 'slip':
-      // Zbytečné doteky jen rozzáří Nápovědu (počítá je obrazovka komnaty).
+      // Zbytečné doteky (i odmítnuté tahy tichého kroku) jen rozzáří Nápovědu (počítá je obrazovka komnaty).
+      break;
+    case 'refuse': {
+      // Tichý krok: krystal se nepohnul (zatřese jím Altar.svelte). Echo řekne proč a co dál.
+      sound.playSoft();
+      const why = refuseLine(cfg, state, level.echo.repeat, ev.pattern);
+      ctx.echo.say([why]);
+      ctx.announce(`${altarCrystal(cfg, state.revealed, ev.bit)} se nepohnul. ${why}`);
+      break;
+    }
+    case 'back':
+      // Tichý krok, Zpět: krystal se vrátí a poslední kombinace zmizí z desky.
+      sound.playBit(ev.bit, ev.on);
+      ctx.announce(`Krok zpět. ${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? 'rozsvícen' : 'zhasnut'}, kombinace zmizela z desky.`);
       break;
     case 'repeat':
-      if (cfg.strict) return;
       sound.playSoft();
       ctx.puff(ctx.centerOf('.niche.current', '.row'), 10);
       if (!ctx.said.repeat && level.echo.repeat) {
@@ -89,14 +101,6 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
         ctx.said.repeat = true;
       }
       break;
-    case 'reset': {
-      // Tichý krok se přerušil: deska se vymaže a krystaly zhasnou.
-      ctx.failFx('.registry', '.row');
-      const line = resetLine(level.echo.reset, ev.deadEnd);
-      if (line) ctx.echo.say([line]);
-      ctx.announce('Tahle kombinace už na desce byla. Tichý krok se přerušil, deska je prázdná a krystaly jsou zpátky na začátku.');
-      break;
-    }
     case 'step': {
       sound.playChord(ev.target, bits, 0.1);
       if (counter) sound.playCarve();
