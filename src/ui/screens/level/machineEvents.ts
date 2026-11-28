@@ -60,7 +60,9 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
       ctx.failFx('.trow.failed', '.example', '.machine');
       const f = ev.failure;
       const why = failureWords(task, f);
-      ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong && !f.empty ? level.echo.wrong : why]);
+      // Losovaná podoba úlohy (velká brána) má vlastní první repliku: replika komnaty by mluvila o jiné.
+      const first = task.wrong ?? level.echo.wrong;
+      ctx.echo.say([ctx.said.wrongCount++ === 0 && first && !f.empty ? first : why]);
       ctx.announce(`Brána se nepohnula. ${why}`);
       break;
     }

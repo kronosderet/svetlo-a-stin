@@ -1030,10 +1030,10 @@ const levels: LevelDef[] = [
       },
       wrong: 'Některý kód vybere jinou operaci. Nastav ten kód krystaly O a sleduj výhybky.',
       complete: 'Stroj umí čtyři operace.',
-      // ALU jen jako logická část (C6, K-IV-05): sčítačka k voliči na desce připojená není.
+      // ALU jen jako logická část (C6, K-IV-05): sčítačku k voliči připojí až velká brána (kód součet).
       solved: [
         'Kód operace vybírá, co stroj spočítá. Takhle pracuje část procesoru, která počítá: aritmeticko-logická jednotka (ALU).',
-        'Skutečná ALU volí i mezi sčítačkou a odčítačkou. Tady je jen její logická část.',
+        'Skutečná ALU volí i mezi sčítačkou a odčítačkou. Tady je jen její logická část, sčítačku k voliči připojí velká brána Hlubiny.',
       ],
       skill: 'Oba voliče napoprvé.',
     },
@@ -1106,7 +1106,8 @@ const levels: LevelDef[] = [
       intro: ['Velká brána Hlubiny. Za ní tluče Srdce Observatoře.', 'Brána chce stroje, jaké má Srdce: paměť, tep a runy v jednom.'],
       solved: [
         'Velká brána Hlubiny je otevřená.',
-        'Paměť, tep, sčítačka a volič operace (ALU). Ze stejných součástek je složené Srdce Observatoře.',
+        'Volič operace teď i sčítá a lampa přenos hlásí vyšší řád. Takhle vypadá skutečná aritmeticko-logická jednotka (ALU), jen má víc operací a víc krystalů.',
+        'Paměť, tep, sčítačka a ALU: ze stejných součástek je složené Srdce Observatoře.',
       ],
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
@@ -1115,37 +1116,49 @@ const levels: LevelDef[] = [
         id: 'IV-15',
         title: 'Počítadlo s chodem',
         kind: 'machine',
+        // Los mění chování (krok 1 nebo 2, zhasnuté C nuluje, nebo drží) a s ním i řešení (H-IV-12).
+        // Zadání, pravidlo, nápovědy i první repliku po chybě má proto každá úloha vlastní (runTask).
         config: { tasks: [runTask()] },
         generate: genIV15Run,
         presentation: bench(
-          'První zkouška: osaď kameny a natoč točitý kámen tak, aby počítadlo počítalo, dokud svítí chod C. Když C zhasne, má tep počítadlo vynulovat.',
+          'První zkouška: natoč točité kameny tak, aby počítadlo šlo podle pravidla brány: o kolik tep přičte a co udělá, když chod C zhasne.',
         ),
         hints: [
-          'Když C zhasne, nesmí do sčítaček téct nic z paměti, ani jednička navíc.',
-          'Která runa pustí světlo z paměti dál, jen když svítí C? A jednička do nejlehčí sčítačky má přitékat jen s chodem: odkud ji vzít?',
+          'Pravidlo brány říká, o kolik tep přičte a co se stane se zhasnutým C. Pouto (AND) mezi pamětí a sčítačkou rozhoduje, co z paměti do sčítačky teče.',
+          'Co má do sčítaček téct, když C svítí, a co, když zhasne? A do které sčítačky patří světlo navíc?',
         ],
         echo: {
           intro: [
             'První zkouška: počítadlo hvězd s krystalem chodu C. Paměť, sčítačka a runy v jednom stroji.',
-            'Dokud C svítí, počítadlo počítá. Když C zhasne, tep vrátí počítadlo na nulu.',
+            'Brána pokaždé vylosuje, o kolik tep přičte a jestli zhasnuté C počítadlo vynuluje, nebo jen zastaví. Čti pravidlo.',
           ],
-          // Skoro každé chybné osazení padne hned v 1. kroku, kdy C svítí: hláška míří na obě kontroly.
-          wrong: 'Počítadlo nejde podle zkoušky. Tlačítkem Od tmy zhasni paměť a projdi kroky tepem. Počítá, dokud C svítí? Vynuluje se, když C zhasne?',
-          solved: ['Počítadlo se vrátí na nulu, kdykoli chod zhasne. Tak se nulují i stopky.'],
+          // Každá úloha má vlastní první repliku po chybě (runTask), tahle platí jen bez ní.
+          wrong: 'Počítadlo nejde podle zkoušky. Tlačítkem Od tmy zhasni paměť a projdi kroky tepem. Přičítá každý tep tolik, kolik žádá pravidlo? A co udělá tep, když C zhasne?',
+          solved: ['Se zhasnutým chodem počítadlo stojí, nebo se vynuluje. Tak se zastavují a nulují i stopky.'],
         },
       },
       {
         id: 'IV-15',
         title: 'Volič',
         kind: 'machine',
-        config: { tasks: [aluTask(['xor', 'and', 'nand', 'or'], 'runes', 'crossed')] },
+        config: { tasks: [aluTask(['nand', 'sum', 'and', 'or'], 'runes', 'crossed')] },
         generate: genIV15Alu,
-        presentation: bench('Druhá zkouška: osaď kameny voliče operace podle kódů brány. Voliče výhybek nemusí jít po pořádku.'),
+        presentation: bench(
+          'Druhá zkouška: osaď kameny voliče operace podle kódů brány. Jeden kód je součet: natoč točité kameny tak, aby lampa výsledek při součtu ukázala nižší řád A + B a lampa přenos vyšší řád. Voliče výhybek nemusí jít po pořádku.',
+        ),
         hints: [
-          'Přečti pravidlo: který kód patří které runě?',
-          'Nastav kód krystaly O a jdi od lampy zpátky po cestě, kterou výhybky pustí. Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí.',
+          'Přečti pravidlo: který kód patří které runě a který součtu? Poloviční sčítačka stojí tam, kam výhybky (multiplexory) pustí kód součtu.',
+          'Nastav kód krystaly O a jdi od lampy zpátky po cestě, kterou výhybky pustí. Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí. Kterým výstupem sčítačky teče nižší řád a kterým přenos?',
         ],
-        echo: { intro: ['Druhá zkouška: volič operace. Sleduj, který krystal O vede ke které výhybce.'], solved: [] },
+        echo: {
+          intro: [
+            'Druhá zkouška: volič operace. Sleduj, který krystal O vede ke které výhybce.',
+            'Jeden kód tu runu nemá. Na jeho cestě stojí poloviční sčítačka: volič operace umí i sčítat.',
+          ],
+          // Před kvízem: jinak by nad otázkou zůstala replika poslední chybné Zkoušky.
+          complete: 'Volič vybírá runy i součet. Brána má ještě jednu otázku.',
+          solved: [],
+        },
         // Rozdíl kombinačního a sekvenčního obvodu (C6, K-IV-08), oba pojmy zná hráč z Kodexu.
         quiz: [
           {

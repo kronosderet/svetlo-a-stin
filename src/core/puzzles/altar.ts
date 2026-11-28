@@ -375,8 +375,9 @@ export function strictStuck(cfg: AltarConfig, st: AltarState): boolean {
 /**
  * Tichý krok: krystal, kterým cesta pokračuje tak, aby prošla všechny zbylé kombinace
  * bez opakování (hledání do hloubky po krychli). Ze slepé uličky žádná cesta nevede (null).
- * Krystaly zkouší od nejlehčího, takže od začátku vydá zrcadlový Grayův kód: polovina se stínem
- * vlevo, pak levý krystal a táž polovina pozpátku (nápověda Zrcadlo i Kodex).
+ * Krystaly zkouší od nejlehčího, takže od začátku vydá zrcadlový Grayův kód: polovina s levým
+ * krystalem, jak byl na začátku, pak levý krystal a táž polovina pozpátku (nápověda Zrcadlo
+ * i Kodex). Z výchozí kombinace jiné než tma (velká brána) je to týž kód převrácený tam, kde svítí.
  */
 function hamiltonStep(bits: number, mask: number, found: number[]): number | null {
   const total = combinations(bits);

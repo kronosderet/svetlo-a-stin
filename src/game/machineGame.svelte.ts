@@ -154,7 +154,7 @@ export class MachineGame extends BaseGame<MachineLevel> {
   protected showSolved(): void {
     const cfg = this.level.config;
     const task = cfg.tasks[cfg.tasks.length - 1];
-    const sol = task.mode === 'build' ? solutions(task, 1)[0] : undefined;
+    const sol = task.mode === 'build' ? (task.intended ?? solutions(task, 1)[0]) : undefined;
     const runes = sol?.runes ?? {};
     const wires = sol?.wires ?? {};
     const settled = settle(task.machine, runes, wires, 0, {});

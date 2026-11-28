@@ -831,10 +831,12 @@
     justify-content: center;
     padding: clamp(14px, 3.5vh, 36px) 0;
   }
+  /* Čtyři zkoušky velké brány Předsíně se na telefon do řádku nevejdou: přehled se zalomí. */
   .trials {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 18px;
+    gap: 4px 18px;
     margin: 6px 0 0;
     padding: 0;
     list-style: none;

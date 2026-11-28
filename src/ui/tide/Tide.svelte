@@ -4,6 +4,7 @@
   import Disc from '../Disc.svelte';
   import Pips from '../Pips.svelte';
   import Quiz from '../altar/Quiz.svelte';
+  import Dial from '../inscription/Dial.svelte';
   import Lever from './Lever.svelte';
   import Scale from './Scale.svelte';
   import TideLedger from './TideLedger.svelte';
@@ -12,13 +13,21 @@
   import MiniPattern from '../MiniPattern.svelte';
   import type { TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
-  import { crystalName, upFirst } from '../../game/text';
+  import { crystalName, plural, upFirst } from '../../game/text';
   import type { TideGame } from '../../game/tideGame.svelte.ts';
 
   let { game, pulse }: { game: TideGame; pulse: number } = $props();
 
   const level = $derived(game.level);
   const cfg = $derived(level.config);
+  /** Tip na kotouči (II-13): místo pák kotouč „Kolik jedniček?“ a Přidej. */
+  const tip = $derived(cfg.tip);
+  // Ukázka kroku s tipem: nejdřív zvýrazní kotouč, s nastaveným počtem tlačítko Přidej.
+  const hlDial = $derived(game.hintTip !== null && game.tip !== game.hintTip);
+  const hlPour = $derived(game.hintTip !== null && game.tip === game.hintTip);
+
+  // Deska zmizela uprostřed přitékání (odchod z komnaty): jedničky už nedotečou.
+  $effect(() => () => game.stopPour());
   const pres = $derived(level.presentation);
   const levers = $derived(pres.levers ?? 'math');
   const digits = $derived(pres.showDigits || settings.alwaysDigits);
@@ -102,6 +111,16 @@
         {crystalLabel}
         onToggle={() => {}}
       />
+      {#if game.pouring && game.pouring.done > 0 && !settings.reducedMotion}
+        <!-- Přidej: každá jednička kápne do nádoby vpravo; co přeteče, přepadne přes levý okraj. -->
+        {#key game.pouring.done}
+          <span class="drop" aria-hidden="true"></span>
+          {#if game.pouring.spill}
+            <span class="spill left" aria-hidden="true"></span>
+            <span class="wrap" aria-hidden="true"></span>
+          {/if}
+        {/key}
+      {/if}
       {#key game.lastPull?.n}
         {#if game.lastPull && !settings.reducedMotion}
           {@const p = game.lastPull}
@@ -144,6 +163,32 @@
       {/if}
       </div>
 
+      {#if tip}
+        <!-- Prázdná nádoba (II-13): nejdřív tip na kotouči, pak jediný tah Přidej. Šipky, číslice a Enter jako u Nápisu. -->
+        <div class="controls tip">
+          <div class="tip-dial">
+            <span class="tip-label carved">Kolik jedniček?</span>
+            <div class="dial-wrap" class:hl={hlDial}>
+              <Dial
+                value={game.tip}
+                wheels={1}
+                span={{ min: tip.min, max: tip.max, name: 'počet jedniček' }}
+                disabled={!game.playing && !game.free}
+                onNudge={(_, delta) => game.nudgeTip(delta)}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-lg pour"
+            class:hl={hlPour}
+            aria-label="Přidej {game.tip} {plural(game.tip, 'jedničku', 'jedničky', 'jedniček')}{hlPour ? ', ukázka kroku' : ''}"
+            onclick={() => game.pour()}
+            disabled={!game.playing && !game.free}>Přidej</button
+          >
+        </div>
+        <p class="keys hide-narrow">Počet můžeš i napsat na klávesnici a přidat klávesou Enter.</p>
+      {:else}
       <div class="controls">
         <div class="levers" role="group" aria-label="Páky" style:--n={cfg.ops.length}>
           {#each cfg.ops as op (op)}
@@ -171,6 +216,7 @@
           >
         {/if}
       </div>
+      {/if}
 
       {#if game.limit !== null && game.movesLeft !== null}
         <div class="fate" role="status">
@@ -188,7 +234,7 @@
   </section>
 
   {#if pres.ledger}
-    <TideLedger {cfg} trails={game.trails} {levers} />
+    <TideLedger {cfg} trails={game.trails} {levers} tries={tip ? game.tries : null} />
   {/if}
 </div>
 
@@ -279,6 +325,19 @@
     background: radial-gradient(ellipse, rgba(255, 214, 140, 0.25), transparent 70%);
     animation: pulse 700ms ease-out forwards;
   }
+  /* Jednička z Přidej: kápne shora do nejlehčího krystalu vpravo. */
+  .drop {
+    position: absolute;
+    top: -6px;
+    right: 6%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 40% 35%, #fff6d6, #ffd98a 45%, #e7a43a);
+    box-shadow: 0 0 12px rgba(255, 210, 130, 0.9);
+    animation: drop 220ms ease-in forwards;
+  }
 
   .sum {
     display: flex;
@@ -347,6 +406,29 @@
   }
   .confirm {
     margin-top: 14px;
+  }
+  /* Tip (II-13): kotouč s popiskem a vedle něj Přidej. */
+  .tip-dial {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .tip-label {
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .dial-wrap {
+    border-radius: 14px;
+  }
+  .keys {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
   }
   /* Ukázka kroku: světlo už váží, kolik zkouška žádá, zbývá Potvrdit. */
   .hl {
@@ -417,6 +499,19 @@
     to {
       left: 100%;
       opacity: 0.4;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-26px) scale(0.6);
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(34px) scale(1);
     }
   }
   @keyframes fall-left {

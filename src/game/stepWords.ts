@@ -3,13 +3,13 @@
  * tenhle krok. Ze slepého klikání se tak stane ukázkový příklad („Žádáno 13. Váha 8 se vejde…“).
  * Čisté funkce nad stavem hádanky; texty bez zájmen bez předmětu („rozsviť ho“).
  */
-import { isBitSet } from '../core/bits';
+import { isBitSet, maxValue } from '../core/bits';
 import { ARITY, inputBit, runeTable, type Rune } from '../core/logic';
 import { evaluate, sourcesOf, type Circuit } from '../core/puzzles/gate';
-import { applyOp, type TideConfig, type TideOp, type TideState, bestOp, currentTarget, divisorOf, halvings, pathFits, taskLimit, taskStart } from '../core/puzzles/tide';
+import { applyOp, type TideConfig, type TideOp, type TideState, bestOp, bestTip, currentTarget, divisorOf, halvings, pathFits, taskLimit, taskStart } from '../core/puzzles/tide';
 import type { MaskTask } from '../core/puzzles/mask';
 import { RUNE_NAME, RUNE_RULE } from '../content/runes';
-import { inNum, plural } from './text';
+import { inNum, plural, upFirst, withNum } from './text';
 
 /** Zápis čísla krystaly (Oltář, zápis Nápisu): kolik zbývá po těžších krystalech a vejde se váha? */
 export function valueStep(target: number, bit: number, needed: boolean): string {
@@ -25,6 +25,21 @@ export function readStep(value: number, bits: number): string {
   const out: number[] = [];
   for (let i = bits - 1; i >= 0; i--) if (isBitSet(value, i)) out.push(2 ** i);
   return `Sečti váhy svítících krystalů: ${out.length ? out.join(' + ') : '0'}.`;
+}
+
+/**
+ * Plynoucí nápis (čtení zleva, Hornerovo schéma), jeden krok na krystal: prev = váha, která
+ * zapadla naposledy (před prvním krystalem 0), on = nový krystal svítí. Nový krystal přibude
+ * vpravo, starší se posunou o místo doleva, a tak se jejich váha zdvojí.
+ */
+export function streamStep(prev: number, on: boolean): string {
+  const next = 2 * prev + (on ? 1 : 0);
+  if (prev === 0) {
+    return on ? 'Zatím přišel jediný krystal. Je nejpravější a svítí, váží tedy 1: nastav 1.' : 'Zatím přišel jediný krystal a je to stín, neváží nic: nastav 0.';
+  }
+  return on
+    ? `Zdvoj ${prev} na ${2 * prev} a přičti nový krystal: nastav ${next}.`
+    : `Zdvoj ${prev} na ${2 * prev}. Nový krystal je stín a nic nepřidá: nastav ${next}.`;
 }
 
 /** Strany glyfu podle krystalu ve čtveřici: horní 8, pravá 4, dolní 2, levá 1. */
@@ -232,7 +247,7 @@ const LEVER: Record<TideOp, string> = {
   not: 'převrať',
 };
 
-/** Cesta vahami: dlouhá (Prázdná nádoba, 3 → 0 přes 15) jen se začátkem a koncem, „3 → 4 → 5 → … → 14 → 15 → 0“. */
+/** Cesta vahami: dlouhá (víc než osm tahů) jen se začátkem a koncem, „3 → 4 → 5 → … → 14 → 15 → 0“. */
 const pathWords = (path: number[]): string => (path.length > 9 ? [...path.slice(0, 3), '…', ...path.slice(-3)] : path).join(' → ');
 
 /**
@@ -246,6 +261,7 @@ const pathWords = (path: number[]): string => (path.length > 9 ? [...path.slice(
 export function tideStep(cfg: TideConfig, st: TideState): string | null {
   const target = currentTarget(cfg, st);
   if (target === null) return null;
+  if (cfg.tip) return tipStep(cfg, st);
   const show = cfg.tasks[st.step]?.show;
   const divisor = divisorOf(cfg.tasks[st.step]);
   const start = taskStart(cfg, st.step);
@@ -290,6 +306,32 @@ export function tideStep(cfg: TideConfig, st: TideState): string | null {
     return `Kolo žádá ${start} : ${divisor}, to je ${times(Math.log2(divisor))} rozpůlit. Nejkratší cesta odsud${long}: ${pathWords(path)}. První krok je páka ${LEVER[first]}.`;
   }
   return `Nejkratší cesta k ${goal}${long}: ${pathWords(path)}. První krok je páka ${LEVER[first]}.`;
+}
+
+/** Počet jedniček slovy: „1 jednička“, „3 jedničky“, „12 jedniček“. */
+export const onesWords = (n: number): string => `${n} ${plural(n, 'jednička', 'jedničky', 'jedniček')}`;
+
+/**
+ * Tip na kotouči (II-13, Prázdná nádoba): kolik jedniček nastavit a proč. Do plné nádoby chybí
+ * max − start jedniček, další ji přeleje na 0 a od nuly se počítá dál k cíli: „12 + 1 = 13“.
+ */
+function tipStep(cfg: TideConfig, st: TideState): string | null {
+  const target = currentTarget(cfg, st);
+  const n = bestTip(cfg, st);
+  if (target === null || n === null) return null;
+  const from = st.value;
+  const z = `${withNum(from) === 'se' ? 'ze' : 'z'} ${from}`;
+  const set = `Nastav na kotouči ${n} a dotkni se tlačítka Přidej.`;
+  if (target > from) return `${upFirst(z)} do ${target} ${plural(n, 'je', 'jsou', 'je')} to ${onesWords(n)}. ${set}`;
+  const max = maxValue(cfg.bits);
+  const fill = max - from;
+  const head = fill
+    ? `Nádoba unese nejvýš ${max}. ${upFirst(z)} do ${max} ${plural(fill, 'je', 'jsou', 'je')} to ${onesWords(fill)}, další jednička nádobu přeleje a v nádobě zůstane 0.`
+    : `Nádoba unese nejvýš ${max} a je plná. Další jednička nádobu přeleje a v nádobě zůstane 0.`;
+  const rest = target ? ` Do ${target} pak chybí ${onesWords(target)}.` : '';
+  const terms = [fill, 1, target].filter((k) => k > 0);
+  const sum = terms.length > 1 ? `${terms.join(' + ')} = ${n}` : String(n);
+  return `${head}${rest} Na kotouč tedy patří ${sum}. ${set}`;
 }
 
 /**

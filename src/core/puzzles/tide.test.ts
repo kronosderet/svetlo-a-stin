@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyOp, bestOp, distance, initTide, par, pull, taskLimit, taskStart, type TideConfig } from './tide';
+import { applyOp, bestOp, bestTip, distance, initTide, par, pour, pourValue, pull, taskLimit, taskStart, type TideConfig } from './tide';
 
 describe('Příliv: páky', () => {
   it('posun vlevo zdvojí, horní světlo přeteče přes okraj', () => {
@@ -109,5 +109,42 @@ describe('Příliv: převrácení (doplněk)', () => {
     const cfg: TideConfig = { bits: 4, ops: ['not', 'inc'], tasks: [{ start: 3, target: 13, show: '−3' }] };
     expect(distance(cfg, 3, 13)).toBe(2);
     expect(bestOp(cfg, initTide(cfg))).toBe('not');
+  });
+});
+
+describe('Příliv: tip na kotouči (II-13)', () => {
+  const cfg: TideConfig = { bits: 4, ops: ['inc'], tip: { min: 1, max: 20 }, tasks: [{ start: 3, target: 0 }, { start: 5, target: 9 }] };
+
+  it('nádoba po n jedničkách: kolik svítí a kolikrát přetekla', () => {
+    expect(pourValue(cfg, 3, 12)).toEqual({ value: 15, wraps: 0 });
+    expect(pourValue(cfg, 3, 13)).toEqual({ value: 0, wraps: 1 });
+    expect(pourValue(cfg, 3, 29)).toEqual({ value: 0, wraps: 2 });
+  });
+
+  it('ideál je jedno Přidej na zkoušku, nápověda radí nejmenší počet z kotouče', () => {
+    expect(par(cfg)).toBe(2);
+    expect(bestTip(cfg, initTide(cfg))).toBe(13);
+    expect(bestTip(cfg, { ...initTide(cfg), step: 1, value: 5 })).toBe(4);
+    expect(bestTip({ ...cfg, tip: { min: 14, max: 20 } }, initTide(cfg))).toBeNull();
+    expect(bestTip({ ...cfg, tip: undefined }, initTide(cfg))).toBeNull();
+  });
+
+  it('trefa otevře další zkoušku, netrefa vrátí nádobu na start a tah se počítá', () => {
+    const miss = pour(cfg, initTide(cfg), 12);
+    expect(miss.events.map((e) => e.type)).toEqual(['pour', 'miss', 'reset']);
+    expect(miss.state).toMatchObject({ step: 0, value: 3, moves: 1, resets: 1 });
+    const hit = pour(cfg, miss.state, 13);
+    expect(hit.events.map((e) => e.type)).toEqual(['pour', 'step']);
+    expect(hit.state).toMatchObject({ step: 1, value: 5, moves: 2, taskMoves: 0, trail: [] });
+    const done = pour(cfg, hit.state, 4);
+    expect(done.events.map((e) => e.type)).toEqual(['pour', 'step', 'complete']);
+    expect(done.state.complete).toBe(true);
+    expect(pour(cfg, done.state, 4).events).toHaveLength(0);
+  });
+
+  it('s tipem páky nejdou a bez tipu nejde Přidej', () => {
+    expect(pull(cfg, initTide(cfg), 'inc').events).toHaveLength(0);
+    expect(bestOp(cfg, initTide(cfg))).toBeNull();
+    expect(pour({ ...cfg, tip: undefined }, initTide(cfg), 13).events).toHaveLength(0);
   });
 });

@@ -18,6 +18,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { toBinaryString } from '../core/bits';
+import { bestTip } from '../core/puzzles/tide';
 import { AltarGame } from '../game/altarGame.svelte.ts';
 import type { GameEvent } from '../game/baseGame.svelte.ts';
 import { CascadeGame } from '../game/cascadeGame.svelte.ts';
@@ -206,8 +207,8 @@ function handle(ctx: LevelCtx, e: GameEvent, out: string[]) {
   }
 }
 
-/** Úloha, ve které hra je (u cílů Dílny i s pořadím cíle). */
-const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : 0}`;
+/** Úloha, ve které hra je (u cílů Dílny i s pořadím cíle, u plynoucího nápisu s krystalem). */
+const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : 0}`;
 
 /** Čtení nápisu: kotouče nastaví číslicemi z klávesnice. */
 function setDial(g: InscriptionGame, value: number) {
@@ -231,6 +232,16 @@ function spoil(g: Game) {
     case 'machine':
       return g.view.task.mode === 'build' ? g.test() : g.toggleInput(0);
     case 'tide':
+      // Tip na kotouči (II-13): jedna jednička navíc a jedna méně, ať zazní obě hlášky po netrefě.
+      if (g.level.config.tip) {
+        const n = (bestTip(g.level.config, g.state) ?? 2) - 1;
+        g.setTip(n);
+        g.pour();
+        // Přitékání, netrefa a návrat nádoby na start.
+        vi.advanceTimersByTime(5000);
+        g.setTip(n + 2);
+        return g.pour();
+      }
       // Dělení posunem (F2): i předčasné Potvrdit, ať hláška po chybném potvrzení projde pravidly.
       if (g.level.config.confirm) g.confirm();
       return g.pull(g.level.config.ops[0]);
@@ -247,13 +258,18 @@ function act(g: Game) {
       return g.toggle(g.hintTarget!);
     case 'inscription':
       if (!g.reading) return g.toggle(g.hintTarget!);
-      setDial(g, g.task!.value);
+      // U plynoucího nápisu váha všeho, co zatím prošlo, ne celý nápis.
+      setDial(g, g.dialTarget!);
       return g.confirm();
     case 'cascade':
       return g.toggle(g.hintCell!);
     case 'tide': {
       const op = g.hintOp;
       if (op) return g.pull(op);
+      if (g.hintTip !== null) {
+        g.setTip(g.hintTip);
+        return g.pour();
+      }
       if (/Zpět\.$/.test(g.stepHint ?? '')) return g.undo();
       return g.pull(g.level.config.ops[0]);
     }

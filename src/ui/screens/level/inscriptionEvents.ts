@@ -1,7 +1,15 @@
 import { maxValue, nibbles, toHex } from '../../../core/bits';
-import { dialWheels, readSlip, type InscriptionConfig, type InscriptionEvent, type InscriptionState } from '../../../core/puzzles/inscription';
+import {
+  dialWheels,
+  readSlip,
+  streamOn,
+  streamSlip,
+  type InscriptionConfig,
+  type InscriptionEvent,
+  type InscriptionState,
+} from '../../../core/puzzles/inscription';
 import { aidOn, type InscriptionLevel, type PuzzleLevel } from '../../../content/types';
-import { demandLabel, readSlipLine, writeSlipLine } from '../../../game/inscriptionWords';
+import { demandLabel, readSlipLine, STREAM_FIRST_DARK, streamArriveWords, streamWrongLine, writeSlipLine } from '../../../game/inscriptionWords';
 import { settings } from '../../../game/settings.svelte.ts';
 import { crystalName, glyphWords, upFirst } from '../../../game/text';
 import * as sound from '../../../audio/sound';
@@ -10,6 +18,13 @@ import { sayComplete, type LevelCtx } from './context';
 /** Repliky po dalších chybných čteních (první říká level.echo.wrong). */
 const WRONG_AGAIN = ['Ještě ne. Který krystal nesedí?', 'Porovnej obě kombinace krystal po krystalu.'];
 
+/**
+ * Plynoucí nápis: poslední replika Echa byla „nezapadly“. Po další trefě by na obrazovce zůstala
+ * i přes správnou váhu, proto ji příchod krystalu přepíše krátkým potvrzením.
+ */
+let streamMissed = false;
+export const STREAM_BACK_ON_TRACK = 'Kotouče zapadly. S dalším krystalem znovu zdvoj a přičti.';
+
 /** Hodnota tak, jak ji ukazují kotouče: číslo, nebo u Řeči glyfů šestnáctkově. */
 export function dialText(ctx: LevelCtx, v: number): string {
   const level = ctx.level();
@@ -17,14 +32,23 @@ export function dialText(ctx: LevelCtx, v: number): string {
 }
 
 /**
- * Zadání nad deskou. Nápis má pro zápis vlastní writeTask, takže zadání řídí směr úlohy
- * (Inscription.svelte, hlášení při přechodu části: Oktáva v I-15 začíná zápisem, H-I-19).
+ * Zadání nad deskou. Nápis má pro zápis vlastní writeTask a pro plynoucí nápis streamTask, takže
+ * zadání řídí směr úlohy (Inscription.svelte, hlášení při přechodu části: Oktáva v I-15 začíná
+ * zápisem, H-I-19). Oltář se skupinami čísel (Druh čísla v I-15) přidá, co žádá: kámen to
+ * ukazuje jen očím a čtečka by při přechodu části slyšela zadání bez první skupiny.
  */
 export function presentedTask(level: PuzzleLevel, step = 0): string {
+  if (level.kind === 'altar' && level.config.goal.kind === 'class') {
+    const groups = level.config.goal.targets;
+    return `${level.presentation.task} Oltář žádá ${groups[Math.min(step, groups.length - 1)].say.toLowerCase()}.`;
+  }
   if (level.kind !== 'inscription') return level.presentation.task;
   const tasks = level.config.tasks;
   const task = tasks[Math.min(step, tasks.length - 1)];
-  return task?.dir === 'write' ? (level.presentation.writeTask ?? level.presentation.task) : level.presentation.task;
+  const pres = level.presentation;
+  if (task?.dir === 'write') return pres.writeTask ?? pres.task;
+  if (task?.dir === 'stream') return pres.streamTask ?? pres.task;
+  return pres.task;
 }
 
 /** Váhy pod krystaly Nápisu: natrvalo v nastavení, nebo jako mizící opora prvních úloh (Čtení nápisů). */
@@ -65,6 +89,16 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       break;
     case 'wrong': {
       ctx.failFx('.dial', '.wall');
+      const task = cfg.tasks[state.step];
+      if (task?.dir === 'stream') {
+        // Plynoucí nápis: kotouče se vrátily na váhu, která zapadla naposledy (state.dial).
+        const on = streamOn(task.value, state.passed);
+        ctx.echo.say([streamWrongLine(streamSlip(task.value, state.passed, ev.guess), on)]);
+        streamMissed = true;
+        const back = state.passed ? `Vrátily se na ${state.dial}, na váhu, která zapadla naposledy.` : 'Vrátily se na nulu.';
+        ctx.announce(`Kotouče ukazovaly ${ev.guess} a nezapadly. ${back}`);
+        break;
+      }
       const n = ++ctx.said.wrongCount;
       const slip = readSlip(cfg, ev.guess, ev.target);
       if (ev.guess > maxValue(bits)) ctx.echo.say([`Tolik se do ${bits} krystalů nevejde. Nejvíc je ${maxValue(bits)}.`]);
@@ -85,16 +119,29 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       ctx.announce(line);
       break;
     }
+    case 'arrive': {
+      // Plynoucí nápis: kotouče zapadly, starší krystaly zhasly a přišel další.
+      sound.playGrind(0.4);
+      sound.playBit(0, ev.on);
+      if (ev.index === 1) ctx.echo.say([STREAM_FIRST_DARK]);
+      else if (streamMissed) ctx.echo.say([STREAM_BACK_ON_TRACK]);
+      streamMissed = false;
+      ctx.announce(streamArriveWords(ev.index, ev.on));
+      break;
+    }
     case 'step': {
+      streamMissed = false;
       sound.playChord(ev.task.value, bits, 0.1);
-      sound.playGrind(ev.task.dir === 'read' ? 0.6 : 0.9);
+      sound.playGrind(ev.task.dir === 'write' ? 0.9 : 0.6);
       ctx.pulse();
       ctx.stepFx('.wall');
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       const upcoming = cfg.tasks[state.step];
-      if (!upcoming) ctx.announce('Správně.');
+      // Po plynoucím nápisu se rozsvítí celý: čtečka ho uslyší stejně jako vidící hráč.
+      if (!upcoming) ctx.announce(ev.task.dir === 'stream' ? `Správně. Celý nápis: ${ctx.words(ev.task.value)}.` : 'Správně.');
       else if (upcoming.dir === 'read') ctx.announce(`Správně. Další nápis: ${ctx.words(upcoming.value)}.`);
+      else if (upcoming.dir === 'stream') ctx.announce(`Správně. Další nápis plyne zleva. První krystal: ${streamOn(upcoming.value, 0) ? 'světlo' : 'stín'}.`);
       else ctx.announce(`Správně. ${writeDemandLine(level, upcoming.value)}`);
       break;
     }

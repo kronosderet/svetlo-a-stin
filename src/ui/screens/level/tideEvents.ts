@@ -1,5 +1,6 @@
 import { divisorOf, halvings, taskStart, type TideConfig, type TideEvent, type TideOp, type TideState } from '../../../core/puzzles/tide';
 import * as sound from '../../../audio/sound';
+import { onesWords } from '../../../game/stepWords';
 import { plural } from '../../../game/text';
 import { sayComplete, type LevelCtx, type SaidFlags } from './context';
 
@@ -30,6 +31,16 @@ export function tideWrongWords(cfg: TideConfig, state: TideState): string {
   const want = `Dělení ${taskStart(cfg, state.step)} : ${d} chce ${k} ${plural(k, 'posun', 'posuny', 'posunů')} vpravo, miska zbytku pak má ${crystals(k)}.`;
   const now = n ? `Teď má miska ${crystals(n)}.` : 'Teď je miska prázdná.';
   return n > k ? `Posunů bylo víc, než je potřeba. ${want} ${now} Vrať tah tlačítkem Zpět.` : `Ještě ne. ${want} ${now}`;
+}
+
+/**
+ * Netrefa tipu (II-13, D-II-29): co se po tipnutém počtu jedniček opravdu stalo. Řekne, kolik svítí
+ * a jestli nádoba už přetekla, správný počet ale ne.
+ */
+export function tipMissWords(count: number, value: number, wraps: number): string {
+  const head = `Po ${count} ${plural(count, 'jedničce', 'jedničkách', 'jedničkách')} svítí ${value}.`;
+  if (!wraps) return `${head} Nádoba ještě nepřetekla.`;
+  return `${head} Nádoba přetekla${wraps > 1 ? ` ${wraps}krát` : ''} a už se zase plní.`;
 }
 
 /** Části, ve kterých Echo už řeklo repliku o +1 z jedničky (ctx.said se s každou částí založí znovu). */
@@ -73,7 +84,35 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
       ctx.announce(`${LEVER_NAME[ev.op]}. Světlo váží ${ev.to}.${lost ? ' Jedno světlo spadlo přes okraj.' : ''}`);
       break;
     }
+    case 'pour':
+      // Přidej (tip): jedničky začnou přitékat, čtečka uslyší kolik.
+      sound.playShift();
+      ctx.announce(`${plural(ev.count, 'Přitéká', 'Přitékají', 'Přitéká')} ${onesWords(ev.count)}.`);
+      break;
+    case 'drip': {
+      sound.playSpark(true);
+      if (!ev.spill) break;
+      // Přetečení: světlo přepadne přes levý okraj a nádoba začne od nuly.
+      sound.playSpill();
+      const reg = ctx.stage()?.querySelector('.register .crystals')?.getBoundingClientRect();
+      if (reg) ctx.puff({ x: reg.left + 10, y: reg.bottom - 30 }, 14);
+      ctx.announce('Nádoba přetekla.');
+      break;
+    }
+    case 'miss': {
+      // Netrefa tipu: Echo porovná tip se skutečností, nádoba se pak vrátí na start (reset).
+      ctx.failFx('.register');
+      const why = tipMissWords(ev.count, ev.value, ev.wraps);
+      ctx.echo.say([why]);
+      ctx.announce(why);
+      break;
+    }
     case 'reset':
+      if (cfg.tip) {
+        sound.playGrind(0.6);
+        ctx.announce(`Nádoba se vrátila na ${ev.to}. Zkus jiný počet.`);
+        break;
+      }
       ctx.failFx('.register');
       sound.playGrind(0.6);
       if (level.echo.reset) ctx.echo.say([level.echo.reset]);

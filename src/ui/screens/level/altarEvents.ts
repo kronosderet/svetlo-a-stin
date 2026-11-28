@@ -112,7 +112,7 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       else if (line) ctx.echo.say([line]);
       if (cfg.goal.kind === 'class') {
         const nextGroup = cfg.goal.targets[state.step];
-        ctx.announce(nextGroup ? `Přijato: ${ev.target}. Oltář žádá ${nextGroup.say.toLowerCase()}` : `Přijato: ${ev.target}.`);
+        ctx.announce(nextGroup ? `Přijato: ${ev.target}. Oltář žádá ${nextGroup.say.toLowerCase()}.` : `Přijato: ${ev.target}.`);
         break;
       }
       const targets = cfg.goal.kind === 'all' ? [] : cfg.goal.targets;

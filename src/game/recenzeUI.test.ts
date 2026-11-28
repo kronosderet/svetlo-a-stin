@@ -5,7 +5,7 @@ import type { LevelDef, PuzzleLevel } from '../content/types';
 import { flipBit } from '../core/bits';
 import { firstWrong, initCascade, type CascadeCell, type CascadeState } from '../core/puzzles/cascade';
 import { firstWrongRow, initTable } from '../core/puzzles/table';
-import { initInscription } from '../core/puzzles/inscription';
+import { initInscription, streamLength, streamValue } from '../core/puzzles/inscription';
 import { hint as gateHint, initGate, type GateState } from '../core/puzzles/gate';
 import { hint as machineHint, initMachine, type MachineState } from '../core/puzzles/machine';
 import { mergeSpeech, sayComplete, type LevelCtx } from '../ui/screens/level/context';
@@ -142,10 +142,15 @@ describe('ukázka kroku na desce, která už sedí (D-II-05)', () => {
       for (const level of puzzles(seed)) {
         if (level.kind !== 'inscription') continue;
         level.config.tasks.forEach((task, step) => {
-          const st = { ...initInscription(), step, dial: task.value };
-          if (task.dir === 'write') return expect(settledHint(level, st), level.id).toBeNull();
-          expect(settledHint(level, st), level.id).toBe('Kotouče ukazují správné číslo. Stačí potvrdit.');
-          expect(settledHint(level, { ...st, dial: task.value ^ 1 }), level.id).toBeNull();
+          // Plynoucí nápis (0.4.8): kotouče drží váhu všeho, co zatím prošlo, po každém krystalu jinou.
+          const passes = task.dir === 'stream' ? streamLength(task.value) : 1;
+          for (let passed = 0; passed < passes; passed++) {
+            const dial = task.dir === 'stream' ? streamValue(task.value, passed) : task.value;
+            const st = { ...initInscription(), step, passed, dial };
+            if (task.dir === 'write') return expect(settledHint(level, st), level.id).toBeNull();
+            expect(settledHint(level, st), level.id).toBe('Kotouče ukazují správné číslo. Stačí potvrdit.');
+            expect(settledHint(level, { ...st, dial: dial ^ 1 }), level.id).toBeNull();
+          }
         });
       }
     }

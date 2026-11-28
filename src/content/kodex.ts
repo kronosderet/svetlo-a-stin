@@ -631,7 +631,7 @@ export const KODEX: KodexEntry[] = [
     modernName: 'Aritmeticko-logická jednotka (ALU)',
     ancient: 'Kód vybere runu, která promluví.',
     modern:
-      'ALU spočítá všechny své operace naráz a multiplexor podle kódu operace vybere výsledek, který se má použít. Kód operace je kus instrukce programu. Skutečná ALU má mezi operacemi i sčítačku a odčítačku. Volič operace tu ukazuje její logickou část.',
+      'ALU spočítá všechny své operace naráz a multiplexor podle kódu operace vybere výsledek, který se má použít. Kód operace je kus instrukce programu. Skutečná ALU má mezi operacemi i sčítačku a odčítačku. Volič operace z run ukazuje její logickou část. Sčítačka je pro multiplexor jen další cesta a přenos ze sčítání vede na zvláštní výstup, příznak přenosu (carry flag).',
     formula: 'kód 00₂ → AND; 01₂ → OR; 10₂ → XOR; 11₂ → NAND',
     today: 'ALU počítá v každém procesoru. Instrukce programu jí říkají, kterou operaci má právě udělat.',
   },

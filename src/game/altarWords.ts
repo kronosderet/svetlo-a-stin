@@ -43,12 +43,15 @@ export function refuseLine(cfg: AltarConfig, st: AltarState, line?: string, patt
 
 /**
  * Replika k nalezené kombinaci (line = replika komnaty pro tento počet). V polovině tichého kroku
- * přidá „Teď přijde zrcadlo.“, jen když celá první polovina měla levý krystal ve stínu, tedy cesta
- * jde opravdu podle nápovědy Zrcadlo. Jinak by věta na cestě hráče nedávala smysl.
+ * přidá „Teď přijde zrcadlo.“, jen když celá první polovina nechala levý krystal, jak byl na začátku
+ * (ve stínu, nebo ve velké bráně třeba rozsvícený), tedy cesta jde opravdu podle nápovědy Zrcadlo.
+ * Jinak by věta na cestě hráče nedávala smysl.
  */
 export function foundLine(cfg: AltarConfig, found: number[], line?: string): string | null {
   const left = 1 << (cfg.bits - 1);
-  const mirror = !!cfg.strict && found.length === combinations(cfg.bits) / 2 && found.every((p) => (p & left) === 0);
+  // Cesta tichého kroku začíná výchozí kombinací (found[0]).
+  const start = (cfg.initial ?? 0) & left;
+  const mirror = !!cfg.strict && found.length === combinations(cfg.bits) / 2 && found.every((p) => (p & left) === start);
   if (!mirror) return line ?? null;
   return line ? `${line} Teď přijde zrcadlo.` : 'Teď přijde zrcadlo.';
 }

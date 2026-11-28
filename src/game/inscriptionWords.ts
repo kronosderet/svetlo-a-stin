@@ -5,7 +5,8 @@
  * Čisté funkce, ať jdou vyzkoušet bez prohlížeče.
  */
 import { isGateRoom } from '../content/levels';
-import { decimalOnDials, dialWheels, mirroredNibbles, type InscriptionConfig, type ReadSlip } from '../core/puzzles/inscription';
+import { decimalOnDials, dialWheels, mirroredNibbles, type InscriptionConfig, type ReadSlip, type StreamSlip } from '../core/puzzles/inscription';
+import { plural } from './text';
 
 /** Dvojznak: oktáva po dvou glyfech. */
 const isPair = (cfg: InscriptionConfig): boolean => cfg.radix === 16 && cfg.bits === 8;
@@ -49,6 +50,45 @@ export function readSlipLine(cfg: InscriptionConfig, slip: ReadSlip, guess: numb
       return `Skoro. V ${at.glyph} glyfu se liší jediný krystal: ten s váhou ${at.weight}.`;
     }
   }
+}
+
+/** Plynoucí nápis: chyba bez jména. Učí postup, číslo neprozradí. */
+export const STREAM_WRONG = 'Kotouče nezapadly. Nový krystal zdvojnásobí váhu všeho vlevo od něj: zdvoj, co je na kotoučích, a přičti nový krystal.';
+
+/**
+ * Plynoucí nápis: proč kotouče nezapadly (on = nový krystal svítí). Kotouče se po chybě vrátí na
+ * váhu, která zapadla naposledy, a tak věta smí mluvit o tom, „co je na kotoučích“.
+ */
+export function streamWrongLine(slip: StreamSlip | null, on: boolean): string {
+  switch (slip) {
+    case 'double':
+      return on
+        ? 'Kotouče nezapadly. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Zdvoj, co je na kotoučích, a pak přičti nový krystal.'
+        : 'Kotouče nezapadly. Nový krystal je stín a nic nepřidá, starší krystaly se ale posunuly o místo doleva. Zdvoj, co je na kotoučích.';
+    case 'add':
+      return 'Skoro. Zdvojit bylo správně, jen nový krystal svítí: přičti i jeho jedničku.';
+    case 'mirror':
+      return 'Čteš zrcadlově. Nový krystal stojí vpravo, nejtěžší je ten, který přišel první.';
+    case 'ahead':
+      return 'Kolik krystalů ještě přijde, nevíš. Nastav váhu všeho, co už prošlo, jako by nápis končil teď: nejnovější krystal je nejpravější.';
+    default:
+      return STREAM_WRONG;
+  }
+}
+
+/** Plynoucí nápis po prvním zhasnutí: kotouče jsou teď jediná paměť nápisu. */
+export const STREAM_FIRST_DARK = 'První krystal zhasl. Co vážil, drží teď kotouče.';
+
+/** Plynoucí nápis pro čtečku: kolik krystalů zhaslo a co ukazuje nejnovější. */
+export function streamRowWords(passed: number, on: boolean): string {
+  const light = on ? 'světlo' : 'stín';
+  if (passed === 0) return `Plynoucí nápis, zatím jediný krystal: ${light}`;
+  return `Plynoucí nápis, ${passed} ${plural(passed, 'zhaslý krystal', 'zhaslé krystaly', 'zhaslých krystalů')} a nový krystal: ${light}`;
+}
+
+/** Plynoucí nápis: hlášení čtečce, když kotouče zapadly a přišel další krystal (index od nuly). */
+export function streamArriveWords(index: number, on: boolean): string {
+  return `Kotouče zapadly. ${index === 1 ? 'První krystal zhasl' : 'Starší krystaly zhasly'}. Nový krystal: ${on ? 'světlo' : 'stín'}.`;
 }
 
 /**

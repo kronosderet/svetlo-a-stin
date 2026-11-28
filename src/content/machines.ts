@@ -477,25 +477,29 @@ export function counter(d: [Pin, Pin, Pin] = ['h2.S', 'h1.S', 'h0.S'], one: Pin 
 
 /**
  * Počítadlo s chodem (velká brána Hlubiny): počítadlo hvězd, kde krystal chodu C hlídá cestu z paměti
- * do sčítaček i jedničku navíc. Dokud C svítí, každý tep přičte jedna. Když C zhasne, Pouta cestu
- * zavřou, do sčítaček nic neteče a tep počítadlo vynuluje.
- * gate: runa (nebo nabídka run) mezi pamětí a sčítačkou, one: co přitéká do nejlehčí sčítačky.
+ * do sčítaček i jedničku navíc. S výchozím zapojením přičte každý tep jedna, dokud C svítí. Když C
+ * zhasne, Pouta cestu zavřou, do sčítaček nic neteče a tep počítadlo vynuluje.
+ * gate: runa (nebo nabídka run) mezi pamětí a sčítačkou, open: druhý vstup těch kamenů, one: co
+ * přitéká do nejlehčí sčítačky, two: co přitéká do sčítačky pod lampou 2 (přenos z nejlehčí, nebo C).
  */
-export function runCounter(gate: Rune | Rune[] = 'and', one: Pin = 'C'): Machine {
+export function runCounter(gate: Rune | Rune[] = 'and', open: Pin = 'C', one: Pin = 'C', two: Pin = 'h0.P'): Machine {
   const xs = [1.8, 6.6, 11.4];
   const col = (j: number) => xs[2 - j];
   const zx = (j: number) => col(j) + 1.9;
   const bitsJ = [0, 1, 2];
+  const extra = [one, two, 'h1.P'];
   return {
-    inputs: [{ id: 'C', x: -1.4, y: 4.4 }],
+    // Chod C vlevo dole u sčítaček: vodiče k točitým kamenům Pout i sčítaček vedou pod kameny méně často
+    // než ze středu levého okraje.
+    inputs: [{ id: 'C', x: -0.9, y: 8.1 }],
     // Ozvěny, pod nimi Pouta, pod nimi sčítačky. Deska čísluje podle polohy, po sloupcích zleva.
     nodes: [
       ...bitsJ.map((j) => ({ id: `f${j}`, part: 'flip' as const, in: [`h${j}.S`], x: col(j), y: 1.6 })),
-      ...bitsJ.map((j) => ({ id: `z${j}`, ...stone(gate), in: [`f${j}`, 'C'], x: zx(j), y: 4.4, turn: 'down' as const })),
+      ...bitsJ.map((j) => ({ id: `z${j}`, ...stone(gate), in: [`f${j}`, open], x: zx(j), y: 4.4, turn: 'down' as const })),
       ...bitsJ.map((j) => ({
         id: `h${j}`,
         part: 'half' as const,
-        in: [`z${j}`, j === 0 ? one : `h${j - 1}.P`],
+        in: [`z${j}`, extra[j]],
         x: zx(j) + 0.6,
         y: 7.8,
         turn: 'column' as const,
@@ -513,12 +517,42 @@ export function runCounter(gate: Rune | Rune[] = 'and', one: Pin = 'C'): Machine
   };
 }
 
-/** Zkouška počítadla s chodem: napočítá do a, zhasne chod (nula), pak napočítá do b a zase zhasne. */
-export function runScript(a: number, b: number): ScriptStep[] {
+/** Chování počítadla s chodem: kolik přičte tep se svítícím C a co udělá tep se zhasnutým C. */
+export interface RunWay {
+  step: 1 | 2;
+  /** true: zhasnuté C číslo drží, false: vynuluje. */
+  hold: boolean;
+}
+
+/** Čísla, která počítadlo ukazuje při tepech se zhasnutým C: po a tepech a po dalších b tepech. */
+export function runStops(way: RunWay, a: number, b: number): [number, number] {
+  const first = (a * way.step) % 8;
+  return [first, ((way.hold ? first : 0) + b * way.step) % 8];
+}
+
+/**
+ * Zkouška počítadla s chodem: a tepů se svítícím C, tep se zhasnutým C (nula, nebo stejné číslo),
+ * b tepů od toho čísla a zase tep se zhasnutým C. Tři krystaly počítají dokola: po 7 přijde 0.
+ */
+export function runScript(way: RunWay, a: number, b: number): ScriptStep[] {
   const q = ['Q2', 'Q1', 'Q0'];
-  const count = (n: number) => Array.from({ length: n }, (_, k) => ({ set: { C: 1 }, pulse: true, expect: bitsOf(k + 1, q) }));
-  const reset = { set: {}, pulse: true, expect: bitsOf(0, q) };
-  return [...count(a), reset, ...count(b), reset];
+  const out: ScriptStep[] = [];
+  let v = 0;
+  const count = (n: number) => {
+    for (let k = 0; k < n; k++) {
+      v = (v + way.step) % 8;
+      out.push({ set: { C: 1 }, pulse: true, expect: bitsOf(v, q) });
+    }
+  };
+  const dark = () => {
+    if (!way.hold) v = 0;
+    out.push({ set: {}, pulse: true, expect: bitsOf(v, q) });
+  };
+  count(a);
+  dark();
+  count(b);
+  dark();
+  return out;
 }
 
 /** Zkouška počítadla: osm tepů a počítadlo se vrátí na nulu. */
@@ -620,17 +654,20 @@ export function subtractTarget(m: Machine, mode: 'invert' | 'switch') {
 
 /* ───────────── volič operace ───────────── */
 
-/**
- * Volič operace: čtyři runy počítají z A a B, tři výhybky vyberou podle kódu operace O jednu z nich.
- * runes: runy (nebo nabídky) pro kódy 0–3, sel: odkud berou voliče výhybek (horní, dolní, poslední).
- */
+/** Operace voliče: runa, nebo součet A + B (poloviční sčítačka místo kamene s runou). */
+export type AluOp = Rune | 'sum';
+
 /**
  * Volič operace: čtyři kameny s runami, dvě výhybky a třetí, která mezi nimi vybere.
+ * runes: runy (nebo nabídky) pro cesty shora dolů; 'sum' postaví na tu cestu poloviční sčítačku.
+ * Výhybka pak točitým kamenem vybere, který výstup sčítačky pustí dál, a přibude lampa přenos.
  * sel: voliče výhybek. Výchozí ['O0', 'O0', 'O1'] dá kódy 0 až 3 shora dolů, přehozené
  * ['O1', 'O1', 'O0'] pořadí 0, 2, 1, 3: kdo chce runy osadit, musí cesty kódů přečíst.
  */
-export function alu(runes: (Rune | Rune[])[], sel: [Pin, Pin, Pin] = ['O0', 'O0', 'O1']): Machine {
+export function alu(runes: (Rune | Rune[] | 'sum')[], sel: [Pin, Pin, Pin] = ['O0', 'O0', 'O1']): Machine {
   const ys = [0, 2.3, 4.6, 6.9];
+  const sum = runes.indexOf('sum');
+  const outs = (k: number): Pin => (k === sum ? [`r${k}.S`, `r${k}.P`] : `r${k}`);
   return {
     inputs: [
       { id: 'A', x: 0, y: 1.2 },
@@ -639,28 +676,36 @@ export function alu(runes: (Rune | Rune[])[], sel: [Pin, Pin, Pin] = ['O0', 'O0'
       { id: 'O0', label: 'O', x: 6.6, y: 9.8 },
     ],
     nodes: [
-      ...runes.map((r, k) => ({
-        id: `r${k}`,
-        ...stone(r),
-        in: ['A', 'B'],
-        x: 4.4,
-        y: ys[k],
-      })),
-      { id: 'm1', part: 'mux', in: ['r0', 'r1', sel[0]], x: 9.2, y: 1.15 },
-      { id: 'm2', part: 'mux', in: ['r2', 'r3', sel[1]], x: 9.2, y: 5.75 },
+      ...runes.map(
+        (r, k): MachineNode =>
+          r === 'sum'
+            ? { id: `r${k}`, part: 'half', in: ['A', 'B'], x: 4.4, y: ys[k] }
+            : { id: `r${k}`, ...stone(r), in: ['A', 'B'], x: 4.4, y: ys[k] },
+      ),
+      { id: 'm1', part: 'mux', in: [outs(0), outs(1), sel[0]], x: 9.2, y: 1.15 },
+      { id: 'm2', part: 'mux', in: [outs(2), outs(3), sel[1]], x: 9.2, y: 5.75 },
       { id: 'm3', part: 'mux', in: ['m1', 'm2', sel[2]], x: 13.4, y: 3.45 },
     ],
-    lamps: [{ id: 'q', label: 'výsledek', in: 'm3', x: 16.8, y: 3.45 }],
+    lamps: [
+      { id: 'q', label: 'výsledek', in: 'm3', x: 16.8, y: 3.45 },
+      // Lampa přenos bere světlo přímo ze sčítačky, bez výhybky, takže přenos A + B ukazuje při každém
+      // kódu. Jen u kódu součtu by ji musela hlídat další výhybka. Takhle je to nejjednodušší a pravdivé:
+      // sčítačka počítá pořád, výhybky jen vybírají. Lampa stojí dole vedle krystalů O: vodič k ní
+      // z kterékoli cesty nevede pod žádnou výhybkou.
+      ...(sum >= 0 ? [{ id: 'c', label: 'přenos', in: outs(sum), x: 9.8, y: 9.8 }] : []),
+    ],
     numbers: [{ label: 'operace', bits: ['O1', 'O0'] }],
   };
 }
 
-export function aluTarget(m: Machine, ops: Rune[]) {
-  return targetFrom(m, (v) => {
-    const rune = ops[numberOf(v, ['O1', 'O0'])];
+export function aluTarget(m: Machine, ops: AluOp[]) {
+  const carry = m.lamps.some((l) => l.id === 'c');
+  return targetFrom(m, (v): Record<string, number> => {
+    const op = ops[numberOf(v, ['O1', 'O0'])];
     const a = v('A');
     const b = v('B');
     const out = {
+      sum: a ^ b,
       and: a & b,
       or: a | b,
       xor: a ^ b,
@@ -670,8 +715,9 @@ export function aluTarget(m: Machine, ops: Rune[]) {
       imp: a && !b ? 0 : 1,
       id: a,
       not: a ? 0 : 1,
-    }[rune];
-    return { q: out };
+    }[op];
+    // Součet A + B: lampa výsledek ukáže nižší řád, lampa přenos vyšší řád (při každém kódu).
+    return carry ? { q: out, c: a & b } : { q: out };
   });
 }
 

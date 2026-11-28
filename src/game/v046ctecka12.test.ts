@@ -197,9 +197,11 @@ describe('E2: čtečka v patře I', () => {
     // Nápis bez writeTask a ostatní desky: zadání komnaty.
     const altar = room<AltarLevel>('I-15', 'Tichý krok');
     expect(presentedTask(altar)).toBe(altar.presentation.task);
-    // Nad deskou po splnění zůstane zadání poslední úlohy.
-    expect(presentedTask(octave, 99)).toBe(octave.presentation.writeTask);
+    // Nad deskou po splnění zůstane zadání poslední úlohy (od 0.4.8 má Oktáva čtyři nápisy, poslední čtení).
+    expect(octave.config.tasks.at(-1)?.dir).toBe('read');
+    expect(presentedTask(octave, 99)).toBe(octave.presentation.task);
     expect(presentedTask(octave, 1)).toBe(octave.presentation.task);
+    expect(presentedTask(octave, 2)).toBe(octave.presentation.writeTask);
   });
 
   it('nová hlášení nemají zakázané obraty', () => {

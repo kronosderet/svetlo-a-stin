@@ -127,6 +127,13 @@ export interface MachineTask {
   say?: string;
   /** Nápovědy úlohy, když se liší od nápověd komnaty (druhá úloha chce jinou stavbu než první). Třetí jen u zkoumání a cílů. */
   hints?: [string, string, string?];
+  /** První replika Echa po chybné Zkoušce, když se liší od repliky komnaty (losovaná podoba úlohy). */
+  wrong?: string;
+  /**
+   * Zamýšlené řešení, když Zkouška pustí víc řešení: ukázka kroku k němu míří, když jsou od desky
+   * stejně daleko, a ukáže ho i vyřešený stroj (počítadlo po dvou: na Poutu nejlehčího krystalu nezáleží).
+   */
+  intended?: MachineSolution;
   /** Druh stroje (rozdělovač, výhybka…): zkouška navíc v bráně přidá úlohu stejného druhu. */
   kind?: string;
 }
@@ -782,10 +789,12 @@ export function nearestSolution(task: MachineTask, st: Pick<MachineState, 'runes
   const socks = sockets(task.machine);
   let best: MachineSolution | null = null;
   let bestDiff = Infinity;
+  const off = (a: Pick<MachineState, 'runes' | 'wires'>, sol: MachineSolution) =>
+    slots.filter((s) => a.runes[s.id] !== sol.runes[s.id]).length + socks.filter((s) => a.wires[s.key] !== sol.wires[s.key]).length;
   for (const sol of solutions(task)) {
-    const diff =
-      slots.filter((s) => st.runes[s.id] !== sol.runes[s.id]).length + socks.filter((s) => st.wires[s.key] !== sol.wires[s.key]).length;
-    if (diff < bestDiff) {
+    const diff = off(st, sol);
+    // Při shodě má přednost zamýšlené řešení úlohy.
+    if (diff < bestDiff || (diff === bestDiff && !!task.intended && off(task.intended, sol) === 0)) {
       bestDiff = diff;
       best = sol;
     }

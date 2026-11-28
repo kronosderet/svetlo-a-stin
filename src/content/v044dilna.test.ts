@@ -323,7 +323,9 @@ describe('B3: zkouška paměti', () => {
 
   it('jeden chybný krok na začátku: „1. krok“', () => {
     const [task] = part('IV-15', 'Počítadlo s chodem').config.tasks;
-    const f = examine(task, { z0: 'or', z1: 'or', z2: 'or' }, { 'h0:1': '0' })!;
+    // 0.4.8: Pouta jsou pevná, točitý kámen má každé Pouto i sčítačka pod lampou 2. Jsou nastavené,
+    // ať chyba není prázdný kámen. Do nejlehčí sčítačky teče stín: první tep nic nepřičte.
+    const f = examine(task, {}, { 'z0:1': 'C', 'z1:1': 'C', 'z2:1': 'C', 'h0:1': '0', 'h1:1': 'h0.P' })!;
     expect(f.at).toBe(0);
     expect(failureWords(task, f)).toContain('Od zhasnuté paměti projdi 1. krok vstupy i tepem');
   });

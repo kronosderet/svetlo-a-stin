@@ -1,6 +1,7 @@
 import {
   confirm as confirmDial,
   currentTask,
+  dialTarget,
   dialWheels,
   hintBit,
   initInscription,
@@ -9,6 +10,7 @@ import {
   pushDigit,
   setDial,
   shownMask,
+  streamOn,
   toggle as toggleCrystal,
   writeSlip,
   type InscriptionConfig,
@@ -19,7 +21,7 @@ import {
 import type { InscriptionLevel } from '../content/types';
 import { flipBit, isBitSet, maxValue } from '../core/bits';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
-import { glyphStep, readStep, valueStep } from './stepWords';
+import { glyphStep, readStep, streamStep, valueStep } from './stepWords';
 
 /**
  * Jak dlouho musí krystaly při zápisu ukazovat typickou chybu, než ji Echo pojmenuje. Cestou
@@ -44,6 +46,11 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
   /** Chybné zápisy, které Echo v aktuální úloze už pojmenovalo (podruhé mlčí). */
   #slipsSaid = new Set<number>();
   #slipStep = -1;
+  /**
+   * Plynoucí nápis: kotouče po potvrzení drží váhu, která zapadla. První napsaná číslice pak začne
+   * nové číslo jako na kalkulačce, ať se 11 nenapíše za pětku jako 511.
+   */
+  #typeFresh = false;
 
   constructor(level: InscriptionLevel, emit: (e: GameEvent) => void) {
     super(level, computePar, emit);
@@ -63,12 +70,23 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     return currentTask(this.level.config, this.state);
   }
 
+  /** Hráč nastavuje kotouče a potvrzuje: čtení nápisu i plynoucího nápisu. */
   get reading(): boolean {
-    return this.phase === 'play' && this.task?.dir === 'read';
+    return this.phase === 'play' && (this.task?.dir === 'read' || this.task?.dir === 'stream');
+  }
+
+  /** Plynoucí nápis: krystaly přicházejí zleva po jednom, starší zhasínají. */
+  get streaming(): boolean {
+    return this.phase === 'play' && this.task?.dir === 'stream';
   }
 
   get writing(): boolean {
     return this.phase === 'play' && this.task?.dir === 'write';
+  }
+
+  /** Číslo, se kterým kotouče zapadnou (u plynoucího nápisu váha všeho, co zatím prošlo); u zápisu null. */
+  get dialTarget(): number | null {
+    return this.phase === 'play' ? dialTarget(this.level.config, this.state) : null;
   }
 
   /** Co právě svítí: nápis při čtení, hráčovo světlo při zápisu. */
@@ -82,20 +100,33 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     return this.writing && this.hintLevel >= 3 ? hintBit(this.level.config, this.state) : null;
   }
 
-  /** Nápověda 3. stupně při čtení odhalí váhy svítících krystalů. */
+  /** Nápověda 3. stupně při čtení odhalí váhy svítících krystalů (plynoucí nápis váhy nemá). */
   get hintWeights(): boolean {
-    return this.reading && this.hintLevel >= 3;
+    return this.phase === 'play' && this.task?.dir === 'read' && this.hintLevel >= 3;
+  }
+
+  /**
+   * Nápovědy plynoucího nápisu (presentation.streamHints), když je zrovna na řadě; jinak null
+   * a platí nápovědy komnaty.
+   */
+  get taskHints(): readonly (string | undefined)[] | null {
+    return (this.streaming && this.level.presentation.streamHints) || null;
   }
 
   /**
    * Ukázka kroku s důvodem: při čtení které váhy sečíst, při zápisu kolik zbývá a jestli se váha
    * vejde. Glyfy po čtveřicích (strany glyfu, váhy 8, 4, 2, 1), ne desítkovou hodnotou oktávy.
+   * Plynoucí nápis: jeden krok na krystal, zdvoj váhu, která zapadla, a přičti nový krystal.
    */
   get stepHint(): string | null {
     const task = this.task;
     if (this.phase !== 'play' || this.hintLevel < 3 || !task) return null;
     const cfg = this.level.config;
     const glyphs = cfg.radix === 16;
+    if (task.dir === 'stream') {
+      const want = dialTarget(cfg, this.state) ?? 0;
+      return streamStep(want >>> 1, streamOn(task.value, this.state.passed));
+    }
     if (task.dir === 'read') return glyphs ? glyphStep(task.value, cfg.bits) : readStep(task.value, cfg.bits);
     const bit = this.hintTarget;
     if (bit === null) return null;
@@ -123,6 +154,7 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
 
   nudge(wheel: number, delta: number): void {
     if (this.free) return this.#freeSet(nudgeDial(this.mask, wheel, delta, this.wheels, this.radix));
+    this.#typeFresh = false;
     this.#setDial(nudgeDial(this.state.dial, wheel, delta, this.wheels, this.radix));
   }
 
@@ -133,12 +165,15 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
       const next = pushDigit(this.mask, digit, this.wheels, this.radix);
       return this.#freeSet(next > maxValue(this.level.config.bits) ? digit : next);
     }
-    this.#setDial(pushDigit(this.state.dial, digit, this.wheels, this.radix));
+    const base = this.#typeFresh ? 0 : this.state.dial;
+    this.#typeFresh = false;
+    this.#setDial(pushDigit(base, digit, this.wheels, this.radix));
   }
 
   /** Smaže poslední napsanou číslici (Backspace). */
   eraseDigit(): void {
     if (this.free) return this.#freeSet(Math.floor(this.mask / this.radix));
+    this.#typeFresh = false;
     this.#setDial(Math.floor(this.state.dial / this.radix));
   }
 
@@ -185,6 +220,10 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     const advanced = r.events.some((e) => e.type === 'step');
     this.history = advanced || this.task?.dir !== 'write' ? [] : [...this.history, before];
     if (advanced) this.hintLevel = 0;
+    // Plynoucí nápis: další krystal je další krok. Po kroku podle ukázky ukáže další až další stisk (R2).
+    else if (r.events.some((e) => e.type === 'arrive') && this.hintLevel >= 3) this.hintLevel = 2;
+    // Kotouče plynoucího nápisu ukazují váhu, která zapadla: napsané číslo začne znovu od nuly.
+    this.#typeFresh = !advanced && this.task?.dir === 'stream' && r.events.some((e) => e.type === 'arrive' || e.type === 'wrong');
     this.state = r.state;
     for (const event of r.events) this.emit({ kind: 'inscription', event, state: r.state });
     if (r.state.complete) this.solve();

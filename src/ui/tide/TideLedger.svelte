@@ -5,15 +5,18 @@
   import { toBinaryString } from '../../core/bits';
   import { targetLabel, taskStart, type TideConfig, type TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
+  import type { TipTry } from '../../game/tideGame.svelte.ts';
 
   interface Props {
     cfg: TideConfig;
     trails: TideOp[][];
     /** Jak se páky zapisují: šipkami (posun teprve objevuješ), nebo ·2, :2, +1, −1. */
     levers: 'shift' | 'math';
+    /** Tip na kotouči (II-13): zápisník píše každý pokus, i netrefu („3 + 12 = 15“). */
+    tries?: TipTry[] | null;
   }
 
-  let { cfg, trails, levers }: Props = $props();
+  let { cfg, trails, levers, tries = null }: Props = $props();
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Zápisník píše školně · a : (R7); páky a kolo mají lumenitské ×2 a ÷2. */
@@ -28,6 +31,25 @@
 <!-- Zápisník: odkud kam a kterými pákami. -->
 <aside class="ledger parchment" aria-label="Zápisník">
   <h2>Zápisník</h2>
+  {#if tries}
+    <!-- Tip: odkud, kolik jedniček a kam nádoba došla. Netrefy jsou bledší, pravý počet výrazný. -->
+    <p class="sub">pokusy s kotoučem</p>
+    {#if tries.length === 0}
+      <p class="empty">Zatím prázdný. Každý pokus si sem zapíšeš.</p>
+    {/if}
+    <ol>
+      {#each tries as t, k (k)}
+        <li class:miss={!t.hit} in:fade={{ duration: 500 * m }}>
+          <span class="path">
+            <span class="bin">{toBinaryString(t.from, cfg.bits)}</span>
+            <span class="arrow"><Arrow label="na" /></span>
+            <span class="bin to">{toBinaryString(t.to, cfg.bits)}<sub>2</sub></span>
+          </span>
+          <span class="dec">{t.from} + {t.count} = {t.to}</span>
+        </li>
+      {/each}
+    </ol>
+  {:else}
   <p class="sub">{levers === 'shift' ? 'moderní zápis' : 'cesta pákami'}</p>
   {#if trails.length === 0}
     <p class="empty">Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.</p>
@@ -50,6 +72,7 @@
       </li>
     {/each}
   </ol>
+  {/if}
 </aside>
 
 <style>
@@ -117,6 +140,11 @@
   .dec {
     font-weight: 700;
     color: var(--ink);
+  }
+  .miss .bin.to,
+  .miss .dec {
+    font-weight: 400;
+    color: var(--ink-muted);
   }
   .ops {
     display: flex;

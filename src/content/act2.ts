@@ -777,24 +777,25 @@ const levels: LevelDef[] = [
     parts: [
       {
         // Objev před výkladem: kolik jedniček vyprázdní nádobu se třemi světly? Třináct, tedy −3.
+        // Hráč počet nejdřív tipne na kotouči a jedním tahem ověří (D-II-29, H-II-09). Kotouč jde
+        // do 20, ať jde přestřelit i přes 16, a v rozsahu nádobu vyprázdní jen 13.
         id: 'II-13',
         title: 'Prázdná nádoba',
         kind: 'tide',
-        config: { bits: 4, ops: ['inc'], tasks: [{ start: 3, target: 0 }] },
+        config: { bits: 4, ops: ['inc'], tip: { min: 1, max: 20 }, tasks: [{ start: 3, target: 0 }] },
         presentation: {
-          task: 'První zkouška: přidávej po jedné, dokud nádoba nepřeteče a nezůstane prázdná. Kolik jedniček to bude?',
+          task: 'První zkouška: kolik jedniček nádobu přeleje tak, aby zůstala prázdná? Nastav počet na kotouči a dotkni se tlačítka Přidej.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
           ledger: true,
-          levers: 'math',
         },
         hints: [
           'Nádoba unese nejvýš 15. Co se stane s další jedničkou?',
-          'Ze 3 do 15 je to 12 jedniček, třináctá nádobu přeleje a zůstane nula.',
+          'Ze 3 do 15 je to 12 jedniček. Další jednička nádobu přeleje a zůstane nula. Kolik jedniček je potřeba dohromady?',
         ],
         echo: {
-          intro: ['První zkouška: v nádobě jsou tři světla. Přidávej, dokud nezůstane prázdná.'],
+          intro: ['První zkouška: v nádobě jsou tři světla. Odhadni, kolik jedniček nádobu přeleje tak, aby zůstala prázdná. Jedničky pak přitečou všechny jedním tahem.'],
           solved: [
             'Třináct jedniček. 3 + 13 = 16, a to se do nádoby nevejde: přeteče a zůstane nula.',
             'V nádobě se 13 chová jako −3. Zapiš si to: 1101.',

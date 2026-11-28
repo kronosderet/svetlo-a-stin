@@ -4,7 +4,7 @@
  * „stejné“ nebo „různé“ u porovnávače, posun nahoru nebo dolů, jiné kódy operací.
  */
 import type { Rune } from '../core/logic';
-import { LIGHT, SHADOW, type MachineConfig, type MachineTask } from '../core/puzzles/machine';
+import { LIGHT, SHADOW, numberOf, type MachineConfig, type MachineTask } from '../core/puzzles/machine';
 import type { QuizQuestion } from './types';
 import {
   alu,
@@ -18,13 +18,16 @@ import {
   muxTarget,
   runCounter,
   runScript,
+  runStops,
   shiftLeftScript,
   shiftRegister,
   shiftRightScript,
   subtractTarget,
   subtractor,
+  type AluOp,
+  type RunWay,
 } from './machines';
-import { RUNE_NAME } from './runes';
+import { RUNE_MODERN, RUNE_NAME } from './runes';
 import { int, pick, shuffled, until, type Rng } from './random';
 
 export function decoderTask(order: number[], open: number[] = [0, 1, 2, 3]): MachineTask {
@@ -156,17 +159,32 @@ export function subtractTask(mode: 'invert' | 'switch'): MachineTask {
   };
 }
 
-/** Pravidlo voliče operace slovy: „Kód 0 = Pouto, 1 = Rozcestí…“. */
-export const aluRule = (ops: Rune[]): string => 'Kód ' + ops.map((r, k) => `${k} = ${RUNE_NAME[r]}`).join(', ') + '.';
+/**
+ * Pravidlo voliče operace slovy: „Kód 0 = Pouto (AND), 1 = Rozcestí (OR)…“. S kódem součtu řekne i, co
+ * ukážou lampy: přenos svítí při každém kódu, protože sčítačka počítá pořád a výhybky jen vybírají.
+ */
+export function aluRule(ops: AluOp[]): string {
+  const codes = 'Kód ' + ops.map((r, k) => `${k} = ${r === 'sum' ? 'Součet' : `${RUNE_NAME[r]} (${RUNE_MODERN[r]})`}`).join(', ') + '.';
+  if (!ops.includes('sum')) return codes;
+  return `${codes} Při součtu ukáže lampa výsledek nižší řád A + B. Lampa přenos ukazuje vyšší řád A + B při každém kódu.`;
+}
 
 /** Voliče výhybek: kódy 0 až 3 shora dolů, nebo přehozené (0, 2, 1, 3). */
 export const ALU_WIRING = { straight: ['O0', 'O0', 'O1'], crossed: ['O1', 'O1', 'O0'] } as const;
 
-export function aluTask(ops: Rune[], open: 'runes' | 'selectors', wiring: keyof typeof ALU_WIRING = 'straight'): MachineTask {
+/** Cesta (kámen shora), na kterou výhybky pustí kód: rovné voliče kód po kódu, přehozené 0, 2, 1, 3. */
+export const aluSlot = (code: number, wiring: keyof typeof ALU_WIRING): number => (wiring === 'straight' ? code : 2 * (code & 1) + (code >> 1));
+
+/** Runy, ze kterých hráč vybírá do prázdných kamenů voliče. */
+const ALU_RUNES: Rune[] = ['and', 'or', 'xor', 'nand'];
+
+export function aluTask(ops: AluOp[], open: 'runes' | 'selectors', wiring: keyof typeof ALU_WIRING = 'straight'): MachineTask {
+  // Kameny stojí shora dolů podle cest: kód, který výhybky pustí na k-tou cestu, patří k-tému kameni.
+  const bySlot = [0, 1, 2, 3].map((slot) => ops[[0, 1, 2, 3].find((code) => aluSlot(code, wiring) === slot)!]);
   const machine =
     open === 'runes'
       ? alu(
-          ops.map(() => ['and', 'or', 'xor', 'nand'] as Rune[]),
+          bySlot.map((op) => (op === 'sum' ? 'sum' : ALU_RUNES)),
           [...ALU_WIRING[wiring]],
         )
       : alu(ops, [
@@ -206,24 +224,113 @@ export const genIV7Compare = (rng: Rng): MachineConfig => ({
 
 /* ───────────── velká brána Hlubiny (IV-15) ───────────── */
 
-/** Počítadlo s chodem: paměť, sčítačka a Pouta v jednom stroji. Zkouška zhasne chod pokaždé jinde. */
-export function runTask(a = 3, b = 2): MachineTask {
+/** Čtyři chování počítadla s chodem: krok 1 nebo 2, zhasnuté C nuluje, nebo drží (H-IV-12). */
+export const RUN_WAYS: readonly RunWay[] = [
+  { step: 1, hold: false },
+  { step: 1, hold: true },
+  { step: 2, hold: false },
+  { step: 2, hold: true },
+];
+
+/**
+ * Prozkouší Zkouška každý krystal? Pouto mezi pamětí a sčítačkou se pozná, jen když krystal nad
+ * ním při tepu se zhasnutým C svítí: jinak by prošlo i zapojení, které ho drží místo nulování (a
+ * naopak). Při kroku 2 nejlehčí krystal nesvítí nikdy, na jeho Poutu pak nezáleží. A aspoň jednou
+ * má nejlehčí krystal po tepu se zhasnutým C mlčet: jinak by prošlo stálé světlo do nejlehčí
+ * sčítačky s Poutem, které nejlehčí krystal nuluje (stálé světlo ho zase rozsvítí).
+ */
+export function runCovers(way: RunWay, a: number, b: number): boolean {
+  const [first, second] = runStops(way, a, b);
+  const shown = way.hold ? [first, second] : [0, 0];
+  return first !== 0 && (first | second) === (way.step === 1 ? 7 : 6) && shown.some((v) => v % 2 === 0);
+}
+
+/** Texty počítadla s chodem podle vylosovaného chování: zadání, pravidlo, nápovědy a první replika po chybě. */
+function runTexts(way: RunWay, wraps: boolean): Required<Pick<MachineTask, 'say' | 'rule' | 'hints' | 'wrong'>> {
+  const by = way.step === 1 ? 'jedna' : 'dvě';
+  const dark = way.hold ? 'Když C zhasne, má počítadlo držet své číslo.' : 'Když C zhasne, má tep počítadlo vynulovat.';
+  const darkRule = way.hold ? 'Tep při zhasnutém C nic nezmění: počítadlo drží své číslo.' : 'Tep při zhasnutém C počítadlo vynuluje.';
+  // Nápověda 2 dá princip Pouta a ptá se, odkud vést jeho druhý vstup (A7: neříká celé zapojení).
+  const gate: [string, string] = way.hold
+    ? [
+        'Když C zhasne, má paměť dál téct do sčítaček, jen nic navíc. Tep pak do paměti zapíše totéž číslo.',
+        'Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby cesta zůstala otevřená, ať C svítí, nebo mlčí?',
+      ]
+    : [
+        'Když C zhasne, nesmí do sčítaček téct nic z paměti ani nic navíc. Tep pak do paměti zapíše nulu.',
+        'Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby se cesta se zhasnutým C zavřela?',
+      ];
+  const step: [string, string] =
+    way.step === 1
+      ? [
+          'Jednička navíc patří do nejlehčí sčítačky.',
+          'A jednička do nejlehčí sčítačky má přitékat jen s chodem: odkud ji vzít? Sčítačka pod lampou 2 pak přičte přenos z nejlehčí.',
+        ]
+      : [
+          'Dvojka navíc patří do sčítačky pod lampou 2, do nejlehčí nic.',
+          'A do které sčítačky má téct chod C, aby tep přičetl dvě? Nejlehčí sčítačka nedostane nic navíc.',
+        ];
   return {
-    mode: 'build',
-    kind: 'run',
-    machine: runCounter(['and', 'or', 'xor'], [SHADOW, LIGHT, 'C']),
-    script: runScript(a, b),
-    rule: 'Dokud svítí chod C, každý tep přičte jedničku. Tep při zhasnutém C počítadlo vynuluje.',
+    say: `První zkouška: natoč točité kameny tak, aby počítadlo počítalo ${way.step === 1 ? 'po jedné' : 'po dvou'}, dokud svítí chod C. ${dark}`,
+    // Tři krystaly počítají dokola: když zkouška přejde přes 7, pravidlo to řekne.
+    rule: `Dokud svítí chod C, každý tep přičte ${by}. ${darkRule}${wraps ? ` Po ${8 - way.step} přijde 0.` : ''}`,
+    hints: [`${gate[0]} ${step[0]}`, `${gate[1]} ${step[1]}`],
+    // Skoro každé chybné zapojení padne hned v 1. kroku, kdy C svítí: replika míří na obě kontroly.
+    wrong: `Počítadlo nejde podle zkoušky. Tlačítkem Od tmy zhasni paměť a projdi kroky tepem. Přičte každý tep se svítícím C ${by}? ${way.hold ? 'Drží počítadlo své číslo, když C zhasne?' : 'Vynuluje se počítadlo, když C zhasne?'}`,
   };
 }
 
-export const genIV15Run = (rng: Rng): MachineConfig => ({
-  tasks: [runTask(int(rng, 2, 5), int(rng, 1, 4))],
-});
+/**
+ * Počítadlo s chodem: paměť, sčítačka a Pouta v jednom stroji. Deska je pro všechna chování stejná,
+ * chování řekne až pravidlo. Točitý kámen u každého Pouta mezi pamětí a sčítačkou nabízí C, nebo
+ * stálé světlo: s C Pouto cestu se zhasnutým C zavře (nuluje), se stálým světlem ji nechá otevřenou
+ * (drží). Žádná runa se dvěma vstupy z paměti a C paměť nedrží, proto točitý kámen. Pouta jsou pevná:
+ * Rozcestí nebo Výluka s C by u nejlehčího krystalu při kroku 2 (ten nikdy nesvítí) prošly
+ * i s nesmyslným zapojením přenosu. Krok řídí točité kameny dvou nejlehčích sčítaček: jednička do
+ * nejlehčí, nebo chod C do sčítačky pod lampou 2. Krok 1 má tak jediné řešení, krok 2 dvě (na Poutu
+ * nejlehčího krystalu nezáleží).
+ */
+export function runTask(way: RunWay = RUN_WAYS[0], a = 3, b = 4): MachineTask {
+  const script = runScript(way, a, b);
+  const value = (k: number) => numberOf((id) => script[k].expect[id], ['Q2', 'Q1', 'Q0']);
+  const wraps = script.some((s, k) => k > 0 && s.set.C === 1 && value(k) < value(k - 1));
+  const open = way.hold ? LIGHT : 'C';
+  return {
+    mode: 'build',
+    kind: 'run',
+    machine: runCounter('and', ['C', LIGHT], [SHADOW, LIGHT, 'C'], ['h0.P', 'C']),
+    script,
+    ...runTexts(way, wraps),
+    // Všechna tři Pouta stejně: při kroku 2 by ukázka kroku jinak mohla vést nejlehčí Pouto jinudy než ostatní.
+    intended: {
+      runes: {},
+      wires: { 'z0:1': open, 'z1:1': open, 'z2:1': open, 'h0:1': way.step === 1 ? 'C' : SHADOW, 'h1:1': way.step === 1 ? 'h0.P' : 'C' },
+    },
+  };
+}
 
-/** Volič s jinými kódy i jinak zapojenými voliči výhybek: pořadí run se musí vyčíst z cest. */
+/** Chování i počty tepů se losují. Počty tak, aby Zkouška prozkoušela každý krystal (runCovers). */
+export const genIV15Run = (rng: Rng): MachineConfig => {
+  const way = pick(rng, RUN_WAYS);
+  const [a, b] = until(
+    () => (way.step === 1 ? [int(rng, 2, 5), int(rng, 1, 5)] : [int(rng, 1, 3), int(rng, 1, 3)]),
+    ([a, b]) => runCovers(way, a, b),
+  );
+  return { tasks: [runTask(way, a, b)] };
+};
+
+/**
+ * Kódy velké brány: součet a tři runy. Výluka mezi nimi chybí: na lampě výsledek by ukazovala
+ * totéž co součet a dva kódy by se nedaly rozeznat.
+ */
+export const IV15_OPS: readonly AluOp[] = ['sum', 'and', 'or', 'nand'];
+
+/**
+ * Volič s jinými kódy i jinak zapojenými voliči výhybek: pořadí run se musí vyčíst z cest. Jeden kód
+ * je součet: poloviční sčítačka stojí na cestě, kam ho výhybky pustí, a hráč natočí výstupy S a P.
+ */
 export const genIV15Alu = (rng: Rng): MachineConfig => ({
-  tasks: [aluTask(shuffled(rng, ['and', 'or', 'xor', 'nand'] as Rune[]), 'runes', pick(rng, ['straight', 'crossed'] as const))],
+  tasks: [aluTask(shuffled(rng, IV15_OPS), 'runes', pick(rng, ['straight', 'crossed'] as const))],
 });
 
 /* ───────────── kvízy s losovanými čísly ───────────── */

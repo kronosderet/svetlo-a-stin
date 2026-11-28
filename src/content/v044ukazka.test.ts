@@ -26,7 +26,7 @@ import {
 } from '../core/puzzles/machine';
 import { cipherWords, hintBit as maskHint } from '../core/puzzles/mask';
 import { tableOf } from '../core/puzzles/table';
-import { applyOp, bestOp, distance, initTide, pathFits, taskStart, type TideOp } from '../core/puzzles/tide';
+import { applyOp, bestOp, bestTip, distance, initTide, pathFits, pourValue, taskStart, type TideOp } from '../core/puzzles/tide';
 import { AltarGame } from '../game/altarGame.svelte.ts';
 import type { GameEvent } from '../game/baseGame.svelte.ts';
 import { CascadeGame } from '../game/cascadeGame.svelte.ts';
@@ -107,6 +107,9 @@ function readFromText(cfg: InscriptionConfig, text: string): number {
   const lit = text.split(', na glyfu')[0];
   return /všechny čtyři/.test(lit) ? 15 : sum(lit);
 }
+
+/** Plynoucí nápis (0.4.8): číslo, které ukázka kroku řekne nastavit („…: nastav 11.“). */
+const streamFromText = (text: string): number => Number(text.match(/nastav (\d+)\.$/)?.[1]);
 
 /** Ukázka u glyfů: váhy uvnitř čtveřice nejvýš 8, hodnota glyfu nejvýš 15, nikdy desítková hodnota dvojznaku. */
 function checkGlyphText(text: string, value: number, read: boolean, where: string) {
@@ -204,6 +207,16 @@ function look(g: Game, log: Log, where: string) {
       const cfg = g.level.config;
       const task = g.task!;
       expect(text, `${where}: Nápis má ukázku kroku vždy se slovy`).toBeTruthy();
+      if (task.dir === 'stream') {
+        // Plynoucí nápis: jeden krystal na stisk, ukázka řekne číslo, se kterým kotouče zapadnou,
+        // a neprozradí váhy (zhaslé krystaly) ani nezvýrazní krystal.
+        const want = g.dialTarget!;
+        expect(g.hintWeights, where).toBe(false);
+        expect(g.hintTarget, where).toBeNull();
+        expect(streamFromText(text!), at).toBe(want);
+        if (want > 1) expect(text, at).toContain(`Zdvoj ${want >>> 1} na ${want & ~1}`);
+        return;
+      }
       if (cfg.radix === 16) {
         checkGlyphText(text!, task.value, task.dir === 'read', where);
         log.glyphTexts++;
@@ -249,6 +262,20 @@ function look(g: Game, log: Log, where: string) {
       const cfg = g.level.config;
       expect(text, `${where}: Příliv má ukázku kroku vždy se slovy`).toBeTruthy();
       const op = g.hintOp;
+      if (cfg.tip) {
+        // 0.4.8 (II-13): tip na kotouči. Ukázka řekne počet, ten nádobu dovede k cíli; páka žádná.
+        const n = g.hintTip;
+        expect(op, at).toBeNull();
+        expect(n, at).not.toBeNull();
+        expect(n!, at).toBeGreaterThanOrEqual(cfg.tip.min);
+        expect(n!, at).toBeLessThanOrEqual(cfg.tip.max);
+        expect(pourValue(cfg, g.state.value, n!).value, at).toBe(g.target);
+        expect(text, at).toMatch(new RegExp(`Nastav na kotouči ${n} a dotkni se tlačítka Přidej\\.$`));
+        // Součet z ukázky („12 + 1 = 13“) sedí s počtem na kotouči.
+        const sum = text!.match(/patří ((?:\d+ \+ )+\d+) = (\d+)\./);
+        if (sum) expect([sum[1].split(' + ').reduce((a, b) => a + Number(b), 0), Number(sum[2])], at).toEqual([n, n]);
+        return;
+      }
       if (g.hintConfirm) {
         // Dělení posunem (F2): světlo už váží, kolik zkouška žádá. Ukázka zvýrazní Potvrdit, páku ne.
         expect(cfg.confirm, at).toBe(true);
@@ -382,7 +409,10 @@ function act(g: Game, log: Log): { done: boolean } {
       return { done: true };
     }
     case 'inscription': {
-      if (g.reading) {
+      if (g.streaming) {
+        setDial(g, streamFromText(g.stepHint!));
+        g.confirm();
+      } else if (g.reading) {
         setDial(g, readFromText(g.level.config, g.stepHint!));
         g.confirm();
       } else {
@@ -400,6 +430,12 @@ function act(g: Game, log: Log): { done: boolean } {
       const op = g.hintOp;
       if (op) {
         g.pull(op);
+        return { done: true };
+      }
+      // Tip (II-13): hráč nastaví ukázaný počet na kotouči a dotkne se tlačítka Přidej (jeden tah).
+      if (g.hintTip !== null) {
+        g.setTip(g.hintTip);
+        g.pour();
         return { done: true };
       }
       // Dělení posunem (F2): ukázka zvýraznila Potvrdit.
@@ -491,8 +527,11 @@ function finish(g: Game, where: string) {
   }
 }
 
-/** Úloha, ve které hra je (u cílů Dílny i s pořadím cíle): typická chyba se udělá jednou na úlohu. */
-const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : 0}`;
+/**
+ * Úloha, ve které hra je (u cílů Dílny i s pořadím cíle, u plynoucího nápisu s krystalem): typická
+ * chyba se udělá jednou na úlohu, u plynoucího nápisu jednou na krystal.
+ */
+const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : 0}`;
 
 /**
  * Typický chybný stav na začátku úlohy: tah nebo dva mimo ukázku kroku. Oltář dotkne krystal,
@@ -533,6 +572,13 @@ function spoil(g: Game, rng: Rng) {
     case 'inscription': {
       const task = g.task;
       if (!task) return;
+      if (task.dir === 'stream') {
+        // Plynoucí nápis: nový krystal jen přičtený bez zdvojení, u prvního krystalu váha,
+        // jako by přišla celá oktáva (128).
+        const want = g.dialTarget!;
+        setDial(g, want > 1 ? (want >>> 1) + (want & 1) : want << 7);
+        return g.confirm();
+      }
       const bits = g.level.config.bits;
       const mirror = mirrored(task.value, bits);
       if (task.dir === 'read') {
@@ -557,6 +603,12 @@ function spoil(g: Game, rng: Rng) {
     }
     case 'tide': {
       const cfg = g.level.config;
+      if (cfg.tip) {
+        // Tip (II-13): typická chyba je zapomenout na jedničku, která nádobu přeleje (12 místo 13).
+        g.setTip(bestTip(cfg, g.state)! - 1);
+        g.pour();
+        return;
+      }
       if (cfg.confirm) {
         // Dělení posunem (F2): Potvrdit moc brzy, pak podíl přestřelený o jeden posun.
         g.confirm();
@@ -744,7 +796,8 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
       const n = 2 ** part.config.bits;
       const log = newLog();
       const g = play(part, 0, false, log);
-      expect(log.masks, id).toEqual(Array.from({ length: n }, (_, i) => gray(i)));
+      // 0.4.8: velká brána začíná u kombinace, která už svítí; kód je převrácený tam, kde svítí.
+      expect(log.masks, id).toEqual(Array.from({ length: n }, (_, i) => gray(i) ^ (part.config.initial ?? 0)));
       // H-I-05: ukázka v Tichém kroku dřív stála 3 stisky na kombinaci (45 v I-11), teď jeden.
       expect(g.stepHints, id).toBe(n - 1);
       expect(g.hintsUsed, id).toBe(n + 1);
@@ -758,8 +811,8 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
       const log = newLog();
       for (let seed = 1; seed <= 20; seed++) play(part, seed, true, log);
       expect(log.texts.some((t) => /nevede\. Vrať se o krok tlačítkem Zpět\.$/.test(t)), id).toBe(true);
-      // Ve čtyřech krystalech bývá potřeba vrátit se o víc kroků najednou.
-      if (id === 'I-11') expect(log.texts.some((t) => /Vrať se o \d+ krok(y|ů) tlačítkem Zpět\.$/.test(t)), id).toBe(true);
+      // Ve čtyřech krystalech (I-11 a od 0.4.8 i velká brána) bývá potřeba vrátit se o víc kroků najednou.
+      expect(log.texts.some((t) => /Vrať se o \d+ krok(y|ů) tlačítkem Zpět\.$/.test(t)), id).toBe(true);
     }
   });
 
@@ -787,6 +840,23 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
     expect(returns).toBeGreaterThan(0);
   });
 
+  // 0.4.8 (H-IV-12): los mění stavbu velké brány Hlubiny. Losy, které hraje A0, musí pokrýt všechny podoby.
+  it('velká brána Hlubiny: losy pokryjí všechna chování počítadla i sčítačku voliče na každé cestě', () => {
+    const rules = new Set<string>();
+    const slots = new Set<string>();
+    for (const title of ['Počítadlo s chodem', 'Volič']) {
+      const { level, k } = locate('IV-15', title);
+      for (const v of variants(level, k)) {
+        if (v.part.kind !== 'machine') throw new Error('IV-15');
+        const [task] = v.part.config.tasks;
+        if (title === 'Volič') slots.add(task.machine.nodes.find((g) => g.part === 'half')!.id);
+        else rules.add(task.rule!.replace(/ Po \d přijde 0\.$/, ''));
+      }
+    }
+    expect(rules.size).toBe(4);
+    expect(slots).toEqual(new Set(['r0', 'r1', 'r2', 'r3']));
+  });
+
   it('Tajná řeč: druhá zpráva je EXIL a klíč nalezený z písmene E ji celou rozšifruje (0.4.7, F4)', () => {
     const { level, k } = locate('III-13');
     for (const v of variants(level, k)) {
@@ -809,10 +879,24 @@ describe('A0: podmínky z textů', { timeout: 30_000 }, () => {
 });
 
 describe('A0: chyby, které hra jen podle ukázky našla', () => {
-  it('II-13 Prázdná nádoba: dlouhá cesta dojde až k cíli (dřív končila po deseti tazích u 13)', () => {
+  it('II-13 Prázdná nádoba: ukázka kroku řekne počet na kotouči i proč (0.4.8, dřív 13 tahů pákou +1)', () => {
     const part = findPart('II-13', 'Prázdná nádoba');
     if (part.kind !== 'tide') throw new Error('II-13');
-    expect(tideStep(part.config, initTide(part.config))).toBe('Nejkratší cesta k 0 má 13 tahů: 3 → 4 → 5 → … → 14 → 15 → 0. První krok je páka přidej jednu.');
+    expect(tideStep(part.config, initTide(part.config))).toBe(
+      'Nádoba unese nejvýš 15. Ze 3 do 15 je to 12 jedniček, další jednička nádobu přeleje a v nádobě zůstane 0. Na kotouč tedy patří 12 + 1 = 13. Nastav na kotouči 13 a dotkni se tlačítka Přidej.',
+    );
+    // Dlouhá cesta pákami se dál zkracuje: bez kotouče by šlo o 13 tahů.
+    const levers = { ...part.config, tip: undefined };
+    expect(tideStep(levers, initTide(levers))).toBe('Nejkratší cesta k 0 má 13 tahů: 3 → 4 → 5 → … → 14 → 15 → 0. První krok je páka přidej jednu.');
+    // Hra jen podle ukázky: od startu jedno Přidej, z typické chyby (12) netrefa, návrat a pak 13.
+    for (const wrong of [false, true]) {
+      const log = newLog();
+      const g = play(part, 0, wrong, log);
+      if (g.kind !== 'tide') throw new Error('II-13');
+      expect(g.tries.map((t) => [t.count, t.to, t.hit])).toEqual(wrong ? [[12, 15, false], [13, 0, true]] : [[13, 0, true]]);
+      expect(g.result).toMatchObject({ moves: wrong ? 2 : 1, par: 1, stepHints: 1 });
+      expect(log.texts).toEqual([expect.stringMatching(/Na kotouč tedy patří 12 \+ 1 = 13\. Nastav na kotouči 13 a dotkni se tlačítka Přidej\.$/)]);
+    }
   });
 
   it('II-6: kde světlo spadlo přes okraj a cesta nevede, ukázka pošle ke Zpět (dřív mlčela)', () => {

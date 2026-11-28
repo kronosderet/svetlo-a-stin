@@ -411,10 +411,10 @@ Komnata 15 (glyf 1111) je velká brána patra. Akty I až IV jsou rozdělené ta
 | I-9 | Sudé a liché | Oltář se skupinami čísel | parita, dělitelnost | Oltář nežádá číslo, ale druh čísla: liché, sudé větší než 8, liché menší než 6, dělitelné čtyřmi, ale ne osmi, a dělitelné osmi. Součet nesvítí, druh čísla se pozná z krystalů. Aha: rozhoduje pravý krystal, pak stíny vpravo. Připraví posun a dělení. |
 | I-10 | Nejvyšší světlo | Oltář | 2ⁿ − 1, bajt | Oktáva krystalů, cíle 31, 32, 63, 255 bez vah i součtu. Zbytečné doteky, po kterých krystal nesedí s cílem, rozzáří Nápovědu (první se bere jako překlep). Kvíz: největší číslo z 6 krystalů, kolik krystalů na 1000. |
 | I-11 | Tichý krok | Oltář (přísný) | Grayův kód | Všech 16 kombinací čtyř krystalů, každým dotekem jediná změna. Návrat na kombinaci, kterou deska už zná, cestu přeruší a začíná se znovu. Nápověda: zrcadlo (osm kombinací tří krystalů, levý krystal, pozpátku). |
-| I-12 | Velký nápis | Nápis | oktáva | Čtyři losované oktávy střídavě ke čtení a k zápisu, tři kotouče (stovky, desítky, jednotky). |
+| I-12 | Velký nápis | Nápis | oktáva | Tři losované oktávy střídavě ke čtení a k zápisu, tři kotouče (stovky, desítky, jednotky). Zvrat na konci: plynoucí nápis, krystaly přicházejí zleva po jednom a starší zhasínají, na kotoučích se drží průběžná váha (zdvoj a přičti, Hornerovo schéma). Kvíz o čtení zleva (od 0.4.8). |
 | I-13 | Řeč glyfů | Nápis s glyfy | šestnáctková číslice | Kotouč nese glyfy 0–F (glyf a pod ním šestnáctkový znak). Čtveřice krystalů se čte jako glyf a brána naopak žádá glyf. Glyfy na dveřích komnat jsou šestnáctková soustava. |
 | I-14 | Dvojznak | Nápis s glyfy | bajt šestnáctkově | Oktáva na dvou glyfových kotoučích, čtení i zápis. Kvíz: F0 a barva #FF8800. |
-| I-15 | **Velká brána Předsíně** | smíšená | syntéza | Tichý krok přes tři krystaly, oktáva desítkově a oktáva dvěma glyfy. Odemyká „Hlubší zákony Předsíně“. |
+| I-15 | **Velká brána Předsíně** | smíšená | syntéza | Čtyři zkoušky větší než komnaty před nimi (od 0.4.8): tichý krok přes šestnáct kombinací od losované kombinace, druh čísla na oktávě bez součtu (lichost, dělitelnost, nejvyšší světlo), oktáva desítkově a oktáva dvěma glyfy, po čtyřech úlohách. Odemyká „Hlubší zákony Předsíně“. |
 
 ### Akt II — Síň Počtářů (aritmetika)
 
@@ -434,7 +434,7 @@ Komnata 15 (glyf 1111) je velká brána patra. Akty I až IV jsou rozdělené ta
 | II-10 | Násobení po lumenitsku | Kaskáda (výběr kopií) | posun + sčítání | Stěna nabídne kopii prvního činitele pro každé místo druhého (×1, ×2, ×4). Hráč rozsvítí ty, které patří k jedničkám druhého činitele, a sečte je s přenosy. Špatně zvolenou kopii kontrola najde jako první. |
 | II-11 | Dělení posunem | Příliv s miskou zbytku | ÷ 2ᵏ se zbytkem | Kolo ukáže „÷ 4“, „÷ 8“, „÷ 2“, „÷ 16“ a jediná páka půlí. Co spadne přes pravý okraj, chytí miska zbytku. Kvíz: zbytek 109 : 16, co jde dělit osmi beze zbytku. |
 | II-12 | Tři řady | Kaskáda s přenosem o dvě místa | přenos o dvě místa | Tři sčítance. Nad přenosy je druhá řada krystalů pro přenos o dvě místa (čtyři světla ve sloupci = 100). Na konci 15 + 15 + 15, kde se ve sloupci slije pět světel. |
-| II-13 | Doplněk | smíšená (Příliv + Kaskáda) | dvojkový doplněk | Objev před výkladem: kolik jedniček vyprázdní nádobu se třemi světly? Třináct, tedy 1101 = −3. Pak zkratka: páky „převrať“ a „+1“. Nakonec odčítání sčítáním doplňku, přetečení do přepadu. |
+| II-13 | Doplněk | smíšená (Příliv + Kaskáda) | dvojkový doplněk | Objev před výkladem: kolik jedniček vyprázdní nádobu se třemi světly? Hráč tipne počet na kotouči a jedničky přitečou jedním tahem (od 0.4.8). Třináct, tedy 1101 = −3. Pak zkratka: páky „převrať“ a „+1“. Nakonec odčítání sčítáním doplňku, přetečení do přepadu. |
 | II-14 | **Váhy Osudu** | Příliv (přísný) | syntéza | Dvě misky vah, páky ×2, ÷2, +1, −1 a jen ideální počet tahů na zkoušku (7 → 30, 12 → 47 přestřelením a ubráním…). Po vyčerpání tahů se misky vrátí. Kvíz míchá odčítání a posun. |
 | II-15 | **Velká brána Síně** | smíšená | syntéza | Odčítání s výpůjčkami na pěti krystalech, násobení s výběrem kopií a Váhy Osudu na tři a čtyři tahy. Odemyká „Hlubší zákony Síně“. |
 
@@ -492,7 +492,7 @@ vrací čtení čísel z Aktu I. Stroje se staví z kamenů a točitých kamenů
 | IV-12 | Odčítačka | Dílna | odčítání doplňkem | A − B jako A + převrácené B + 1 (Doplněk z II-13), pak jeden stroj na sčítání i odčítání: Výluka s M a M v prvním přenosu. |
 | IV-13 | Volič operace | Dílna | ALU | Čtyři runy a tři výhybky ve dvou patrech: kód operace O vybere Pouto, Rozcestí, Výluku, nebo Zlomené pouto. Nejdřív runy podle kódů s přehozenými voliči výhybek (pořadí se musí vyčíst z cest), pak voliče výhybek. |
 | IV-14 | Násobička | Dílna | násobení | Čtyři Pouta jsou kopie z II-10 (pod každým stojí, které krystaly násobí), dvě poloviční sčítačky je sečtou: lampy 8, 4, 2, 1 ukazují A × B. |
-| IV-15 | **Velká brána Hlubiny** | smíšená (Dílna) | syntéza | Žádná kopie komnat: počítadlo s chodem C (paměť, sčítačka a Pouta v jednom stroji, zhasnutý chod tepem vynuluje) a volič operace s losovanými kódy i zapojením voličů. |
+| IV-15 | **Velká brána Hlubiny** | smíšená (Dílna) | syntéza | Žádná kopie komnat: počítadlo s chodem C (paměť, sčítačka a Pouta v jednom stroji). Od 0.4.8 los mění i stavbu: tep přičte jedna, nebo dvě, a zhasnutý chod počítadlo vynuluje, nebo zastaví; hráč točí točité kameny podle pravidla. Volič operace s losovanými kódy i zapojením voličů, jeden kód je součet: poloviční sčítačka na jeho cestě a lampa přenosu (K-IV-05). |
 
 ### Akt V — Archiv Hlasů (kódy)
 
@@ -1130,7 +1130,9 @@ osnovy nejde naučit těmi stávajícími.
     (verze 0.4.6 alpha, s opravou glyfů v Kodexu: glyf záznamu je glyf komnaty, která ho přeloží).
     Playtest se třídou 24. 11. 2026 (PLAYTEST.md, kap. 11). Verze 0.4.7 alpha: F1 až F4, úpravy z playtestu
     (Tichý krok odmítne tah místo zahození cesty, deska po bráně s Hlubšími síněmi jako odbočkou, přehled
-    třídy podle podílu žáků) a dotykové plochy 44 px; zbytek E7 čeká na zkoušku na telefonu.
+    třídy podle podílu žáků) a dotykové plochy 44 px; zbytek E7 čeká na zkoušku na telefonu. Verze 0.4.8
+    alpha: F5 (tip na kotouči v II-13, plynoucí nápis se čtením zleva v I-12, čtyři větší zkoušky
+    v I-15 včetně druhu čísla, los stavby počítadla a kód součet ve voliči IV-15).
 20. **Akt V, Archiv Hlasů:** nová osnova v rozdělení 0–15 (kap. 6, 17. 11. 2026). Po stavbě
     playtest kompletního průchodu jen základní cestou Aktů I až V a Finále: ověří, že základní cesta
     Archivu nic z Hlubších síní nepotřebuje. Každá komnata patra V dostane záznam pro kartu patra

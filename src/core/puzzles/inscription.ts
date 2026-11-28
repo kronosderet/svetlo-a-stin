@@ -3,11 +3,13 @@
  * hodnotu (čtení: dvojková → desítková).
  * Pro závěrečnou zkoušku aktu umí i opačný směr (zápis): kotouč ukáže číslo a hráč ho
  * rozsvítí krystaly. Každá úloha začíná ve tmě a s kotouči na nule.
+ * Plynoucí nápis (stream, Velký nápis) se čte zleva: krystaly přicházejí po jednom, starší
+ * zhasnou a hráč na kotoučích drží váhu všeho, co už prošlo (zdvoj a přičti, Hornerovo schéma).
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
  */
 import { flipBit, isBitSet, maxValue, popcount } from '../bits';
 
-export type InscriptionTask = { dir: 'read'; value: number } | { dir: 'write'; value: number };
+export type InscriptionTask = { dir: 'read'; value: number } | { dir: 'write'; value: number } | { dir: 'stream'; value: number };
 
 export interface InscriptionConfig {
   bits: number;
@@ -28,12 +30,17 @@ export interface InscriptionState {
   strays: number;
   /** Poslední chybný odhad při čtení (UI ho porovná s nápisem). */
   lastGuess: number | null;
+  /** Plynoucí nápis: kolik krystalů už zhaslo (nejnovější krystal je passed-tý zleva, od nuly). */
+  passed: number;
   complete: boolean;
 }
 
 export type InscriptionEvent =
   | { type: 'toggle'; bit: number; on: boolean }
+  /** U plynoucího nápisu je target váha všeho, co zatím prošlo, a kotouče se vrátí na tu předchozí. */
   | { type: 'wrong'; guess: number; target: number }
+  /** Plynoucí nápis: kotouče zapadly, starší krystaly zhasly a zleva přišel další (index od nuly). */
+  | { type: 'arrive'; index: number; on: boolean }
   /**
    * Zápis nemá Potvrdit, chybu hlásí sám: slip = typická chyba, na které hráč chvíli zůstal
    * (hra ji pojmenuje), null = další zbytečný dotek. Obojí rozzáří Nápovědu jako chybné čtení.
@@ -49,18 +56,41 @@ export const dialWheels = (bits: number, radix: 10 | 16 = 10): number =>
   radix === 16 ? Math.ceil(bits / 4) : String(maxValue(bits)).length;
 
 export function initInscription(): InscriptionState {
-  return { step: 0, mask: 0, dial: 0, moves: 0, mistakes: 0, strays: 0, lastGuess: null, complete: false };
+  return { step: 0, mask: 0, dial: 0, moves: 0, mistakes: 0, strays: 0, lastGuess: null, passed: 0, complete: false };
 }
 
 export function currentTask(cfg: InscriptionConfig, st: InscriptionState): InscriptionTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
 }
 
-/** Kombinace, kterou krystaly právě ukazují: nápis při čtení, hráčovo světlo při zápisu. */
+/** Plynoucí nápis: kolik krystalů přijde. Vede jednička, takže je to délka zápisu hodnoty. */
+export const streamLength = (value: number): number => (value > 0 ? 32 - Math.clz32(value) : 1);
+
+/** Plynoucí nápis: váha všeho, co zatím prošlo (passed zhaslých krystalů a nejnovější). */
+export const streamValue = (value: number, passed: number): number => value >>> Math.max(0, streamLength(value) - passed - 1);
+
+/** Plynoucí nápis: svítí nejnovější krystal? */
+export const streamOn = (value: number, passed: number): boolean => (streamValue(value, passed) & 1) === 1;
+
+/**
+ * Číslo, které musí ukázat kotouče, aby zapadly: hodnota nápisu při čtení, u plynoucího nápisu
+ * váha všeho, co zatím prošlo. Zápis kotouče nemá (null).
+ */
+export function dialTarget(cfg: InscriptionConfig, st: InscriptionState): number | null {
+  const task = currentTask(cfg, st);
+  if (!task || task.dir === 'write') return null;
+  return task.dir === 'stream' ? streamValue(task.value, st.passed) : task.value;
+}
+
+/**
+ * Kombinace, kterou krystaly právě ukazují: nápis při čtení, hráčovo světlo při zápisu. Plynoucí
+ * nápis ukazuje jen nejnovější krystal (starší zhasly), celý až po dokončení.
+ */
 export function shownMask(cfg: InscriptionConfig, st: InscriptionState): number {
   const task = st.complete ? cfg.tasks[cfg.tasks.length - 1] : cfg.tasks[st.step];
   if (!task) return 0;
-  return task.dir === 'read' || st.complete ? task.value : st.mask;
+  if (task.dir === 'stream' && !st.complete) return streamOn(task.value, st.passed) ? 1 : 0;
+  return task.dir === 'write' && !st.complete ? st.mask : task.value;
 }
 
 function advance(cfg: InscriptionConfig, st: InscriptionState, moves: number, events: InscriptionEvent[]): Result {
@@ -70,7 +100,7 @@ function advance(cfg: InscriptionConfig, st: InscriptionState, moves: number, ev
   const complete = step >= cfg.tasks.length;
   if (complete) events.push({ type: 'complete' });
   return {
-    state: { ...st, step, mask: complete ? st.mask : 0, dial: 0, moves, strays: 0, lastGuess: null, complete },
+    state: { ...st, step, mask: complete ? st.mask : 0, dial: 0, moves, strays: 0, lastGuess: null, passed: 0, complete },
     events,
   };
 }
@@ -93,10 +123,10 @@ export function toggle(cfg: InscriptionConfig, st: InscriptionState, bit: number
   return { state: { ...next, moves: st.moves + 1 }, events };
 }
 
-/** Čtení: nastaví kotouče (není to tah). */
+/** Čtení (i plynoucího nápisu): nastaví kotouče (není to tah). */
 export function setDial(cfg: InscriptionConfig, st: InscriptionState, value: number): InscriptionState {
   const task = currentTask(cfg, st);
-  if (!task || task.dir !== 'read') return st;
+  if (!task || task.dir === 'write') return st;
   const radix = cfg.radix ?? 10;
   const limit = radix ** dialWheels(cfg.bits, radix) - 1;
   return { ...st, dial: Math.max(0, Math.min(limit, Math.trunc(value))) };
@@ -105,12 +135,32 @@ export function setDial(cfg: InscriptionConfig, st: InscriptionState, value: num
 /** Čtení: potvrdí číslo na kotoučích. Každé potvrzení je jeden tah. */
 export function confirm(cfg: InscriptionConfig, st: InscriptionState): Result {
   const task = currentTask(cfg, st);
-  if (!task || task.dir !== 'read') return { state: st, events: [] };
+  if (!task || task.dir === 'write') return { state: st, events: [] };
+  if (task.dir === 'stream') return confirmStream(cfg, st, task.value);
   if (st.dial === task.value) return advance(cfg, st, st.moves + 1, []);
   return {
     state: { ...st, moves: st.moves + 1, mistakes: st.mistakes + 1, lastGuess: st.dial },
     events: [{ type: 'wrong', guess: st.dial, target: task.value }],
   };
+}
+
+/**
+ * Plynoucí nápis: správná váha pustí další krystal, po posledním je úloha splněná. Chybná váha
+ * nezapadne a kotouče se vrátí na váhu, která zapadla naposledy (před prvním krystalem na nulu):
+ * starší krystaly zhasly, takže jinak by ji hráč neměl odkud vzít.
+ */
+function confirmStream(cfg: InscriptionConfig, st: InscriptionState, value: number): Result {
+  const want = streamValue(value, st.passed);
+  const moves = st.moves + 1;
+  if (st.dial !== want) {
+    return {
+      state: { ...st, dial: want >>> 1, moves, mistakes: st.mistakes + 1, lastGuess: st.dial },
+      events: [{ type: 'wrong', guess: st.dial, target: want }],
+    };
+  }
+  if (st.passed + 1 >= streamLength(value)) return advance(cfg, st, moves, []);
+  const passed = st.passed + 1;
+  return { state: { ...st, passed, moves, lastGuess: null }, events: [{ type: 'arrive', index: passed, on: streamOn(value, passed) }] };
 }
 
 /** Pootočí jedním kotoučem (wheel 0 = nejlevější) o delta s přetočením 9 → 0 (u glyfů F → 0). */
@@ -126,9 +176,13 @@ export function pushDigit(value: number, digit: number, wheels: number, radix = 
   return (value * radix + digit) % radix ** wheels;
 }
 
-/** Nejmenší možný počet tahů: jedno potvrzení na nápis, jeden dotek na každý krystal zápisu. */
+/**
+ * Nejmenší možný počet tahů: jedno potvrzení na nápis, jeden dotek na každý krystal zápisu
+ * a u plynoucího nápisu jedno potvrzení na každý krystal.
+ */
 export function par(cfg: InscriptionConfig): number {
-  return cfg.tasks.reduce((sum, t) => sum + (t.dir === 'read' ? 1 : popcount(t.value)), 0);
+  const cost = (t: InscriptionTask): number => (t.dir === 'read' ? 1 : t.dir === 'stream' ? streamLength(t.value) : popcount(t.value));
+  return cfg.tasks.reduce((sum, t) => sum + cost(t), 0);
 }
 
 /**
@@ -200,6 +254,29 @@ export function writeSlip(cfg: InscriptionConfig, mask: number, value: number): 
   if (dir) return dir;
   const diff = mask ^ value;
   return popcount(diff) === 1 ? { kind: 'one', weight: diff } : null;
+}
+
+/**
+ * Typická chyba plynoucího nápisu (guess = číslo na kotoučích, passed jako ve stavu):
+ *  - double: nový krystal jen přičtený, bez zdvojení starších (u stínu kotouče beze změny),
+ *  - add:    zdvojeno, ale svítící nový krystal chybí,
+ *  - mirror: čteno zrcadlově, první krystal s váhou 1,
+ *  - ahead:  váhy, jako by bylo známo, kolik krystalů ještě přijde (první krystal 128, 64…).
+ */
+export type StreamSlip = 'double' | 'add' | 'mirror' | 'ahead';
+
+/** Pozná typickou chybu plynoucího nápisu, nebo vrátí null (chyba bez jména, nebo žádná). */
+export function streamSlip(value: number, passed: number, guess: number): StreamSlip | null {
+  const want = streamValue(value, passed);
+  if (guess === want || guess < 0) return null;
+  const prev = want >>> 1;
+  const on = want & 1;
+  if (prev > 0 && guess === prev + on) return 'double';
+  if (prev > 0 && on && guess === 2 * prev) return 'add';
+  if (passed > 0 && guess === mirrored(want, passed + 1)) return 'mirror';
+  const ratio = guess / want;
+  if (guess > want && Number.isInteger(ratio) && (ratio & (ratio - 1)) === 0) return 'ahead';
+  return null;
 }
 
 /** Krystal, který nápověda 3. stupně doporučí přepnout (jen při zápisu). */

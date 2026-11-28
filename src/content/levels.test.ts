@@ -160,8 +160,9 @@ function inscriptionChecks(level: InscriptionLevel) {
     let guard = 0;
     while (!st.complete && guard++ < 300) {
       const task = inscription.currentTask(cfg, st)!;
-      if (task.dir === 'read') {
-        st = inscription.confirm(cfg, inscription.setDial(cfg, st, task.value)).state;
+      if (task.dir !== 'write') {
+        // Čtení i plynoucí nápis (tam po každém krystalu váha všeho, co zatím prošlo).
+        st = inscription.confirm(cfg, inscription.setDial(cfg, st, inscription.dialTarget(cfg, st)!)).state;
       } else {
         const b = inscription.hintBit(cfg, st);
         expect(b).not.toBeNull();
@@ -276,6 +277,13 @@ function tideChecks(level: TideLevel) {
       // Dělení posunem (F2): na shodě zkoušku uzavře až Potvrdit, ideál s ním počítá.
       if (tide.awaitsConfirm(cfg, st)) {
         st = tide.confirm(cfg, st).state;
+        continue;
+      }
+      // Tip na kotouči (II-13): jedno Přidej s počtem, který radí nápověda.
+      if (cfg.tip) {
+        const n = tide.bestTip(cfg, st);
+        expect(n).not.toBeNull();
+        st = tide.pour(cfg, st, n!).state;
         continue;
       }
       const op = tide.bestOp(cfg, st);

@@ -210,6 +210,79 @@ export function qGrayPair(rng: Rng): QuizQuestion {
   );
 }
 
+/**
+ * I-12: plynoucí nápis, jeden krok zleva (zdvoj a přičti). Typické chyby: nový krystal jen
+ * přičtený, světlo zapomenuté a číslice připsaná desítkově.
+ */
+export function qStreamNext(rng: Rng): QuizQuestion {
+  const v = int(rng, 5, 30);
+  const on = pick(rng, [true, false]);
+  const next = 2 * v + (on ? 1 : 0);
+  const decimal = 'Tak se připisuje číslice v desítkové soustavě. V nápisu má každé místo dvojnásobnou váhu, ne desetinásobnou.';
+  return make(
+    `Plynoucí nápis: na kotoučích zapadlo ${v} a přijde nový krystal, ${on ? 'světlo' : 'stín'}. Jaké číslo nastavíš teď?`,
+    next,
+    on
+      ? [
+          [v + 1, `Nový krystal přibude vpravo a starší se posunou o místo doleva, tím se jejich váha zdvojí. Zdvoj ${v}, pak přičti 1.`],
+          [2 * v, 'Zdvojit bylo správně, nový krystal ale svítí. Přičti i jeho jedničku.'],
+          [10 * v + 1, decimal],
+        ]
+      : [
+          [v, 'Stín nic nepřidá, starší krystaly se ale posunuly o místo doleva a jejich váha se zdvojila.'],
+          [2 * v + 1, `Nový krystal je stín a neváží nic. Zdvoj ${v} a nic nepřičítej.`],
+          [10 * v, decimal],
+        ],
+    'Nový krystal přibude vpravo a starší se posunou o místo doleva. Co to udělá s jejich váhou?',
+    on
+      ? `${v} · 2 + 1 = ${next}. Starší krystaly se posunuly o místo doleva, jejich váha se zdvojila a nový krystal vpravo váží 1.`
+      : `${v} · 2 + 0 = ${next}. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Stín nic nepřidá.`,
+  );
+}
+
+/**
+ * I-12: celý plynoucí nápis krok po kroku. Typické chyby: váhy zleva 1, 2, 4 (zrcadlo), váhy podle
+ * délky, kterou hráč dopředu nezná, a počet světel. Nápis má aspoň tři světla a aspoň jeden stín,
+ * jinak by zrcadlo nebo počet světel vyšly stejně jako správná řada.
+ */
+export function qStreamTrail(rng: Rng): QuizQuestion {
+  const n = pick(rng, [4, 5]);
+  let t = 0;
+  do t = int(rng, 2 ** (n - 1), 2 ** n - 2);
+  while (popcount(t) < 3);
+  const digits = [...bin(t, n)].map(Number);
+  const trail = (step: (acc: number, d: number, k: number) => number): string => {
+    const out: number[] = [];
+    digits.reduce((acc, d, k) => {
+      const next = step(acc, d, k);
+      out.push(next);
+      return next;
+    }, 0);
+    return out.join(' → ');
+  };
+  const steps = digits.map((d, k) => {
+    const prev = t >> (n - k);
+    return `${prev} · 2 + ${d} = ${prev * 2 + d}`;
+  });
+  return make(
+    `Nápis ${bin(t, n)} plyne zleva po jednom krystalu. Která čísla budou postupně na kotoučích?`,
+    trail((acc, d) => acc * 2 + d),
+    [
+      [
+        trail((acc, d, k) => acc + d * 2 ** k),
+        'Tady váží první krystal 1, druhý 2, třetí 4. Nejnovější krystal ale vždy stojí vpravo a starší se posunou doleva, takže se jejich váha zdvojí.',
+      ],
+      [
+        trail((acc, d, k) => acc + d * 2 ** (n - 1 - k)),
+        `Tady váží první krystal hned ${2 ** (n - 1)}, jako by bylo dopředu jasné, kolik krystalů přijde. Po každém krystalu se nápis čte, jako by končil.`,
+      ],
+      [trail((acc, d) => acc + d), 'To je počet světel. Každý nový krystal ale zdvojí váhu starších.'],
+    ],
+    'Začni nulou. Po každém krystalu zdvoj, co je na kotoučích, a přičti nový krystal: světlo 1, stín 0.',
+    `${steps.join(', ')}. Zdvoj a přičti: tak se čte zleva i bez znalosti vah (Hornerovo schéma).`,
+  );
+}
+
 /** I-13: glyf (šestnáctková číslice) k čtveřici. Typické chyby: desítkový zápis, zrcadlo, písmeno vedle. */
 export function qGlyphOf(rng: Rng): QuizQuestion {
   const v = int(rng, 10, 15);

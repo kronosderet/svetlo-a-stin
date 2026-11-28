@@ -1,4 +1,4 @@
-import { genI12, genI13, genI14, genI15Glyphs, genI15Octave, genI5, genI6, genI7, genI8 } from './generators';
+import { genI12, genI13, genI14, genI15Glyphs, genI15Gray, genI15Kind, genI15Octave, genI5, genI6, genI7, genI8, I15_KINDS } from './generators';
 import {
   qBitsFor,
   qByteHex,
@@ -11,6 +11,8 @@ import {
   qMaxValue,
   qOdd,
   qRead,
+  qStreamNext,
+  qStreamTrail,
   qTrailing,
   qWrite,
 } from './quizzes';
@@ -459,13 +461,19 @@ const levels: LevelDef[] = [
         { dir: 'write', value: 75 },
         { dir: 'read', value: 0b10110100 },
         { dir: 'write', value: 201 },
-        { dir: 'read', value: 0b01011011 },
+        // Plynoucí nápis (H-I-27): na kotoučích postupně 1, 2, 5, 11, 22 a 45.
+        { dir: 'stream', value: 0b101101 },
       ],
     },
     generate: genI12,
     presentation: {
       task: 'Přečti nápis a nastav jeho váhu na kotoučích.',
       writeTask: 'Rozsviť krystaly tak, aby světlo vážilo, kolik žádá nápis.',
+      streamTask: 'Nápis plyne zleva po jednom krystalu a starší zhasínají. Po každém krystalu nastav na kotoučích váhu všeho, co už prošlo.',
+      streamHints: [
+        'Každý nový krystal přibude vpravo a všechny starší se posunou o místo doleva. Co to udělá s jejich váhou?',
+        'Krystal o místo vlevo váží dvakrát víc. Zdvoj váhu, která zapadla naposledy, a přičti nový krystal: světlo 1, stín 0.',
+      ],
       showDigits: true,
       showSum: false,
       sizes: 'equal',
@@ -477,11 +485,21 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: ['Velký nápis. Celá oktáva v jediném slově.', 'Tři kotouče, osm krystalů. Váhy už znáš až po sto dvacet osm.'],
-      step: { 0: 'Zapsáno. Teď čti.', 2: 'Poslední nápis.' },
+      step: { 0: 'Zapsáno. Teď čti.', 2: 'Poslední nápis plyne zleva. Kolik krystalů přijde, nevíš.' },
       wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
-      solved: ['Oktáva unese čísla od nuly do dvou set padesáti pěti.', 'A každé z nich teď umíš přečíst i zapsat.'],
+      complete: 'Celý nápis se rozsvítil. Každý nový krystal zdvojil váhu všeho vlevo od sebe.',
+      solved: [
+        'Oktáva unese čísla od nuly do dvou set padesáti pěti.',
+        'A každé z nich teď umíš přečíst i zapsat.',
+        'Stejně čte počítač dvojkové číslo z textu: zleva, a s každou číslicí zdvojí a přičte.',
+      ],
       skill: 'Celá oktáva bez chyby a bez zbytečného doteku.',
     },
+    // Čtení zleva (H-I-27): jeden krok plynoucího nápisu a celá řada čísel na kotoučích.
+    quiz: [
+      qStreamNext,
+      qStreamTrail,
+    ],
   },
   {
     id: 'I-13',
@@ -591,35 +609,64 @@ const levels: LevelDef[] = [
     id: 'I-15',
     title: 'Velká brána Předsíně',
     kind: 'mixed',
+    // Vrchol Hlubších síní nemá být menší než komnaty před ním (H-I-15): tichý krok na čtyřech
+    // krystalech, oktáva a glyfy po čtyřech úlohách a navíc druh čísla (Sudé a liché, Nejvyšší světlo).
     echo: {
-      intro: ['Velká brána Předsíně. Tudy prošli jen ti nejzvídavější z Lumenitů.', 'Tři zkoušky: tichý krok, oktáva a glyfy.'],
+      intro: ['Velká brána Předsíně. Tudy prošli jen ti nejzvídavější z Lumenitů.', 'Čtyři zkoušky: tichý krok, druh čísla, oktáva a glyfy.'],
       solved: [
         'Velká brána Předsíně se otevírá. Na dveřích svítí celý glyf.',
-        'Umíš chodit tichým krokem, číst oktávu a psát ji glyfy.',
+        'Umíš chodit tichým krokem z kterékoli kombinace, poznat druh čísla podle krystalů, číst oktávu a psát ji glyfy.',
       ],
       skill: 'Celá velká brána bez jediného zbytečného kroku.',
     },
     parts: [
       {
+        // Čtyři krystaly jako v I-11, ale cesta začíná u vylosované kombinace, ne ve tmě.
         id: 'I-15',
         title: 'Tichý krok',
         kind: 'altar',
-        config: { bits: 3, goal: { kind: 'all' }, reveal: 'never', strict: true },
+        config: { bits: 4, goal: { kind: 'all' }, reveal: 'never', strict: true, initial: 0b0110 },
+        generate: genI15Gray,
         presentation: {
-          task: 'První zkouška: projdi všech osm kombinací tak, aby se žádná neopakovala. Tlačítko Zpět vrátí poslední krok.',
+          task: 'První zkouška: projdi všech šestnáct kombinací od té, která už svítí, tak, aby se žádná neopakovala. Tlačítko Zpět vrátí poslední krok.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
           ledger: false,
         },
         hints: [
-          'Vzpomeň si na Kolik kombinací: deska se rozdělila podle levého krystalu. Projdi nejdřív všechny kombinace se stínem vlevo.',
-          'Zrcadlo: projdi čtyři kombinace dvou pravých krystalů, rozsviť levý a projdi je pozpátku.',
+          'Vzpomeň si na Kolik kombinací: deska se rozdělila podle levého krystalu. Projdi nejdřív všech osm kombinací, ve kterých levý krystal zůstane, jak je teď.',
+          'Zrcadlo: projdi osm kombinací tří pravých krystalů, pak přepni levý krystal a projdi těch osm pozpátku.',
         ],
         echo: {
-          intro: ['První zkouška: tichý krok přes osm kombinací.'],
+          intro: ['První zkouška: tichý krok přes šestnáct kombinací. Tentokrát cesta nezačíná ve tmě, ale u kombinace, která už svítí.'],
           repeat: 'Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.',
-          solved: ['Tichý krok zvládnutý. Teď oktáva.'],
+          // „Teď přijde zrcadlo.“ přidá v polovině altarWords.foundLine, když levý krystal zůstal, jak byl.
+          solved: ['Tichý krok zvládnutý. Teď druh čísla.'],
+        },
+      },
+      {
+        // Sudé a liché na celé oktávě a s velikostí podle nejvyššího světla (Nejvyšší světlo). Bez součtu:
+        // druh čísla se pozná z krystalů, číslo ukáže zápisník po přijetí.
+        id: 'I-15',
+        title: 'Druh čísla',
+        kind: 'altar',
+        config: I15_KINDS,
+        generate: genI15Kind,
+        presentation: {
+          task: 'Druhá zkouška: oltář žádá druh čísla na celé oktávě. Rozsviť kterékoli číslo, které se hodí.',
+          showDigits: true,
+          showSum: false,
+          sizes: 'equal',
+          ledger: true,
+        },
+        hints: [
+          'Rozděl žádost oltáře na dvě části. Co říká o pravých krystalech a co o levých?',
+          'Lichost nese pravý krystal a každý stín vpravo je jedno dělení dvěma beze zbytku: dělitelné osmi má vpravo tři stíny. Velikost určí nejvyšší světlo: krystaly vpravo od něj dají dohromady nejvýš o jedna méně než jeho váha.',
+        ],
+        echo: {
+          intro: ['Druhá zkouška: druh čísla. Osm krystalů a žádný součet.'],
+          solved: ['Lichost, dělitelnost i velikost poznané bez součtu. Teď oktáva.'],
         },
       },
       {
@@ -632,12 +679,13 @@ const levels: LevelDef[] = [
             { dir: 'write', value: 109 },
             { dir: 'read', value: 0b11010110 },
             { dir: 'write', value: 187 },
+            { dir: 'read', value: 0b01111001 },
           ],
         },
         generate: genI15Octave,
         presentation: {
-          task: 'Druhá zkouška: přečti nápis a nastav jeho váhu na kotoučích.',
-          writeTask: 'Druhá zkouška: rozsviť oktávu tak, aby vážila, kolik žádá brána.',
+          task: 'Třetí zkouška: přečti nápis a nastav jeho váhu na kotoučích.',
+          writeTask: 'Třetí zkouška: rozsviť oktávu tak, aby vážila, kolik žádá brána.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
@@ -648,7 +696,7 @@ const levels: LevelDef[] = [
           'Čtení: sečti váhy svítících krystalů. Zápis: začni u 128 a ber každou váhu, která se ještě vejde.',
         ],
         echo: {
-          intro: ['Druhá zkouška: oktáva, čísla až do 255.'],
+          intro: ['Třetí zkouška: oktáva, čísla až do 255.'],
           wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
           solved: ['Oktáva přečtená. Teď glyfy.'],
         },
@@ -664,12 +712,13 @@ const levels: LevelDef[] = [
             { dir: 'read', value: 0x9d },
             { dir: 'write', value: 0x5b },
             { dir: 'read', value: 0xe7 },
+            { dir: 'write', value: 0xc6 },
           ],
         },
         generate: genI15Glyphs,
         presentation: {
-          task: 'Třetí zkouška: přečti oktávu jako dva glyfy.',
-          writeTask: 'Třetí zkouška: rozsviť oktávu podle dvou glyfů.',
+          task: 'Čtvrtá zkouška: přečti oktávu jako dva glyfy.',
+          writeTask: 'Čtvrtá zkouška: rozsviť oktávu podle dvou glyfů.',
           showDigits: true,
           showSum: false,
           sizes: 'equal',
@@ -680,7 +729,7 @@ const levels: LevelDef[] = [
           'Levá čtveřice patří na levý kotouč, pravá na pravý. Každou čti zvlášť: 8, 4, 2, 1.',
         ],
         echo: {
-          intro: ['Třetí zkouška: oktáva dvěma glyfy.'],
+          intro: ['Čtvrtá zkouška: oktáva dvěma glyfy.'],
           wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
           solved: [],
         },

@@ -123,7 +123,12 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
     quiz: ['nejmenší počet kroků přes všech 2ⁿ kombinací', 'dvě kombinace, které se liší jediným bitem'],
     goals: ['kombinace'],
   },
-  'I-12': { concept: 'Převody oběma směry na osmi bitech (bajt)', notation: '201 = 128 + 64 + 8 + 1 = 1100 1001₂', goals: ['dvojkova', 'bajt'] },
+  'I-12': {
+    concept: 'Převody oběma směry na osmi bitech (bajt) a čtení zleva bez znalosti vah (Hornerovo schéma)',
+    notation: '201 = 128 + 64 + 8 + 1 = 1100 1001₂; 101101₂: 1 → 2 → 5 → 11 → 22 → 45',
+    quiz: ['jeden krok čtení zleva: zdvojit a přičíst nový bit', 'mezivýsledky čtení zleva u čtyř nebo pěti bitů'],
+    goals: ['dvojkova', 'bajt'],
+  },
   'I-13': {
     concept: 'Šestnáctková číslice: čtyři bity jako jeden znak',
     notation: '1101₂ = 13 = D₁₆',
@@ -136,7 +141,11 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
     quiz: ['bajt zapsaný dvěma šestnáctkovými číslicemi', 'hodnota bajtu 88₁₆ v barvě #FF8800'],
     goals: ['sestnactkova', 'bajt'],
   },
-  'I-15': { concept: 'Velká brána: Grayův kód, bajt a jeho šestnáctkový zápis', notation: '255 = 1111 1111₂ = FF₁₆', goals: ['bajt', 'sestnactkova'] },
+  'I-15': {
+    concept: 'Velká brána: Grayův kód z libovolné kombinace, druh čísla podle bitů (lichost, dělitelnost mocninou dvojky, velikost), bajt a jeho šestnáctkový zápis',
+    notation: '255 = 1111 1111₂ = FF₁₆; 248 = 1111 1000₂ je největší násobek osmi',
+    goals: ['bajt', 'sestnactkova'],
+  },
 
   // Patro II: Síň Počtářů
   'II-0': { concept: 'Úvod: součet dvou bitů', notation: '1 + 1 = 10₂', goals: ['scitani'] },
@@ -390,7 +399,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
     goals: ['scitacka', 'soucastky'],
   },
   'IV-15': {
-    concept: 'Velká brána: čítač s chodem a ALU; kombinační a sekvenční obvod',
+    concept: 'Velká brána: čítač s chodem (losovaný krok a nulování, nebo držení) a ALU s operací součet a příznakem přenosu; kombinační a sekvenční obvod',
     notation: 'registry + hodiny + ALU + řadič = procesor',
     quiz: ['sekvenční obvod: který potřebuje hodinový signál'],
     goals: ['citac', 'klopnyObvod', 'soucastky'],

@@ -42,6 +42,10 @@ export interface Presentation {
   task: string;
   /** Zadání pro zápis (jen u Nápisu, který střídá čtení a zápis). */
   writeTask?: string;
+  /** Zadání plynoucího nápisu (Nápis, úloha stream: čtení zleva po jednom krystalu). */
+  streamTask?: string;
+  /** Nápovědy 1. a 2. stupně, dokud je na řadě plynoucí nápis (místo nápověd komnaty). */
+  streamHints?: [string, string];
   /** Číslice 0/1 pod krystaly (po „překladu“ v Kodexu). */
   showDigits: boolean;
   /** Živý součet vah. */

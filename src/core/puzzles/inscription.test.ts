@@ -12,6 +12,9 @@ import {
   pushDigit,
   setDial,
   shownMask,
+  streamLength,
+  streamSlip,
+  streamValue,
   toggle,
   type InscriptionConfig,
 } from './inscription';
@@ -125,6 +128,68 @@ describe('nápis: ideální počet tahů', () => {
   it('jedno potvrzení na nápis, jeden dotek na krystal zápisu', () => {
     expect(par(read)).toBe(2);
     expect(par(mixed)).toBe(2 + 1);
+  });
+
+  it('plynoucí nápis: jedno potvrzení na každý krystal', () => {
+    expect(par({ bits: 8, tasks: [{ dir: 'stream', value: 0b101101 }] })).toBe(6);
+  });
+});
+
+describe('nápis: plynoucí nápis (čtení zleva)', () => {
+  const stream: InscriptionConfig = { bits: 8, tasks: [{ dir: 'stream', value: 0b10110 }] };
+
+  it('délka a váha všeho, co zatím prošlo', () => {
+    expect(streamLength(0b10110)).toBe(5);
+    expect([0, 1, 2, 3, 4].map((p) => streamValue(0b10110, p))).toEqual([1, 2, 5, 11, 22]);
+  });
+
+  it('krystaly ukazují jen nejnovější krystal, po dokončení celý nápis', () => {
+    let st = initInscription();
+    expect(shownMask(stream, st)).toBe(1);
+    st = confirm(stream, setDial(stream, st, 1)).state;
+    expect(st.passed).toBe(1);
+    expect(shownMask(stream, st)).toBe(0);
+  });
+
+  it('správná váha pustí další krystal a kotouče ji drží, po posledním je hotovo', () => {
+    let st = initInscription();
+    const events: string[] = [];
+    for (const v of [1, 2, 5, 11, 22]) {
+      const r = confirm(stream, setDial(stream, st, v));
+      events.push(...r.events.map((e) => (e.type === 'arrive' ? `arrive ${e.index} ${e.on}` : e.type)));
+      st = r.state;
+      if (!st.complete) expect(st.dial).toBe(v);
+    }
+    expect(events).toEqual(['arrive 1 false', 'arrive 2 true', 'arrive 3 true', 'arrive 4 false', 'step', 'complete']);
+    expect(st.moves).toBe(5);
+    expect(st.mistakes).toBe(0);
+    expect(shownMask(stream, st)).toBe(0b10110);
+  });
+
+  it('chybná váha nezapadne a kotouče se vrátí na váhu, která zapadla naposledy', () => {
+    let st = confirm(stream, setDial(stream, initInscription(), 1)).state;
+    st = confirm(stream, setDial(stream, st, 2)).state;
+    const r = confirm(stream, setDial(stream, st, 6));
+    expect(r.events).toEqual([{ type: 'wrong', guess: 6, target: 5 }]);
+    expect(r.state.dial).toBe(2);
+    expect(r.state.passed).toBe(2);
+    expect(r.state.lastGuess).toBe(6);
+    expect(r.state.mistakes).toBe(1);
+    // Před prvním krystalem se kotouče vrátí na nulu.
+    expect(confirm(stream, setDial(stream, initInscription(), 128)).state.dial).toBe(0);
+  });
+
+  it('pozná typické chyby: bez zdvojení, bez světla, zrcadlo a váhy dopředu', () => {
+    // 10110: po třetím krystalu 5, správně 11.
+    expect(streamSlip(0b10110, 3, 6)).toBe('double');
+    expect(streamSlip(0b10110, 3, 10)).toBe('add');
+    expect(streamSlip(0b10110, 3, 0b1101)).toBe('mirror');
+    expect(streamSlip(0b10110, 3, 88)).toBe('ahead');
+    expect(streamSlip(0b10110, 0, 128)).toBe('ahead');
+    // Stín: kotouče beze změny jsou chyba bez zdvojení.
+    expect(streamSlip(0b10110, 1, 1)).toBe('double');
+    expect(streamSlip(0b10110, 3, 11)).toBeNull();
+    expect(streamSlip(0b10110, 3, 7)).toBeNull();
   });
 });
 

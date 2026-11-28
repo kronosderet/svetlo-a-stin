@@ -3,6 +3,7 @@
  * nebo přidají či uberou jedničku. Cílem je dostat se k požadované váze co nejméně tahy.
  * Ve „Vahách Osudu“ (strict) dovolí každá zkouška jen ideální počet tahů, pak se vrátí na začátek.
  * V „Dělení posunem“ (confirm) zkoušku uzavře až Potvrdit, ne samotná shoda váhy.
+ * V „Prázdné nádobě“ (tip) nejsou páky: hráč tipne počet jedniček na kotouči a Přidej je přidá všechny.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
  */
 import { isBitSet, maxValue } from '../bits';
@@ -28,6 +29,12 @@ export interface TideConfig {
    * Přestřelení jde vrátit Zpět. Každé potvrzení je jeden tah, chybné vrátí událost wrong.
    */
   confirm?: boolean;
+  /**
+   * Tip na kotouči (II-13, D-II-29): místo pák kotouč „Kolik jedniček?“ s rozsahem min–max a Přidej.
+   * Hráč počet nejdřív odhadne, jedničky pak přitečou všechny jedním tahem. Netrefa vrátí nádobu
+   * na start zkoušky. Ideál je jeden tah na zkoušku; ops zůstávají jen pro výpočet cest.
+   */
+  tip?: { min: number; max: number };
 }
 
 export interface TideState {
@@ -36,7 +43,7 @@ export interface TideState {
   /** Tahy v aktuální zkoušce. */
   taskMoves: number;
   moves: number;
-  /** Kolikrát se váhy vrátily na začátek (strict). */
+  /** Kolikrát se váhy vrátily na začátek (strict, netrefa tipu). */
   resets: number;
   /** Páky použité v aktuální zkoušce (zápisník). */
   trail: TideOp[];
@@ -51,6 +58,12 @@ export type TideEvent =
   | { type: 'reset'; to: number }
   /** Potvrdit ve chvíli, kdy světlo váží jinak, než zkouška žádá. */
   | { type: 'wrong'; index: number; value: number }
+  /** Přidej (tip): count jedniček z from do to, nádoba přitom wraps krát přetekla. */
+  | { type: 'pour'; count: number; from: number; to: number; wraps: number }
+  /** Jedna přiteklá jednička během Přidej (posílá jen TideGame kvůli animaci a zvuku, jádro ne). */
+  | { type: 'drip'; value: number; spill: boolean }
+  /** Tip netrefil: po count jedničkách svítí value, ne cíl. Hned po ní přijde reset. */
+  | { type: 'miss'; index: number; count: number; value: number; wraps: number }
   | { type: 'step'; index: number; target: number; trail: TideOp[] }
   | { type: 'complete' };
 
@@ -130,8 +143,12 @@ export function distance(cfg: TideConfig, from: number, to: number): number {
   return distancesTo(cfg, to)[from];
 }
 
-/** Ideál: součet nejkratších cest všech zkoušek, s Potvrdit navíc jedno potvrzení na zkoušku. */
+/**
+ * Ideál: součet nejkratších cest všech zkoušek, s Potvrdit navíc jedno potvrzení na zkoušku.
+ * S tipem jedno Přidej na zkoušku.
+ */
 export function par(cfg: TideConfig): number {
+  if (cfg.tip) return cfg.tasks.length;
   const pulls = cfg.tasks.reduce((sum, t, k) => sum + distance(cfg, taskStart(cfg, k), t.target), 0);
   return cfg.confirm ? pulls + cfg.tasks.length : pulls;
 }
@@ -155,10 +172,10 @@ export function pathFits(cfg: TideConfig, st: TideState): boolean {
   return distance(cfg, st.value, target) <= limit - st.taskMoves;
 }
 
-/** Páka, kterou doporučí nápověda 3. stupně: první, která vede nejkratší cestou. */
+/** Páka, kterou doporučí nápověda 3. stupně: první, která vede nejkratší cestou. S tipem žádná (radí bestTip). */
 export function bestOp(cfg: TideConfig, st: TideState): TideOp | null {
   const target = currentTarget(cfg, st);
-  if (target === null) return null;
+  if (target === null || cfg.tip) return null;
   const dist = distancesTo(cfg, target);
   const here = dist[st.value];
   if (here === Infinity) return null;
@@ -168,7 +185,8 @@ export function bestOp(cfg: TideConfig, st: TideState): TideOp | null {
 
 export function pull(cfg: TideConfig, st: TideState, op: TideOp): Result {
   const target = currentTarget(cfg, st);
-  if (target === null || !cfg.ops.includes(op)) return { state: st, events: [] };
+  // S tipem páky na desce nejsou, jedničky přidá jen Přidej.
+  if (target === null || cfg.tip || !cfg.ops.includes(op)) return { state: st, events: [] };
   const { value, spill } = applyOp(op, st.value, cfg.bits);
   const events: TideEvent[] = [{ type: 'pull', op, from: st.value, to: value, spill }];
   const next: TideState = {
@@ -198,6 +216,40 @@ export function confirm(cfg: TideConfig, st: TideState): Result {
   const next: TideState = { ...st, moves: st.moves + 1 };
   if (st.value === target) return advance(cfg, next, []);
   return { state: next, events: [{ type: 'wrong', index: st.step, value: st.value }] };
+}
+
+/** Kam se nádoba dostane po count jedničkách a kolikrát přitom přeteče (přes samá světla na 0). */
+export function pourValue(cfg: TideConfig, from: number, count: number): { value: number; wraps: number } {
+  const size = maxValue(cfg.bits) + 1;
+  return { value: (from + count) % size, wraps: Math.floor((from + count) / size) };
+}
+
+/** Počet, který nápověda 3. stupně nastaví na kotouč: nejmenší v rozsahu kotouče, který zkoušku splní. */
+export function bestTip(cfg: TideConfig, st: TideState): number | null {
+  const target = currentTarget(cfg, st);
+  if (!cfg.tip || target === null) return null;
+  for (let n = cfg.tip.min; n <= cfg.tip.max; n++) if (pourValue(cfg, st.value, n).value === target) return n;
+  return null;
+}
+
+/**
+ * Přidej (jen s tip): count jedniček přiteče jedním tahem. Shoda s cílem zkoušku splní, netrefa
+ * pošle miss a vrátí nádobu na start zkoušky (reset). Počet mimo rozsah kotouče nic neudělá.
+ */
+export function pour(cfg: TideConfig, st: TideState, count: number): Result {
+  const target = currentTarget(cfg, st);
+  if (!cfg.tip || target === null || !Number.isInteger(count) || count < cfg.tip.min || count > cfg.tip.max) {
+    return { state: st, events: [] };
+  }
+  const { value, wraps } = pourValue(cfg, st.value, count);
+  const events: TideEvent[] = [{ type: 'pour', count, from: st.value, to: value, wraps }];
+  // Zápisník dál vidí, co se stalo: count krát +1.
+  const trail: TideOp[] = [...st.trail, ...Array<TideOp>(count).fill('inc')];
+  const next: TideState = { ...st, value, taskMoves: st.taskMoves + 1, moves: st.moves + 1, trail };
+  if (value === target) return advance(cfg, next, events);
+  const to = taskStart(cfg, st.step);
+  events.push({ type: 'miss', index: st.step, count, value, wraps }, { type: 'reset', to });
+  return { state: { ...next, value: to, taskMoves: 0, trail: [], resets: st.resets + 1 }, events };
 }
 
 /** Splněná zkouška: další začne od svého startu, po poslední je konec. */

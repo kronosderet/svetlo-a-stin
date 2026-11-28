@@ -8,11 +8,12 @@
   import Pips from '../Pips.svelte';
   import Quiz from '../altar/Quiz.svelte';
   import Dial from './Dial.svelte';
+  import StreamRow from './StreamRow.svelte';
   import { isBitSet, maxValue, nibbles, patternWords, toBinaryString, toHex } from '../../core/bits';
   import { FX } from '../../game/fx.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import type { InscriptionGame } from '../../game/inscriptionGame.svelte.ts';
-  import { demandLabel } from '../../game/inscriptionWords';
+  import { demandLabel, streamRowWords } from '../../game/inscriptionWords';
   import { upFirst } from '../../game/text';
   import { aidOn } from '../../content/types';
   import { inscriptionCrystal, inscriptionWeightOf, inscriptionWeights, presentedTask } from '../screens/level/inscriptionEvents';
@@ -27,7 +28,11 @@
   const task = $derived(game.task);
   /** Poslední úloha zůstává vidět i po dokončení (kvíz, výsledek). */
   const shownTask = $derived(task ?? cfg.tasks[cfg.tasks.length - 1]);
-  const reading = $derived(shownTask.dir === 'read');
+  /** Nápis rozsvítil chrám (čtení i plynoucí nápis), krystaly nejdou přepnout. */
+  const reading = $derived(shownTask.dir !== 'write');
+  /** Plynoucí nápis během hry: svítí jen nejnovější krystal, celý nápis se ukáže až po dokončení. */
+  const streaming = $derived(game.streaming);
+  const newestOn = $derived(streaming && game.mask === 1);
   const digits = $derived(level.presentation.showDigits || settings.alwaysDigits);
   const solvedValues = $derived(cfg.tasks.slice(0, st.step).map((t) => t.value));
   /** Řeč glyfů: kotouče a brána mluví šestnáctkovými glyfy. */
@@ -103,21 +108,31 @@
 
     <!-- Při čtení krystaly rozsvítí chrám: jsou zasazené ve stěně a nejdou přepnout. -->
     <div class="wall" class:reading>
-      {#if reading}<span class="wall-label carved">Nápis</span>{/if}
-      <CrystalRow
-        {bits}
-        mask={game.mask}
-        {weightState}
-        {weightOf}
-        {sizes}
-        {digits}
-        highlight={game.hintTarget}
-        disabled={!game.writing && !game.free}
-        celebrate={game.phase === 'solved'}
-        label={reading ? `Nápis: ${words(game.mask)}` : 'Krystaly'}
-        {crystalLabel}
-        onToggle={(i) => game.toggle(i)}
-      />
+      {#if reading}<span class="wall-label carved">{streaming ? 'Plynoucí nápis' : 'Nápis'}</span>{/if}
+      {#if streaming}
+        <StreamRow
+          passed={st.passed}
+          on={newestOn}
+          {digits}
+          label={streamRowWords(st.passed, newestOn)}
+          newestLabel="Nový krystal: {newestOn ? 'světlo' : 'stín'}"
+        />
+      {:else}
+        <CrystalRow
+          {bits}
+          mask={game.mask}
+          {weightState}
+          {weightOf}
+          {sizes}
+          {digits}
+          highlight={game.hintTarget}
+          disabled={!game.writing && !game.free}
+          celebrate={game.phase === 'solved'}
+          label={reading ? `Nápis: ${words(game.mask)}` : 'Krystaly'}
+          {crystalLabel}
+          onToggle={(i) => game.toggle(i)}
+        />
+      {/if}
     </div>
 
     {#if game.phase === 'quiz' && game.question}
@@ -135,7 +150,16 @@
           : 'Číslo můžeš i napsat na klávesnici a potvrdit klávesou Enter.'}
       </p>
 
-      {#if st.lastGuess !== null && task}
+      {#if st.lastGuess !== null && task && streaming}
+        <!-- Plynoucí nápis: porovnání by prozradilo zhaslé krystaly. Čtečka slyší totéž z hlášení. -->
+        {#key st.moves}
+          <div class="compare stone-inset" in:fly={{ y: 12, duration: 300 * m }}>
+            <p>
+              Číslo {st.lastGuess} nezapadlo. Kotouče se vrátily {st.passed ? 'na váhu, která zapadla naposledy' : 'na nulu'}.
+            </p>
+          </div>
+        {/key}
+      {:else if st.lastGuess !== null && task}
         {#key st.moves}
           <div class="compare stone-inset" in:fly={{ y: 12, duration: 300 * m }} role="status">
             {#if st.lastGuess > maxValue(bits)}

@@ -2,12 +2,15 @@ import {
   applyOp,
   awaitsConfirm,
   bestOp,
+  bestTip,
   confirm as confirmTide,
   currentTarget,
   halvings,
   initTide,
   par as computePar,
   pathFits,
+  pour as pourTide,
+  pourValue,
   pull as pullLever,
   taskLimit,
   taskStart,
@@ -17,11 +20,28 @@ import {
   type TideOp,
   type TideState,
 } from '../core/puzzles/tide';
+import { maxValue } from '../core/bits';
 import type { TideLevel } from '../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
+import { settings } from './settings.svelte.ts';
 import { tideStep } from './stepWords';
 
-/** Reaktivní obal kolem Přílivu: páky posunu a ±1, v Dělení posunem i Potvrdit. */
+/** Jeden pokus s kotoučem (zápisník tipu): odkud, kolik jedniček, kam nádoba došla a jestli to byl cíl. */
+export interface TipTry {
+  from: number;
+  count: number;
+  to: number;
+  hit: boolean;
+}
+
+/** Přetečení je to hlavní: na nule se tok jedniček chvíli zastaví (ms). */
+const WRAP_MS = 320;
+/** Po poslední jedničce chvíle klidu, než přijde výsledek (ms). */
+const END_MS = 250;
+/** Netrefa: kam nádoba došla, zůstane na krystalech, než se vrátí na start (ms). */
+const MISS_MS = 1200;
+
+/** Reaktivní obal kolem Přílivu: páky posunu a ±1, v Dělení posunem i Potvrdit, v Prázdné nádobě kotouč s tipem. */
 export class TideGame extends BaseGame<TideLevel> {
   readonly kind = 'tide';
 
@@ -33,10 +53,20 @@ export class TideGame extends BaseGame<TideLevel> {
   trails: TideOp[][] = $state([]);
   /** Dosažený cíl, který během pauzy zůstává na krystalech. */
   held: { value: number; target: number; show?: string; start: number; trail: TideOp[] } | null = $state(null);
+  /** Tip (II-13): počet na kotouči „Kolik jedniček?“. Začíná na nejmenším, ať nic neprozradí. */
+  tip = $state(1);
+  /** Jedničky, které právě přitékají: odkud, kolik, kolik už přiteklo a jestli ta poslední nádobu přelila. */
+  pouring: { from: number; count: number; done: number; spill: boolean } | null = $state(null);
+  /** Pokusy s kotoučem (zápisník tipu), i netrefy. */
+  tries: TipTry[] = $state([]);
+  #pourTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Číslice napsané na klávesnici od posledního otočení kotouče (dvojciferný počet). */
+  #typed = '';
 
   constructor(level: TideLevel, emit: (e: GameEvent) => void) {
     super(level, computePar, emit);
     this.state = initTide(level.config);
+    this.tip = level.config.tip?.min ?? 1;
   }
 
   get moves(): number {
@@ -51,8 +81,9 @@ export class TideGame extends BaseGame<TideLevel> {
     return this.phase === 'play' && !this.holding && !this.state.complete;
   }
 
-  /** Co ukazují krystaly: během pauzy dosažený cíl. */
+  /** Co ukazují krystaly: při Přidej průběh přitékání, během pauzy dosažený cíl. */
   get value(): number {
+    if (this.pouring) return pourValue(this.level.config, this.pouring.from, this.pouring.done).value;
     return this.holding && this.held ? this.held.value : this.state.value;
   }
 
@@ -101,7 +132,15 @@ export class TideGame extends BaseGame<TideLevel> {
     return bestOp(this.level.config, this.state);
   }
 
-  /** Ukázka kroku s důvodem: nejkratší cesta k cíli a její první páka, na cíli s Potvrdit „Stačí potvrdit.“ */
+  /** Počet, který ukázka kroku chce na kotouči (jen tip, II-13). */
+  get hintTip(): number | null {
+    return this.playing && this.hintLevel >= 3 ? bestTip(this.level.config, this.state) : null;
+  }
+
+  /**
+   * Ukázka kroku s důvodem: nejkratší cesta k cíli a její první páka, na cíli s Potvrdit „Stačí potvrdit.“,
+   * s tipem kolik jedniček nastavit a proč.
+   */
   get stepHint(): string | null {
     return this.playing && this.hintLevel >= 3 ? tideStep(this.level.config, this.state) : null;
   }
@@ -122,6 +161,8 @@ export class TideGame extends BaseGame<TideLevel> {
   }
 
   pull(op: TideOp): void {
+    // S tipem páky na desce nejsou (ani klávesa +).
+    if (this.level.config.tip) return;
     if (this.free) {
       // Volná hra: páky dál posouvají světlo, nic se nepočítá.
       if (!this.level.config.ops.includes(op)) return;
@@ -156,6 +197,152 @@ export class TideGame extends BaseGame<TideLevel> {
     if (events.length === 0) return;
     if (events.some((e) => e.type === 'step')) this.history = [];
     this.#apply(state, events);
+  }
+
+  /** Kotouč tipu jde nastavit při hře i ve volné hře (ne během přitékání). */
+  #tipOpen(): boolean {
+    return !!this.level.config.tip && (this.playing || this.free);
+  }
+
+  /** Nastaví počet na kotouči (oříznutý do rozsahu kotouče). */
+  setTip(n: number): void {
+    const t = this.level.config.tip;
+    if (!t || !this.#tipOpen()) return;
+    this.#typed = '';
+    this.tip = Math.max(t.min, Math.min(t.max, Math.trunc(n)));
+  }
+
+  /** Kotouč tipu o jedna víc nebo méně; za krajem rozsahu pokračuje z druhého konce jako válec. */
+  nudgeTip(delta: number): void {
+    const t = this.level.config.tip;
+    if (!t || !this.#tipOpen()) return;
+    this.#typed = '';
+    const size = t.max - t.min + 1;
+    this.tip = t.min + ((((this.tip - t.min + delta) % size) + size) % size);
+  }
+
+  /**
+   * Číslice z klávesnice: s předchozí napsanou tvoří dvojciferný počet, když se vejde do kotouče,
+   * jinak začne nový („2“, „0“ = 20; „2“, „5“ = 5). Samotná nula počet nezmění.
+   */
+  typeTip(digit: number): void {
+    const t = this.level.config.tip;
+    if (!t || !this.#tipOpen()) return;
+    for (const s of [(this.#typed + digit).slice(-2), String(digit)]) {
+      const n = Number(s);
+      this.#typed = s;
+      if (n >= t.min && n <= t.max) {
+        this.tip = n;
+        return;
+      }
+    }
+  }
+
+  /** Smaže poslední číslici počtu (Backspace); bez číslic vrátí kotouč na nejmenší počet. */
+  eraseTip(): void {
+    const t = this.level.config.tip;
+    if (!t || !this.#tipOpen()) return;
+    const s = (this.#typed || String(this.tip)).slice(0, -1);
+    const n = Number(s);
+    this.#typed = s;
+    this.tip = s && n >= t.min && n <= t.max ? n : t.min;
+  }
+
+  /**
+   * Přidej (jen s tip, II-13): jedničky z kotouče přitečou jedna po druhé jedním tahem. Pak se
+   * zkouška splní, nebo Echo porovná tip se skutečností a nádoba se vrátí na start.
+   */
+  pour(): void {
+    const cfg = this.level.config;
+    if (!cfg.tip || this.pouring) return;
+    const count = this.tip;
+    this.#typed = '';
+    if (this.free) {
+      // Volná hra: jedničky přitečou a nádoba zůstane, kde skončila. Nic se nepočítá.
+      const from = this.state.value;
+      const { value, wraps } = pourValue(cfg, from, count);
+      this.emit({ kind: 'tide', event: { type: 'pour', count, from, to: value, wraps }, state: this.state });
+      this.#flow(from, count, () => {
+        this.#endPour();
+        this.state = { ...this.state, value };
+      });
+      return;
+    }
+    if (!this.playing) return;
+    const shown = this.hintTip;
+    const before = $state.snapshot(this.state) as TideState;
+    const { state, events } = pourTide(cfg, before, count);
+    if (events.length === 0) return;
+    this.history = [];
+    // Jeden krok na stisk (R2): ukázaný počet je hotový krok, další ukáže až další stisk.
+    if (shown === count) this.hintLevel = 2;
+    const [first, ...rest] = events;
+    this.emit({ kind: 'tide', event: first, state: before });
+    this.#flow(before.value, count, () => this.#settle(state, rest));
+  }
+
+  /** Jedničky přitékají po jedné (s omezeným pohybem naráz); po poslední a chvíli klidu zavolá done. */
+  #flow(from: number, count: number, done: () => void): void {
+    const cfg = this.level.config;
+    const quick = settings.reducedMotion;
+    // Celé přitékání trvá zhruba 1,5 s bez ohledu na počet, jedna jednička ne déle než 150 ms.
+    const gap = quick ? 0 : Math.max(60, Math.min(150, 1500 / count));
+    this.holding = true;
+    this.pouring = { from, count, done: 0, spill: false };
+    const drip = () => {
+      const p = this.pouring;
+      if (!p) return;
+      const n = quick ? count : p.done + 1;
+      const { value, wraps } = pourValue(cfg, from, n);
+      // Jednička přelila nádobu, když přitekla na samá světla (s omezeným pohybem: kdykoli cestou).
+      const spill = quick ? wraps > 0 : pourValue(cfg, from, n - 1).value === maxValue(cfg.bits);
+      this.pouring = { from, count, done: n, spill };
+      this.emit({ kind: 'tide', event: { type: 'drip', value, spill }, state: this.state });
+      if (n < count) this.#pourTimer = setTimeout(drip, gap + (spill ? WRAP_MS : 0));
+      else this.#pourTimer = setTimeout(done, quick ? 0 : END_MS + (spill ? WRAP_MS : 0));
+    };
+    this.#pourTimer = setTimeout(drip, gap);
+  }
+
+  /**
+   * Konec přitékání. Splněná zkouška jde jako po páce (pauza s cílem na krystalech). Netrefa: Echo
+   * hned porovná tip se skutečností, nádoba chvíli ukazuje, kam došla, a pak se vrátí na start (reset).
+   */
+  #settle(state: TideState, events: TideEvent[]): void {
+    const p = this.pouring;
+    const at = events.findIndex((e) => e.type === 'reset');
+    if (p) this.tries = [...this.tries, { from: p.from, count: p.count, to: pourValue(this.level.config, p.from, p.count).value, hit: at < 0 }];
+    if (at < 0) {
+      this.#endPour();
+      this.#apply(state, events);
+      return;
+    }
+    this.state = state;
+    for (const event of events.slice(0, at)) this.emit({ kind: 'tide', event, state });
+    this.#pourTimer = setTimeout(
+      () => {
+        this.#endPour();
+        for (const event of events.slice(at)) this.emit({ kind: 'tide', event, state });
+      },
+      settings.reducedMotion ? 350 : MISS_MS,
+    );
+  }
+
+  #endPour(): void {
+    clearTimeout(this.#pourTimer);
+    this.pouring = null;
+    this.holding = false;
+  }
+
+  /** Přerušené přitékání (deska zmizela): jedničky už nedotečou a žádná další událost nepřijde. */
+  stopPour(): void {
+    if (this.pouring) this.#endPour();
+  }
+
+  /** Přeskočená část („Desku znám“) během přitékání: jedničky už nedotečou. */
+  skip(): void {
+    this.stopPour();
+    super.skip();
   }
 
   /** Splněná zkouška zůstane chvíli na krystalech (zápisník, miska), pak události pro obrazovku. */

@@ -69,9 +69,10 @@ describe('A1: Tichý krok a deska kombinací jdou zrcadlovým Grayovým kódem',
   ];
 
   for (const [name, cfg] of walks) {
+    // 0.4.8: velká brána začíná u kombinace, která už svítí; kód je pak převrácený tam, kde svítí.
     it(`${name}: ukázka kroku od začátku vydá 0…0, 0…01, 0…11, 0…10 … (zrcadlový Grayův kód)`, () => {
       const { states } = followHints(cfg);
-      expect(states.map((s) => s.mask)).toEqual(Array.from({ length: 2 ** cfg.bits - 1 }, (_, k) => gray(k + 1)));
+      expect(states.map((s) => s.mask)).toEqual(Array.from({ length: 2 ** cfg.bits - 1 }, (_, k) => gray(k + 1) ^ (cfg.initial ?? 0)));
       expect(states[states.length - 1].complete).toBe(true);
       expect(states[states.length - 1].moves).toBe(altarPar(cfg));
     });
@@ -110,9 +111,9 @@ describe('A1: Tichý krok a deska kombinací jdou zrcadlovým Grayovým kódem',
     // Kolik kombinací? (bez přísného režimu) zrcadlo neohlašuje.
     const i3 = altar('I-3');
     expect(foundLine(i3, play(i3, [0, 1, 0]).found, 'Polovina desky.')).toBe('Polovina desky.');
-    // Velká brána: replika k polovině není, zrcadlo se řekne samo.
+    // Velká brána: replika k polovině není, zrcadlo se řekne samo (levý krystal zůstal, jak byl).
     const i15 = altar('I-15', 'Tichý krok');
-    expect(foundLine(i15, play(i15, [0, 1, 0]).found)).toBe('Teď přijde zrcadlo.');
+    expect(foundLine(i15, play(i15, [0, 1, 0, 2, 0, 1, 0]).found)).toBe('Teď přijde zrcadlo.');
   });
 
   it('zadání a nápovědy mluví o pravidle „žádná kombinace dvakrát“, ne o jediné změně', () => {

@@ -75,6 +75,27 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
       return true;
     }
   }
+  if (game.kind === 'tide' && (game.playing || game.free) && game.level.config.tip) {
+    // Tip na kotouči (II-13): počet jde napsat číslicemi jako kotouče Nápisu, Enter ho přidá.
+    if (/^[0-9]$/.test(ev.key)) {
+      game.typeTip(Number(ev.key));
+      sound.playTick();
+      return true;
+    }
+    if (ev.key === 'Backspace') {
+      game.eraseTip();
+      sound.playTick();
+      return true;
+    }
+    // Enter přidá i po dotyku šipky kotouče; jiná tlačítka (Přidej, Nápověda…) stiskne normálně.
+    const target = ev.target as HTMLElement | null;
+    const otherButton = target instanceof HTMLButtonElement && !target.closest('.dial');
+    if (ev.key === 'Enter' && !otherButton) {
+      game.pour();
+      return true;
+    }
+    return false;
+  }
   if (game.kind === 'tide' && (game.playing || game.free)) {
     const op = TIDE_KEYS[ev.key];
     if (op && game.level.config.ops.includes(op)) {

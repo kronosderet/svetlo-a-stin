@@ -1,7 +1,7 @@
 import type { PuzzleLevel } from '../content/types';
 import { currentTask as cascadeTask, firstWrong, type CascadeState } from '../core/puzzles/cascade';
 import { currentTask as tableTask, firstWrongRow, type TableState } from '../core/puzzles/table';
-import { currentTask as inscriptionTask, type InscriptionState } from '../core/puzzles/inscription';
+import { dialTarget, type InscriptionState } from '../core/puzzles/inscription';
 import { currentTask as gateTask, hint as gateHint, type GateState } from '../core/puzzles/gate';
 import { currentTask as machineTask, hint as machineHint, type MachineState } from '../core/puzzles/machine';
 import { awaitsConfirm, divisorOf, type TideState } from '../core/puzzles/tide';
@@ -30,9 +30,10 @@ export function settledHint(level: PuzzleLevel, state: unknown): string | null {
         : null;
     }
     case 'inscription': {
+      // Čtení i plynoucí nápis (tam váha všeho, co zatím prošlo); zápis se posune sám.
       const st = state as InscriptionState;
-      const task = inscriptionTask(level.config, st);
-      return task?.dir === 'read' && st.dial === task.value ? 'Kotouče ukazují správné číslo. Stačí potvrdit.' : null;
+      const want = dialTarget(level.config, st);
+      return want !== null && st.dial === want ? 'Kotouče ukazují správné číslo. Stačí potvrdit.' : null;
     }
     case 'gate': {
       const st = state as GateState;

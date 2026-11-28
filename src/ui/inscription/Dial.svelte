@@ -12,24 +12,37 @@
     disabled?: boolean;
     /** 10 = číslice, 16 = glyfy (každý kotouč nese jednu čtveřici krystalů). */
     radix?: 10 | 16;
+    /**
+     * Jediný válec s celým počtem min–max místo číslic po řádech (tip v Přílivu, II-13).
+     * name jmenuje válec pro čtečku („počet jedniček“).
+     */
+    span?: { min: number; max: number; name: string } | null;
     onNudge: (wheel: number, delta: number) => void;
   }
 
-  let { value, wheels, disabled = false, radix = 10, onNudge }: Props = $props();
+  let { value, wheels, disabled = false, radix = 10, span = null, onNudge }: Props = $props();
 
   const PLACES = ['jednotky', 'desítky', 'stovky'];
   const QUARTETS = ['pravá čtveřice', 'levá čtveřice'];
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
-  const order = $derived(Array.from({ length: wheels }, (_, w) => w));
+  const order = $derived(Array.from({ length: span ? 1 : wheels }, (_, w) => w));
   /** Směr posledního otočení každého kotouče (+1 nahoru, −1 dolů) pro animaci. */
   let dirs: number[] = $state([]);
 
   function digitAt(w: number): number {
-    return Math.floor(value / radix ** (wheels - 1 - w)) % radix;
+    return span ? value : Math.floor(value / radix ** (wheels - 1 - w)) % radix;
+  }
+
+  /** Soused na válci (o d vedle), za krajem dokola: číslice 0–9 (0–F), nebo počet min–max. */
+  function beside(n: number, d: number): number {
+    const low = span ? span.min : 0;
+    const size = span ? span.max - span.min + 1 : radix;
+    return low + ((((n - low + d) % size) + size) % size);
   }
 
   function place(w: number): string {
+    if (span) return span.name;
     if (radix === 16) return wheels === 1 ? 'glyf' : (QUARTETS[wheels - 1 - w] ?? `glyf ${w + 1}`);
     return PLACES[wheels - 1 - w] ?? `řád ${wheels - w}`;
   }
@@ -53,7 +66,13 @@
 </script>
 
 <!-- Kamenné kotouče s vykládanými číslicemi, jako zámek s heslem. -->
-<div class="dial stone" class:glyphs={radix === 16} role="group" aria-label="Kotouče, nastaveno {radix === 16 ? toHex(value, wheels) : value}">
+<div
+  class="dial stone"
+  class:glyphs={radix === 16 && !span}
+  class:span={!!span}
+  role="group"
+  aria-label={span ? `Kotouč, ${span.name}: ${value}` : `Kotouče, nastaveno ${radix === 16 ? toHex(value, wheels) : value}`}
+>
   {#each order as w (w)}
     {@const d = digitAt(w)}
     {@const dir = dirs[w] ?? 1}
@@ -67,24 +86,24 @@
         tabindex={disabled ? -1 : 0}
         aria-label="Kotouč: {place(w)}"
         aria-valuenow={d}
-        aria-valuetext={spoken(d)}
-        aria-valuemin={0}
-        aria-valuemax={radix - 1}
+        aria-valuetext={span ? String(d) : spoken(d)}
+        aria-valuemin={span ? span.min : 0}
+        aria-valuemax={span ? span.max : radix - 1}
         onkeydown={(e) => onKey(e, w)}
       >
-        <span class="ghost above" aria-hidden="true">{face((d + radix - 1) % radix)}</span>
+        <span class="ghost above" aria-hidden="true">{face(beside(d, -1))}</span>
         {#key d}
           <span
             class="digit inlaid"
             in:fly={{ y: 30 * dir, duration: 260 * m }}
             out:fly={{ y: -30 * dir, duration: 260 * m }}
           >
-            {#if radix === 16}
+            {#if radix === 16 && !span}
               <span class="glyph-face"><Glyph value={d} size={42} /><span class="hexch">{face(d)}</span></span>
             {:else}{d}{/if}
           </span>
         {/key}
-        <span class="ghost below" aria-hidden="true">{face((d + 1) % radix)}</span>
+        <span class="ghost below" aria-hidden="true">{face(beside(d, 1))}</span>
       </div>
       <button type="button" class="nudge" {disabled} aria-label="{place(w)} o jedna méně" onclick={() => nudge(w, -1)}>
         <Icon name="down" size={22} />
@@ -171,6 +190,11 @@
     height: 124px;
   }
   .glyphs .nudge {
+    width: 76px;
+  }
+  /* Válec s celým počtem: dvojciferné číslo se vejde vedle sebe. */
+  .span .drum,
+  .span .nudge {
     width: 76px;
   }
   .ghost {

@@ -42,6 +42,10 @@ const altarRoom = (id: string, title?: string): AltarLevel => parts.find((l) => 
 const I3 = altarRoom('I-3');
 const I11 = altarRoom('I-11');
 const I15 = altarRoom('I-15', 'Tichý krok');
+/** 0.4.8: velká brána má čtyři krystaly a cesta začíná u kombinace, která už svítí. */
+const S15 = I15.config.initial ?? 0;
+/** Doteky do slepé uličky ve čtyřech krystalech: 0000 → 0010 → 0011 → 0111 → 0101 → 1101 → 1001 → 0001. */
+const STUCK4 = [1, 0, 2, 1, 3, 2, 3];
 
 const play = (cfg: AltarConfig, bits: number[], from: AltarState = initAltar(cfg)): AltarState =>
   bits.reduce((st, b) => toggleAltar(cfg, st, b).state, from);
@@ -169,14 +173,15 @@ describe('F1: Kolik kombinací? (I-3), deska roste', () => {
 describe('Tichý krok: tah na známou kombinaci se neprovede a cesta zůstane', () => {
   it('odmítnutý tah: krystal se nepohne, deska nic neztratí, tah se počítá a rozzáří Nápovědu', () => {
     for (const cfg of [I11.config, I15.config]) {
-      // Zrcadlem do poloviny cesty a pak zpátky na předchozí kombinaci.
+      // Zrcadlem do poloviny cesty a pak zpátky na předchozí kombinaci (od výchozí převrácené tam, kde svítí).
       const half = 2 ** (cfg.bits - 1);
+      const start = cfg.initial ?? 0;
       const st = play(cfg, Array.from({ length: half - 1 }, (_, k) => grayBit(k)));
       const back = grayBit(half - 2);
       const r = toggleAltar(cfg, st, back);
       expect(r.events).toEqual([
-        { type: 'refuse', bit: back, pattern: gray(half - 2) },
-        { type: 'slip', mask: gray(half - 2) },
+        { type: 'refuse', bit: back, pattern: gray(half - 2) ^ start },
+        { type: 'slip', mask: gray(half - 2) ^ start },
       ]);
       expect(r.state).toEqual({ ...st, moves: st.moves + 1 });
       expect(r.state.found).toHaveLength(half);
@@ -199,9 +204,9 @@ describe('Tichý krok: tah na známou kombinaci se neprovede a cesta zůstane', 
 
   it('ve slepé uličce, kde deska zná všechny sousední kombinace, pošle Echo ke Zpět', () => {
     const cfg = I15.config;
-    // 000 → 001 → 011 → 111 → 110 → 100 → 101: sousedé 101 jsou 100, 111 a 001, všechny známé.
-    const st = play(cfg, [0, 1, 2, 0, 1, 0]);
-    expect(st.mask).toBe(0b101);
+    // Sousedé 0001 (převráceně podle výchozí kombinace) jsou 0000, 0011, 0101 a 1001, všechny známé.
+    const st = play(cfg, STUCK4);
+    expect(st.mask).toBe(0b0001 ^ S15);
     expect(strictStuck(cfg, st)).toBe(true);
     expect(refuseLine(cfg, st, I15.echo.repeat)).toBe('Deska už zná všechny kombinace, kam odtud vede jeden dotek. Vrať se o krok tlačítkem Zpět.');
     expect(strictStuck(cfg, play(cfg, [0, 1]))).toBe(false);
@@ -210,12 +215,12 @@ describe('Tichý krok: tah na známou kombinaci se neprovede a cesta zůstane', 
 
   it('klepnutí zpátky na krystal, kterým cesta právě přišla, pošle ke Zpět', () => {
     const cfg = I15.config;
-    // 000 → 001 → 011: znovu krystal 1 by vedl zpátky na 001, tedy na předchozí kombinaci cesty.
+    // 0000 → 0001 → 0011 (převráceně podle výchozí): znovu krystal 1 by vedl zpátky na předchozí kombinaci cesty.
     const st = play(cfg, [0, 1]);
-    expect(refuseLine(cfg, st, I15.echo.repeat, 0b001)).toBe('Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.');
-    // Starší kombinace cesty (000) dostane obvyklou repliku.
-    expect(refuseLine(cfg, play(cfg, [0, 1, 0]), I15.echo.repeat, 0b011)).toBe('Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.');
-    expect(refuseLine(cfg, play(cfg, [0, 1, 0]), I15.echo.repeat, 0b000)).toBe(I15.echo.repeat);
+    expect(refuseLine(cfg, st, I15.echo.repeat, 0b0001 ^ S15)).toBe('Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.');
+    // Starší kombinace cesty (výchozí) dostane obvyklou repliku.
+    expect(refuseLine(cfg, play(cfg, [0, 1, 0]), I15.echo.repeat, 0b0011 ^ S15)).toBe('Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.');
+    expect(refuseLine(cfg, play(cfg, [0, 1, 0]), I15.echo.repeat, S15)).toBe(I15.echo.repeat);
   });
 
   it('Zpět vrátí poslední krok cesty: kombinace zmizí z desky, počítá se jako tah', () => {
@@ -244,7 +249,7 @@ describe('Tichý krok: tah na známou kombinaci se neprovede a cesta zůstane', 
     const cfg = I15.config;
     expect(canStepBack(cfg, initAltar(cfg))).toBe(false);
     expect(stepBack(cfg, initAltar(cfg)).events).toEqual([]);
-    const done = play(cfg, Array.from({ length: 7 }, (_, k) => grayBit(k)));
+    const done = play(cfg, Array.from({ length: 2 ** cfg.bits - 1 }, (_, k) => grayBit(k)));
     expect(done.complete).toBe(true);
     expect(canStepBack(cfg, done)).toBe(false);
     expect(canStepBack(I3.config, play(I3.config, [0]))).toBe(false);
@@ -255,7 +260,7 @@ describe('Tichý krok: tah na známou kombinaci se neprovede a cesta zůstane', 
       const g = new AltarGame(I15, () => {});
       g.toggle(grayBit(0));
       extra(g);
-      for (let k = 1; k < 7; k++) g.toggle(grayBit(k));
+      for (let k = 1; k < 2 ** I15.config.bits - 1; k++) g.toggle(grayBit(k));
       expect(g.phase).toBe('solved');
       return g.result!;
     };
@@ -326,14 +331,14 @@ describe('Tichý krok: ukázka kroku ze slepé uličky pošle ke Zpět', () => {
   it('hra: po Zpět podle ukázky ukáže další krok až další stisk (R2), ukázka z čistého startu jde Grayovým kódem', () => {
     const cfg = I15.config;
     const g = new AltarGame(I15, () => {});
-    for (const b of [0, 1, 2, 0, 1, 0]) g.toggle(b);
+    for (const b of STUCK4) g.toggle(b);
     for (let k = 0; k < 3; k++) g.useHint();
     expect(g.hintTarget).toBeNull();
     expect(g.stepHint).toMatch(/Vrať se o \d+ krok\p{L}* tlačítkem Zpět\.$|Vrať se o krok tlačítkem Zpět\.$/u);
     g.undo();
     expect(g.hintLevel).toBe(2);
     expect(g.stepHint).toBeNull();
-    // Čistý start: zrcadlový Grayův kód.
+    // Čistý start: zrcadlový Grayův kód, převrácený tam, kde výchozí kombinace svítí.
     const fresh = new AltarGame(I15, () => {});
     const masks: number[] = [];
     while (fresh.phase === 'play') {
@@ -341,7 +346,7 @@ describe('Tichý krok: ukázka kroku ze slepé uličky pošle ke Zpět', () => {
       fresh.toggle(fresh.hintTarget!);
       masks.push(fresh.state.mask);
     }
-    expect(masks).toEqual(Array.from({ length: 7 }, (_, k) => gray(k + 1)));
+    expect(masks).toEqual(Array.from({ length: 2 ** cfg.bits - 1 }, (_, k) => gray(k + 1) ^ S15));
     expect(cfg.strict).toBe(true);
   });
 });
@@ -368,7 +373,7 @@ describe('Tichý krok: texty bez zahozené cesty', () => {
 
   it('nová hlášení bez zakázaných obratů', () => {
     const texts = [
-      refuseLine(I15.config, play(I15.config, [0, 1, 2, 0, 1, 0])),
+      refuseLine(I15.config, play(I15.config, STUCK4)),
       boardLabel(I3.presentation, 1, 8, false),
       boardLabel(I3.presentation, 8, 8, true),
       foundNews(I3.presentation, 2, 8),
