@@ -437,3 +437,38 @@ describe('E7: dotykové plochy Kaskády', () => {
     expect(before).not.toMatch(/background|pointer-events/);
   });
 });
+
+describe('volná hra po vyřešení: páky zůstanou na desce (Tide.svelte)', () => {
+  /** Dohraje komnatu podle ukázky kroku i s kvízem a počká na konec pauzy po vyřešení. */
+  function solveByHints(g: TideGame) {
+    for (let guard = 0; g.phase !== 'solved' && guard < 400; guard++) {
+      if (g.holding) vi.advanceTimersByTime(HOLD_MS);
+      else if (g.phase === 'quiz') {
+        g.answer(g.question!.correct);
+        g.continueQuiz();
+      } else {
+        g.hintLevel = 3;
+        if (g.hintConfirm) g.confirm();
+        else if (g.hintOp) g.pull(g.hintOp);
+      }
+    }
+    if (g.holding) vi.advanceTimersByTime(HOLD_MS);
+  }
+
+  it('páky jdou dál použít, Potvrdit a kameny Osudu zmizí', () => {
+    for (const id of ['II-6', 'II-11', 'II-14']) {
+      const level = tideOf(id);
+      const { g } = game(level);
+      solveByHints(g);
+      expect(g.free, id).toBe(true);
+      const html = render(Tide, { props: { game: g, pulse: 0 } }).body;
+      expect(html, id).toContain('aria-label="Páky"');
+      // Ve volné hře nic nečeká na potvrzení ani nehlídá tahy. Páky nejsou vypnuté (krystaly Přílivu jsou jen ukazatel).
+      expect(html, id).not.toMatch(/>Potvrdit<\/button>/);
+      expect(html, id).not.toContain('Osud dovolí ještě');
+      const levers = html.match(/<button[^>]*class="lever[^>]*>/g) ?? [];
+      expect(levers.length, id).toBe(level.config.ops.length);
+      expect(levers.filter((b) => /\sdisabled/.test(b)), id).toEqual([]);
+    }
+  });
+});

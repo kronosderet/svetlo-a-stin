@@ -258,6 +258,11 @@ describe('hra: kotouč, Přidej a přitékání', () => {
     g.pour();
     vi.advanceTimersByTime(FLOW_MS);
     expect(g.free).toBe(true);
+    // Kotouč a Přidej zůstanou na desce i po vyřešení a nejsou vypnuté.
+    const board = render(Tide, { props: { game: g, pulse: 0 } }).body;
+    expect(board).toContain('Kolik jedniček?');
+    expect(board).toMatch(/<button[^>]*class="[^"]*\bpour\b[^"]*"[^>]*>Přidej</);
+    expect(board).not.toMatch(/<button[^>]*\sdisabled[^>]*>Přidej</);
     const moves = g.moves;
     events.length = 0;
     g.setTip(5);

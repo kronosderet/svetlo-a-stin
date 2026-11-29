@@ -9,6 +9,10 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
 
 ## Nevydáno
 
+- **Oprava v Přílivu:** po vyřešení komnaty zůstanou páky a kotouč s Přidej na desce, takže volná
+  hra jde i dotykem a myší (dřív zmizely a zbyla jen klávesnice). Potvrdit a kameny Osudu se ve
+  volné hře neukazují.
+
 Přestavba repozitáře pro přispěvatele. Hra se pro hráče ani učitele nemění.
 
 - Dokumenty o designu a vývoji se přestěhovaly z kořene do `docs/`: `PLAN.md`, `PLAN-OPRAV.md`,

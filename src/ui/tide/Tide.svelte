@@ -164,12 +164,15 @@
       {/key}
     </div>
 
-    <!-- Po poslední zkoušce kvíz komnaty; ovládání jen ve fázi hry (ve volné hře po vyřešení zmizí). -->
+    <!--
+      Po poslední zkoušce kvíz komnaty. Páky a kotouč zůstanou i ve volné hře po vyřešení (hráč si
+      dál zkouší, nic se nepočítá), jen Potvrdit a kameny Osudu patří samotné hře.
+    -->
     {#if game.phase === 'quiz' && game.question}
       {#key game.quizIndex}
         <Quiz {game} />
       {/key}
-    {:else if game.phase === 'play'}
+    {:else if game.phase !== 'quiz'}
       <!-- Živý součet vah a miska zbytku; prázdný řádek se skryje (:empty ve stylu). -->
       <div class="readouts">
       {#if pres.showSum}
@@ -235,8 +238,9 @@
             />
           {/each}
         </div>
-        {#if cfg.confirm}
+        {#if cfg.confirm && game.phase === 'play'}
           <!-- Dělení posunem: zkoušku uzavře až Potvrdit, kdy přestat, rozhodne hráč (F2). Enter potvrdí i z klávesnice. -->
+          <!-- Ve volné hře není co potvrzovat, proto tlačítko zmizí. -->
           <button
             type="button"
             class="btn btn-primary btn-lg confirm"
@@ -250,7 +254,7 @@
       {/if}
 
       <!-- Váhy Osudu: kolik tahů zkouška ještě dovolí (kameny ubývají); po přečerpání začíná znovu. -->
-      {#if game.limit !== null && game.movesLeft !== null}
+      {#if game.phase === 'play' && game.limit !== null && game.movesLeft !== null}
         <div class="fate" role="status">
           <span>Osud dovolí ještě</span>
           <span class="stones" aria-hidden="true">
