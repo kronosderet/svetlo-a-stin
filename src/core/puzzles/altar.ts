@@ -6,6 +6,8 @@
  *  - class:   rozsvítit kterékoli číslo ze skupiny (liché, dělitelné čtyřmi…): hráč hledá,
  *             co mají čísla skupiny společného (Sudé a liché).
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/altarGame.svelte.ts, kreslí ui/altar/Altar.svelte, události
+ * ozvučuje ui/screens/level/altarEvents.ts; úlohy píše hlavně content/act1.ts a generators1.ts.
  */
 import { combinations, flipBit, hamming, isBitSet, popcount } from '../bits';
 
@@ -16,6 +18,7 @@ export interface AltarClass {
   hint?: string;
 }
 
+/** Cíl oltáře: posloupnost kombinací (pattern), vah (value), skupin čísel (class), nebo všechny kombinace. */
 export type AltarGoal =
   | { kind: 'pattern'; targets: number[] }
   | { kind: 'value'; targets: number[] }
@@ -25,9 +28,12 @@ export type AltarGoal =
 /** never = váhy se neukazují; solo = váha se odhalí, když svítí krystal sám; always = známé od začátku. */
 export type RevealMode = 'never' | 'solo' | 'always';
 
+/** Zadání oltáře, jak ho píše obsah (content/act*.ts) nebo generátor. */
 export interface AltarConfig {
+  /** Počet krystalů v řadě. */
   bits: number;
   goal: AltarGoal;
+  /** Kombinace na krystalech na začátku (výchozí tma). */
   initial?: number;
   reveal: RevealMode;
   /** Váhy známé od začátku (bitová maska pozic). */
@@ -47,7 +53,9 @@ export interface AltarConfig {
   slips?: boolean;
 }
 
+/** Rozehraný oltář (neměnný; každý tah vrací nový). */
 export interface AltarState {
+  /** Rozsvícené krystaly. */
   mask: number;
   /** Index aktuálního cíle (pattern/value). */
   step: number;
@@ -58,12 +66,14 @@ export interface AltarState {
   found: number[];
   /** Pozice, jejichž váha je odhalená. */
   revealed: number;
+  /** Všechny doteky (i odmítnuté), porovnávají se s par() pro pečeť přesnosti. */
   moves: number;
   /** Zbytečné doteky u aktuálního cíle (jen se slips): ty, které světlo od cíle vzdálily. */
   strays: number;
   complete: boolean;
 }
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type AltarEvent =
   | { type: 'toggle'; bit: number; on: boolean }
   /**
@@ -87,10 +97,6 @@ export type AltarEvent =
 
 const fullMask = (bits: number): number => combinations(bits) - 1;
 
-export function targetsOf(cfg: AltarConfig): number[] {
-  return cfg.goal.kind === 'all' || cfg.goal.kind === 'class' ? [] : cfg.goal.targets;
-}
-
 /** Kolik cílů oltář má (u skupin čísel počet skupin). */
 export function goalCount(cfg: AltarConfig): number {
   return cfg.goal.kind === 'all' ? 0 : cfg.goal.targets.length;
@@ -102,6 +108,7 @@ export function currentClass(cfg: AltarConfig, st: AltarState): AltarClass | nul
   return cfg.goal.targets[st.step] ?? null;
 }
 
+/** Výchozí stav oltáře; u cíle „všechny“ se výchozí kombinace počítá jako nalezená. */
 export function initAltar(cfg: AltarConfig): AltarState {
   const mask = cfg.initial ?? 0;
   return {
@@ -115,11 +122,13 @@ export function initAltar(cfg: AltarConfig): AltarState {
   };
 }
 
+/** Kombinace nebo váha, kterou oltář právě žádá (jen pattern a value, jinak null). */
 export function currentTarget(cfg: AltarConfig, st: AltarState): number | null {
   if (cfg.goal.kind === 'all' || cfg.goal.kind === 'class' || st.complete) return null;
   return cfg.goal.targets[st.step] ?? null;
 }
 
+/** Hlavní tah: přepne krystal bit, odhalí váhy, posune cíle a vrátí nový stav s událostmi. */
 export function toggle(
   cfg: AltarConfig,
   st: AltarState,
@@ -248,6 +257,7 @@ export function par(cfg: AltarConfig): number {
   return sum;
 }
 
+/** Nejvyšší (highestDiff) a nejnižší (lowestDiff) pozice, ve které se a a b liší. */
 function highestDiff(a: number, b: number, bits: number): number | null {
   const diff = a ^ b;
   for (let i = bits - 1; i >= 0; i--) if (isBitSet(diff, i)) return i;

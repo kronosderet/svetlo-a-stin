@@ -1,3 +1,10 @@
+<!--
+  Kodex: vysouvací kniha vpravo s přeloženými záznamy vědy Lumenitů, po kapitolách podle pater.
+  Záznam se odemkne v komnatě, která ho učí (level.kodex); nepřeložený ukáže jen glyf. Každý záznam
+  má starý název a jeho překlad, citát Lumenitů, moderní výklad, případně vzorec a „Dnes:“.
+  Bez props: otevírá se přes ui.kodexOpen a openKodex (game/nav.svelte.ts), i rovnou na záznamu.
+  Použití: App.svelte (nad všemi obrazovkami).
+-->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
@@ -9,10 +16,11 @@
   import { ACTS } from '../content/levels';
   import type { KodexEntry } from '../content/types';
   import { ui } from '../game/nav.svelte.ts';
-  import { markKodexSeen, progress, unseenKodex } from '../game/progress.svelte.ts';
+  import { markKodexSeen, progress, unseenKodex } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
 
   let drawer: HTMLElement | undefined = $state();
+  /** Záznamy, které při tomto otevření hráč vidí poprvé (štítek „nové“). */
   let fresh: string[] = $state([]);
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
@@ -24,6 +32,8 @@
     entries: a.levels.flatMap((l) => (l.kodex ? [kodexById(l.kodex)] : [])).filter((e): e is KodexEntry => !!e),
   }));
 
+  // Při otevření: zapamatovat si nové záznamy dřív, než se označí jako viděné, pak fokus na
+  // zavírací tlačítko a posun na požadovaný záznam. untrack, aby změna progress efekt nespustila znovu.
   $effect(() => {
     if (!ui.kodexOpen) return;
     const focus = ui.kodexFocus;
@@ -73,6 +83,7 @@
       </header>
 
       <div class="entries">
+        <!-- Kapitola, ve které hráč ještě nic nepřeložil, se sbalí do jednoho řádku s počtem stránek. -->
         {#each chapters as ch (ch.numeral)}
           <h3 class="chapter">Kapitola {ch.numeral} · {ch.title}</h3>
           {#if !ch.entries.some((e) => progress.kodex.includes(e.id))}
@@ -134,6 +145,7 @@
     font-size: var(--fs-md);
     color: var(--ink-muted);
   }
+  /* Vrstvy nad obrazovkami: Kodex 40, Nastavení 50, dveře 80. */
   .layer {
     position: fixed;
     inset: 0;

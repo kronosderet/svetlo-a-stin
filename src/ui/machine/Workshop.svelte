@@ -1,3 +1,12 @@
+<!--
+  Deska komnaty Dílna (game.kind 'machine'): stroj (MachineBoard), pod ním živá čísla a tlačítko Tep
+  a vedle panel podle úlohy: deska objevů (explore), cíle stroje (goals), nebo co Brána žádá se
+  Zkouškou (build): tabulka lamp, u velkých strojů pravidlo slovy, u paměti zkušební posloupnost.
+  Deska se zmenšuje podle šířky i výšky okna; na telefonu na šířku jde zadání do bočního panelu.
+  Props: game (stav MachineGame), pulse (každá změna přehraje záblesk po splněném kroku).
+  Použití: Level.svelte (deska komnaty Dílna). Zdroják čte jako text i src/tests/stepHintPlaythrough
+  (řádek s popiskem pod chybným krokem zkoušky paměti).
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import MachineBoard from './MachineBoard.svelte';
@@ -8,8 +17,8 @@
   import { rowCount } from '../../core/logic';
   import { inputOn, numberValue, rowOf, settle, type MachineLamp } from '../../core/puzzles/machine';
   import { settings } from '../../game/settings.svelte.ts';
-  import type { MachineGame } from '../../game/machineGame.svelte.ts';
-  import { lampsWords, rowWords } from '../../game/machineWords';
+  import type { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
+  import { lampsWords, rowWords } from '../../game/words/machineWords';
   import { scrollable } from '../scrollable';
   import { PART_ABBR, PART_FULL } from './layout';
 
@@ -28,11 +37,17 @@
   const taskText = $derived(task.say ?? level.presentation.task);
   const n = $derived(machine.inputs.length);
   const rows = $derived(Array.from({ length: rowCount(n) }, (_, r) => r));
+  /** Číslice 0/1 u krystalů, lamp a v tabulkách a moderní značky run (po překladu v Kodexu). */
   const modern = $derived(level.presentation.showDigits || settings.alwaysDigits);
+  /** Váhy krystalů a lamp čísel: komnata je smí vypnout (showWeights: false), nastavení je vrátí. */
   const weights = $derived(level.presentation.showWeights !== false || settings.alwaysWeights);
+  /** Živé hodnoty čísel pod deskou: komnata je smí skrýt (showValues: false). */
   const values = $derived(level.presentation.showValues !== false);
+  /** Násobič délky animací: při omezeném pohybu 0. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  /** Na stroj jde sahat při hře i ve volné hře po vyřešení. */
   const touch = $derived(game.playing || game.free);
+  /** Ukázka kroku ve tvaru pro MachineBoard. Tep ukazuje tlačítko Tep (hlPulse), ne deska. */
   const hl = $derived.by(() => {
     const h = game.hintTarget;
     if (!h) return null;
@@ -42,6 +57,7 @@
   });
   const hlPulse = $derived(!!game.hintTarget && 'pulse' in game.hintTarget);
 
+  /** Ustálený stroj s tím, co je teď na desce (i paměť): z něj se počítají živá čísla. */
   const settled = $derived(settle(machine, view.runes, view.wires, view.inputs, view.memory));
   /** Stroj bez paměti: lampy pro každý řádek (deska objevů a deska brány). */
   const lampsAt = (r: number) => settle(machine, view.runes, view.wires, r, {}).lamps;
@@ -54,6 +70,7 @@
       value: numberValue(g, (id) => (machine.inputs.some((i) => i.id === id) ? inputOn(machine, view.inputs, id) : settled.lamps[id])),
     })),
   );
+  /** Velký stroj (víc než 8 kombinací vstupů): místo tabulky pravidlo slovy. */
   const bigTable = $derived(!task.script && rows.length > 8);
   /** Zkouška paměti: popisek pod chybným krokem zabere sloupce pořadí, vstupů a tepu. */
   const shownSpan = $derived(1 + n + (game.canBeat ? 1 : 0));
@@ -72,6 +89,7 @@
 </script>
 
 <div class="workshop">
+  <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -94,6 +112,8 @@
 
   <!-- Čísla pod deskou a tlačítko Tep. Na telefonu na šířku stojí v bočním panelu. -->
   {#snippet underRow()}
+      <!-- Čísla se mění s každým tahem a čtečka je sama nehlásí: lampy ohlásí hlášení po tahu
+           (machineEvents, lampsWords). -->
       {#if readouts.length && values}
         <div class="readouts" aria-live="off">
           {#each readouts as r (r.label)}
@@ -102,6 +122,7 @@
         </div>
       {/if}
 
+      <!-- Tep jen u strojů s ozvěnou s tepem; key podle počtu tepů přehraje úder srdce (thump). -->
       {#if game.canBeat}
         {#key game.beats}
           <button
@@ -145,22 +166,27 @@
           />
         </div>
       {/key}
+      <!-- Malá deska ukazuje zkratky součástek (SHORT_BELOW v MachineBoard), tady je jejich význam. -->
       {#if boardScale < 0.8 && legend.length}
         <p class="legend-short">
           {#each legend as [abbr, full], k (abbr)}{#if k}<span aria-hidden="true">{' · '}</span>{/if}<span><strong>{abbr}</strong> {full}</span>{/each}
         </p>
       {/if}
+      <!-- Deska je širší než místo (scrollable): na výšku rada otočit telefon, na šířku jen posunout.
+           Kterou větu vidět, vybírá CSS podle orientace. -->
       {#if wide}
         <p class="scroll-hint portrait"><Icon name="rotate" size={18} /> Deska je širší než displej. Otoč telefon na šířku, nebo desku posouvej do strany.</p>
         <p class="scroll-hint landscape">Deska je širší než displej, desku jde posunout do strany.</p>
       {/if}
 
+      <!-- Na telefonu na šířku je tahle řada skrytá a stejný obsah je v bočním panelu (sideTask). -->
       {#if (readouts.length && values) || game.canBeat}
       <div class="under bench-under">
         {@render underRow()}
       </div>
       {/if}
 
+      <!-- Zpětná vazba bez ustálení (třeba Obraceč zapojený sám do sebe): settle nenašel klidný stav. -->
       {#if view.restless}
         <p class="restless carved">Stroj se neustálí: světlo v kruhu pořád přeskakuje.</p>
       {/if}
@@ -195,6 +221,7 @@
         <p class="legend carved">lampy: {machine.lamps.map((l) => l.label).join(' · ')}</p>
       </div>
     {:else if task.mode === 'goals'}
+      <!-- Cíle stroje: splněné odškrtnuté, aktuální zvýrazněný, ostatní tlumené. -->
       <div class="side">
         {@render sideTask()}
         <p class="side-title carved">Cíle stroje</p>
@@ -208,6 +235,7 @@
         </ol>
       </div>
     {:else}
+      <!-- Stavba (build): co má stroj umět (posloupnost, pravidlo, nebo tabulka) a Zkouška. -->
       <div class="side">
         {@render sideTask()}
         {#if task.script}
@@ -247,6 +275,7 @@
             {/each}
           </div>
         {:else if bigTable}
+          <!-- Velký stroj: místo dlouhé tabulky pravidlo slovy a první řádek, kde se stroj spletl. -->
           <p class="side-title carved">Brána žádá</p>
           <div class="rule stone">
             <p>{task.rule}</p>
@@ -308,6 +337,7 @@
     align-items: center;
     gap: clamp(10px, 2vh, 20px);
   }
+  /* Záblesk přesahuje desku do stran a nechytá kliknutí. */
   .pulse {
     position: absolute;
     inset: -10%;
@@ -344,6 +374,11 @@
     gap: 24px 36px;
     width: 100%;
   }
+  /*
+   * --bench-reserve: kolik výšky okna nechat zbytku komnaty (lišty, zadání, Echo). MachineBoard
+   * podle ní zmenší desku, aby se vešla na výšku; --under (ze šablony) přidá místo pro řadu s čísly
+   * a Tepem pod deskou.
+   */
   .bench {
     --bench-reserve: calc(330px + var(--under, 0px));
     flex: 0 1 760px;

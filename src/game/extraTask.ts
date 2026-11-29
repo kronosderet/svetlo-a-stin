@@ -2,8 +2,10 @@
  * Zkouška navíc v bráně patra: když hráč v bráně použije ukázku kroku, brána na konec části
  * přidá jednu podobnou úlohu vylosovanou generátorem komnaty. Ukázka kroku pak není jen
  * autopilot: hned je příležitost zkusit totéž bez ní.
+ * Čistý výběr úlohy; do komnaty ji přidá archetypes/baseGame.svelte.ts (useHint).
  */
 
+/** Úloha libovolného archetypu (druh se pozná podle polí, viz kindOf). */
 type AnyTask = object;
 
 /**

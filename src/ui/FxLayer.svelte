@@ -1,8 +1,19 @@
+<!--
+  Vrstva efektů nad scénou: prach a úlomky ze stropu při chybě, stoupající jiskry a vlna
+  světla při splněném kroku, dunění a kaskáda prachu při otevření komnaty.
+  Kreslí se na plátno a smyčka běží jen tehdy, když nějaké částice žijí.
+  Při omezených animacích (a v úsporné grafice) zůstane jen krátký barevný záblesk.
+  Bez props: obrazovka komnaty si ji drží přes bind:this a volá exportované funkce
+  puff, fail, step a win se souřadnicemi v okně (sílu tlumí FX v game/fx.svelte.ts).
+  Použití: Level.svelte (typy Point a Area i screens/level/context.ts).
+-->
 <script lang="ts" module>
+  /** Bod v souřadnicích okna (px), např. střed desky nebo krystalu. */
   export interface Point {
     x: number;
     y: number;
   }
+  /** Vodorovný pruh, nad kterým padá prach ze stropu (top = horní okraj v px). */
   export interface Area {
     left: number;
     right: number;
@@ -11,16 +22,12 @@
 </script>
 
 <script lang="ts">
-  /**
-   * Vrstva efektů nad scénou: prach a úlomky ze stropu při chybě, stoupající jiskry a vlna
-   * světla při splněném kroku, dunění a kaskáda prachu při otevření komnaty.
-   * Kreslí se na plátno a smyčka běží jen tehdy, když nějaké částice žijí.
-   * Při omezených animacích zůstane jen krátký barevný záblesk.
-   */
   import { FX } from '../game/fx.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
 
+  /** dust = prach, chip = kamenný úlomek, mote = světelné zrnko, spark = jiskra, ring = vlna. */
   type Kind = 'dust' | 'chip' | 'mote' | 'spark' | 'ring';
+  /** Jedna částice. Rychlosti jsou v px za ms, age a life v ms (záporné age = zpožděný start). */
   interface P {
     kind: Kind;
     x: number;
@@ -30,16 +37,20 @@
     age: number;
     life: number;
     size: number;
+    /** Natočení a rychlost otáčení úlomku. */
     rot: number;
     vr: number;
+    /** Náhodný odstín 0–1; u vlny rozhoduje o barvě (nad 0,5 světlá, jinak okrová). */
     tone: number;
     /** Násobek průhlednosti (tlumené efekty). */
     amp: number;
   }
 
   let canvas: HTMLCanvasElement | undefined = $state();
+  /** Barevný záblesk přes celou obrazovku; n roste, aby se stejný druh záblesku přehrál znovu. */
   let flash: { kind: 'fail' | 'step' | 'win'; n: number; peak: number } | null = $state(null);
 
+  // Částice a smyčka nejsou $state: mění se každý snímek a šablona je nečte.
   const parts: P[] = [];
   let raf = 0;
   let last = 0;
@@ -53,6 +64,7 @@
     parts.push({ kind, x, y, vx: 0, vy: 0, age: 0, life: 1000, size: 2, rot: rnd(0, 6.28), vr: 0, tone: Math.random(), amp: 1, ...o });
   }
 
+  /** Přizpůsobí plátno velikosti okna (jen když se změnila), nejvýš dvojnásobná hustota. */
   function fit() {
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -64,6 +76,7 @@
     canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  /** Rozběhne smyčku snímků, pokud už neběží (zastaví se sama, až částice dožijí). */
   function start() {
     fit();
     if (!raf) {
@@ -78,9 +91,11 @@
       raf = 0;
       return;
     }
+    // Strop 40 ms: po zaseknutí nebo skryté kartě částice neodletí naráz.
     const dt = Math.min(t - last, 40);
     last = t;
     ctx.clearRect(0, 0, w, h);
+    // Odzadu, aby splice mrtvé částice nepřeskočil další.
     for (let k = parts.length - 1; k >= 0; k--) {
       const p = parts[k];
       p.age += dt;
@@ -121,9 +136,11 @@
     }
   }
 
+  /** Nakreslí částici; f = podíl prožitého života 0–1 (podle něj slábne). */
   function draw(ctx: CanvasRenderingContext2D, p: P, f: number) {
     const fadeIn = Math.min(1, p.age / 120);
     const alpha = fadeIn * (1 - f) * p.amp;
+    // Světlo se sčítá (lighter), prach a úlomky světlo zakrývají.
     ctx.globalCompositeOperation = p.kind === 'mote' || p.kind === 'spark' || (p.kind === 'ring' && p.tone > 0.5) ? 'lighter' : 'source-over';
     switch (p.kind) {
       case 'dust': {
@@ -267,6 +284,8 @@
     start();
   }
 
+  // Po změně okna se plátno přizpůsobí hned, jen když smyčka běží; jinak w = 0 vynutí nové
+  // přizpůsobení při příštím start(). Při odchodu z komnaty se smyčka zastaví a částice zahodí.
   $effect(() => {
     const onResize = () => {
       w = 0;
@@ -290,6 +309,7 @@
 </div>
 
 <style>
+  /* Nad scénou komnaty, pod panely (Kodex, Nastavení) a dveřmi; kliknutí propouští. */
   .fx {
     position: fixed;
     inset: 0;

@@ -1,19 +1,19 @@
 /**
- * Podklady pro učitele (PLAN-OPRAV.md, D5 a D6; rozhodnutí R4: karta patra bez RVP).
+ * Podklady pro učitele (docs/PLAN-OPRAV.md, D5 a D6; rozhodnutí R4: karta patra bez RVP).
  * - Karta patra: u každé komnaty nový pojem, formální zápis a co ověřuje kvíz, u patra odhad času.
  *   Z dat skládá Shrnutí patra v učitelském režimu blok pro učitele (SummaryScreen.svelte), stejná
- *   tabulka po patrech je v README. Které cíle z PLAN.md, kap. 1.1 jsou jen v Hlubších síních,
+ *   tabulka po patrech je v README. Které cíle z docs/PLAN.md, kap. 1.1 jsou jen v Hlubších síních,
  *   se počítá z cílů u komnat.
  * - Pracovní list: otázky z kvízů zvolené části patra (WorksheetScreen.svelte).
  * Šablona platí i pro patro V: jeho komnaty dostanou záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
- * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/game/v046ucitel.test.ts.
+ * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/tests/teacher.test.ts.
  * Data jsou tu, ne v act1.ts až act4.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
  */
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
-import { shuffleOptions, shuffled, type Rng } from './random';
+import { shuffleOptions, shuffled, type Rng } from '../core/random';
 import type { ActDef, LevelDef, QuizItem, QuizQuestion } from './types';
 
-/** Vzdělávací cíle z PLAN.md, kap. 1.1 (oblast a co hráč dokáže), v pořadí tabulky. */
+/** Vzdělávací cíle z docs/PLAN.md, kap. 1.1 (oblast a co hráč dokáže), v pořadí tabulky. */
 export const GOALS = [
   { id: 'bit', area: 'Bit a stav', label: 'co je bit' },
   { id: 'kombinace', area: 'Bit a stav', label: 'kolik stavů má n bitů (2ⁿ)' },
@@ -42,6 +42,7 @@ export const GOALS = [
   { id: 'program', area: 'Abstrakce', label: 'program jako posloupnost bitů' },
 ] as const;
 
+/** Id vzdělávacího cíle z GOALS. */
 export type GoalId = (typeof GOALS)[number]['id'];
 
 /** Co komnata učí, moderními slovy pro učitele. */
@@ -52,23 +53,26 @@ export interface TeacherRoom {
   notation?: string;
   /** Co ověřuje kvíz: jedna položka na otázku, v pořadí kvízu komnaty (u smíšené komnaty přes všechny části). */
   quiz?: string[];
-  /** Cíle z PLAN.md, kap. 1.1, které komnata pokrývá. */
+  /** Cíle z docs/PLAN.md, kap. 1.1, které komnata pokrývá. */
   goals?: GoalId[];
 }
 
 /**
  * Odhad času patra. Patro I vychází z playtestu se třídou 24. 11. 2026 (18 žáků, hra 0.4.6, dvě
  * skupiny, každá jednu hodinu po 45 minutách): základní cestu patra I dohráli všichni, 12 z 18 po
- * bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé (PLAYTEST.md,
+ * bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé (docs/PLAYTEST.md,
  * kap. 11.1). Za 45 minut žáci dohráli 9 až 22 komnat (medián kolem 15).
- * Ostatní patra jsou odhad bez měření (modelový playtest v PLAYTEST.md a recenze kurikulisty).
+ * Ostatní patra jsou odhad bez měření (modelový playtest v docs/PLAYTEST.md a recenze kurikulisty).
  * Text stojí ve větě „Odhad času: základní cesta …; Hlubší síně …“ (SummaryScreen.svelte).
  */
 export interface TeacherFloor {
+  /** Odhad času základní cesty. */
   basic: string;
+  /** Odhad času Hlubších síní. */
   deep: string;
 }
 
+/** Odhad času po patrech (klíč = římská číslice patra). */
 export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
   I: {
     basic: 'asi 20 až 40 minut (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejší skoro celou hodinu)',
@@ -439,6 +443,7 @@ export interface CardRow {
   quiz: { text: string; drawn: boolean }[];
 }
 
+/** Řádky karty patra pro vybrané komnaty (notes jde podstrčit v testech). */
 export function cardRows(levels: LevelDef[], notes: Record<string, TeacherRoom> = TEACHER_ROOMS): CardRow[] {
   return levels.map((level) => {
     const note = notes[level.id];
@@ -448,14 +453,17 @@ export function cardRows(levels: LevelDef[], notes: Record<string, TeacherRoom> 
 
 // --- Pracovní list ---
 
+/** Ze které části patra list bere otázky: základní cesta, Hlubší síně, nebo vše. */
 export type WorksheetScope = 'basic' | 'deep' | 'all';
 
+/** Volby části patra na obrazovce pracovního listu (popisky přepínače). */
 export const WORKSHEET_SCOPES: { id: WorksheetScope; label: string }[] = [
   { id: 'basic', label: 'Základní cesta' },
   { id: 'deep', label: 'Hlubší síně' },
   { id: 'all', label: 'Vše' },
 ];
 
+/** Komnaty patra, které do zvolené části patří. */
 export function worksheetRooms(act: ActDef, scope: WorksheetScope): LevelDef[] {
   return scope === 'basic' ? basicRooms(act) : scope === 'deep' ? advancedRooms(act) : act.levels;
 }

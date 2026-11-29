@@ -1,6 +1,6 @@
 /**
- * Pravidla herních textů podle slovníčku pojmů a značek (PLAN.md, kap. 2.3; PLAN-OPRAV.md, C1).
- * Hlídá je společný test textů (src/content/texty.test.ts) v obsahu, v hláškách i v textech
+ * Pravidla herních textů podle slovníčku pojmů a značek (docs/PLAN.md, kap. 2.3; docs/PLAN-OPRAV.md, C1).
+ * Hlídá je společný test textů (src/tests/texts.test.ts) v obsahu, v hláškách i v textech
  * komponent .svelte (aria-label, title, šablony; od 0.4.6, E4). Testy jednotlivých pater a ukázky
  * kroku berou zakázané obraty odsud, ať se pravidla nedublují. Platí i pro texty patra V.
  */
@@ -69,7 +69,7 @@ export interface Confusion {
 export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/u);
 
 /**
- * Záměny ze slovníčku (PLAN.md, kap. 2.3):
+ * Záměny ze slovníčku (docs/PLAN.md, kap. 2.3):
  * - „přetečení“ (podstatné jméno) jen u nádoby (II-5, II-7, Kodex nádoby) a u doplňku (II-13,
  *   Kodex doplňku), jinde jen jako „přetečení nádoby“ nebo „přetečení se znaménkem“; sloveso
  *   „přeteče“ je volné (dvojice přeteče jako jedno světlo);

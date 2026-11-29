@@ -1,14 +1,22 @@
+<!--
+  Kamenné kolo s požadavkem komnaty („Požadovaná váha“, „Oltář žádá“): číslo, nápis nebo glyfy,
+  které má hráč složit. S každou další úlohou se kolo pootočí a bronzová kolečka se točí proti němu,
+  takže je vidět, že se požadavek změnil. Po poslední úloze ukáže ✓.
+  Props: value, turn, label, glyphs.
+  Použití: Altar, Inscription, Tide.
+-->
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import Glyph from './Glyph.svelte';
   import { settings } from '../game/settings.svelte.ts';
-  import { glyphWords } from '../game/text';
+  import { glyphWords } from '../game/words/text';
 
   interface Props {
     /** Požadované číslo (nebo nápis jako „÷ 8“); null = hotovo (✓). */
     value: number | string | null;
-    /** Pootočení kamenného kola ve stupních. */
+    /** Pootočení kamenného kola ve stupních (desky dávají 60° za každou splněnou úlohu). */
     turn?: number;
+    /** Nápis nad kolem; zároveň ho čte čtečka. */
     label: string;
     /** Řeč glyfů: číslo se ukáže jako glyfy čtveřic (s šestnáctkovým zápisem pod nimi); čtečka slyší i svítící strany. */
     glyphs?: number[] | null;
@@ -16,7 +24,9 @@
 
   let { value, turn = 0, label, glyphs = null }: Props = $props();
 
+  // Násobitel délky animací: 0 při omezeném pohybu.
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  // Rysky po obvodu kola po 15°, každá třetí (po 45°) delší.
   const ticks = Array.from({ length: 24 }, (_, k) => k * 15);
 
   /** Obrys ozubeného kola (lichoběžníkové zuby). */
@@ -33,6 +43,7 @@
     }
     return `M${pts.join('L')}Z`;
   }
+  // Okraj velkého kola a malá bronzová kolečka (souřadnice SVG s nulou uprostřed).
   const RIM = gear(30, 74, 79);
   const COG = gear(10, 13, 18);
 </script>
@@ -61,6 +72,7 @@
       {/each}
     </svg>
     <span class="disc-face stone-inset">
+      <!-- Nový požadavek se vyloupne až po pootočení kola (fade se zpožděním). -->
       {#key value}
         <span class="value inlaid" class:long={value !== null && String(value).length >= 3} in:fade={{ duration: 300 * m, delay: 250 * m }}>
           {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label="hotovo" role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
@@ -88,6 +100,7 @@
     text-transform: uppercase;
     color: var(--text-muted);
   }
+  /* Šířku hlídá i výška okna (16vh), aby se kolo vešlo na telefon na šířku. */
   .disc {
     position: relative;
     display: grid;
@@ -112,6 +125,7 @@
     stroke: rgba(0, 0, 0, 0.6);
     stroke-width: 1.2;
   }
+  /* Kolečka přečnívají přes okraj kola (záporné left/right), aby zapadala do jeho ozubení. */
   .cog {
     position: absolute;
     top: 50%;

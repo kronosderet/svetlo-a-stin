@@ -1,16 +1,23 @@
+<!--
+  Zápisník Kaskády: každá přijatá úloha pod sebou moderním zápisem, dvojkově i desítkově, výsledek
+  pod čarou. Řádky skládá ledgerLines (game/words/cascadeWords.ts): násobení píše činitele školně
+  s tečkou, přenos, který vytekl z pevné nádoby, přeškrtnutý v závorce, doplněk desítkově se znaménkem.
+  Props: cfg (zadání komnaty), tasks (přijaté úlohy v pořadí).
+  Použití: Cascade.svelte (jen když má komnata presentation.ledger).
+-->
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import Rich from '../Rich.svelte';
   import type { CascadeConfig, CascadeTask } from '../../core/puzzles/cascade';
-  import { ledgerLines } from '../../game/cascadeWords';
+  import { ledgerLines } from '../../game/words/cascadeWords';
   import { settings } from '../../game/settings.svelte.ts';
 
   let { cfg, tasks }: { cfg: CascadeConfig; tasks: CascadeTask[] } = $props();
 
+  /** Násobek délky animací: s omezeným pohybem 0, řádek se objeví hned. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 </script>
 
-<!-- Zápisník: každá vyřešená úloha pod sebou, dvojkově i desítkově. -->
 <aside class="ledger parchment" aria-label="Zápisník">
   <h2>Zápisník</h2>
   <p class="sub">moderní zápis</p>
@@ -33,6 +40,7 @@
 </aside>
 
 <style>
+  /* Pergamen leží vedle desky mírně pootočený; na úzkém displeji pod deskou rovně (viz media dole). */
   .ledger {
     align-self: center;
     min-height: 210px;

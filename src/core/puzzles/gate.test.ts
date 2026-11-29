@@ -1,3 +1,7 @@
+/**
+ * Hlídá runy (core/logic.ts), Bránu (gate.ts: zkoumání, vkládání run, točité kameny, nápověda)
+ * a Desku zákona (table.ts: vyplnění a poznání runy).
+ */
 import { describe, expect, it } from 'vitest';
 import { applyRune, runeTable } from '../logic';
 import { evaluate, hint, initGate, lampTable, par, setRune, setWire, solutions, test, toggleInput, type Circuit, type GateConfig } from './gate';

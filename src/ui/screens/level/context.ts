@@ -1,3 +1,8 @@
+/**
+ * Smlouva mezi obrazovkou komnaty (Level.svelte) a obsluhami událostí archetypů (*Events.ts vedle).
+ * Obsluhy nesahají na Svelte ani DOM přímo, všechno dostanou přes LevelCtx, takže je testy pustí
+ * s náhradní komnatou, která jen zapisuje, co Echo řeklo a co slyší čtečka (texts.test.ts aj.).
+ */
 import type { Point } from '../../FxLayer.svelte';
 import type { PuzzleLevel } from '../../../content/types';
 import type { Echo } from '../../../game/echo.svelte.ts';
@@ -11,9 +16,11 @@ export interface LevelCtx {
   level(): PuzzleLevel;
   /** Počet krystalů aktuální hádanky (u Kaskády sloupců). */
   bits(): number;
+  /** Echo komnaty (bublina s replikami); co řekne, slyší i čtečka. */
   echo: Echo;
   /** Echo samo přejde na repliky, které na něj čekají, až jde ta současná přečíst. */
   readOn(): void;
+  /** Hlášení pro čtečku; hlášení z jedné chvíle se spojí (mergeSpeech). */
   announce(text: string): void;
   /** Kombinace slovy nebo číslicemi podle toho, jestli je už „přeložená“. */
   words(mask: number): string;
@@ -21,8 +28,11 @@ export interface LevelCtx {
   failFx(...selectors: string[]): void;
   /** Splněný krok: vlna světla z místa prvního nalezeného prvku. */
   stepFx(...selectors: string[]): void;
+  /** Obláček prachu v bodě at (drobné neúspěchy bez otřesu); amount = počet zrnek. */
   puff(at: Point, amount: number): void;
+  /** Střed prvního nalezeného prvku scény podle selektorů (jinak střed scény). */
   centerOf(...selectors: string[]): Point;
+  /** Prvek scény s deskou (mimo prohlížeč undefined). */
   stage(): HTMLElement | undefined;
   /** Puls scény po splněném kroku. */
   pulse(): void;
@@ -32,13 +42,19 @@ export interface LevelCtx {
   said: SaidFlags;
 }
 
+/** Jednorázové repliky Echa, které už v této části zazněly; nová část dostane čisté (freshFlags). */
 export interface SaidFlags {
+  /** Oltář: replika k první odhalené váze krystalu. */
   firstReveal: boolean;
+  /** Oltář: replika k opakované kombinaci. */
   repeat: boolean;
+  /** Příliv: replika ke světlu, které spadlo přes okraj řady. */
   spill: boolean;
+  /** Chybná potvrzení v této části: první dostane repliku komnaty (echo.wrong), další konkrétní důvod. */
   wrongCount: number;
 }
 
+/** Čisté příznaky SaidFlags pro novou část komnaty. */
 export const freshFlags = (): SaidFlags => ({ firstReveal: false, repeat: false, spill: false, wrongCount: 0 });
 
 /**

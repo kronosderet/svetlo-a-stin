@@ -1,10 +1,19 @@
+<!--
+  Zápisník badatele: pergamen vedle krystalů, kam se zapisuje každé správné číslo moderním
+  zápisem (dvojkově, rozklad na váhy, šestnáctkově nebo se změněnými krystaly). Spojuje hru
+  se školním zápisem. Deska ho ukáže jen v komnatách s presentation.ledger (content/types.ts).
+  Props: values (zapsaná čísla), bits, mode, start, empty.
+  Použití: Altar, Inscription.
+-->
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import { isBitSet, notationParts, toBinaryString, toHex } from '../core/bits';
   import { settings } from '../game/settings.svelte.ts';
 
   interface Props {
+    /** Čísla k zápisu, v pořadí, jak je hráč složil. */
     values: number[];
+    /** Délka dvojkového zápisu (úvodní nuly se píšou). */
     bits: number;
     /**
      * sum = rozklad na váhy; flips = červeně krystaly, které se proti předchozímu číslu změnily;
@@ -13,11 +22,13 @@
     mode?: 'sum' | 'flips' | 'hex';
     /** Výchozí hodnota pro porovnání v režimu flips. */
     start?: number;
+    /** Text prázdného zápisníku, dokud hráč nic nesložil. */
     empty: string;
   }
 
   let { values, bits, mode = 'sum', start = 0, empty }: Props = $props();
 
+  // Násobitel délky animací: 0 při omezeném pohybu (stejný vzor jako v ostatních komponentách).
   const m = $derived(settings.reducedMotion ? 0 : 1);
   const positions = $derived(Array.from({ length: bits }, (_, k) => bits - 1 - k));
 </script>

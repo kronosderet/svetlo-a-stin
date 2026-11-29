@@ -1,3 +1,10 @@
+<!--
+  Schody do patra: karta nového patra a Strážce schodů (opakovací kvíz mezi patry). Po kartě
+  se hráč může ptát Strážce, nebo ho přeskočit, a pak vstoupí do první komnaty patra dveřmi.
+  Prop act: index nového patra v ACTS. Otevírá ji vítězná deska v Level.svelte, když další komnata
+  je nultá komnata dalšího patra (entersByStairs), a uzel schodů na mapě. Bez předchozího patra
+  nebo bez otázek act.review se Strážce neukáže, zbude jen karta a Vstoupit.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { fly } from 'svelte/transition';
@@ -6,13 +13,13 @@
   import Rich from '../Rich.svelte';
   import { autofocus } from '../actions';
   import { ACTS, basicRooms } from '../../content/levels';
-  import { shuffleOptions } from '../../content/random';
+  import { shuffleOptions } from '../../core/random';
   import type { QuizQuestion } from '../../content/types';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go } from '../../game/nav.svelte.ts';
-  import { recordStairs } from '../../game/progress.svelte.ts';
+  import { recordStairs } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import { plural } from '../../game/text';
+  import { plural } from '../../game/words/text';
   import * as sound from '../../audio/sound';
 
   /**
@@ -23,23 +30,32 @@
    */
   let { act: index }: { act: number } = $props();
 
+  // untrack: patro se přečte jednou. App.svelte obrazovku při změně act staví znovu ({#key}),
+  // takže otázky se nelosují pod rukama.
   const act = untrack(() => ACTS[index] ?? ACTS[0]);
   const prev = untrack(() => ACTS[index - 1] ?? null);
+  /** Nultá komnata patra: do ní schody vedou. V seznamu „co čeká“ se proto nevypisuje. */
   const first = `${act.numeral}-0`;
   const rooms = basicRooms(act).filter((l) => l.id !== first);
+  /** Otázky Strážce: pevné, nebo losované generátorem, se zamíchanými možnostmi. */
   const questions: QuizQuestion[] = (act.review ?? []).map((q) => shuffleOptions(typeof q === 'function' ? q(Math.random) : q));
+  /** Násobič délek animací: 0 při omezeném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
   /** idle = karta patra, ask = otázky, done = Strážce pouští dál. */
   let phase: 'idle' | 'ask' | 'done' = $state('idle');
+  /** Index právě položené otázky. */
   let at = $state(0);
+  /** Špatně zvolené možnosti u této otázky (zůstanou vypnuté, hráč zkouší dál). */
   let wrong: number[] = $state([]);
+  /** Na otázku už padla správná odpověď: ukáže se vysvětlení a tlačítko dál. */
   let answered = $state(false);
   /** Kolik otázek hráč trefil napoprvé. */
   let clean = $state(0);
 
   const q = $derived(questions[at]);
 
+  /** Volba možnosti k: správná otázku uzavře, špatná se jen vypne a ukáže radu (why, nebo hint). */
   function answer(k: number) {
     if (answered || wrong.includes(k)) return;
     if (k === q.correct) {

@@ -1,3 +1,7 @@
+/**
+ * Hlídá generátory pater I a II (generators1.ts, generators2.ts): na 200 semínkách musí vylosované
+ * úlohy splnit podmínky, na které spoléhají repliky Echa a nápovědy.
+ */
 import { describe, expect, it } from 'vitest';
 import { popcount } from '../core/bits';
 import { answer } from '../core/puzzles/cascade';
@@ -9,6 +13,8 @@ import {
   genI6,
   genI7,
   genI8,
+} from './generators1';
+import {
   genII10,
   genII11,
   genII12,
@@ -24,8 +30,8 @@ import {
   genII7Tide,
   genII8,
   genII9,
-} from './generators';
-import { seeded } from './random';
+} from './generators2';
+import { seeded } from '../core/random';
 
 /** Echo komentuje konkrétní pozice úloh; vylosované úlohy proto musí tyhle podmínky splnit vždy. */
 const forSeeds = (fn: (seed: number) => void) => {

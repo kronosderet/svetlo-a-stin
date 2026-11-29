@@ -1,3 +1,9 @@
+<!--
+  Jedna pečeť na vítězné desce: bronzový medailon s emblémem, název a popisek pod ním.
+  Získaná pečeť se otiskne s animací, nezískaná zůstane jen vytesaným otiskem v kameni.
+  Props: earned, title, caption, icon, delay.
+  Použití: LevelComplete (pečeti brány, přesnosti a odvahy).
+-->
 <script lang="ts">
   type SealIcon = 'diamond' | 'star' | 'drop';
 
@@ -15,6 +21,7 @@
     star: 'M32 16l4 12 12 4-12 4-4 12-4-12-12-4 12-4z',
     drop: 'M32 17c6 8 10 13 10 18.5a10 10 0 0 1-20 0C22 30 26 25 32 17z',
   };
+  // Vroubky po obvodu mince: 24 čárek po 15°.
   const notches = Array.from({ length: 24 }, (_, k) => k * 15);
 </script>
 
@@ -69,6 +76,7 @@
     stroke-width: 2;
     stroke-linejoin: round;
   }
+  /* Přechod #bronze je v GemDefs.svelte. */
   .earned .coin {
     fill: url(#bronze);
     stroke: #3d2c0c;

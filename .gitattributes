@@ -1,0 +1,10 @@
+# Konce řádků: v repozitáři vždy LF, v pracovní kopii podle systému (ve Windows s core.autocrlf CRLF).
+# Bez tohoto souboru záleží na nastavení každého přispěvatele a diffy se plní změnami konců řádků.
+* text=auto
+
+# Binární soubory se nikdy nepřevádějí.
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

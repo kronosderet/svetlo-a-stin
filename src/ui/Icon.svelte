@@ -1,4 +1,11 @@
+<!--
+  Ikona rozhraní z tahů v mřížce 24 × 24, barvu bere z currentColor. Je vždy jen ozdoba
+  (aria-hidden): význam nese popisek nebo aria-label tlačítka, ve kterém ikona sedí.
+  Props: name (která ikona), size (px).
+  Použití: tlačítka obrazovek, panelů a desek komnat.
+-->
 <script lang="ts">
+  /** Dostupné ikony; nová ikona = nový název tady a její tahy v paths. */
   type Name =
     | 'back'
     | 'undo'

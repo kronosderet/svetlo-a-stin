@@ -16,9 +16,11 @@ export { doorsPassKey, type DoorPhase } from './doorKeys';
  */
 export const doors: { phase: DoorPhase; run: number } = $state({ phase: 'idle', run: 0 });
 
-/** Délky fází v ms (musí sedět s animacemi v DoorTransition.svelte). */
+/** Délky fází v ms (musí sedět s animacemi v DoorTransition.svelte). Zavírání: */
 export const DOOR_CLOSE_MS = 480;
+/** Jak dlouho dveře drží zavřené, než se otevřou (za nimi se mezitím vymění obrazovka). */
 export const DOOR_HOLD_MS = 160;
+/** Otevírání do nové obrazovky. */
 export const DOOR_OPEN_MS = 1300;
 
 /**

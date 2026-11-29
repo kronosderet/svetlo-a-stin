@@ -1,3 +1,7 @@
+/**
+ * Vstupní bod hry: načte písma (jen řezy, které hra opravdu používá, viz app.css), globální styly,
+ * připojí App.svelte do #app v index.html a zapne českou sazbu nad celým dokumentem.
+ */
 import { mount } from 'svelte';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
@@ -8,7 +12,7 @@ import '@fontsource/atkinson-hyperlegible-mono/500.css';
 import '@fontsource/atkinson-hyperlegible-mono/700.css';
 import './app.css';
 import App from './App.svelte';
-import { typoCz } from './game/text';
+import { typoCz } from './game/words/text';
 
 const app = mount(App, { target: document.getElementById('app')! });
 
@@ -28,6 +32,8 @@ function typeset(node: Node): void {
   const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   for (let t = walker.nextNode(); t; t = walker.nextNode()) typeset(t);
 }
+// Pozorovatel chytí každý nový i přepsaný text. Vlastní úprava vyvolá další záznam, typoCz ale mění
+// mezery jen jedním směrem (obyčejná → nezlomitelná), takže úpravy brzy dojdou a smyčka se zastaví.
 new MutationObserver((records) => {
   for (const r of records) {
     if (r.type === 'characterData') typeset(r.target);

@@ -1,3 +1,12 @@
+<!--
+  Deska stroje v Dílně: krystaly vstupů, kameny s runami, součástky (sčítačky, výhybka, rozdělovač,
+  ozvěny) s popsanými kolíky, točité kameny u kolíků, lampy a vodiče mezi nimi.
+  Na rozdíl od Board (Brána) stojí prvky volně v mřížce G z layout.ts a vodiče jsou křivky mezi
+  kolíky podle natočení prvků. Deska se zmenší podle místa i výšky okna (nejmíň na K_MIN, na telefonu
+  na šířku na --k-min z Dílny) a měřítko hlásí zpět přes bind:scale. Stav nedrží: tahy jdou přes callbacky.
+  Props: machine, inputs, runes, wires, memory; canToggle, canPlace, modern, weights, highlight, scale.
+  Použití: Workshop.svelte.
+-->
 <script lang="ts">
   import RuneIcon from '../gate/RuneIcon.svelte';
   import Icon from '../Icon.svelte';
@@ -20,32 +29,40 @@
     type Pin,
   } from '../../core/puzzles/machine';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { partWords } from '../screens/level/machineEvents';
   import { G, PART_ABBR, PIN, frameOf, partSize, sharedLetter, sourceMark, weightsOf } from './layout';
-  import { fromWords, seatWords } from '../../game/machineWords';
+  import { fromWords, seatWords } from '../../game/words/machineWords';
 
   interface Props {
     machine: Machine;
     /** Vstupy jako řádek tabulky (první vstup je nejvyšší bit). */
     inputs: number;
+    /** Runy, které hráč vložil do prázdných kamenů (pevné runy nese stroj sám). */
     runes: Record<string, Rune>;
+    /** Natočení točitých kamenů: klíč kolíku → zdroj světla. */
     wires: Record<string, string>;
+    /** Paměť stroje ze hry: světlo na výstupech z minulého ustálení (ozvěny a smyčky z něj vycházejí). */
     memory: Record<string, number>;
+    /** Krystaly vstupů jde přepínat. */
     canToggle: boolean;
+    /** Prázdné kameny jde osazovat a točité kameny točit. */
     canPlace: boolean;
     /** Číslice 0/1 u krystalů a lamp a moderní značky run (po překladu v Kodexu). */
     modern: boolean;
     /** Váhy pod krystaly a lampami, které tvoří číslo. */
     weights: boolean;
+    /** Prvek, na který ukazuje ukázka kroku (obrys a „ukázka kroku“ v popisku pro čtečku). */
     highlight?: { input: number } | { node: string } | { socket: string } | null;
+    /** Úloha vyřešená: rozsvícené lampy dvakrát zapulzují. */
     celebrate?: boolean;
     /** Měřítko desky (Dílna podle něj pod deskou ukáže legendu zkratek součástek). */
     scale?: number;
     onInput?: (index: number) => void;
     /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
     onSlot?: (node: string, back: boolean) => void;
+    /** key: klíč kolíku s točitým kamenem (socketKey u kamene, lampKey u lampy). */
     onSocket?: (key: string) => void;
   }
 
@@ -76,11 +93,14 @@
   const SHORT_BELOW = 0.8;
 
   type P = { x: number; y: number };
+  /** Kolík: bod na okraji prvku a směr (nx, ny), kterým z něj vodič vychází nebo do něj vchází. */
   type PinPos = P & { nx: number; ny: number };
 
+  /** Ustálený stroj: co svítí na každém výstupu (values) a v každé lampě. */
   const settled = $derived(settle(machine, runes, wires, inputs, memory));
   const values = $derived(settled.values);
   const n = $derived(machine.inputs.length);
+  /** Čísla kamenů (k1, k2…) jen u strojů s točitými kameny: ty zdroj jmenují číslem kamene. */
   const numbered = $derived(sockets(machine).length > 0);
   /** Číslo kamene podle polohy na desce (shora dolů, zleva doprava), stejné jako ve čtečce. */
   const nodeNo = (id: string) => stoneNo(machine, id);
@@ -90,17 +110,23 @@
 
 
 
-  /** Posun, aby celý stroj začínal na okraji desky. */
+  /** Přirozená velikost desky (W × H) a posun, aby celý stroj i s popisky začínal u okraje desky. */
   const frame = $derived(frameOf(machine));
   const W = $derived(frame.W);
   const H = $derived(frame.H);
+  /** Bod mřížky stroje (v jednotkách G) → pixely na desce. */
   const at = (x: number, y: number): P => ({ x: x * G + frame.dx, y: y * G + frame.dy });
 
   /* ── kolíky ── */
+  /** Kolík krystalu vstupu: vpravo, s out down dole. */
   function inputPin(i: MachineInput): PinPos {
     const p = at(i.x, i.y);
     return i.out === 'down' ? { x: p.x, y: p.y + 30, nx: 0, ny: 1 } : { x: p.x + 26, y: p.y, nx: 1, ny: 0 };
   }
+  /**
+   * Vstupní kolík k. Součástka má kolíky podél levé strany v pořadí PARTS (sloupec: A a B nahoře,
+   * přenos zprava); kámen vlevo, s turn down nahoře, dvouvstupá runa má dva kolíky kousek od sebe.
+   */
   function nodeIn(g: MachineNode, k: number): PinPos {
     const p = at(g.x, g.y);
     if (g.part) {
@@ -118,6 +144,7 @@
     if (g.turn === 'down') return { x: p.x + off, y: p.y - 34, nx: 0, ny: -1 };
     return { x: p.x - 34, y: p.y + off, nx: -1, ny: 0 };
   }
+  /** Výstupní kolík j: vpravo (s turn down dole); sloupec má součet dole a přenos vlevo. */
   function nodeOut(g: MachineNode, j: number): PinPos {
     const p = at(g.x, g.y);
     if (g.part) {
@@ -131,6 +158,7 @@
     if (g.turn === 'down') return { x: p.x, y: p.y + 34, nx: 0, ny: 1 };
     return { x: p.x + 34, y: p.y, nx: 1, ny: 0 };
   }
+  /** Kolík lampy na straně, odkud do ní světlo přitéká (from). */
   function lampPin(l: MachineLamp): PinPos {
     const p = at(l.x, l.y);
     if (l.from === 'top') return { x: p.x, y: p.y - 24, nx: 0, ny: -1 };
@@ -168,10 +196,14 @@
       .map(([x, y]) => `${cx + (x - 10) * s},${cy + (y - 16) * s}`)
       .join(' ');
 
+  /** Vodič: on = teče světlo, dead = zatím nic nedoteklo (čárkovaně). */
   type Wire = { d: string; on: boolean; dead: boolean };
+  /** Točitý kámen před kolíkem: owner = kámen nebo lampa, src = zvolený zdroj, choices = nabídka zdrojů. */
   type Seat = { key: string; at: P; owner: string; src: string | null; choices: string[] };
+  /** Značka stálého světla (on) nebo stínu u kolíku, který bere ze stálého zdroje napevno. */
   type Mark = { at: P; on: boolean };
 
+  /** Křivka mezi kolíky: z obou konců vychází ve směru kolíku, u blízkých kolíků méně prohnutá. */
   function curve(a: PinPos, b: PinPos): string {
     const dist = Math.hypot(b.x - a.x, b.y - a.y);
     const k = Math.max(18, Math.min(110, dist * 0.42));
@@ -183,6 +215,7 @@
     const wiresOut: Wire[] = [];
     const seats: Seat[] = [];
     const marks: Mark[] = [];
+    // Kolík jako pole zdrojů = točitý kámen: stojí 17 px před kolíkem a vodič od zdroje končí u něj.
     const connect = (pin: Pin, key: string, target: PinPos, owner: string) => {
       const src = sourceOf(pin, key, wires);
       let end = target;
@@ -210,7 +243,9 @@
 
   const pct = (x: number, total: number) => `${(x / total) * 100}%`;
   let boxW = $state(0);
+  /** Měřítko prvků: skutečná šířka desky proti přirozené W (do CSS jako --k). */
   const k = $derived(boxW ? Math.min(1, boxW / W) : 1);
+  // Měřítko jde přes bind:scale do Dílny: podle něj ukáže legendu zkratek pod deskou.
   $effect(() => {
     scale = k;
   });
@@ -219,11 +254,15 @@
    * pod deskou. Celé jméno by při 70 % mělo asi 8 px.
    */
   const tiny = $derived(k < SHORT_BELOW);
+  /** Svítí krystal vstupu i? První vstup je nejvyšší bit řádku. */
   const inputOn = (i: number) => ((inputs >> (n - 1 - i)) & 1) === 1;
   const lampOn = (l: MachineLamp) => settled.lamps[l.id] === 1;
+  /** Pevná runa kamene, nebo ta, kterou do něj hráč vložil. */
   const runeOf = (g: MachineNode): Rune | null => g.rune ?? runes[g.id] ?? null;
+  /** Svítí j-tý výstup kamene nebo součástky? */
   const outOn = (g: MachineNode, j: number) => values[outputsOf(g)[j]] === 1;
 
+  /** Celá jména součástek na desce (zkratky pro malou desku a legendu má layout.ts). */
   const PART_NAME: Record<string, string> = {
     half: 'Poloviční sčítačka',
     full: 'Úplná sčítačka',
@@ -244,6 +283,7 @@
     ];
   }
 
+  /** Popisek pro čtečku: součástka s výstupy, pevná runa jménem, prázdný kámen s tím, jak ho změnit. */
   function nodeLabel(g: MachineNode): string {
     if (g.part) {
       const outs = outputsOf(g)
@@ -282,10 +322,14 @@
     onSlot?.(id, back);
   }
 
+  /** Moderní značka runy se ukáže, až ji Kodex přeloží (nebo když hráč chce vždy moderní zápis). */
   const translated = (r: Rune) => !!RUNE_MODERN[r] && (settings.alwaysDigits || progress.kodex.includes(RUNE_KODEX[r] ?? ''));
 </script>
 
+<!-- Šířka: nejvýš celé místo a přirozená W, a jen tolik, aby se deska vešla na výšku okna bez
+     --bench-reserve (to omezení ne pod 340 px). Nikdy ne pod W × --k-min: užší místo roluje do strany. -->
 <div class="machine stone" class:celebrate class:narrow={k < 0.9} style:width="max(min(100%, {W}px, max(340px, calc((100dvh - var(--bench-reserve, 330px)) * {W / H}))), calc({W}px * var(--k-min, {K_MIN})))" style:aspect-ratio="{W} / {H}" style:--k={k} bind:clientWidth={boxW}>
+  <!-- Vodiče (drážka a nad ní tok světla) a značky stálého světla či stínu u kolíků v jednom SVG. -->
   <svg class="wires" viewBox="0 0 {W} {H}" aria-hidden="true">
     {#each layout.wires as w, i (i)}
       <path class="groove" d={w.d} />
@@ -327,6 +371,7 @@
     </div>
   {/each}
 
+  <!-- Točité kameny ukazují zdroj: písmeno vstupu, kámen (k1), nebo krystal stálého světla či stínu. -->
   {#each layout.seats as s (s.key)}
     <div class="slot-pos" style:left={pct(s.at.x, W)} style:top={pct(s.at.y, H)}>
       <button
@@ -347,6 +392,8 @@
     </div>
   {/each}
 
+  <!-- Součástka je jen obrázek s popisem pro čtečku (měnit nejde, ozvěna se rozzáří, když svítí Q).
+       Kámen s runou je tlačítko jako na desce Brány: pevná runa zakázaná, prázdný kámen se osazuje. -->
   {#each machine.nodes as g (g.id)}
     {@const p = at(g.x, g.y)}
     <div class="slot-pos" style:left={pct(p.x, W)} style:top={pct(p.y, H)}>
@@ -397,6 +444,7 @@
     </div>
   {/each}
 
+  <!-- Lampy: jméno nad lampou, u lampy napájené shora pod ní (vodič vede shora). -->
   {#each machine.lamps as l (l.id)}
     {@const p = at(l.x, l.y)}
     <div class="slot-pos" style:left={pct(p.x, W)} style:top={pct(p.y, H)}>
@@ -456,6 +504,7 @@
     stroke: #ffe9b0;
     filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.9));
   }
+  /* Střed prvku leží v jeho bodě na desce (left a top v %) a prvek se zmenšuje s deskou přes --k. */
   .slot-pos {
     position: absolute;
     transform: translate(-50%, -50%) scale(var(--k, 1));
@@ -501,6 +550,7 @@
     width: 22px;
     height: 34px;
   }
+  /* Přechody #gem-off a #gem-on jsou společné pro celou hru v GemDefs.svelte. */
   .gem polygon {
     fill: url(#gem-off);
     stroke: var(--umbra);

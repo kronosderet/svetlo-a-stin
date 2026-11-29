@@ -1,9 +1,17 @@
+<!--
+  Pozadí celé hry za všemi obrazovkami: kamenná zeď, velké vytesané kolo s šestnácti glyfy,
+  dvě pochodně, vinětace a prach v jejich světle (canvas). Kolo zároveň ukazuje postup: nahoře
+  je glyf rozehrané komnaty, glyfy hotových komnat patra svítí a po otevřené komnatě se krátce
+  rozzáří (fxState.wins). Při omezených animacích nebo úsporné grafice se prach nekreslí.
+  Bez props, čte nav, progress, settings a fxState. Nebere kliknutí (pointer-events: none).
+  Použití: App.svelte.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { actOf, roomNumber } from '../content/levels';
   import { fxState } from '../game/fx.svelte.ts';
   import { nav } from '../game/nav.svelte.ts';
-  import { progress } from '../game/progress.svelte.ts';
+  import { progress } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
 
   let canvas: HTMLCanvasElement | undefined = $state();
@@ -11,6 +19,7 @@
   // Vytesané kolo s čtveřicovými glyfy za scénou.
   const glyphs = Array.from({ length: 16 }, (_, v) => ({ v, deg: v * 22.5 }));
   const ticks = Array.from({ length: 64 }, (_, k) => k * 5.625);
+  // Strany glyfu jako v Glyph.svelte (horní = 8 … levá = 1), jen se středem v nule.
   const SIDES = [
     { bit: 3, d: 'M-9 -9H9' },
     { bit: 2, d: 'M9 -9V9' },
@@ -20,7 +29,8 @@
 
   /**
    * Nahoře na kole je vždy glyf komnaty, kterou hráč řeší (číslo komnaty je zároveň její glyf).
-   * Na mapě kolo zůstane u poslední komnaty, na titulní obrazovce ukazuje prázdný glyf.
+   * Mimo komnatu (mapa, titulní obrazovka) kolo zůstane u poslední komnaty; dokud hráč žádnou
+   * neotevřel, ukazuje prázdný glyf.
    */
   let roomId: string | null = $state(null);
   $effect(() => {
@@ -29,6 +39,7 @@
 
   /** Natočení kola ve stupních. Sčítá se, ať se kolo nikdy neprotočí zpátky přes celý kruh. */
   let angle = $state(0);
+  /** Glyf, který je teď nahoře (obyčejná proměnná, efekt na ni nereaguje). */
   let top = 0;
   $effect(() => {
     const target = roomId ? roomNumber(roomId) : 0;
@@ -47,6 +58,7 @@
   });
 
   // Prach ve světle pochodní. Při omezených animacích se nevykresluje.
+  // Souřadnice zrnek jsou v podílech okna (0–1), takže změna velikosti okna nic nerozhodí.
   $effect(() => {
     if (settings.reducedMotion || settings.lite || !canvas) return;
     const ctx = canvas.getContext('2d');
@@ -64,6 +76,7 @@
       p: Math.random() * Math.PI * 2,
     }));
     const resize = () => {
+      // Ostré i na displejích s vysokou hustotou, ale nejvýš dvojnásobek (výkon slabších počítačů).
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
@@ -75,6 +88,7 @@
     window.addEventListener('resize', resize);
     let last = performance.now();
     const frame = (t: number) => {
+      // Strop 50 ms: po návratu na skrytou kartu prach neposkočí.
       const dt = Math.min(t - last, 50);
       last = t;
       ctx.clearRect(0, 0, w, h);
@@ -143,6 +157,7 @@
         </g>
       {/each}
     </g>
+    <!-- key: každá otevřená komnata vrstvu záře vytvoří znovu, takže animace proběhne pokaždé. -->
     {#key fxState.wins}
       {#if fxState.wins > 0 && !settings.reducedMotion}
         <g class="glow">
@@ -206,6 +221,7 @@
     stroke-width: 3;
     stroke-linecap: round;
   }
+  /* Třídy shade a light dostávají skupiny až za běhu (class = layer), Svelte je ve stylu nevidí: proto :global. */
   .wheel :global(.shade) {
     stroke: rgba(0, 0, 0, 0.42);
   }

@@ -1,13 +1,23 @@
+<!--
+  Kvíz po vyřešení komnaty: otázka, kamenné dlaždice s odpověďmi a vysvětlení. Špatná dlaždice se
+  zasune a přeškrtne a hráč zkouší dál, dokud netrefí; každá chyba jde do quizMistakes a bere pečeť
+  přesnosti. Po správné odpovědi tlačítko Další otázka, u poslední Otevřít komnatu.
+  Leží v altar/ z historických důvodů, ale sdílí ho všechny komnaty; stav kvízu drží baseGame.svelte.ts.
+  Props: game (hra kterékoli komnaty, BaseGame; ukazuje game.question).
+  Použití: desky všech komnat (Altar, Inscription, Cascade, Tide, Gate, Desk, Mask, Workshop),
+  vždy v key bloku podle game.quizIndex, takže každá otázka je nová instance.
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import Rich from '../Rich.svelte';
   import { autofocus } from '../actions';
   import { settings } from '../../game/settings.svelte.ts';
   import { kodexById } from '../../content/kodex';
-  import type { BaseGame } from '../../game/baseGame.svelte.ts';
+  import type { BaseGame } from '../../game/archetypes/baseGame.svelte.ts';
 
   let { game }: { game: BaseGame } = $props();
 
+  /** Rodič kvíz vykreslí jen ve fázi quiz s otázkou, proto vykřičník. Možnosti zamíchala už hra. */
   const q = $derived(game.question!);
   const total = $derived(game.level.quiz?.length ?? 0);
   /** Dlouhé odpovědi (věty, posloupnosti tahů) se řadí po dvou a menším písmem. */
@@ -19,6 +29,7 @@
 <div class="quiz panel" in:fly={{ y: 24, duration: settings.reducedMotion ? 0 : 420 }}>
   <p class="eyebrow carved">{topic} · otázka {game.quizIndex + 1} z {total}</p>
   <p class="question"><Rich text={q.question} /></p>
+  <!-- Fokus dostane první odpověď; stav dlaždice (správně, nesprávně) čtečka slyší ze skrytého textu. -->
   <div class="options" class:long>
     {#each q.options as opt, k (k)}
       <button
@@ -36,6 +47,7 @@
       </button>
     {/each}
   </div>
+  <!-- Vysvětlení i nápověda po chybě jsou v oblasti status: čtečka je přečte sama. -->
   <div class="feedback" role="status">
     {#if game.quizAnswered}
       <p class="ok"><Rich text={q.explain} /></p>

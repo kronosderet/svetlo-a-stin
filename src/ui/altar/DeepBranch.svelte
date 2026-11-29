@@ -1,3 +1,12 @@
+<!--
+  Odbočka do Hlubších síní na vítězné desce a závěrečné kartě: dveře s glyfem síně, věta a tlačítko.
+  Stojí ve vlastním rámu nad řadou tlačítek, ne v ní: na místě Další komnaty hráči mačkají tlačítko
+  zvykem. Z brány patra I pokračovalo do Hlubších síní 12 z 18 žáků a druhou skupinu musel učitel
+  upozornit, kudy vede cesta do patra II (playtest 24. 11. 2026, docs/PLAYTEST.md kap. 11.1).
+  Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
+  Props: text (věta nad tlačítkem), glyph (dveře), onDeep, focus (fokus jen na závěrečné kartě).
+  Použití: altar/LevelComplete.svelte, altar/EndCard.svelte.
+-->
 <script lang="ts">
   import Glyph from '../Glyph.svelte';
   import { autofocus } from '../actions';
@@ -13,15 +22,9 @@
   }
 
   let { text, glyph, onDeep, focus = false }: Props = $props();
-
-  /**
-   * Odbočka do Hlubších síní na vítězné desce a závěrečné kartě. Stojí ve vlastním rámu nad řadou
-   * tlačítek, ne v ní: na místě Další komnaty hráči mačkají tlačítko zvykem. Z brány patra I
-   * pokračovalo do Hlubších síní 12 z 18 žáků a druhou skupinu musel učitel upozornit, kudy vede
-   * cesta do patra II (playtest 24. 11. 2026, PLAYTEST.md kap. 11.1).
-   */
 </script>
 
+<!-- Skupinu pojmenuje věta: čtečka ohlásí, kam odbočka vede, ještě před tlačítkem. -->
 <div class="deep" role="group" aria-labelledby="deep-branch-text">
   <span class="door" aria-hidden="true"><Glyph value={glyph} size={30} /></span>
   <p class="text">

@@ -1,3 +1,4 @@
+/** Hlídá bitové pomocníky z core/bits.ts: váhy, rozklad, zápisy, Grayův kód, šestnáctkové glyfy. */
 import { describe, expect, it } from 'vitest';
 import {
   combinations,

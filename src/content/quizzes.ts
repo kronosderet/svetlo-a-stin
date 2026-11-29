@@ -2,12 +2,14 @@
  * Kvízy s losovanými čísly: každý hráč dostane jiná čísla, takže soused nemůže napovědět
  * „šestnáct“. Pojmové otázky (1 + 1 = 10, barva #FF8800…) zůstávají v obsahu pevné.
  * Každý generátor vrací správnou odpověď a tři různé špatné; pořadí zamíchá hra.
+ * Komnaty je dávají do kvízu (LevelDef.quiz) nebo na schody (ActDef.review), pracovní list je bere
+ * přes teacher.ts. Kvízy patra IV jsou v generators4.ts.
  */
 import { popcount } from '../core/bits';
 import { applyOp, distance, type TideOp } from '../core/puzzles/tide';
 import type { Rune } from '../core/logic';
-import { inNum, plural, withNum } from '../game/text';
-import { int, pick, shuffled, type Rng } from './random';
+import { inNum, plural, withNum } from '../game/words/text';
+import { int, pick, shuffled, type Rng } from '../core/random';
 import { RUNE_NAME, RUNE_RULE } from './runes';
 import type { QuizQuestion } from './types';
 
@@ -378,6 +380,7 @@ export function qByteHex(rng: Rng): QuizQuestion {
 
 // --- Akt II ---
 
+/** Přídavné jméno k počtu míst do otázky („dvou pětimístných čísel“). */
 const MISTNYCH: Record<number, string> = { 4: 'čtyřmístných', 5: 'pětimístných', 6: 'šestimístných', 8: 'osmimístných' };
 
 /** Jediná dvojice ve sloupci s váhou 2 nebo 4, vlevo od ní volno, aspoň jedno samotné světlo, součet do 15. */
@@ -740,6 +743,7 @@ export function qBorrows(rng: Rng): QuizQuestion {
   );
 }
 
+/** Páky Vah Osudu (stejné jako v generators2.ts). */
 const FATE_OPS: TideOp[] = ['shl', 'shr', 'inc', 'dec'];
 
 /**
@@ -767,6 +771,7 @@ function fatePath(from: number, to: number, ops: TideOp[], exact = false): numbe
   return [];
 }
 
+/** Zkouška Vah Osudu pro kvíz: best = nejkratší cesta s přestřelením, up = délka cesty bez ubírání. */
 type FateTask = { from: number; to: number; best: number[]; up: number };
 let fateTasks: FateTask[] | null = null;
 

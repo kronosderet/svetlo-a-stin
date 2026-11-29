@@ -1,9 +1,14 @@
+/**
+ * Rejstřík všech komnat: skládá patra z act1.ts–act4.ts, určuje pořadí (základní cesta, Hlubší
+ * síně), čísla bran a kam se jde po vyřešení. instantiate připraví komnatu ke hraní (vylosuje úlohy).
+ * Používá ho skoro celá hra: navigace, postup (game/progress/), mapa, schody, učitelský režim.
+ */
 import { ACT_I } from './act1';
 import { ACT_II } from './act2';
 import { ACT_III } from './act3';
 import { ACT_IV } from './act4';
 import { kodexById } from './kodex';
-import type { Rng } from './random';
+import type { Rng } from '../core/random';
 import type { ActDef, LevelDef, PuzzleLevel } from './types';
 
 /** Patra observatoře, která prototyp obsahuje. */
@@ -14,6 +19,7 @@ export const LEVELS: LevelDef[] = ACTS.flatMap((a) => a.levels);
 
 /** Brána základní cesty má v každém patře číslo 7, velká brána Hlubších síní 15. */
 export const GATE = 7;
+/** Číslo velké brány Hlubších síní (viz GATE). */
 export const GREAT_GATE = 15;
 /** Kolik míst pro komnaty má patro: tolik, kolik rozliší čtyři strany glyfu (0000 až 1111). */
 export const ROOMS_PER_FLOOR = 16;
@@ -37,18 +43,22 @@ export function isAdvanced(id: string): boolean {
 /** Základní cesta celou observatoří: 0–7 v každém patře (0 = nultá komnata, 7 = brána). */
 export const BASIC_PATH: LevelDef[] = LEVELS.filter((l) => !isAdvanced(l.id));
 
+/** Komnata podle id (undefined, když neexistuje, třeba ze starého souboru postupu). */
 export function getLevel(id: string): LevelDef | undefined {
   return LEVELS.find((l) => l.id === id);
 }
 
+/** Patro, do kterého komnata patří; neznámé id spadne na první patro. */
 export function actOf(id: string): ActDef {
   return ACTS.find((a) => a.levels.some((l) => l.id === id)) ?? ACTS[0];
 }
 
+/** Komnaty základní cesty patra (0–7). */
 export function basicRooms(act: ActDef): LevelDef[] {
   return act.levels.filter((l) => !isAdvanced(l.id));
 }
 
+/** Komnaty Hlubších síní patra (8–15). */
 export function advancedRooms(act: ActDef): LevelDef[] {
   return act.levels.filter((l) => isAdvanced(l.id));
 }
@@ -100,6 +110,10 @@ export function endsPrototype(id: string): boolean {
   return actOf(id) === ACTS[ACTS.length - 1] && isGateRoom(id);
 }
 
+/**
+ * Vylosuje config hádanky, má-li komnata generate. Větve se opakují schválně: TypeScript tak u každého
+ * archetypu ví, že generate vrací config stejného typu.
+ */
 function instantiatePuzzle(level: PuzzleLevel, rng: Rng): PuzzleLevel {
   switch (level.kind) {
     case 'altar':

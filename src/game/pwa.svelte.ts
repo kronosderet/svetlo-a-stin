@@ -3,6 +3,7 @@
  * návštěvě běží i bez internetu, a hra jde nainstalovat na plochu počítače i telefonu.
  * Nová verze se nenačte sama: hráč dostane nabídku a potvrdí ji, až se mu to hodí
  * (ne uprostřed komnaty).
+ * Spouští ho App.svelte, stav čtou ui/UpdateToast.svelte, ui/SettingsPanel.svelte a titulní obrazovka.
  */
 import { registerSW } from 'virtual:pwa-register';
 
@@ -12,6 +13,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+/** Reaktivní stav aplikace: podpora, nová verze, offline, instalace. */
 export const pwa = $state({
   /** Service worker v tomhle prohlížeči jde (ne u souboru otevřeného z disku). */
   supported: false,
@@ -29,12 +31,18 @@ export const pwa = $state({
   ios: false,
 });
 
+/** Schovaná nabídka instalace od prohlížeče (jde použít jen jednou). */
 let installEvent: InstallPromptEvent | null = null;
+/** Od registerSW: aktivuje čekající service worker a načte stránku znovu. */
 let reloadToUpdate: (() => Promise<void>) | null = null;
 let started = false;
 
 const HOUR = 60 * 60 * 1000;
 
+/**
+ * Jednou při startu: zjistí, jestli hra běží nainstalovaná, poslouchá nabídku instalace
+ * a zaregistruje service worker (jen na zabezpečeném webu, ne ze souboru na disku).
+ */
 export function startPwa() {
   if (started || typeof window === 'undefined') return;
   started = true;

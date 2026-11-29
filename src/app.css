@@ -1,7 +1,13 @@
 /* ==========================================================
    Světlo & Stín – motiv „ztracený chrám“
    Kámen, dřevo, bronz a pergamen. Světlo krystalů je jediné,
-   co opravdu září. Viz PLAN.md, kap. 8.
+   co opravdu září. Viz docs/PLAN.md, kap. 8.
+
+   Globální styly pro celou hru (načítá je src/main.ts): barevné
+   a typografické tokeny, materiály (.stone, .wood, .parchment…),
+   tlačítka, společné prvky lišty a pravidla pro tisk, omezený
+   pohyb a úspornou grafiku. Vše ostatní mají komponenty ve svém
+   <style>.
    ========================================================== */
 
 :root {
@@ -82,6 +88,9 @@
   color-scheme: dark;
 }
 
+/* Omezený pohyb: data-motion nastavuje App.svelte z Nastavení (výchozí hodnota se řídí
+   prefers-reduced-motion, hráč ji může přepnout). Délky se zkrátí skoro na nulu, ne na nulu,
+   aby se události animationend a transitionend dál spouštěly. */
 :root[data-motion='reduced'] {
   --t-fast: 0ms;
   --t-med: 0ms;
@@ -243,7 +252,8 @@ sub {
     0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
-/* Pergamen badatele – moderní zápis. */
+/* Pergamen badatele – moderní zápis. Přebíjí světelné tokeny (--lumen, --umbra, --line…), takže
+   komponenty uvnitř pergamenu kreslí stejnými proměnnými červený inkoust místo zlaté záře. */
 .parchment {
   --umbra: #a8977a;
   --lumen: #8f2f17;
@@ -496,7 +506,9 @@ sub {
   }
 }
 
-/* Úsporná grafika pro pomalé počítače: bez rozostření pozadí a bez drahých stínů. */
+/* Úsporná grafika pro pomalé počítače: bez rozostření pozadí a bez drahých stínů. data-lite
+   nastavuje App.svelte (ručně v Nastavení, nebo sám, když se hra trhá). .wheel je tesané kolo
+   s glyfy v pozadí (Background.svelte). */
 :root[data-lite='on'] * {
   backdrop-filter: none !important;
 }

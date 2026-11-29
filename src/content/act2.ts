@@ -1,3 +1,9 @@
+/**
+ * Obsah patra II, Síň Počtářů (sčítání a odčítání pod sebou, přenos, přetečení, posuny, násobení,
+ * dělení, doplněk): komnaty s úlohami, zadáním, nápovědami, replikami Echa a kvízy. Archetypy
+ * Kaskáda a Příliv, v II-1 Oltář (core/puzzles/), losování z generators2.ts, kvízy z quizzes.ts.
+ * Texty hlídají src/tests/floor2*.test.ts a texts.test.ts, řešitelnost content/levels.test.ts.
+ */
 import {
   genII10,
   genII11,
@@ -16,7 +22,7 @@ import {
   genII7Tide,
   genII8,
   genII9,
-} from './generators';
+} from './generators2';
 import {
   qBorrows,
   qFlips,
@@ -45,6 +51,7 @@ import {
 } from './quizzes';
 import type { ActDef, LevelDef } from './types';
 
+/** Komnaty patra podle čísla: 0–7 základní cesta, 8–15 Hlubší síně. */
 const levels: LevelDef[] = [
   // Nultá komnata patra: hračka se sčítáním dvou krystalů (dřív komnata Soutok).
   // 1 + 0, 0 + 1 a 1 + 1; světla se při každém doteku sama přesunou.
@@ -1051,6 +1058,7 @@ const levels: LevelDef[] = [
   },
 ];
 
+/** Patro II: Síň Počtářů. */
 export const ACT_II: ActDef = {
   numeral: 'II',
   title: 'Síň Počtářů',

@@ -1,3 +1,12 @@
+<!--
+  Deska komnaty Oltář: řada krystalů s vahami a nad ní cíl, který oltář právě žádá.
+  Podle cfg.goal je cílem vzor na stěně (pattern), požadovaná váha na kamenném kole (value), skupina
+  čísel slovy (class), nebo deska výklenků pro všechny kombinace (all); počítadlo (presentation.counter)
+  místo cíle ukáže čárky poutníků (Tally). Pod krystaly je živý součet, po vyřešení kvíz (Quiz),
+  vedle volitelně zápisník (Ledger). Pravidla jsou v core/puzzles/altar.ts, stav v altarGame.svelte.ts.
+  Props: game (stav komnaty, AltarGame), pulse (každé zvýšení přehraje záři za deskou).
+  Použití: screens/Level.svelte (deska komnaty Oltář).
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { fly } from 'svelte/transition';
@@ -11,26 +20,32 @@
   import { combinations, patternWords, toBinaryString } from '../../core/bits';
   import { currentClass, currentTarget, goalCount } from '../../core/puzzles/altar';
   import { settings } from '../../game/settings.svelte.ts';
-  import { boardLabel, sumShown } from '../../game/altarWords';
-  import type { AltarGame } from '../../game/altarGame.svelte.ts';
+  import { boardLabel, sumShown } from '../../game/words/altarWords';
+  import type { AltarGame } from '../../game/archetypes/altarGame.svelte.ts';
   import { altarCrystal, altarWeightKnown } from '../screens/level/altarEvents';
 
+  /** pulse: počítadlo úspěchů z Level.svelte (přijatý cíl, vyřešení); každá změna přehraje záři. */
   let { game, pulse }: { game: AltarGame; pulse: number } = $props();
 
   const level = $derived(game.level);
   const cfg = $derived(level.config);
   const bits = $derived(cfg.bits);
   const st = $derived(game.state);
+  /** Číslice pod krystaly: podle komnaty, nebo natrvalo z nastavení. */
   const digits = $derived(level.presentation.showDigits || settings.alwaysDigits);
   const counter = $derived(!!level.presentation.counter);
+  /** Rozpracovaný vzor nebo váha; null po posledním cíli a u skupin a všech kombinací. */
   const target = $derived(currentTarget(cfg, st));
+  /** Cíle po řadě (vzory nebo váhy). Skupiny a všechny kombinace seznam čísel nemají. */
   const steps = $derived(cfg.goal.kind === 'all' || cfg.goal.kind === 'class' ? [] : cfg.goal.targets);
   /** Skupina čísel, kterou oltář žádá (Sudé a liché); po vyřešení ta poslední. */
   const group = $derived(cfg.goal.kind === 'class' ? (currentClass(cfg, st) ?? cfg.goal.targets[cfg.goal.targets.length - 1]) : null);
   const pips = $derived(goalCount(cfg));
   /** Zápisník: přijaté váhy, u skupin čísla, která hráč rozsvítil. */
   const solvedTargets = $derived(cfg.goal.kind === 'class' ? st.found.slice(0, st.step) : steps.slice(0, st.step));
+  /** Vzor na stěně: rozpracovaný cíl, po vyřešení zůstane poslední. */
   const shownPattern = $derived(target ?? steps[steps.length - 1] ?? 0);
+  /** Všechny kombinace 0 až 2^bits − 1: výklenky desky (cíl all). */
   const slots = $derived(Array.from({ length: combinations(bits) }, (_, p) => p));
   /** Plná deska kombinací se rozdělí podle levého krystalu (I-3). */
   const split = $derived(!!level.presentation.splitBoard && st.found.length === slots.length);
@@ -46,8 +61,13 @@
   const counted = $derived(st.step > 0 ? steps[st.step - 1] : (cfg.initial ?? 0));
   /** Živý součet: natrvalo, nebo jen v prvních cílech (Skryté váhy: po dvou cílech zmizí). */
   const showSum = $derived(sumShown(level.presentation, st.step));
+  /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
+  /**
+   * Co je pod krystalem: známá váha, otazník (váhu jde zjistit rozsvícením nebo dopočítat),
+   * nebo nic, když komnata váhy neodhaluje (reveal never).
+   */
   function weightState(i: number): WeightState {
     if (altarWeightKnown(cfg, st.revealed, i)) return 'known';
     return cfg.reveal === 'never' ? 'hidden' : 'unknown';
@@ -90,6 +110,7 @@
   });
 </script>
 
+<!-- Šířka řady krystalů (--row-max, asi 100 px na krystal) určuje sloupce na nízké široké obrazovce. -->
 <div
   class="altar"
   class:with-ledger={level.presentation.ledger}
@@ -104,6 +125,7 @@
     <header class="task">
       <p class="task-text carved">{level.presentation.task}</p>
 
+      <!-- Cíl vedle zadání: čárky poutníků, vzor na stěně, skupina, váha na kole, nebo deska kombinací. -->
       <div class="side">
       {#if counter}
         <Tally count={counted} pending={!st.complete} />
@@ -180,6 +202,7 @@
     {/if}
 
     {#if game.phase === 'quiz' && game.question}
+      <!-- Každá otázka je nová instance Quiz: znovu přiletí a fokus skočí na první odpověď. -->
       {#key game.quizIndex}
         <Quiz {game} />
       {/key}
@@ -273,6 +296,7 @@
     text-transform: uppercase;
     color: var(--stone-200);
   }
+  /* Výklenek ořízne vzor, který při změně cíle přilétá shora; vzory se vrství do jedné buňky. */
   .tablet-recess {
     display: grid;
     place-items: center;
@@ -313,7 +337,7 @@
       inset 0 0 22px rgba(255, 200, 110, 0.4),
       0 0 0 1px rgba(255, 217, 138, 0.5);
   }
-  /* Tichý krok: šestnáct výklenků ve dvou řadách */
+  /* Rozdělená deska (I-3): nadpis každé poloviny přes celou šířku mřížky */
   .half-cap {
     grid-column: 1 / -1;
     margin: 0;
@@ -342,6 +366,7 @@
     color: var(--text-muted);
     text-align: center;
   }
+  /* Tichý krok: šestnáct výklenků ve dvou řadách */
   .registry.dense {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 6px;
@@ -414,6 +439,7 @@
     .main > :global(*) {
       grid-column: 1 / -1;
     }
+    /* Hlavička se rozpustí do mřížky .main, aby cíl (.side) mohl stát vedle řady krystalů. */
     .task {
       display: contents;
     }
@@ -429,6 +455,7 @@
       grid-column: 1;
       grid-row: 3;
     }
+    /* .row je kořen CrystalRow: řada krystalů ve druhém sloupci přes dva řádky. */
     .main > :global(.row) {
       grid-column: 2;
       grid-row: 3 / span 2;

@@ -1,6 +1,12 @@
+/**
+ * Rozložení desky Dílny (layout.ts): v žádném stroji hry, ani v losovaných podobách úloh, se
+ * nepřekrývají krystaly, kameny, součástky a lampy a popisky kolem nich nezasahují do cizích prvků.
+ * Počítá s přibližnými obdélníky z layout.ts, ne s vykreslenou deskou; nový stroj v content/machines.ts
+ * nebo změna rozměrů v layout.ts se tu ověří bez prohlížeče.
+ */
 import { describe, expect, it } from 'vitest';
 import { LEVELS, instantiate, partsOf } from '../../content/levels';
-import { seeded } from '../../content/random';
+import { seeded } from '../../core/random';
 import type { Machine } from '../../core/puzzles/machine';
 import { boxes, labelBoxes, type Box } from './layout';
 

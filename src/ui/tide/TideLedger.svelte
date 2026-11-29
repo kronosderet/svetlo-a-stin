@@ -1,3 +1,9 @@
+<!--
+  Zápisník Přílivu: u každé splněné zkoušky odkud kam (dvojkově i desítkově) a kterými pákami.
+  V Prázdné nádobě (tip) místo cest pákami každý pokus s kotoučem, i netrefy („3 + 12 = 15“).
+  Props: cfg, trails (páky splněných zkoušek), levers (jak se páky píšou), tries (pokusy s tipem, jinak null).
+  Použití: Tide.svelte (jen když má komnata presentation.ledger).
+-->
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import Arrow from '../Arrow.svelte';
@@ -5,10 +11,11 @@
   import { toBinaryString } from '../../core/bits';
   import { targetLabel, taskStart, type TideConfig, type TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
-  import type { TipTry } from '../../game/tideGame.svelte.ts';
+  import type { TipTry } from '../../game/archetypes/tideGame.svelte.ts';
 
   interface Props {
     cfg: TideConfig;
+    /** Páky použité v každé splněné zkoušce, v pořadí zkoušek (game.trails). */
     trails: TideOp[][];
     /** Jak se páky zapisují: šipkami (posun teprve objevuješ), nebo ·2, :2, +1, −1. */
     levers: 'shift' | 'math';
@@ -18,6 +25,7 @@
 
   let { cfg, trails, levers, tries = null }: Props = $props();
 
+  /** Násobek délky animací: s omezeným pohybem 0, řádek se objeví hned. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Zápisník píše školně · a : (R7); páky a kolo mají lumenitské ×2 a ÷2. */
   const MARK: Record<'shift' | 'math', Record<TideOp, string>> = {
@@ -28,7 +36,6 @@
   const LEVER: Record<TideOp, string> = { shl: '×2', shr: '÷2', inc: '+1', dec: '−1', not: '¬' };
 </script>
 
-<!-- Zápisník: odkud kam a kterými pákami. -->
 <aside class="ledger parchment" aria-label="Zápisník">
   <h2>Zápisník</h2>
   {#if tries}
@@ -76,6 +83,7 @@
 </aside>
 
 <style>
+  /* Pergamen leží vedle desky mírně pootočený; na úzkém displeji pod deskou rovně (viz media dole). */
   .ledger {
     align-self: center;
     min-height: 210px;

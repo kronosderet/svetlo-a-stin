@@ -1,3 +1,4 @@
+/** Hlídá klávesy při přechodu dveřmi (doorKeys.ts): stará ani nová deska nedostane klávesu, kterou hráč nemyslel pro ni. */
 import { describe, expect, it } from 'vitest';
 import { doorsPassKey } from './doorKeys';
 

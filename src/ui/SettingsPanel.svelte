@@ -1,22 +1,31 @@
+<!--
+  Okno Nastavení: přepínače (zvuk, číslice, váhy, omezené animace, úsporná grafika), jméno pro
+  učitele, soubor s postupem, instalace hry jako aplikace, učitelský režim, informace o hře
+  a smazání postupu. Změny se ukládají hned (saveSettings), tlačítko Uložit není.
+  Bez props: otevírá se přes ui.settingsOpen (game/nav.svelte.ts).
+  Použití: App.svelte (nad všemi obrazovkami).
+-->
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import ProgressFile from './ProgressFile.svelte';
   import { autofocus } from './actions';
   import { go, ui } from '../game/nav.svelte.ts';
-  import { progress, resetProgress, setName } from '../game/progress.svelte.ts';
-  import { unlinkFile } from '../game/progressLink.svelte.ts';
+  import { progress, resetProgress, setName } from '../game/progress/progress.svelte.ts';
+  import { unlinkFile } from '../game/progress/progressLink.svelte.ts';
   import { applyUpdate, install, pwa } from '../game/pwa.svelte.ts';
   import { saveSettings, settings, type Settings } from '../game/settings.svelte.ts';
-  import { checkTeacherPin } from '../game/pin';
+  import { checkTeacherPin } from '../game/teacher/pin';
   import { AUTHOR, CONTACT, LICENSE_NAME, LICENSE_URL, VERSION } from '../content/about';
   import { unlock } from '../audio/sound';
 
+  /** Smazání postupu má dva kroky: první klik se zeptá, druhý maže. */
   let confirmReset = $state(false);
   let resetDone = $state(false);
   let pin = $state('');
   let pinWrong = $state(false);
 
+  /** Zapne učitelský režim, když PIN sedí (ověření otiskem v game/teacher/pin.ts). */
   function teacherOn(e: SubmitEvent) {
     e.preventDefault();
     if (!checkTeacherPin(pin)) {
@@ -41,6 +50,7 @@
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
+  /** Zavře okno a vrátí rozpracované potvrzení smazání do výchozího stavu. */
   function close() {
     ui.settingsOpen = false;
     confirmReset = false;
@@ -55,6 +65,7 @@
       settings.liteSet = true;
     }
     saveSettings();
+    // Prohlížeč pustí zvuk až po gestu hráče: zapnutí zvuku je takové gesto.
     if (key === 'sound' && settings.sound) unlock();
   }
 
@@ -77,6 +88,7 @@
 
 <svelte:window onkeydown={onKey} />
 
+<!-- Jeden řádek s přepínačem (role switch); popisek ho pojmenuje přes aria-labelledby. -->
 {#snippet toggle(key: 'sound' | 'alwaysDigits' | 'alwaysWeights' | 'reducedMotion' | 'lite', label: string, desc: string)}
   <div class="row">
     <div class="row-text">
@@ -140,6 +152,7 @@
         <ProgressFile />
       </div>
 
+      <!-- Instalace: podle prohlížeče tlačítko, návod pro Safari na iOS, nebo odkaz na nabídku prohlížeče. -->
       {#if pwa.supported}
         <section class="sub" aria-labelledby="app-title">
           <h3 id="app-title"><Icon name="install" size={18} /> Hra jako aplikace</h3>
@@ -167,6 +180,7 @@
         </section>
       {/if}
 
+      <!-- Učitelský režim otevře všechna patra a přehled třídy; PIN jen brání, aby si ho žáci zapnuli sami. -->
       <section class="teacher sub" aria-labelledby="teacher-title">
         <h3 id="teacher-title"><Icon name="teacher" size={18} /> Učitelský režim</h3>
         {#if settings.teacher}
@@ -229,6 +243,7 @@
     place-items: center;
     padding: 16px;
   }
+  /* Na nízké obrazovce (telefon na šířku) se okno posouvá uvnitř, stránka zůstane stát. */
   .modal {
     position: relative;
     width: min(480px, 100%);

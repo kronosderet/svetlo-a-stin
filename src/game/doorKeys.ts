@@ -1,3 +1,8 @@
+/**
+ * Klávesy během přechodu dveřmi mezi komnatami. Čistý modul bez Svelte, ať jde pravidlo
+ * vyzkoušet v testu (doors.test.ts); používá ho ui/DoorTransition.svelte přes doors.svelte.ts.
+ */
+
 /** Fáze kamenných dveří mezi komnatami (stav drží doors.svelte.ts). */
 export type DoorPhase = 'idle' | 'closing' | 'opening';
 

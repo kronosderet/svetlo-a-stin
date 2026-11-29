@@ -1,6 +1,7 @@
+/** Hlídá kvízy s losovanými čísly (quizzes.ts): vždy čtyři různé možnosti a správná odpověď mezi nimi opravdu sedí. */
 import { describe, expect, it } from 'vitest';
 import * as Q from './quizzes';
-import { seeded } from './random';
+import { seeded } from '../core/random';
 
 const generators = Object.entries(Q).filter(([, v]) => typeof v === 'function') as [string, (r: () => number) => { options: string[]; correct: number; question: string }][];
 

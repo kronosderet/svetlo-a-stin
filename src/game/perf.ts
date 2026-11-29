@@ -2,6 +2,7 @@
  * Hlídání plynulosti: pár vteřin po spuštění se změří snímková frekvence. Když se hra
  * na školním počítači trhá, zavolá onSlow (hra pak sama zapne úspornou grafiku).
  * Měří se jen na viditelné stránce; ve skryté kartě prohlížeč snímky brzdí.
+ * Spouští ho App.svelte při startu; vrací funkci, která měření zruší.
  */
 export function watchFrameRate(onSlow: () => void, ms = 4000, minFps = 24): () => void {
   let start = 0;

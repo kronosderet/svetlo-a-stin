@@ -1,0 +1,116 @@
+# Testy
+
+Testy běží ve Vitestu (`vitest.config.ts`) v prostředí Node, bez prohlížeče. Hlídají tři věci:
+
+- **Logiku:** jádro archetypů (`src/core/`) počítá správně, ideální počet tahů sedí a každá komnata
+  jde vyřešit.
+- **Hru tak, jak ji hráč hraje:** herní třídy (`src/game/archetypes/*.svelte.ts`) se hrají přímo,
+  i s runami Svelte. Test „hraj jen podle ukázky kroku“ projde každou komnatu jen podle nápovědy
+  a společný test textů pošle události přes obsluhu komnaty (`src/ui/screens/level/*.ts`) a zapíše,
+  co řekne Echo a co uslyší čtečka. Komponenty se vykreslují na serveru (`svelte/server`), ať jde
+  ověřit popisky pro čtečku, pořadí tabulátoru a velikost dotykových ploch.
+- **Obsah:** texty podle slovníčku (PLAN.md, kap. 2.3, pravidla v `src/content/textRules.ts`), kvízy
+  s vysvětlením u každé špatné možnosti, Kodex k tisku, karta pro učitele a části README, které
+  musí říkat totéž co hra.
+
+Losované úlohy a otázky se zkoušejí přes mnoho semínek (`seeded()` ze `src/core/random.ts`), ne na
+jednom losu. Ve složce `src/tests/` jsou testy celé hry a obsahu po patrech, testy jednoho modulu
+leží vedle něj.
+
+## Spuštění
+
+```bash
+npm test                                   # všechny testy (vitest run)
+npm run test:watch                         # sleduje změny a spouští dotčené testy
+npx vitest run src/tests/texts.test.ts     # jeden soubor
+npx vitest run src/core/puzzles            # jedna složka
+npx vitest run -t "II-13"                  # jen testy, jejichž jméno obsahuje II-13
+npm run check                              # typová kontrola (svelte-check), CI ji spouští také
+```
+
+`npm test -- src/tests/texts.test.ts` funguje stejně jako `npx vitest run …`. Nejdéle běží
+`src/tests/stepHintPlaythrough.test.ts` a `src/tests/texts.test.ts`: odehrají každou komnatu,
+losované i přes víc semínek.
+
+## Kam patří nový test
+
+- Test jednoho modulu vedle modulu: `src/core/puzzles/tide.ts` → `src/core/puzzles/tide.test.ts`.
+- Test celé hry nebo obsahu patra do `src/tests/` s anglickým jménem podle tématu (`floor2TipDial`,
+  `screenReaderFloors34`), ne podle verze.
+- Hlavička v češtině: verze, položka plánu (třeba F2 z PLAN-OPRAV.md nebo nález recenze H-II-05)
+  a co test hlídá.
+- Kódy jako F2, R2 nebo D-I-07 vysvětluje oddíl Kódy v komentářích v [README.md](README.md).
+
+## Všechny testy
+
+Sloupec Původ uvádí dřívější jméno souboru. Starší dokumenty (PLAN-OPRAV.md, RECENZE.md,
+PLAYTEST.md, CHANGELOG) používají tato jména.
+
+### Jádro (`src/core/`)
+
+| Soubor | Co hlídá | Původ |
+|---|---|---|
+| `src/core/bits.test.ts` | práce s bity: počet jedniček, Hammingova vzdálenost, 2ⁿ kombinací, dvojkový zápis, rozklad na váhy, slovní popis kombinace, Grayův kód | |
+| `src/core/random.test.ts` | zamíchaný kvíz: správná odpověď zůstane správná a nestojí pořád na stejném místě | `src/content/random.test.ts` |
+| `src/core/puzzles/altar.test.ts` | Oltář: cílové váhy, odhalování vah, všechny kombinace, nápověda a její pořadí, Tichý krok (Grayův kód), skupiny čísel (Sudé a liché) | |
+| `src/core/puzzles/cascade.test.ts` | Kaskáda: sčítání, přetečení nádoby, odčítání, násobení i s výběrem kopií, tři řady a přenos o dvě místa, ukázková úloha | |
+| `src/core/puzzles/cascadeConserve.test.ts` | zachování světla v Kaskádě: krystal se nerozsvítí naprázdno, výpůjčka dá vpravo dvě světla | |
+| `src/core/puzzles/cascadeFlow.test.ts` | přesouvání světel v Kaskádě: kam světlo po každém doteku odteče | |
+| `src/core/puzzles/gate.test.ts` | runy, Brána (zkoumání, vkládání run, točité kameny Prapečeti) a Deska zákona | |
+| `src/core/puzzles/inscription.test.ts` | Nápis: čtení, zápis, kotouče, ideál, plynoucí nápis, glyfy, typické chyby čtení | |
+| `src/core/puzzles/mask.test.ts` | Maska: operace s maskou a klíč, který zůstává v masce | |
+| `src/core/puzzles/tide.test.ts` | Příliv: páky, nejkratší cesty, průběh zkoušek, Váhy Osudu, převrácení (doplněk), tip na kotouči | |
+
+### Obsah (`src/content/`)
+
+| Soubor | Co hlídá | Původ |
+|---|---|---|
+| `src/content/generators.test.ts` | losované úlohy drží podmínky, o kterých mluví repliky Echa (I-5 až I-8, II-2 až II-9 a další) | |
+| `src/content/levels.test.ts` | všechny komnaty a části: platná data, řešení podle nápověd v ideálním počtu tahů (losované přes 150 variant), třetí nápověda jen tam, kde ukázka kroku nemá větu; jedinečná id, jeden záznam Kodexu na komnatu, glyfy, základní cesta a Hlubší síně, zachování světla v Kaskádě | |
+| `src/content/quizzes.test.ts` | správné odpovědi losovaných kvízů opravdu sedí | |
+
+### Stav hry (`src/game/`) a rozhraní (`src/ui/`)
+
+| Soubor | Co hlídá | Původ |
+|---|---|---|
+| `src/game/doors.test.ts` | kamenné dveře mezi komnatami: zavírající se dveře nepustí žádnou klávesu, otevírající nepustí podrženou | |
+| `src/game/extraTask.test.ts` | zkouška navíc v bráně: stejný druh úlohy, ne opakování, najde se u každé úlohy každé brány s losováním | |
+| `src/game/progress/migrate.test.ts` | převod uloženého postupu mezi rozvrženími komnat (z nejstaršího, do rozvržení 4 a 5, postup z novější verze beze změny) | `src/game/migrate.test.ts` |
+| `src/game/progress/progressFile.test.ts` | soubor s postupem: zápis a čtení, jméno a statistiky, značka formátu, soubor z novější verze | `src/game/progressFile.test.ts` |
+| `src/game/teacher/classOverview.test.ts` | přehled třídy: hotové komnaty po patrech, další komnata na základní cestě, kde se třída zasekla | `src/game/classOverview.test.ts` |
+| `src/game/teacher/pin.test.ts` | SHA-256 a ověření PINu učitelského režimu | `src/game/pin.test.ts` |
+| `src/game/words/cascadeWords.test.ts` | hlášky Kaskády bez krystalů přenosu a vysvětlení, proč se krystal nerozsvítil | `src/game/cascadeWords.test.ts` |
+| `src/game/words/text.test.ts` | česká sazba, indexy a šipky, předložky v/ve a s/se před číslem, skloňování podle počtu, nečitelná slova, zápis verze hry | `src/game/text.test.ts` |
+| `src/ui/machine/layout.test.ts` | desky Dílny: prvky ani popisky se nepřekrývají | |
+
+### Celá hra a patra (`src/tests/`)
+
+| Soubor | Co hlídá | Původ |
+|---|---|---|
+| `src/tests/stepHintPlaythrough.test.ts` | každá komnata a část jde dohrát jen podle ukázek kroku, od startu i z typické chyby, losované přes víc semínek; každý stisk dá jeden krok (R2); třetí nápověda jen tam, kde ukázka nemá větu (A0, A8) | `src/content/v044ukazka.test.ts` (0.4.4) |
+| `src/tests/texts.test.ts` | společný test textů: zadání, nápovědy, repliky, kvízy, Kodex, Strážce schodů, karty pater, hlášky a ukázky kroku po odehrání každé části i texty komponent; zakázané obraty, záměny ze slovníčku, značky × a ÷, odkazy jen na komnaty na cestě hráče, why u kvízů | `src/content/texty.test.ts` (0.4.5) |
+| `src/tests/gameFlow.test.ts` | tok hry: vítězná deska po velké bráně, závěrečná karta prototypu, glyf záznamu Kodexu = glyf komnaty (D1, D2) | `src/content/v046tok.test.ts` (0.4.6) |
+| `src/tests/teacher.test.ts` | učitel a postup: Strážce schodů v postupu, přehled třídy, pracovní list, karta patra pro učitele u každé komnaty (D3 až D6) | `src/game/v046ucitel.test.ts` (0.4.6) |
+| `src/tests/screenReaderFloors12.test.ts` | čtečka v patrech I a II: číslování krystalů zprava, vzory slovy, strany glyfů, zadání při přechodu části (E1, E2) | `src/game/v046ctecka12.test.ts` (0.4.6) |
+| `src/tests/screenReaderFloors34.test.ts` | čtečka a dotyk v patrech III a IV: popisky, pořadí tabulátoru, živé oblasti (E3 až E6) | `src/content/v046ctecka34.test.ts` (0.4.6) |
+| `src/tests/playtestUi.test.ts` | rozhraní podle playtestu se třídou: vítězná deska po bráně, přehled třídy podle podílu žáků, odhad času na kartě patra a v tabulce v README | `src/game/v047rozhrani.test.ts` (0.4.7) |
+| `src/tests/uiReview.test.ts` | opravy rozhraní z recenze: otevírání komnat bez zkratky do brány, přehled třídy, ukázka kroku na hotové desce, čtečka slyší Echo, replika posledního kroku nezmizí | `src/game/recenzeUI.test.ts` (0.4.3) |
+| `src/tests/floor1Content.test.ts` | patro I: Kodex k tisku, parita, texty, které předbíhají, kvízy I-13 a I-14, odstavec Stav v README (C4, C6, C8) | `src/content/v045patroI.test.ts` (0.4.5) |
+| `src/tests/floor1HintsFeedback.test.ts` | Oltář a Nápis: Tichý krok a deska kombinací, glyfy po čtveřicích, ukázka v Počítadle, zbytečné doteky v I-10, mizící součet v I-8 a I-9, generátory proti textům (A1, A2, A4, B4, B5, B7) | `src/content/v044oltar.test.ts` (0.4.4) |
+| `src/tests/floor1Mechanics.test.ts` | Oltář: rostoucí deska v Kolik kombinací? (F1), Tichý krok odmítne tah na známou kombinaci | `src/content/v047oltar.test.ts` (0.4.7) |
+| `src/tests/floor1Review.test.ts` | opravy patra I z recenze: zpětná vazba zápisu, ukázka kroku u skupin čísel a Tichého kroku, hlášky Dvojznaku, kvízy | `src/content/recenzeI.test.ts` (0.4.3) |
+| `src/tests/floor1StreamInscription.test.ts` | Velký nápis (I-12) a plynoucí nápis: jádro, generátor, ukázka kroku, hlášky, kvíz | `src/content/v048napis.test.ts` (0.4.8) |
+| `src/tests/floor1GreatGate.test.ts` | velká brána Předsíně (I-15): čtyři zkoušky, Tichý krok od svítící kombinace, Druh čísla | `src/content/v048brana.test.ts` (0.4.8) |
+| `src/tests/floor2Content.test.ts` | patro II: slovníček a značky (R7), přenos a přetečení, doplněk, kvízy, Strážce schodů (C1 až C4, C7 až C9) | `src/content/v045patroII.test.ts` (0.4.5) |
+| `src/tests/floor2HintsFeedback.test.ts` | Kaskáda a Příliv: odmítnutí, které pošle k přenosu, chybná potvrzení, řetěz výpůjček, ukázka ve Vahách Osudu, pravidlo bran (B1, B2, A4, A6, B6, B7) | `src/content/v044kaskada.test.ts` (0.4.4) |
+| `src/tests/floor2Mechanics.test.ts` | II-11 Dělení posunem s tlačítkem Potvrdit (F2), dotyková plocha 44 px v Kaskádě (E7) | `src/content/v047priliv.test.ts` (0.4.7) |
+| `src/tests/floor2Review.test.ts` | opravy patra II z recenze, generátory přes mnoho semínek | `src/content/recenzeII.test.ts` (0.4.3) |
+| `src/tests/floor2TipDial.test.ts` | II-13 Prázdná nádoba: tip na kotouči a jeden tah, hlášky, klávesy, zápisník | `src/content/v048tip.test.ts` (0.4.8) |
+| `src/tests/floor3Content.test.ts` | patro III: why u kvízů, Kodex k tisku, slovníček, losované otázky (C1, C6, C7, C8) | `src/content/v045patroIII.test.ts` (0.4.5) |
+| `src/tests/floor3HintsFeedback.test.ts` | Brána: jeden krok na stisk, ukázka u točitého kamene, nápovědy patra III, deska podle runy v III-5 a III-9, Desku znám jen v III-2 až III-4, losování III-15 (A3, A4, A6, B5 až B7) | `src/content/v044zahrada.test.ts` (0.4.4) |
+| `src/tests/floor3Mechanics.test.ts` | Zahrada: deska pod závojem v III-14, maska pro druhý nápis v III-12, zpráva EXIL v III-13 (F3, F4) | `src/content/v047zahrada.test.ts` (0.4.7) |
+| `src/tests/floor3Review.test.ts` | opravy patra III z recenze: větvení s jedním Obracečem, hlášky Brány, ukázka kroku v Prapečeti a Tajné řeči, texty | `src/content/recenzeIII.test.ts` (0.4.3) |
+| `src/tests/floor4Content.test.ts` | patro IV: moderní jména v textech, značky na desce Dílny, Kodex k tisku, kvízy, Strážce schodů (C4 až C7, C9) | `src/content/v045patroIV.test.ts` (0.4.5) |
+| `src/tests/floor4HintsFeedback.test.ts` | Dílna: jeden krok na stisk, důvod u točitého kamene, nápovědy podle úlohy, nápověda 2 jako princip, zkouška paměti s Od tmy, pořadí úloh ve Voliči operace (A3 až A5, A7, B3, B6) | `src/content/v044dilna.test.ts` (0.4.4) |
+| `src/tests/floor4Review.test.ts` | opravy patra IV z recenze: generátory, hlášky Dílny, texty Hlubiny | `src/content/recenzeIV.test.ts` (0.4.3) |
+| `src/tests/floor4GreatGate.test.ts` | velká brána Hlubiny (IV-15): los mění stavbu počítadla a voliče, každá podoba jde dohrát podle ukázky | `src/content/v048hlubina.test.ts` (0.4.8) |

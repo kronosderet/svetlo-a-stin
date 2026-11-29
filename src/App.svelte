@@ -1,3 +1,9 @@
+<!--
+  Kořen hry. Přepíná obrazovky podle nav.screen (src/game/nav.svelte.ts): titul, mapa, komnata,
+  Strážce schodů, Shrnutí patra, přehled třídy a pracovní list. Kolem nich drží vrstvy, které žijí
+  napříč obrazovkami: pozadí chrámu, definice drahokamů pro SVG, Kodex, Nastavení, nabídku nové
+  verze a přechod dveří. Obrazovku mění jen go() z nav, ne tento soubor.
+-->
 <script lang="ts">
   import { nav } from './game/nav.svelte.ts';
   import { onMount } from 'svelte';
@@ -18,6 +24,8 @@
   import StairsScreen from './ui/screens/StairsScreen.svelte';
   import WorksheetScreen from './ui/screens/WorksheetScreen.svelte';
 
+  // Nastavení se promítne do atributů na <html>: na data-motion a data-lite visí globální
+  // pravidla v app.css (vypnuté animace, úsporná grafika) i styly jednotlivých komponent.
   $effect(() => {
     document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
     document.documentElement.dataset.lite = settings.lite ? 'on' : 'off';
@@ -46,6 +54,7 @@
   {:else if nav.screen.name === 'map'}
     <MapScreen />
   {:else if nav.screen.name === 'level'}
+    <!-- Klíč s run: nový pokus o stejnou komnatu ji postaví od nuly, s novou hrou a novým losem. -->
     {#key `${nav.screen.id}:${nav.screen.run ?? 0}`}
       <Level id={nav.screen.id} />
     {/key}

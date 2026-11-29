@@ -1,0 +1,16 @@
+# Společné nastavení editorů (https://editorconfig.org). Konce řádků řeší .gitattributes.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Dvě mezery na konci řádku jsou v Markdownu zalomení.
+trim_trailing_whitespace = false
+
+[*.py]
+indent_size = 4

@@ -1,3 +1,12 @@
+<!--
+  Deska komnaty Nápis: řada krystalů a kamenné kotouče (Dial), kterými se nápis čte jako číslo.
+  Podle směru úlohy hráč nápis čte (read: krystaly rozsvítí chrám, hráč nastaví kotouče a potvrdí),
+  zapisuje (write: kamenné kolo ukáže číslo a hráč rozsvítí krystaly) nebo čte plynoucí nápis, kde
+  krystaly přicházejí po jednom (stream, StreamRow). S radix 16 mluví kotouče i kolo glyfy po čtveřicích.
+  Po chybném čtení porovná nápis s tím, co by svítilo; po vyřešení kvíz a volná hra s propojenými kotouči.
+  Props: game (InscriptionGame), pulse (každé zvýšení přehraje záři), onNudge (otočení kotouče).
+  Použití: screens/Level.svelte (deska komnaty Nápis).
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { fly } from 'svelte/transition';
@@ -12,12 +21,16 @@
   import { isBitSet, maxValue, nibbles, patternWords, toBinaryString, toHex } from '../../core/bits';
   import { FX } from '../../game/fx.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import type { InscriptionGame } from '../../game/inscriptionGame.svelte.ts';
-  import { demandLabel, streamRowWords } from '../../game/inscriptionWords';
-  import { upFirst } from '../../game/text';
+  import type { InscriptionGame } from '../../game/archetypes/inscriptionGame.svelte.ts';
+  import { demandLabel, streamRowWords } from '../../game/words/inscriptionWords';
+  import { upFirst } from '../../game/words/text';
   import { aidOn } from '../../content/types';
   import { inscriptionCrystal, inscriptionWeightOf, inscriptionWeights, presentedTask } from '../screens/level/inscriptionEvents';
 
+  /**
+   * pulse: počítadlo úspěchů z Level.svelte, každá změna přehraje záři. onNudge: otočení kotouče
+   * jde přes Level.svelte, který ho předá hře (game.nudge) a cvakne zvukem.
+   */
   let { game, pulse, onNudge }: { game: InscriptionGame; pulse: number; onNudge: (wheel: number, delta: number) => void } =
     $props();
 
@@ -32,21 +45,28 @@
   const reading = $derived(shownTask.dir !== 'write');
   /** Plynoucí nápis během hry: svítí jen nejnovější krystal, celý nápis se ukáže až po dokončení. */
   const streaming = $derived(game.streaming);
+  /** Plynoucí nápis ukazuje jen nejnovější krystal, takže svítí, když je maska právě 1. */
   const newestOn = $derived(streaming && game.mask === 1);
+  /** Číslice pod krystaly: podle komnaty, nebo natrvalo z nastavení. */
   const digits = $derived(level.presentation.showDigits || settings.alwaysDigits);
+  /** Hodnoty splněných úloh pro zápisník. */
   const solvedValues = $derived(cfg.tasks.slice(0, st.step).map((t) => t.value));
   /** Řeč glyfů: kotouče a brána mluví šestnáctkovými glyfy. */
   const hex = $derived(cfg.radix === 16);
+  /** Číslo tak, jak ho ukazují kotouče: desítkově, nebo glyfy (jeden na kotouč). */
   const fmt = (v: number): string => (hex ? toHex(v, game.wheels) : String(v));
+  /** Zadání nad deskou: zápis a plynoucí nápis mají vlastní text, takže se mění se směrem úlohy. */
   const taskText = $derived(presentedTask(level, st.step));
+  /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Opory, které v komnatě postupně mizí (Čtení nápisů: nejdřív váhy, pak velikosti); váhy i natrvalo v nastavení. */
   const shownWeights = $derived(inscriptionWeights(level, st.step));
   const sizes = $derived(aidOn(level.presentation, 'sizes', st.step) ? 'weighted' : level.presentation.sizes);
 
+  /** Čtečka (kotouče s Potvrdit): ta se při chybném čtení zatřese. */
   let readerEl: HTMLElement | undefined = $state();
 
-  // Chybné čtení: kotouče se zaseknou a zarachotí, zámek nepovolil.
+  // Chybné čtení: kotouče se zaseknou a zarachotí, zámek nepovolil. Síla otřesu je v FX.dialRattle.
   $effect(() => {
     const n = st.mistakes;
     untrack(() => {
@@ -69,6 +89,7 @@
   /** Glyfy se čtou po čtveřicích: pod krystaly každé čtveřice váhy 8, 4, 2, 1, stejně jako v ukázce kroku. */
   const weightOf = (i: number): number => inscriptionWeightOf(cfg, i);
 
+  /** Váha pod krystalem: mizící opora, nebo po nápovědě 3. stupně u svítících krystalů; otazník Nápis nemá. */
   function weightState(i: number): WeightState {
     if (shownWeights) return 'known';
     return game.hintWeights && isBitSet(game.mask, i) ? 'known' : 'hidden';
@@ -93,6 +114,7 @@
   <section class="main">
     <header class="task">
       <p class="task-text carved">{taskText}</p>
+      <!-- Zápis: kamenné kolo ukazuje číslo, které má hráč rozsvítit (při čtení je číslo úkolem hráče). -->
       {#if !reading}
         <div class="side">
           <Disc
@@ -136,10 +158,12 @@
     </div>
 
     {#if game.phase === 'quiz' && game.question}
+      <!-- Každá otázka je nová instance Quiz: znovu přiletí a fokus skočí na první odpověď. -->
       {#key game.quizIndex}
         <Quiz {game} />
       {/key}
     {:else if game.reading}
+      <!-- Čtení: kotouče a Potvrdit. Nápověda ke klávesnici se na úzké obrazovce (telefon) schová. -->
       <div class="reader side" bind:this={readerEl}>
         <Dial value={st.dial} wheels={game.wheels} radix={game.radix} {onNudge} />
         <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()}>Potvrdit</button>
@@ -289,6 +313,7 @@
   .compare p {
     margin: 0;
   }
+  /* !important přebije .compare p (vyšší specificita), které okraje nuluje. */
   .cmp-title {
     margin-bottom: 8px !important;
   }
@@ -329,6 +354,7 @@
     .main > :global(*) {
       grid-column: 1 / -1;
     }
+    /* Hlavička se rozpustí do mřížky .main, aby kolo zápisu i kotouče (obojí .side) stály vedle nápisu. */
     .task {
       display: contents;
     }

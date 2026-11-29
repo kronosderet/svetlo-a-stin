@@ -5,11 +5,15 @@
  * V „Dělení posunem“ (confirm) zkoušku uzavře až Potvrdit, ne samotná shoda váhy.
  * V „Prázdné nádobě“ (tip) nejsou páky: hráč tipne počet jedniček na kotouči a Přidej je přidá všechny.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/tideGame.svelte.ts, kreslí ui/tide/Tide.svelte, události ozvučuje
+ * ui/screens/level/tideEvents.ts; zkoušky píše content/act2.ts a generators2.ts.
  */
 import { isBitSet, maxValue } from '../bits';
 
+/** Páka: posun vlevo (×2), vpravo (÷2), +1, −1, nebo převrácení všech světel (not). */
 export type TideOp = 'shl' | 'shr' | 'inc' | 'dec' | 'not';
 
+/** Jedna zkouška: odkud a k jaké váze se má světlo dostat. */
 export interface TideTask {
   /** Výchozí váha; bez ní zkouška navazuje na cíl té předchozí. */
   start?: number;
@@ -18,8 +22,10 @@ export interface TideTask {
   show?: string;
 }
 
+/** Zadání Přílivu: šířka řady, páky na desce a zkoušky po sobě. */
 export interface TideConfig {
   bits: number;
+  /** Páky, které deska nabízí (i pořadí, ve kterém je zkouší nápověda). */
   ops: TideOp[];
   tasks: TideTask[];
   /** Každá zkouška dovolí jen ideální počet tahů. Kdo ho přečerpá, začíná zkoušku znovu. */
@@ -37,11 +43,15 @@ export interface TideConfig {
   tip?: { min: number; max: number };
 }
 
+/** Rozehraný Příliv (neměnný; každý tah vrací nový). */
 export interface TideState {
+  /** Index aktuální zkoušky. */
   step: number;
+  /** Váha, kterou světlo v řadě právě má. */
   value: number;
   /** Tahy v aktuální zkoušce. */
   taskMoves: number;
+  /** Tahy celé komnaty (pro pečeť přesnosti). */
   moves: number;
   /** Kolikrát se váhy vrátily na začátek (strict, netrefa tipu). */
   resets: number;
@@ -53,8 +63,10 @@ export interface TideState {
 /** Kam světlo uteklo: přes levý okraj, přes pravý okraj, nebo přetočením (+1 na samých světlech). */
 export type Spill = 'left' | 'right' | 'wrap' | null;
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type TideEvent =
   | { type: 'pull'; op: TideOp; from: number; to: number; spill: Spill }
+  /** Váhy se vrátily na start zkoušky (přečerpané tahy ve strict, netrefa tipu). */
   | { type: 'reset'; to: number }
   /** Potvrdit ve chvíli, kdy světlo váží jinak, než zkouška žádá. */
   | { type: 'wrong'; index: number; value: number }
@@ -109,10 +121,12 @@ export function taskStart(cfg: TideConfig, index: number): number {
   return index > 0 ? cfg.tasks[index - 1].target : 0;
 }
 
+/** Výchozí stav: první zkouška na své výchozí váze. */
 export function initTide(cfg: TideConfig): TideState {
   return { step: 0, value: taskStart(cfg, 0), taskMoves: 0, moves: 0, resets: 0, trail: [], complete: false };
 }
 
+/** Váha, kterou žádá aktuální zkouška (po dokončení null). */
 export function currentTarget(cfg: TideConfig, st: TideState): number | null {
   return st.complete ? null : (cfg.tasks[st.step]?.target ?? null);
 }
@@ -183,6 +197,7 @@ export function bestOp(cfg: TideConfig, st: TideState): TideOp | null {
   return null;
 }
 
+/** Hráč zatáhl za páku: shoda s cílem zkoušku splní (bez confirm), přečerpání ve strict ji vrátí na start. */
 export function pull(cfg: TideConfig, st: TideState, op: TideOp): Result {
   const target = currentTarget(cfg, st);
   // S tipem páky na desce nejsou, jedničky přidá jen Přidej.

@@ -1,6 +1,11 @@
+/**
+ * Obsluha událostí Masky v komnatě (bitové operace s maskou, Tajná řeč s šifrou): přepnutí krystalu
+ * masky a splněná úloha, u šifry s rozšifrovaným písmenem pro čtečku. Popisky krystalů a řad
+ * sdílí s deskou (Mask.svelte), aby obrazovka i hlášení říkaly totéž.
+ */
 import { toBinaryString } from '../../../core/bits';
 import type { MaskConfig, MaskEvent, MaskState, MaskTask } from '../../../core/puzzles/mask';
-import { crystalName } from '../../../game/text';
+import { crystalName } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 

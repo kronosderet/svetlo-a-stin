@@ -1,3 +1,9 @@
+<!--
+  Pracovní list patra k tisku (učitelský režim): osm otázek s možnostmi a) až f) z kvízů komnat,
+  řádek na jméno a třídu a na konci klíč odpovědí. Přepínač nahoře vybere rozsah (základní cesta,
+  Hlubší síně, obojí), tlačítko Jiná čísla vylosuje novou variantu. Prop act: index patra v ACTS.
+  Otevírá ji tlačítko Pracovní list na mapě; losování otázek je v src/content/teacher.ts.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import Icon from '../Icon.svelte';
@@ -8,16 +14,20 @@
 
   /**
    * Pracovní list k tisku: otázky z kvízů patra, každý tisk s jinými čísly. Přepínač vybere
-   * základní cestu, Hlubší síně, nebo obojí, a záhlaví listu řekne, co list pokrývá (PLAN-OPRAV.md, D5).
+   * základní cestu, Hlubší síně, nebo obojí, a záhlaví listu řekne, co list pokrývá (docs/PLAN-OPRAV.md, D5).
    * Na konci je klíč odpovědí pro učitele (na samostatné stránce). Krátký test bez hry na konci
    * hodiny rozliší, kdo bránou prošel autopilotem a kdo to umí.
    */
   let { act: index }: { act: number } = $props();
 
+  /** Počet otázek na listu. */
   const COUNT = 8;
+  // untrack: patro se přečte jednou, App.svelte list při změně act postaví znovu ({#key}).
   const act = untrack(() => ACTS[index] ?? ACTS[0]);
+  /** Písmena možností na papíře, místo tlačítek z kvízu ve hře. */
   const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
   const first = `${act.numeral}-0`;
+  /** Věta do záhlaví listu: které komnaty zvolený rozsah pokrývá. */
   const covers: Record<WorksheetScope, string> = {
     basic: `základní cestu (komnaty ${first} až ${act.numeral}-${GATE})`,
     deep: `Hlubší síně (komnaty ${act.numeral}-${GATE + 1} až ${act.numeral}-${GREAT_GATE})`,
@@ -26,14 +36,18 @@
 
   let scope: WorksheetScope = $state('basic');
   let questions = $state(drawWorksheet(act, 'basic', COUNT, Math.random));
+  /** Pořadí losu: tiskne se v záhlaví listu i klíče, ať klíč jde přiřadit ke správné variantě. */
   let variant = $state(1);
+  /** Komnaty, z jejichž kvízů otázky jsou. */
   const sources = $derived(worksheetSources(act, scope));
 
+  /** Nový los otázek ve stejném rozsahu (Jiná čísla). */
   function another() {
     questions = drawWorksheet(act, scope, COUNT, Math.random);
     variant += 1;
   }
 
+  /** Změna rozsahu listu; otázky se vylosují znovu jen při skutečné změně. */
   function choose(s: WorksheetScope) {
     if (s === scope) return;
     scope = s;

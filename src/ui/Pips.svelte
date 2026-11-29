@@ -1,3 +1,11 @@
+<!--
+  Kosočtverečky úloh nad deskou komnaty: kolik úloh z kolika je hotovo (jen při víc než jedné úloze).
+  Ve vyřešené komnatě se z nich stane listování: šipky a klikatelné kosočtverečky přepínají, která
+  úloha je na desce. Listování řídí sdílený stav browse (game/browse.svelte.ts), který nastaví
+  obrazovka komnaty; Pips se o něm dozví samy, desky jim předávají jen počty.
+  Props: total (počet úloh), done (kolik je splněno).
+  Použití: desky všech archetypů (Altar, Inscription, Cascade, Tide, Gate, Desk, Workshop, Mask).
+-->
 <script lang="ts">
   import Icon from './Icon.svelte';
   import { browse } from '../game/browse.svelte.ts';
@@ -126,6 +134,7 @@
     opacity: 0.45;
     cursor: default;
   }
+  /* Šipka Další je zrcadlená ikona back, ať obě šipky vypadají stejně. */
   .arrow.next :global(svg) {
     transform: scaleX(-1);
   }

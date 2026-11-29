@@ -1,3 +1,7 @@
+/**
+ * Hlídá jádro Oltáře (altar.ts): cíle, odhalování vah, všechny kombinace, tichý krok (Grayův kód),
+ * skupiny čísel a krystal, který doporučí nápověda.
+ */
 import { describe, expect, it } from 'vitest';
 import { currentTarget, hintBit, initAltar, par, toggle, type AltarConfig, type AltarState } from './altar';
 

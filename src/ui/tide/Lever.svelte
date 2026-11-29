@@ -1,12 +1,23 @@
+<!--
+  Páka Přílivu: dřevěné tlačítko s mosaznou rukojetí, symbolem (×2, ←, +1…), popiskem a klávesou v rohu.
+  Při zatažení se rukojeť sklopí na stranu, kam páka posouvá. Co páka dělá, řeší až onPull.
+  Props: symbol, caption, keyHint, highlight (ukázka kroku), disabled, label (pro čtečku), swing, onPull.
+  Použití: Tide.svelte.
+-->
 <script lang="ts">
   import Rich from '../Rich.svelte';
 
   interface Props {
+    /** Symbol na páce; šipky kreslí Rich, fonty hry znak šipky nemají. */
     symbol: string;
+    /** Popisek pod symbolem (posun vlevo, přidej jednu…). */
     caption: string;
+    /** Klávesa v rohu páky (na úzkém displeji skrytá). */
     keyHint?: string;
+    /** Páka, kterou doporučuje ukázka kroku (nápověda 3. stupně). */
     highlight?: boolean;
     disabled?: boolean;
+    /** Jméno páky pro čtečku. */
     label: string;
     /** Kam se páka sklopí: posun vlevo doleva, posun vpravo doprava. Ostatní páky doprava. */
     swing?: 'left' | 'right';
@@ -15,6 +26,10 @@
 
   let { symbol, caption, keyHint, highlight = false, disabled = false, label, swing = 'right', onPull }: Props = $props();
 
+  /**
+   * Počet zatažení: blok key s ním rukojeť vytvoří znovu, ať se sklopení přehraje při každém stisku.
+   * Při prvním vykreslení (0) se nehraje.
+   */
   let pulls = $state(0);
 
   function pull() {
@@ -23,7 +38,6 @@
   }
 </script>
 
-<!-- Dřevěná páka s mosaznou rukojetí: při zatažení se rukojeť sklopí na stranu, kam páka posouvá. -->
 <button type="button" class="lever wood" class:highlight class:swing-left={swing === 'left'} aria-label={label} {disabled} onclick={pull}>
   {#key pulls}
     <span class="handle" class:pulled={pulls > 0} aria-hidden="true">
@@ -67,6 +81,10 @@
     cursor: default;
     filter: saturate(0.5) brightness(0.75);
   }
+  /*
+   * Rukojeť vyčnívá nad tlačítko: nulový bod nahoře uprostřed, tyčka i kulička z něj visí absolutně.
+   * Kulička se otáčí kolem paty tyčky (transform-origin), takže se sklápí spolu s ní.
+   */
   .handle {
     position: absolute;
     top: -16px;

@@ -1,3 +1,9 @@
+<!--
+  Neviditelné SVG se sdílenými přechody a ořezy (#gem-on, #gem-off, #crystal-seat…).
+  Krystaly, podstavce a kameny na ně odkazují přes url(#…), takže stačí jedna definice v dokumentu.
+  Musí být v DOM pořád, proto ji vkládá App.svelte jednou pro celou hru. Bez props.
+  Použití: App.svelte.
+-->
 <script lang="ts">
   // Sdílené přechody pro všechny krystaly (jedna definice v dokumentu).
 </script>

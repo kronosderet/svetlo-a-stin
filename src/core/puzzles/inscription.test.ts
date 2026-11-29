@@ -1,3 +1,7 @@
+/**
+ * Hlídá jádro Nápisu (inscription.ts): čtení, zápis, kotouče, ideál, plynoucí nápis, glyfové
+ * kotouče a poznávání typických chyb čtení.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   confirm,

@@ -1,5 +1,9 @@
+<!--
+  Šipka v textu. Fonty hry znak → nemají, tak ji kreslíme, aby byla všude stejná.
+  Props: dir (směr), label (text pro čtečku; bez něj je šipka jen ozdoba a čtečka ji přeskočí).
+  Použití: Rich, KodexPanel, LevelComplete, Gate, TideLedger, SummaryScreen.
+-->
 <script lang="ts">
-  /** Šipka v textu. Fonty hry znak → nemají, tak ji kreslíme, aby byla všude stejná. */
   let { dir = 'right', label }: { dir?: 'left' | 'right'; label?: string } = $props();
 </script>
 

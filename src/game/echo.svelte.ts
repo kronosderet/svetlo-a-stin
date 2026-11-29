@@ -1,10 +1,20 @@
+/**
+ * Průvodce Echo: fronta replik v bublině. Každá komnata (ui/screens/Level.svelte) má vlastní Echo;
+ * repliky do něj posílají překladače událostí ui/screens/level/*Events.ts a kreslí je ui/EchoBubble.svelte.
+ * Texty replik skládají moduly ve words/ a content/.
+ */
+
+/** Hlas bubliny: speak = Echo mluví, hint = nápověda (bublina má jiný vzhled a popisek). */
 export type EchoTone = 'speak' | 'hint';
 
 /** Fronta replik průvodce Echo. */
 export class Echo {
+  /** Repliky, které právě běží (hráč jimi listuje tlačítkem dál). */
   lines: string[] = $state([]);
+  /** Která replika je v bublině. */
   index = $state(0);
   tone: EchoTone = $state('speak');
+  /** Bublina je vidět (hráč ji může skrýt; nová replika ji zase otevře). */
   open = $state(true);
   /** Mění se s každou novou replikou (i když je text stejný). */
   serial = $state(0);
@@ -18,14 +28,17 @@ export class Echo {
   /** Replika se objevila v bublině (nová nebo další v pořadí): komnata ji pošle čtečce obrazovky. */
   onLine: ((line: string) => void) | null = null;
 
+  /** Replika v bublině (null, dokud Echo nepromluvilo). */
   get current(): string | null {
     return this.lines[this.index] ?? null;
   }
 
+  /** Za aktuální replikou čeká další. */
   get hasMore(): boolean {
     return this.index < this.lines.length - 1;
   }
 
+  /** Nové téma: repliky nahradí ty dosavadní a bublina se otevře na první. */
   say(lines: string[], tone: EchoTone = 'speak'): void {
     if (lines.length === 0) return;
     this.lines = lines;
@@ -52,6 +65,7 @@ export class Echo {
     else this.say(lines);
   }
 
+  /** Další replika ve frontě (tlačítko dál nebo klik na bublinu). */
   next(): void {
     if (!this.hasMore) return;
     this.index++;

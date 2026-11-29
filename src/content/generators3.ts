@@ -7,8 +7,9 @@ import type { Rune } from '../core/logic';
 import { lampTable, type Circuit, type GateConfig, type GateTask } from '../core/puzzles/gate';
 import type { MaskConfig, MaskTask } from '../core/puzzles/mask';
 import type { TableConfig, TableTask } from '../core/puzzles/table';
-import { int, pick, shuffled, type Rng } from './random';
+import { int, pick, shuffled, type Rng } from '../core/random';
 
+/** Nabídky run pro prázdné kameny: se dvěma vstupy (TWO) a s jedním (ONE). */
 const TWO: Rune[] = ['and', 'or', 'xor'];
 const ONE: Rune[] = ['id', 'not'];
 
@@ -42,6 +43,7 @@ export function branch(fixed?: { a: Rune; b: Rune; join: Rune }): Circuit {
   };
 }
 
+/** Deska zákona hotového obvodu (jak lampa svítí v každém řádku). */
 const tableFrom = (c: Circuit): number[] => lampTable(c).map((v) => v ?? 0);
 
 /**
@@ -253,6 +255,7 @@ const LONG_FORMS: { rune: Rune; circuit: Circuit }[] = [
   },
 ];
 
+/** Šest run se dvěma vstupy, ze kterých hráč vybírá v Méně je víc. */
 const ONE_RUNE: Rune[] = ['and', 'or', 'xor', 'nand', 'nor', 'xnor'];
 
 /**
@@ -274,6 +277,7 @@ export function genIII14(rng: Rng): GateConfig {
   return { tasks: shuffled(rng, LONG_FORMS).slice(0, 4).map(shorter) };
 }
 
+/** Méně je víc, pevná podoba: staré obvody pro dané runy v daném pořadí. */
 export const lessIsMore = (runes: Rune[]): GateConfig => ({ tasks: runes.map((r) => shorter(LONG_FORMS.find((f) => f.rune === r)!)) });
 
 /** Náhodná oktáva s aspoň daným počtem světel. */

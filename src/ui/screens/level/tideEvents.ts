@@ -1,7 +1,12 @@
+/**
+ * Obsluha událostí Přílivu v komnatě: páky (posuny, ±1, převrácení), tip na kotouči s přitékajícími
+ * jedničkami (II-13), chybné potvrzení dělení a splněné zkoušky → zvuk, prach na okraji řady,
+ * replika Echa a hlášení čtečce. Hlášky, které se dají otestovat bez rozhraní, jsou exportované.
+ */
 import { divisorOf, halvings, taskStart, type TideConfig, type TideEvent, type TideOp, type TideState } from '../../../core/puzzles/tide';
 import * as sound from '../../../audio/sound';
-import { onesWords } from '../../../game/stepWords';
-import { plural } from '../../../game/text';
+import { onesWords } from '../../../game/words/stepWords';
+import { plural } from '../../../game/words/text';
 import { sayComplete, type LevelCtx, type SaidFlags } from './context';
 
 /**
@@ -46,6 +51,7 @@ export function tipMissWords(count: number, value: number, wraps: number): strin
 /** Části, ve kterých Echo už řeklo repliku o +1 z jedničky (ctx.said se s každou částí založí znovu). */
 const toldIncFromOne = new WeakSet<SaidFlags>();
 
+/** Začátek hlášení čtečce po tahu pákou (co páka udělala). */
 const LEVER_NAME: Record<TideOp, string> = {
   shl: 'Posun vlevo',
   shr: 'Posun vpravo',

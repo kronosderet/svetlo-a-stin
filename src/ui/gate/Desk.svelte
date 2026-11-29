@@ -1,3 +1,11 @@
+<!--
+  Deska komnaty Deska zákona (game.kind 'table'): obvod z run (Board) a vedle pravdivostní tabulka.
+  Při vyplňování (fill) hráč rozsvěcí lampy v řádcích a desku potvrdí; při poznávání (identify) je
+  runa v obvodu pod závojem a hráč ji podle hotové tabulky vybere z nabídky run pod deskou.
+  Obvod ukazuje kombinaci řádku, který hráč vybere; s veilLamp je lampa zahalená, ať desku neopíše.
+  Props: game (stav TableGame), pulse (každá změna přehraje záblesk po splněném kroku).
+  Použití: Level.svelte (deska komnaty Deska zákona).
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import Board from './Board.svelte';
@@ -8,10 +16,10 @@
   import { inputBit, type Rune } from '../../core/logic';
   import { rowsOf, tableOf } from '../../core/puzzles/table';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import { deskRowWords } from '../../game/stepWords';
-  import type { TableGame } from '../../game/tableGame.svelte.ts';
+  import { deskRowWords } from '../../game/words/stepWords';
+  import type { TableGame } from '../../game/archetypes/tableGame.svelte.ts';
 
   let { game, pulse }: { game: TableGame; pulse: number } = $props();
 
@@ -22,13 +30,18 @@
   const circuit = $derived(task.circuit);
   const n = $derived(circuit.inputs.length);
   const rows = $derived(Array.from({ length: rowsOf(task) }, (_, r) => r));
+  /** Správná tabulka obvodu: lampa v každém řádku. */
   const answer = $derived(tableOf(task));
+  /** Číslice 0/1 místo ● a ○ a moderní značky run (po překladu v Kodexu, nebo podle nastavení). */
   const modern = $derived(level.presentation.showDigits || settings.alwaysDigits);
   const fill = $derived(task.mode === 'fill');
   const hint = $derived(game.hintTarget);
+  /** Násobič délky animací: při omezeném pohybu 0. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
+  /** Svítí lampa v řádku r? Při vyplňování podle hráče, při poznávání je deska hotová. */
   const lit = (r: number) => (fill ? isBitSet(view.cells, r) : answer[r] === 1);
+  /** Řádek slovy pro čtečku: „A 1, B 0“. */
   const rowLabel = (r: number) => circuit.inputs.map((name, i) => `${name} ${inputBit(r, i, n)}`).join(', ');
 
   /** Moderní značka runy se ukáže, až ji Kodex přeloží (nebo když hráč chce vždy moderní zápis). */
@@ -45,6 +58,7 @@
   /** Hlášení výběru pro čtečku: kterou kombinaci obvod ukazuje a co dělá jeho lampa (H-III-26). */
   let rowSpeech = $state('');
 
+  // Nová úloha (void task je jen závislost efektu): výběr zpět na první řádek, staré hlášení pryč.
   $effect(() => {
     void task;
     selected = 0;
@@ -60,12 +74,14 @@
     rowSpeech = rowSpeech === text ? `${text} ` : text;
   }
 
+  /** Krystal vstupu v obvodu přepne svůj bit ve vybraném řádku (A je nejvyšší bit). */
   function toggleInput(i: number) {
     selected ^= 1 << (n - 1 - i);
     preview = null;
     sayRow(selected);
   }
 
+  /** Výběr řádku kliknutím, fokusem nebo šipkou: obvod ukáže jeho kombinaci a čtečka ji ohlásí. */
   function choose(r: number) {
     // Dotek na buňku už vybraného řádku obvod nemění: hlášení by jen přehlušilo hlášku buňky.
     if (r !== selected || !rowSpeech) sayRow(r);
@@ -85,6 +101,7 @@
 </script>
 
 <div class="desk-room">
+  <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -95,6 +112,8 @@
   </header>
 
   <div class="work">
+    <!-- Obvod jen ukazuje, runy se neosazují. Při poznávání jsou runy pod závojem, dokud se deska
+         neodhalí (view.revealed); lampa pod závojem jen během hry, po vyřešení se ukáže. -->
     {#key task}
       <div class="board-wrap" in:fly={{ y: -12, duration: 360 * m }}>
         <Board
@@ -114,6 +133,7 @@
     <div class="side">
       <p class="side-title carved">Deska zákona</p>
       <p class="desk-note">Vyber řádek a obvod ukáže jeho kombinaci.</p>
+      <!-- Jen pro čtečku: hlášení vybraného řádku (sayRow). -->
       <p class="visually-hidden" aria-live="polite">{rowSpeech}</p>
       <div class="desk stone" role="table" aria-label="Deska zákona">
         <div class="drow head" role="row">
@@ -121,6 +141,8 @@
           {#each circuit.inputs as name (name)}<span role="columnheader">{name}</span>{/each}
           <span role="columnheader">lampa</span>
         </div>
+        <!-- Řádek desky: klik nebo fokus ho vybere, najetí myší (ne prstem) ho jen ukáže. Při vyplňování
+             se fokus drží na tlačítku lampy uvnitř, proto řádek sám není v pořadí Tabu. -->
         {#each rows as r (r)}
           <div
             class="drow"
@@ -204,6 +226,7 @@
     align-items: center;
     gap: clamp(10px, 2vh, 20px);
   }
+  /* Záblesk přesahuje desku do stran a nechytá kliknutí. */
   .pulse {
     position: absolute;
     inset: -10%;
@@ -305,6 +328,7 @@
   .drow[role='row']:not(.head) {
     cursor: pointer;
   }
+  /* Bez obrysu fokusu: fokus řádek vybere a ten má zvýraznění .now. */
   .drow {
     outline: none;
     transition: background var(--t-fast);

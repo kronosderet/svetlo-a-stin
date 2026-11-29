@@ -1,8 +1,15 @@
+/**
+ * Sestavení hry (Vite): Svelte, PWA (manifest a service worker pro hru bez internetu), verze
+ * z package.json pro content/about.ts a vývojový server na portu 5173. Režim single (npm run
+ * build:single) vypne service worker; jeden HTML soubor z buildu pak složí scripts/build-single.mjs.
+ * Testy mají vlastní vitest.config.ts.
+ */
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
+/** Barva pozadí hry: pozadí úvodní obrazovky nainstalované aplikace a barva lišty. */
 const BG = '#0F0C1D';
 
 export default defineConfig(({ mode }) => ({

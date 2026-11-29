@@ -1,4 +1,10 @@
-import { genI12, genI13, genI14, genI15Glyphs, genI15Gray, genI15Kind, genI15Octave, genI5, genI6, genI7, genI8, I15_KINDS } from './generators';
+/**
+ * Obsah patra I, Předsíň Prvního Světla (bit, kombinace, váhy, čtení a zápis, glyfy): komnaty
+ * s úlohami, zadáním, nápovědami, replikami Echa a kvízy. Archetypy Oltář a Nápis (core/puzzles/),
+ * losování z generators1.ts, kvízy s čísly z quizzes.ts. Do seznamu komnat patro skládá levels.ts.
+ * Texty hlídají src/tests/floor1*.test.ts a texts.test.ts, řešitelnost content/levels.test.ts.
+ */
+import { genI12, genI13, genI14, genI15Glyphs, genI15Gray, genI15Kind, genI15Octave, genI5, genI6, genI7, genI8, I15_KINDS } from './generators1';
 import {
   qBitsFor,
   qByteHex,
@@ -26,6 +32,7 @@ const group = (say: string, test: (v: number) => boolean, hint: string): AltarCl
   hint,
 });
 
+/** Komnaty patra podle čísla: 0–7 základní cesta, 8–15 Hlubší síně. */
 const levels: LevelDef[] = [
   // Nultá komnata patra: základní nápad jedním dotekem. Glyf 0000, z kola se teprve probouzí.
   {
@@ -739,6 +746,7 @@ const levels: LevelDef[] = [
   },
 ];
 
+/** Patro I: Předsíň Prvního Světla. */
 export const ACT_I: ActDef = {
   numeral: 'I',
   title: 'Předsíň Prvního Světla',

@@ -4,14 +4,18 @@
  * násobení). Hráč rozsvěcí krystaly výsledku a krystaly přenosu nad sloupci a výsledek potvrdí.
  * Chyba ukáže první sloupec zprava, který nesedí: nejdřív přenos, který do něj vtéká, pak výsledek.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/cascadeGame.svelte.ts, kreslí ui/cascade/Cascade.svelte, hlášky
+ * skládá game/words/cascadeWords.ts; úlohy píše content/act2.ts a generators2.ts.
  */
 import { flipBit, isBitSet } from '../bits';
 
+/** Jeden příklad pod sebou: sčítání (i víc sčítanců), odčítání, nebo násobení. */
 export type CascadeTask =
   | { op: 'add'; operands: number[] }
   | { op: 'sub'; operands: [number, number] }
   | { op: 'mul'; operands: [number, number] };
 
+/** Zadání Kaskády: tvar desky, pravidla přenosů a seznam příkladů. */
 export interface CascadeConfig {
   /** Počet krystalů výsledku (sloupců). */
   width: number;
@@ -54,8 +58,11 @@ export interface CascadeConfig {
  */
 export type CascadeCell = { row: 'carry' | 'result' | 'far' | 'copy'; column: number };
 
+/** Rozehraná Kaskáda (neměnná; každý tah vrací novou). */
 export interface CascadeState {
+  /** Index aktuálního příkladu. */
   step: number;
+  /** Rozsvícené krystaly výsledku. */
   result: number;
   /** Krystaly přenosu: bit i = krystal nad sloupcem i (vtéká do něj zprava). Bit width = přepad. */
   carries: number;
@@ -63,7 +70,9 @@ export interface CascadeState {
   far: number;
   /** Násobení: rozsvícené kopie (bit j = kopie posunutá o j míst). */
   copies: number;
+  /** Doteky a potvrzení dohromady. */
   moves: number;
+  /** Neúspěšná potvrzení. */
   mistakes: number;
   /** Buňka, kterou označilo poslední chybné potvrzení. Smaže ji další dotek. */
   wrong: CascadeCell | null;
@@ -72,6 +81,7 @@ export interface CascadeState {
   complete: boolean;
 }
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type CascadeEvent =
   /** dropped = krystaly, které se zhasnutím přišly o světlo a zhasly s ním (zachování světla). */
   | { type: 'toggle'; cell: CascadeCell; on: boolean; dropped?: CascadeCell[] }
@@ -87,6 +97,7 @@ export type CascadeEvent =
 
 type Result = { state: CascadeState; events: CascadeEvent[] };
 
+/** Správné řešení příkladu (viz answer); masky mají stejný tvar jako v CascadeState. */
 export interface CascadeAnswer {
   result: number;
   carries: number;
@@ -204,6 +215,7 @@ export function farColumns(cfg: CascadeConfig): number[] {
   return Array.from({ length: Math.max(0, cfg.width - 2) }, (_, k) => k + 2);
 }
 
+/** Výchozí stav: tma, první příklad (u ukázkového příkladu s přenosy na místě). */
 export function initCascade(cfg?: CascadeConfig): CascadeState {
   return { step: 0, result: 0, ...preset(cfg, 0), far: 0, copies: 0, moves: 0, mistakes: 0, wrong: null, missed: [], complete: false };
 }
@@ -214,6 +226,7 @@ function preset(cfg: CascadeConfig | undefined, step: number): { carries: number
   return { carries: cfg && task && cfg.demo === step ? answer(cfg, task).carries : 0 };
 }
 
+/** Příklad, který se právě počítá (po dokončení null). */
 export function currentTask(cfg: CascadeConfig, st: CascadeState): CascadeTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
 }
@@ -245,8 +258,10 @@ export function liveInflow(
 const rowMask = (st: Pick<CascadeState, 'result' | 'carries' | 'far' | 'copies'>, row: CascadeCell['row']): number =>
   row === 'result' ? st.result : row === 'carry' ? st.carries : row === 'far' ? st.far : st.copies;
 
+/** Řádek buňky → pole stavu, které ho drží. */
 const rowKey = { result: 'result', carry: 'carries', far: 'far', copy: 'copies' } as const;
 
+/** Leží buňka na desce téhle úlohy? (Přenosy a kopie existují jen v některých sloupcích.) */
 function validCell(cfg: CascadeConfig, task: CascadeTask, cell: CascadeCell): boolean {
   switch (cell.row) {
     case 'result':
@@ -260,6 +275,7 @@ function validCell(cfg: CascadeConfig, task: CascadeTask, cell: CascadeCell): bo
   }
 }
 
+/** Hráč přepnul buňku; se zachováním světla může tah odmítnout (refuse) nebo zhasnout i jiné krystaly. */
 export function toggle(cfg: CascadeConfig, st: CascadeState, cell: CascadeCell): Result {
   const task = currentTask(cfg, st);
   if (!task || !validCell(cfg, task, cell)) return { state: st, events: [] };
@@ -287,6 +303,7 @@ export function unfedCells(cfg: CascadeConfig, task: CascadeTask, marks: FlowMar
   return out;
 }
 
+/** Výsledek flowToggle: co bude svítit po přepnutí buňky. */
 export interface FlowToggle {
   marks: FlowMarks;
   /** Rozsvícení se odmítlo: krystal (nebo jiný, kterému by vzal světlo) by zůstal bez světla. */
@@ -409,6 +426,7 @@ export type FlowSource =
  */
 export type FlowSink = { kind: 'result' | 'carry' | 'far' | 'lend' | 'cancel'; column: number };
 
+/** Jedno světlo, které na desce přeteče z from do to (UI ho kreslí jako jiskru). */
 export interface FlowMove {
   from: FlowSource;
   to: FlowSink;

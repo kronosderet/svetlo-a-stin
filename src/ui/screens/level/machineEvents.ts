@@ -1,10 +1,16 @@
+/**
+ * Obsluha událostí Dílny (patro IV) v komnatě: vstupy a tep Srdce, zkoumání stroje, cíle,
+ * vkládání run a natáčení točitých kamenů, Zkouška a Od tmy. Hlášení čtečce vždy řekne i stav
+ * lamp, které vidící hráč vidí. Texty jsou v game/words/machineWords.ts.
+ */
 import { rowCount } from '../../../core/logic';
-import { PARTS, lampKey, settle, type MachineEvent, type MachineState, type MachineTask } from '../../../core/puzzles/machine';
+import { PARTS, settle, type MachineEvent, type MachineState, type MachineTask } from '../../../core/puzzles/machine';
 import { RUNE_NAME } from '../../../content/runes';
-import { failureWords, fromWords, inputName, lampsWords, seatWords, triedWords } from '../../../game/machineWords';
+import { failureWords, fromWords, inputName, lampsWords, seatWords, triedWords } from '../../../game/words/machineWords';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 
+/** Úloha, ke které událost patří (po poslední úloze zůstává poslední, jako na desce). */
 function taskOf(ctx: LevelCtx, state: MachineState): MachineTask | null {
   const level = ctx.level();
   if (level.kind !== 'machine') return null;
@@ -87,7 +93,7 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
   }
 }
 
-/** Popisek součástky pro čtečku. */
+/** Popisek součástky pro čtečku (MachineBoard.svelte). */
 export function partWords(kind: keyof typeof PARTS): string {
   return {
     half: 'poloviční sčítačka',
@@ -98,5 +104,3 @@ export function partWords(kind: keyof typeof PARTS): string {
     flip: 'ozvěna s tepem',
   }[kind];
 }
-
-export { lampKey };

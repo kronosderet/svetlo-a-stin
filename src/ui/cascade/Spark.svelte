@@ -1,13 +1,29 @@
+<!--
+  Malý krystal v kamenné misce na desce Kaskády: světlo, které přeteklo ze sloupce vpravo, do misky
+  dosedne. Slouží pro krystaly přenosu, výpůjčky, přenosu o dvě místa, přepadu nádoby i pro vypínače
+  kopií u násobení. Je to tlačítko se dvěma stavy (aria-pressed), dotyková plocha má aspoň 44 px.
+  Props: on, tone (tvar misky), highlight a wrong (zvýraznění), spent (ztlumené světlo), label, onToggle.
+  Použití: Cascade.svelte.
+-->
 <script lang="ts">
   interface Props {
     on: boolean;
-    /** carry = přenos nebo výpůjčka, spout = přepad nádoby. Krystal má vždy jen dva stavy. */
+    /**
+     * carry = přenos, výpůjčka, přenos o dvě místa nebo vypínač kopie; spout = přepad nádoby
+     * (miska jiného tvaru). Krystal má vždy jen dva stavy.
+     */
     tone: 'carry' | 'spout';
+    /** Zelený kroužek ukázky kroku (nápověda 3. stupně). */
     highlight?: boolean;
+    /** Krystal, na který ukázalo chybné potvrzení: miska dostane červený okraj. */
     wrong?: boolean;
-    /** Světlo z tohoto přenosu odteklo dál (do dalšího přenosu): krystal pohasne, ale zůstává rozsvícený. */
+    /**
+     * Světlo z tohoto krystalu odteklo dál (do dalšího přenosu nebo dolů do výsledku): krystal
+     * pohasne, ale zůstává rozsvícený.
+     */
     spent?: boolean;
     disabled?: boolean;
+    /** Popisek pro čtečku, skládá ho Cascade (podle řádku a sloupce krystalu). */
     label: string;
     onToggle: () => void;
   }
@@ -15,7 +31,6 @@
   let { on, tone, highlight = false, wrong = false, spent = false, disabled = false, label, onToggle }: Props = $props();
 </script>
 
-<!-- Krystal přenosu: světlo, které přeteklo ze sloupce vpravo, dosedne do kamenné misky nad sloupcem. -->
 <button
   type="button"
   class="spark {tone}"
@@ -93,6 +108,7 @@
       transform var(--t-med) cubic-bezier(0.3, 1.6, 0.5, 1),
       opacity var(--t-fast);
   }
+  /* Přechod #gem-on je sdílený pro celou hru (GemDefs.svelte). */
   .gem polygon {
     fill: url(#gem-on);
     stroke: #ffe9b0;

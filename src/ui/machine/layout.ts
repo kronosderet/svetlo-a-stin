@@ -9,16 +9,22 @@ export const G = 40;
 /** Rozestup kolíků součástky. */
 export const PIN = 26;
 
+/**
+ * Rozměry součástky. Sloupec (sčítačka jako v Kaskádě) má pevnou velikost, jinak výška roste
+ * s počtem kolíků na delší straně (rozestup PIN); ozvěna s tepem je o kousek širší.
+ */
 export function partSize(g: MachineNode): { w: number; h: number } {
   if (g.turn === 'column') return { w: 108, h: 78 };
   const spec = PARTS[g.part!];
   return { w: g.part === 'flip' ? 124 : 112, h: Math.max(64, Math.max(spec.ins.length, spec.outs.length) * PIN + 26) };
 }
 
+/** Rozměry kamene na desce: součástka podle partSize, kámen s runou 68 × 68. */
 export function nodeSize(g: MachineNode): { w: number; h: number } {
   return g.part ? partSize(g) : { w: 68, h: 68 };
 }
 
+/** Obdélník prvku nebo popisku v px při měřítku 1 (bez posunu frameOf); id ho pojmenuje v testu. */
 export type Box = { id: string; x0: number; y0: number; x1: number; y1: number };
 
 /** Okraj desky kolem stroje. */
@@ -126,6 +132,7 @@ export const PART_ABBR: Record<string, string> = {
   latch: 'OZV',
   flip: 'OZV',
 };
+/** Význam zkratek pro legendu pod malou deskou (celá jména na desce má MachineBoard, PART_NAME). */
 export const PART_FULL: Record<string, string> = {
   half: 'poloviční sčítačka',
   full: 'úplná sčítačka',

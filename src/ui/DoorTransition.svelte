@@ -1,12 +1,15 @@
+<!--
+  Kamenné dveře přes celou hru: zavřou se nad vítěznou deskou, za nimi se načte další komnata
+  a pak se do ní se skřípěním rozjedou. Zavřené dveře zachytí kliknutí i klávesy, otevírající
+  propustí kliknutí a nové stisky (podržená klávesa ne, viz doorsPassKey).
+  Fáze a časování řídí game/doors.svelte.ts (DOOR_CLOSE_MS, DOOR_OPEN_MS; při omezeném pohybu
+  se dveře přeskočí), komponenta je jen kreslí. Bez props.
+  Použití: App.svelte (nad všemi obrazovkami).
+-->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { doors, doorsPassKey } from '../game/doors.svelte.ts';
 
-  /**
-   * Kamenné dveře přes celou hru: zavřou se nad vítěznou deskou, za nimi se načte další komnata
-   * a pak se do ní se skřípěním rozjedou. Zavřené dveře zachytí kliknutí i klávesy, otevírající
-   * propustí kliknutí a nové stisky (podržená klávesa ne, viz doorsPassKey).
-   */
   onMount(() => {
     // Ve fázi zachytávání na window: klávesa se nedostane k tlačítkům ani k žádnému onkeydown ve hře.
     const block = (e: KeyboardEvent) => {
@@ -19,6 +22,7 @@
   });
 </script>
 
+<!-- key: každý průchod dveřmi (doors.run) spustí animace znovu od začátku. -->
 {#if doors.phase !== 'idle'}
   {#key doors.run}
     <div class="doors" class:opening={doors.phase === 'opening'} aria-hidden="true">
@@ -30,6 +34,7 @@
 {/if}
 
 <style>
+  /* Nad vším ve hře (i nad panely a nabídkou aktualizace); zavřené dveře berou kliknutí. */
   .doors {
     position: fixed;
     inset: 0;

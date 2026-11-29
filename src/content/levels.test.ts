@@ -1,3 +1,7 @@
+/**
+ * Hlídá obsah všech pater: každá komnata má platná data a jde vyřešit podle nápověd v ideálním
+ * počtu tahů (i vylosované varianty), smíšené brány, losování, číslování komnat, Kodex a pořadí observatoře.
+ */
 import { describe, expect, it } from 'vitest';
 import { hintBit, initAltar, par, toggle } from '../core/puzzles/altar';
 import * as cascade from '../core/puzzles/cascade';
@@ -5,7 +9,7 @@ import * as inscription from '../core/puzzles/inscription';
 import * as tide from '../core/puzzles/tide';
 import { KODEX } from './kodex';
 import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, instantiate, isAdvanced, isGateRoom, nextLevelId, partsOf, roomNumber } from './levels';
-import { seeded } from './random';
+import { seeded } from '../core/random';
 import { ARITY } from '../core/logic';
 import * as gate from '../core/puzzles/gate';
 import * as table from '../core/puzzles/table';
@@ -39,7 +43,7 @@ const lastParts = new Set(LEVELS.flatMap((l) => (l.kind === 'mixed' ? [partKey(l
  * hráč teprve objevuje (reveal solo, I-4 a I-5). Brána má větu jen u kamenů (slots): zkoumání
  * zvýrazní krok bez věty. Dílna má větu vždy, od 0.4.6 i při zkoumání a v cílech (E4, H-IV-14).
  * Nápis, Kaskáda, Příliv, Deska a Maska větu mají vždy (na hotové desce místo ukázky promluví
- * settledHint). Ověřuje to i hra jen podle ukázky (v044ukazka.test.ts), která hlídá, kdy stepHint
+ * settledHint). Ověřuje to i hra jen podle ukázky (stepHintPlaythrough.test.ts), která hlídá, kdy stepHint
  * opravdu vrátí null.
  * Vrací, jestli smí mít třetí text nápovědy komnaty a každé úlohy s vlastními nápovědami.
  */

@@ -1,16 +1,28 @@
+<!--
+  Nehybná řada malých krystalů: vzor čísla, který hráč jen čte (vzor ve stěně Oltáře, zadání
+  Nápisu a Masky, vyzkoušené kombinace na desce objevů Brány a Dílny). Na rozdíl od CrystalRow
+  se na ni nedá klepnout.
+  Props: mask (které krystaly svítí), bits (kolik jich je), size, digits, label.
+  Použití: Altar, Inscription, Cascade, Gate, Mask, Workshop.
+-->
 <script lang="ts">
   import { isBitSet } from '../core/bits';
 
   interface Props {
+    /** Číslo, jehož bity svítí (bit 0 je vpravo). */
     mask: number;
+    /** Počet krystalů, i úvodní nuly. */
     bits: number;
     size?: 'sm' | 'md' | 'lg';
+    /** Pod krystaly ukázat číslice 0/1. */
     digits?: boolean;
+    /** Text pro čtečku; bez něj je vzor jen ozdoba a čtečka ho přeskočí. */
     label?: string;
   }
 
   let { mask, bits, size = 'md', digits = false, label }: Props = $props();
 
+  // Pořadí bitů zleva: nejvyšší řád první, jak se číslo čte.
   const positions = $derived(Array.from({ length: bits }, (_, k) => bits - 1 - k));
 </script>
 

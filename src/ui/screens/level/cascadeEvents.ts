@@ -1,10 +1,15 @@
+/**
+ * Obsluha událostí Kaskády (sčítání a odčítání pod sebou) v komnatě: přepnutí krystalu, odmítnutý
+ * tah, chybné potvrzení (otřes sloupcem) a splněná úloha → zvuk, Echo, hlášení čtečce. Popisky
+ * krystalů a váhy sdílí s deskou (Cascade.svelte). Texty důvodů jsou v game/words/cascadeWords.ts.
+ */
 import { shownTask, type CascadeCell, type CascadeConfig, type CascadeEvent, type CascadeState } from '../../../core/puzzles/cascade';
 import { aidOn, type CascadeLevel } from '../../../content/types';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
-import { cascadeRefusal, cascadeWhy } from '../../../game/cascadeWords';
+import { cascadeRefusal, cascadeWhy } from '../../../game/words/cascadeWords';
 import { settings } from '../../../game/settings.svelte.ts';
-import { columnName, crystalName } from '../../../game/text';
+import { columnName, crystalName } from '../../../game/words/text';
 
 /** Váhy pod krystaly výsledku: natrvalo, v nastavení, nebo jen v prvních úlohách komnaty (fade.weights, Dvě dvojky). */
 export function cascadeWeights(level: CascadeLevel, step: number): boolean {

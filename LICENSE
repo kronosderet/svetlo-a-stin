@@ -30,8 +30,9 @@ kotyza.jakub@centrum.cz
 SOUČÁSTI TŘETÍCH STRAN
 ----------------------
 Mají vlastní licence, které platí i nadále:
-  - písma Cinzel, Cormorant Garamond, Atkinson Hyperlegible a JetBrains Mono
-    (balíčky @fontsource): SIL Open Font License 1.1,
+  - písma Cinzel, Cormorant Garamond, Atkinson Hyperlegible Next a Atkinson
+    Hyperlegible Mono (balíčky @fontsource) a výřez z písma Noto Sans Math
+    (src/assets/fonts/): SIL Open Font License 1.1,
   - knihovny přibalené do sestavené hry (Svelte, Workbox): licence MIT.
 Webová verze hry obsahuje jejich licenční texty v souboru licence-knihoven.md.
 

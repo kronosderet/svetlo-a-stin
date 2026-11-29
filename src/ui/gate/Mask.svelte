@@ -1,3 +1,10 @@
+<!--
+  Deska komnaty Maska: nápis, runa (AND, OR, XOR), řada krystalů masky a pod čarou výsledek, vedle
+  cíl (Oltář žádá) nebo klíč. Hráč rozsvěcí krystaly masky a výsledek se skládá živě (applyMask).
+  V Tajné řeči (šifra, úlohy s klíčem) mají řady i číslo a znak ASCII a vedle roste rozluštěná zpráva.
+  Props: game (stav MaskGame), pulse (každá změna přehraje záblesk po splněném kroku).
+  Použití: Level.svelte (deska komnaty Maska).
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import CrystalRow from '../CrystalRow.svelte';
@@ -10,7 +17,7 @@
   import { RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { settings } from '../../game/settings.svelte.ts';
   import { maskCrystal, maskRows } from '../screens/level/maskEvents';
-  import type { MaskGame } from '../../game/maskGame.svelte.ts';
+  import type { MaskGame } from '../../game/archetypes/maskGame.svelte.ts';
 
   let { game, pulse }: { game: MaskGame; pulse: number } = $props();
 
@@ -19,10 +26,13 @@
   const bits = $derived(cfg.bits);
   const view = $derived(game.view);
   const task = $derived(view.task);
+  /** Výsledek runy z nápisu a masky, jak ji hráč právě nastavil. */
   const result = $derived(applyMask(task.op, task.value, view.mask));
+  /** Násobič délky animací: při omezeném pohybu 0. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Šifra (Tajná řeč): u řad je i číslo a znak podle ASCII, nahoře přibývá rozluštěné slovo. */
   const cipher = $derived(cfg.tasks.some((t) => t.key !== undefined));
+  // Mezera a netisknutelné znaky se ukážou jako pomlčka.
   const ascii = (v: number) => `${v} · ${v >= 33 && v < 127 ? String.fromCharCode(v) : '–'}`;
   /**
    * Rozšifrované zprávy: písmena hotových úloh a prázdná místa pro ty, co čekají. Každá zpráva má
@@ -43,6 +53,7 @@
 </script>
 
 <div class="mask-room">
+  <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -67,6 +78,7 @@
         <span class="mlabel carved">Runa</span>
         <span class="op-rune"><RuneIcon rune={task.op} size={26} /> {RUNE_NAME[task.op]} · <span class="modern">{RUNE_MODERN[task.op]}</span></span>
       </div>
+      <!-- Maska váhy neukazuje: čtečka krystaly jmenuje pořadím zprava (maskCrystal). -->
       <div class="mrow mask-line">
         <span class="mlabel carved">Maska</span>
         <div class="crystals">
@@ -134,6 +146,7 @@
     align-items: center;
     gap: clamp(8px, 1.6vh, 18px);
   }
+  /* Záblesk přesahuje desku do stran a nechytá kliknutí. */
   .pulse {
     position: absolute;
     inset: -10%;
@@ -297,6 +310,7 @@
       gap: 2px;
       padding: 6px 14px;
     }
+    /* !important: pravidlo pro osm stejných sloupců níž platí i tady a velikosti by přepsalo. */
     .mask-rows :global(.mini.lg svg) {
       width: 22px !important;
     }

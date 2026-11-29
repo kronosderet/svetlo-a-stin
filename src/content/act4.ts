@@ -1,3 +1,9 @@
+/**
+ * Obsah patra IV, Hlubina Strojů (obvody a paměť): sčítačky, porovnávač, výhybka, rozdělovač,
+ * ozvěny, čítač, odčítačka, ALU a násobička. Komnaty s úlohami, zadáním, nápovědami, replikami Echa
+ * a kvízy. Archetyp Dílna (core/puzzles/machine.ts); rozložení strojů je v machines.ts, losované
+ * podoby zkoušek v generators4.ts. Texty hlídají src/tests/floor4*.test.ts, řešitelnost levels.test.ts.
+ */
 import type { Rune } from '../core/logic';
 import { LIGHT, SHADOW } from '../core/puzzles/machine';
 import {
@@ -45,6 +51,7 @@ import {
 import { qAdd, qRead, qRuneByRule } from './quizzes';
 import type { ActDef, LevelDef, Presentation } from './types';
 
+/** Nabídka run pro prázdné kameny se dvěma vstupy. */
 const TWO: Rune[] = ['and', 'or', 'xor'];
 // Třetí nápověda u zkoumání a cílů není: ukázka kroku tu má vlastní větu (machineWords.moveStepWords, E4).
 
@@ -60,6 +67,7 @@ const bench = (task: string, more: Partial<Presentation> = {}): Presentation => 
   ...more,
 });
 
+// Stavby, na které úloha odkazuje dvakrát (stroj i deska zákona spočítaná z něj), stojí stranou.
 const half1 = halfAdder('and', TWO);
 const half2 = halfAdder(TWO, TWO);
 // V kameni přenosu jen Pouto a Rozcestí: Výluka by tu prošla taky (dílčí přenosy nikdy nesvítí
@@ -83,8 +91,10 @@ const mulBuild = multiplier(
     ['h1.P', 'h1.S', 'p01'],
   ],
 );
+/** Operace Voliče operace (ALU) v pořadí kódů 0–3. */
 const OPS: Rune[] = ['and', 'or', 'xor', 'nand'];
 
+/** Komnaty patra podle čísla: 0–7 základní cesta, 8–15 Hlubší síně. */
 const levels: LevelDef[] = [
   // Nultá komnata patra: hotový stroj, který sčítá. Hráč jen zkouší krystaly a čte lampy.
   {
@@ -1182,6 +1192,7 @@ const levels: LevelDef[] = [
   },
 ];
 
+/** Patro IV: Hlubina Strojů, zatím poslední patro prototypu. */
 export const ACT_IV: ActDef = {
   numeral: 'IV',
   title: 'Hlubina Strojů',

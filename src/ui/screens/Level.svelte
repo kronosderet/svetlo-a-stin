@@ -1,3 +1,13 @@
+<!--
+  Komnata: hlavní herní obrazovka. Podle archetypu části vytvoří hru (src/game/archetypes/*Game)
+  a vykreslí její desku (Oltář, Nápis, Kaskáda, Příliv, Brána, Deska zákona, Maska, Dílna).
+  Kolem desky drží společné věci všech komnat: lištu s názvem, Echo s replikami, nápovědy
+  a pobídku k nápovědě, čtečku (živá oblast), efekty a otřesy scény, klávesy, části smíšené
+  brány, volnou hru po vyřešení a vítěznou desku s pečetěmi, případně závěrečnou kartu.
+  Události her rozdělí obsluhám archetypů v ./level/*Events.ts, které dostanou LevelCtx.
+  Prop id: id komnaty („II-7“). Otevírá ji mapa, titul (první komnata), schody a dveře
+  z předchozí komnaty; App.svelte ji staví znovu pro každé id i nový pokus (run).
+-->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -18,23 +28,23 @@
   import type { PuzzleLevel } from '../../content/types';
   import { kodexById } from '../../content/kodex';
   import { patternWords, toBinaryString } from '../../core/bits';
-  import { AltarGame } from '../../game/altarGame.svelte.ts';
-  import { combineResults, type GameEvent, type LevelResult } from '../../game/baseGame.svelte.ts';
-  import { CascadeGame } from '../../game/cascadeGame.svelte.ts';
-  import { InscriptionGame } from '../../game/inscriptionGame.svelte.ts';
-  import { TideGame } from '../../game/tideGame.svelte.ts';
-  import { GateGame } from '../../game/gateGame.svelte.ts';
-  import { TableGame } from '../../game/tableGame.svelte.ts';
-  import { MaskGame } from '../../game/maskGame.svelte.ts';
-  import { MachineGame } from '../../game/machineGame.svelte.ts';
+  import { AltarGame } from '../../game/archetypes/altarGame.svelte.ts';
+  import { combineResults, type GameEvent, type LevelResult } from '../../game/archetypes/baseGame.svelte.ts';
+  import { CascadeGame } from '../../game/archetypes/cascadeGame.svelte.ts';
+  import { InscriptionGame } from '../../game/archetypes/inscriptionGame.svelte.ts';
+  import { TideGame } from '../../game/archetypes/tideGame.svelte.ts';
+  import { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
+  import { TableGame } from '../../game/archetypes/tableGame.svelte.ts';
+  import { MaskGame } from '../../game/archetypes/maskGame.svelte.ts';
+  import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
   import { Echo } from '../../game/echo.svelte.ts';
   import { browse } from '../../game/browse.svelte.ts';
   import { FX, fxState } from '../../game/fx.svelte.ts';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
-  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, unseenKodex } from '../../game/progress.svelte.ts';
+  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { saveSettings, settings } from '../../game/settings.svelte.ts';
-  import { plainText } from '../../game/text';
+  import { plainText } from '../../game/words/text';
   import * as sound from '../../audio/sound';
   import { freshFlags, mergeSpeech, type LevelCtx } from './level/context';
   import { onAltar } from './level/altarEvents';
@@ -55,12 +65,15 @@
   const parts = partsOf(room);
   /** Kam vede deska: po velké bráně zpátky na základní cestu, k první neotevřené komnatě. */
   const next = nextAfterSolved(room.id, isCompleted);
+  /** Záznam Kodexu, který komnata přeloží (vítězná deska ho ukáže). */
   const kodex = room.kodex ? (kodexById(room.kodex) ?? null) : null;
   const act = actOf(room.id);
+  /** Brána patra (komnata 7): po ní deska nabídne Další patro a Hlubší síně. */
   const isGate = roomNumber(room.id) === GATE;
   /** Brány posledního patra: z desky se jde na závěrečnou kartu prototypu. */
   const ending = endsPrototype(room.id);
 
+  /** Šířka hádanky v bitech (krystaly, sloupce, vstupy obvodu): podle ní se píší vzory slovy. */
   const bitsOf = (l: PuzzleLevel): number => {
     if (l.kind === 'cascade') return l.config.width;
     if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
@@ -70,8 +83,10 @@
   };
   /** Aktuální část komnaty (u obyčejné komnaty celá komnata). */
   let partIndex = $state(0);
+  // level a bits nejsou $state: mění se jen spolu s partIndex a game, které překreslení spustí.
   let level: PuzzleLevel = parts[0];
   let bits = bitsOf(level);
+  /** Výsledky dohraných částí; po poslední se sečtou do result. */
   const partResults: LevelResult[] = [];
   /** Výsledek celé komnaty (u smíšené součet všech částí). */
   let result: LevelResult | null = $state(null);
@@ -82,10 +97,13 @@
   /** Místo vítězné desky je otevřená závěrečná karta (z desky tlačítkem Dál, zpátky Escapem). */
   let endOpen = $state(false);
 
+  /** Text živé oblasti pro čtečku (aria-live na konci šablony). */
   let announcement = $state('');
   /** Hlášení z jedné chvíle (tah, replika Echa, nápověda): čtečka je dostane najednou a bez opakování. */
   let speech: string[] = [];
+  /** Roste po splněné úloze, části i komnatě: deska na každou změnu odpoví pulzem světla. */
   let pulse = $state(0);
+  /** Je otevřená vítězná deska (nebo závěrečná karta). */
   let showComplete = $state(false);
   /** Komnata je otevřená: výsledek je zapsaný a hráč si v ní může dál zkoušet (volná hra). */
   let ready = $state(false);
@@ -96,12 +114,17 @@
   let returned = $state(false);
   /** Po vyřešení se ještě chvíli dívá na hotovou hádanku (vlna světla, poslední úloha), pak přijde deska. */
   let resultTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Replika Echa po návratu z vítězné desky do otevřené komnaty. */
   const READY_LINE = 'Komnata je vyřešená. Experimentuj tu, jak dlouho chceš, a pak pokračuj.';
+  /** Závěrečné repliky Echa na vítězné desce (solved, s pečetí skill i replika skill). */
   let solvedLines: string[] = $state([]);
+  /** Vrstva částicových efektů (jiskry, prach) nad celou obrazovkou. */
   let fx: FxLayer | undefined = $state();
+  /** Scéna s deskou: odtud se měří, kde efekty začínají, a ta se otřese. */
   let stageEl: HTMLElement | undefined = $state();
   /** Roste s každým chybným potvrzením Kaskády (otřese sloupcem). */
   let wobble = $state(0);
+  /** Pauza mezi splněnou částí smíšené brány a další hádankou. */
   let partTimer: ReturnType<typeof setTimeout> | undefined;
   /** Po přechodu části: Echo samo přejde od závěru části k úvodu další, až se závěr dá přečíst. */
   let readTimer: ReturnType<typeof setTimeout> | undefined;
@@ -119,10 +142,14 @@
    */
   const NUDGE_SLIPS = 2;
   const NUDGE_IDLE_MS = 45_000;
+  /** Chyby od posledního splněného kroku. */
   let slips = 0;
+  /** Čas posledního tahu, kliknutí nebo klávesy (pro náznak po nečinnosti). */
   let lastActive = Date.now();
+  /** Tlačítko nápovědy se rozzáří. */
   let nudgeHint = $state(false);
 
+  /** Počítá chyby v úloze pro pobídku k nápovědě; splněný krok počítadlo vynuluje. */
   function watchSlips(e: GameEvent) {
     if (!('event' in e)) return;
     lastActive = Date.now();
@@ -136,6 +163,8 @@
     }
   }
 
+  // Hlídač nečinnosti: po NUDGE_IDLE_MS bez akce řekne Echo první nápovědu. Hodiny stojí, když hráč
+  // čte Kodex nebo Nastavení, je na jiné kartě, dívá se na desku, nebo už nápovědu má.
   $effect(() => {
     const poke = () => (lastActive = Date.now());
     const timer = setInterval(() => {
@@ -165,6 +194,7 @@
   /** Výzva otočit telefon na výšku: krátce nahoře, když se hádanka na šířku nevejde. */
   let rotateTip = $state(false);
   let tipTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Posune hádanku na telefonu na šířku do zorného pole a případně ukáže výzvu k otočení. */
   function showStage() {
     rotateTip = false;
     clearTimeout(tipTimer);
@@ -179,6 +209,7 @@
       }
     });
   }
+  // void partIndex: závislost efektu, ať se scéna posune znovu po každé další části.
   $effect(() => {
     void partIndex;
     showStage();
@@ -208,6 +239,8 @@
     said: freshFlags(),
   };
 
+  // $state.raw: reaktivní je jen výměna celé hry (další část, listování ve volné hře). Stav uvnitř
+  // si hra drží sama ($state ve třídě).
   let game = $state.raw(createGame());
 
   /**
@@ -215,6 +248,7 @@
    * třeba „Do zvýrazněného kamene patří Výluka…“ a nakonec „Stroj je hotový. Spusť Zkoušku.“
    */
   const stepText = $derived('stepHint' in game ? game.stepHint : null);
+  /** Naposledy řečená ukázka kroku: stejná věta podruhé nezazní (nastavuje ji i nápověda 3). */
   let saidStep: string | null = null;
   $effect(() => {
     const text = stepText;
@@ -231,6 +265,7 @@
 
   /** Volná hra: všechny úlohy komnaty po řadě, u smíšené brány přes všechny její části. */
   const browseList = $derived(ready ? finished.flatMap((g, p) => Array.from({ length: g.freeCount }, (_, k) => ({ p, k }))) : []);
+  /** Pořadí právě ukázané úlohy v browseList (−1 mimo volnou hru). */
   const browseAt = $derived(browseList.findIndex((e) => e.p === partIndex && e.k === game.freeAt));
 
   /** Volná hra: přejde na úlohu s daným pořadím. Ukáže se vyřešená a dá se s ní dál experimentovat. */
@@ -255,11 +290,13 @@
     browse.at = browseAt;
     browse.show = showTask;
   });
+  // Při odchodu z komnaty listování vypnout, ať šipky jinde neukazují na zmizelou hru.
   $effect(() => () => {
     browse.total = 0;
     browse.show = null;
   });
 
+  /** Hra pro aktuální část podle archetypu; všechny hlásí události do handle. */
   function createGame() {
     switch (level.kind) {
       case 'altar':
@@ -281,9 +318,12 @@
     }
   }
 
+  // Vstup do komnaty: úvod Echa (smíšená brána nejdřív svůj, pak úvod první části) a zápis pokusu
+  // do postupu (přehled třídy počítá vstupy).
   echo.say(room.kind === 'mixed' ? [...room.echo.intro, ...level.echo.intro] : level.echo.intro);
   recordEntry(room.id);
 
+  // Úklid časovačů při odchodu, ať nic nedoběhne do další obrazovky.
   $effect(() => () => {
     clearTimeout(partTimer);
     clearTimeout(readTimer);
@@ -324,6 +364,7 @@
       level.config.tasks.every((t) => t.mode === 'explore') &&
       parts[partIndex + 1]?.kind === 'table',
   );
+  /** Tlačítko Desku znám: přeskočí zkoumání, další část (Deska zákona) dostane lampu pod závojem. */
   function knowBoard() {
     if (!canKnow) return;
     knownBoard = true;
@@ -374,17 +415,20 @@
     );
   }
 
+  /** Hlášení pro čtečku: sbírá se do konce téhle chvíle (mikroúloha), pak zazní spojené. */
   function announce(text: string) {
     if (speech.length === 0) queueMicrotask(flushSpeech);
     speech.push(text);
   }
 
+  // Stejný text podruhé by živá oblast nepřečetla (obsah se nezměnil), proto mezera navíc.
   function flushSpeech() {
     const text = mergeSpeech(speech);
     speech = [];
     if (text) announcement = announcement === text ? `${text} ` : text;
   }
 
+  /** Vzor krystalů pro hlášky: číslicemi, kde je hra ukazuje (nebo je hráč chce), jinak slovy. */
   function words(mask: number): string {
     return level.presentation.showDigits || settings.alwaysDigits ? toBinaryString(mask, bits) : patternWords(mask, bits);
   }
@@ -402,6 +446,7 @@
     return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 };
   }
 
+  /** Vodorovný rozsah scény a její horní okraj: odtud padá prach při chybě a výhře. */
   function stageArea(): Area {
     const r = stageEl?.getBoundingClientRect();
     return r ? { left: r.left, right: r.right, top: Math.max(0, r.top) } : { left: 0, right: innerWidth, top: 0 };
@@ -443,6 +488,10 @@
     tick().then(() => fx?.step(centerOf(...selectors)));
   }
 
+  /**
+   * Jediný příjemce událostí hry. Události archetypů jdou obsluhám v ./level/*Events.ts, společné
+   * události (nápověda, kvíz, vyřešení části nebo komnaty) zpracuje komnata sama.
+   */
   function handle(e: GameEvent) {
     watchSlips(e);
     switch (e.kind) {
@@ -536,6 +585,7 @@
     }
   }
 
+  /** Pootočení kotouče Nápisu o delta (šipky nahoru a dolů, ovládání kotouče v Dial.svelte). */
   function nudge(wheel: number, delta: number) {
     if (game.kind !== 'inscription') return;
     game.nudge(wheel, delta);
@@ -581,6 +631,7 @@
     go({ name: 'level', id: room.id, run: Date.now() });
   }
 
+  /** Zvuk z lišty komnaty; zapnutí je gesto hráče, takže smí rovnou odemknout zvuk prohlížeče. */
   function toggleSound() {
     settings.sound = !settings.sound;
     saveSettings();
@@ -596,6 +647,10 @@
     if (!active || active === document.body) titleEl?.focus({ preventScroll: true });
   });
 
+  /**
+   * Klávesy komnaty: nejdřív klávesy hádanky (./level/keys.ts), pak společné Enter (k výsledku),
+   * Ctrl+Z (Zpět) a H (Nápověda). Nad Kodexem, Nastavením a vítěznou deskou mlčí.
+   */
   function onKey(ev: KeyboardEvent) {
     if (ui.kodexOpen || ui.settingsOpen || showComplete) return;
     // Podržený Enter by potvrzoval pořád dokola (a z vítězné desky by přeskočil do nové komnaty).
@@ -666,6 +721,7 @@
   {/if}
 
   <div class="stage" bind:this={stageEl}>
+    <!-- Každá část smíšené brány dostane novou desku, i když je stejného druhu jako předchozí. -->
     {#key partIndex}
       {#if game.kind === 'altar'}
         <Altar {game} {pulse} />

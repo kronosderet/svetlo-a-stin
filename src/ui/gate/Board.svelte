@@ -1,16 +1,26 @@
+<!--
+  Obvod na kamenné desce: krystaly vstupů vlevo, kameny s runami uprostřed, lampa vpravo a mezi nimi
+  světlovody, které svítí podle toho, kudy světlo teče (evaluate z core/puzzles/gate.ts).
+  Prvky stojí v mřížce sloupců a řádků obvodu (col, row), poloha je v procentech desky. Na úzké
+  obrazovce se deska zmenší (nejvýš na K_MIN) a prvky s ní přes --k. Prázdné kameny hráč osazuje
+  runami, točitými kameny volí, odkud runa bere světlo. Stav nedrží: tahy hlásí přes callbacky.
+  Props: circuit, inputs, runes, wires; canToggle, canPlace, závoje (veiled, lampVeiled), staticInputs.
+  Použití: Gate.svelte (deska Brány i starý obvod Lumenitů), Desk.svelte (obvod u Desky zákona).
+-->
 <script lang="ts">
   import RuneIcon from './RuneIcon.svelte';
   import { ARITY, type Rune } from '../../core/logic';
   import { evaluate, socketKey, sourcesOf, type Circuit, type GateNode } from '../../core/puzzles/gate';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import { sourceWords } from '../../game/stepWords';
+  import { sourceWords } from '../../game/words/stepWords';
 
   interface Props {
     circuit: Circuit;
     /** Vstupy jako řádek tabulky (A nejvyšší bit). */
     inputs: number;
+    /** Runy, které hráč vložil do prázdných kamenů (pevné runy nese obvod sám). */
     runes: Record<string, Rune>;
     /** Natočení točitých kamenů (klíč „runa:vstup“ → zdroj). */
     wires?: Record<string, string>;
@@ -26,11 +36,14 @@
     lampVeiled?: boolean;
     /** Bez krystalů vstupů, jen jejich jména (obvod na Desce zákona). */
     staticInputs?: boolean;
+    /** Prvek, na který ukazuje ukázka kroku (obrys a „ukázka kroku“ v popisku pro čtečku). */
     highlight?: { input: number } | { node: string } | { socket: string } | null;
+    /** Úloha vyřešená: rozsvícená lampa dvakrát zapulzuje. */
     celebrate?: boolean;
     onInput?: (index: number) => void;
     /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
     onSlot?: (node: string, back: boolean) => void;
+    /** key: klíč točitého kamene (socketKey runy a jejího vstupu). */
     onSocket?: (key: string) => void;
   }
 
@@ -52,12 +65,14 @@
     onSocket,
   }: Props = $props();
 
+  /** Mřížka desky v px při plné velikosti: šířka sloupce, výška řádku a okraje kolem obvodu. */
   const CW = 150;
   const RH = 104;
   const PX = 56;
   const PY = 56;
 
   const n = $derived(circuit.inputs.length);
+  /** Co svítí na každém vstupu a runě (null = nic nedoteklo). Obvod bez krystalů se nepočítá: nic nesvítí. */
   const values = $derived(staticInputs ? null : evaluate(circuit, runes, inputs, wires));
   /** Obvod s točitými kameny: runy mají čísla, ať jde na kameni poznat, odkud světlo bere. */
   const numbered = $derived(circuit.nodes.some((g) => g.free));
@@ -67,16 +82,20 @@
   const lampCol = $derived(circuit.nodes.length ? Math.max(...circuit.nodes.map((g) => g.col)) + 1 : 2);
   const outNode = $derived(circuit.nodes.find((g) => g.id === circuit.output) ?? null);
   const maxRow = $derived(Math.max(n - 1, ...circuit.nodes.map((g) => g.row)));
+  /** Přirozená velikost desky v px (i viewBox SVG s vodiči). */
   const W = $derived(PX * 2 + lampCol * CW);
   const H = $derived(PY * 2 + maxRow * RH);
 
   const inputPos = (i: number) => ({ x: PX, y: PY + i * RH });
   const nodePos = (g: GateNode) => ({ x: PX + g.col * CW, y: PY + g.row * RH });
+  /** Lampa stojí v řádku výstupní runy; v obvodu bez run v řádku vstupu, který do ní svítí. */
   const lampPos = $derived({
     x: PX + lampCol * CW,
     y: outNode ? nodePos(outNode).y : inputPos(Math.max(0, circuit.inputs.indexOf(circuit.output))).y,
   });
+  /** Počet vstupů kamene. Prázdný kámen ho bere z první nabízené runy (všechny nabídky ho mají stejný). */
   const arity = (g: GateNode): number => ARITY[g.rune ?? g.choices?.[0] ?? 'id'];
+  /** Pevná runa kamene, nebo ta, kterou do něj hráč vložil. */
   const runeOf = (g: GateNode): Rune | null => g.rune ?? runes[g.id] ?? null;
 
   /** Kde světlo z daného zdroje vychází (pravý okraj krystalu nebo kamene). */
@@ -90,6 +109,10 @@
     return { x: p.x + 34, y: p.y };
   }
 
+  /**
+   * Světlovody do každého vstupu každé runy a z výstupu do lampy (křivky S mezi body).
+   * on = teče světlo, dead = zatím nic nedoteklo (čárkovaně, třeba za prázdným kamenem).
+   */
   const paths = $derived.by(() => {
     const out: { d: string; on: boolean; dead: boolean }[] = [];
     const path = (a: { x: number; y: number }, b: { x: number; y: number }) => {
@@ -119,7 +142,9 @@
   let boxW = $state(0);
   /** Deska se nezmenší pod tenhle zlomek: popisky by byly nečitelné. Užší místo ji posouvá do strany. */
   const K_MIN = 0.72;
+  /** Měřítko prvků: skutečná šířka desky proti přirozené W (do CSS jako --k). */
   const k = $derived(boxW ? Math.min(1, boxW / W) : 1);
+  /** Svítí krystal vstupu i? První vstup je nejvyšší bit řádku. */
   const inputOn = (i: number) => ((inputs >> (n - 1 - i)) & 1) === 1;
   const lampOn = $derived(!lampVeiled && values?.[circuit.output] === 1);
   /** Zahalený výsledek: poslední runa nesvítí, jinak by prozradila lampu. */
@@ -128,6 +153,7 @@
   /** Prázdné kameny k osazení: čtečka je čísluje, když je jich víc (v pořadí obvodu). */
   const slotIds = $derived(circuit.nodes.filter((g) => !g.rune).map((g) => g.id));
 
+  /** Popisek kamene pro čtečku: pevná runa jménem, prázdný kámen s pořadím a tím, jak ho změnit. */
   function nodeLabel(g: GateNode): string {
     const r = runeOf(g);
     if (veiled) return 'Runa pod závojem';
@@ -139,6 +165,7 @@
     return `Runa ${RUNE_NAME[r!]}`;
   }
 
+  /** Popisek točitého kamene pro čtečku: ke kterému vstupu které runy patří a odkud bere světlo. */
   function socketLabel(g: GateNode, j: number, src: string | undefined): string {
     const step = stepMark(!!highlight && 'socket' in highlight && highlight.socket === socketKey(g.id, j));
     return `Točitý kámen ${j + 1}. vstupu runy ${nodeNo(g.id)}: ${src ? `bere světlo ${sourceWords(circuit, src)}` : 'zatím nenatočený'}${step}. Dotykem pootočíš.`;
@@ -159,7 +186,10 @@
   const translated = (r: Rune) => !!RUNE_MODERN[r] && (settings.alwaysDigits || progress.kodex.includes(RUNE_KODEX[r] ?? ''));
 </script>
 
+<!-- Šířka: celé místo, nejvýš přirozená W, nejmíň W × K_MIN (pak rodič roluje do strany).
+     Výšku dopočítá aspect-ratio, prvky uvnitř stojí v procentech a zmenšují se přes --k. -->
 <div class="circuit stone" class:celebrate class:narrow={k < 0.9} style:width="max(min(100%, {W}px), {Math.round(W * K_MIN)}px)" style:aspect-ratio="{W} / {H}" style:--k={k} bind:clientWidth={boxW}>
+  <!-- Světlovody v jednom SVG přes celou desku: tmavá drážka a nad ní tok světla. -->
   <svg class="wires" viewBox="0 0 {W} {H}" aria-hidden="true">
     {#each paths as w, k (k)}
       <path class="groove" d={w.d} />
@@ -167,6 +197,7 @@
     {/each}
   </svg>
 
+  <!-- Krystaly vstupů; u obvodu bez krystalů (starý obvod Lumenitů) jen jména vstupů. -->
   {#each circuit.inputs as name, i (name)}
     {@const p = inputPos(i)}
     <div class="slot-pos" style:left={pct(p.x, W)} style:top={pct(p.y, H)}>
@@ -215,6 +246,8 @@
     {/if}
   {/each}
 
+  <!-- Kameny s runami: pevná runa je zakázané tlačítko, prázdný kámen hráč osazuje dotykem nebo
+       šipkami. Pod závojem (Deska zákona, poznávání runy) jen otazník a žádné jméno. -->
   {#each circuit.nodes as g (g.id)}
     {@const p = nodePos(g)}
     {@const r = runeOf(g)}
@@ -245,6 +278,7 @@
     </div>
   {/each}
 
+  <!-- Lampa: u obvodu bez krystalů jen „Lampa“, pod závojem otazník (výsledek se nesmí prozradit). -->
   <div class="slot-pos" style:left={pct(lampPos.x, W)} style:top={pct(lampPos.y, H)}>
     <span class="lamp" class:on={lampOn} class:veiled={lampVeiled} role="img" aria-label={staticInputs ? 'Lampa' : lampVeiled ? 'Lampa pod závojem' : `Lampa ${lampOn ? 'svítí' : 'mlčí'}`}
       >{#if lampVeiled}<span class="veil" aria-hidden="true">?</span>{/if}</span
@@ -288,6 +322,7 @@
   .flow.dead {
     stroke-dasharray: 2 9;
   }
+  /* Střed prvku leží v bodě mřížky (left a top v %) a prvek se zmenšuje s deskou přes --k. */
   .slot-pos {
     position: absolute;
     transform: translate(-50%, -50%) scale(var(--k, 1));
@@ -336,6 +371,7 @@
     width: 22px;
     height: 34px;
   }
+  /* Přechody #gem-off a #gem-on jsou společné pro celou hru v GemDefs.svelte. */
   .gem polygon {
     fill: url(#gem-off);
     stroke: var(--umbra);
@@ -406,6 +442,7 @@
     font-weight: 700;
     color: var(--text-muted);
   }
+  /* Kotva pro číslo kamene (.no) v rohu. */
   .stone-rune {
     position: relative;
   }

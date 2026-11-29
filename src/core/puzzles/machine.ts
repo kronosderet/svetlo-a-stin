@@ -7,17 +7,22 @@
  *  - build:   hráč osazuje prázdné kameny runami a točí točitými kameny (odkud světlo teče),
  *             Zkouška pak projde všechny kombinace vstupů, nebo zkušební posloupnost s tepy.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/machineGame.svelte.ts, kreslí ui/machine/Workshop.svelte a MachineBoard.svelte
+ * (rozměry v ui/machine/layout.ts), události ozvučuje ui/screens/level/machineEvents.ts.
+ * Rozložení strojů je v content/machines.ts, komnaty v content/act4.ts, losování v generators4.ts.
  */
 import { ARITY, applyRune, rowCount, type Rune } from '../logic';
 
 /** Součástky: hotové obvody zabalené do jednoho kamene. */
 export type PartKind = 'half' | 'full' | 'mux' | 'dec' | 'latch' | 'flip';
 
+/** Kolíky součástky: jména vstupů a výstupů v pořadí, v jakém je čte MachineNode.in a outputsOf. */
 export interface PartSpec {
   ins: string[];
   outs: string[];
 }
 
+/** Kolíky každé součástky; co součástka počítá, je v partOut. */
 export const PARTS: Record<PartKind, PartSpec> = {
   /** Poloviční sčítačka: součet a přenos dvou světel. */
   half: { ins: ['A', 'B'], outs: ['S', 'P'] },
@@ -41,9 +46,12 @@ export type Source = string;
 /** Vstup kamene: pevný zdroj, nebo točitý kámen s nabídkou zdrojů. */
 export type Pin = Source | Source[];
 
+/** Stálý stín jako zdroj světla (Source). */
 export const SHADOW = '0';
+/** Stálé světlo jako zdroj světla (Source). */
 export const LIGHT = '1';
 
+/** Krystal vstupu na desce; souřadnice v jednotkách mřížky desky. */
 export interface MachineInput {
   id: string;
   /** Jméno na desce (výchozí je id). */
@@ -54,6 +62,7 @@ export interface MachineInput {
   out?: 'right' | 'down';
 }
 
+/** Kámen stroje: pevná runa, prázdný kámen (choices), nebo součástka (part). */
 export interface MachineNode {
   id: string;
   /** Pevná runa. */
@@ -75,8 +84,10 @@ export interface MachineNode {
   note?: string;
 }
 
+/** Lampa stroje: ukazuje světlo jednoho zdroje (nebo točitého kamene). */
 export interface MachineLamp {
   id: string;
+  /** Jméno na desce a ve čtečce. */
   label: string;
   in: Pin;
   x: number;
@@ -91,10 +102,14 @@ export interface NumberGroup {
   bits: string[];
 }
 
+/** Celý stroj na desce Dílny. */
 export interface Machine {
+  /** Vstupy; první je nejvyšší bit řádku. */
   inputs: MachineInput[];
+  /** Kameny v pořadí výpočtu (ne v pořadí na desce, to dává stoneNumbers). */
   nodes: MachineNode[];
   lamps: MachineLamp[];
+  /** Čísla, která deska u vstupů a lamp ukazuje (sčítačky, porovnávač…). */
   numbers?: NumberGroup[];
 }
 
@@ -112,6 +127,7 @@ export interface Goal {
   inputs?: Record<string, number>;
 }
 
+/** Jedna úloha Dílny: stroj a co s ním hráč dělá (viz režimy v hlavičce souboru). */
 export interface MachineTask {
   mode: 'explore' | 'goals' | 'build';
   machine: Machine;
@@ -138,6 +154,7 @@ export interface MachineTask {
   kind?: string;
 }
 
+/** Zadání Dílny: úlohy jdou po sobě. */
 export interface MachineConfig {
   tasks: MachineTask[];
 }
@@ -156,10 +173,13 @@ export interface Failure {
   shown: Record<string, number | null>;
 }
 
+/** Rozehraná Dílna (neměnná; každý tah vrací novou). */
 export interface MachineState {
+  /** Index aktuální úlohy. */
   step: number;
   /** Vstupy jako řádek tabulky (první vstup je nejvyšší bit). */
   inputs: number;
+  /** Runy vložené do prázdných kamenů. */
   runes: Record<string, Rune>;
   /** Natočení točitých kamenů: klíč (viz socketKey) → zdroj. */
   wires: Record<string, string>;
@@ -169,14 +189,18 @@ export interface MachineState {
   tried: number[];
   /** goals: pořadí cíle, na kterém se pracuje. */
   goal: number;
+  /** Tahy: vstupy a tepy při zkoumání a v cílech, Zkoušky při stavbě. */
   moves: number;
+  /** Neúspěšné Zkoušky. */
   mistakes: number;
+  /** Co našla poslední Zkouška; smaže ho další změna kamene. */
   failed: Failure | null;
   /** Stroj se neustálil (světlo v kruhu pořád přeskakuje). */
   restless: boolean;
   complete: boolean;
 }
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type MachineEvent =
   | { type: 'input'; index: number; on: boolean }
   | { type: 'pulse' }
@@ -209,12 +233,15 @@ export function outputsOf(node: MachineNode): string[] {
 
 /** Klíč točitého kamene: k-tý vstup kamene, nebo vstup lampy. */
 export const socketKey = (owner: string, k: number): string => `${owner}:${k}`;
+/** Klíč točitého kamene před lampou (i owner v Socket). */
 export const lampKey = (lamp: string): string => `lamp:${lamp}`;
 
+/** Točitý kámen: vstup kamene nebo lampy, který hráč natáčí mezi zdroji v choices. */
 export interface Socket {
   key: string;
   /** Kámen (id) nebo lampa (lamp:id), kterému točitý kámen patří. */
   owner: string;
+  /** Pořadí vstupu kamene (u lampy 0). */
   index: number;
   choices: string[];
 }
@@ -244,6 +271,7 @@ export function sockets(m: Machine): Socket[] {
   return out;
 }
 
+/** Prázdné kameny stroje (bez pevné runy a bez součástky). */
 export const slotNodes = (m: Machine): MachineNode[] => m.nodes.filter((g) => !g.rune && !g.part);
 
 /**
@@ -283,19 +311,23 @@ export function sourceOf(pin: Pin, key: string, wires: Record<string, string>): 
   return Array.isArray(pin) ? (wires[key] ?? null) : pin;
 }
 
+/** Má stroj ozvěnu s tepem? Jen pak deska nabízí Tep. */
 export const hasPulse = (m: Machine): boolean => m.nodes.some((g) => g.part === 'flip');
 
 /* ───────────── vyhodnocení ───────────── */
 
+/** Ustálené světlo ve stroji (výsledek settle). */
 export interface Settled {
   /** Světlo na každém vstupu, výstupu kamene a v každé lampě (null = nic nedoteklo). */
   values: Record<string, number | null>;
   lamps: Record<string, number | null>;
+  /** false = světlo v kruhu pořád přeskakuje (stroj se neustálil). */
   stable: boolean;
 }
 
 const bit = (v: number | null): number => (v ? 1 : 0);
 
+/** Výstupy součástky (v pořadí PARTS[kind].outs); own(k) = co na k-tém výstupu svítilo dosud (paměť). */
 function partOut(kind: PartKind, ins: number[], own: (k: number) => number): number[] {
   const [a, b, c] = ins;
   switch (kind) {
@@ -395,6 +427,7 @@ export function rowOf(m: Machine, set: Record<string, number>): number {
   return m.inputs.reduce((row, inp, i) => (set[inp.id] ? row | (1 << (n - 1 - i)) : row), 0);
 }
 
+/** Svítí v řádku row vstup id? (1/0; neznámý vstup je stín.) */
 export const inputOn = (m: Machine, row: number, id: string): number => {
   const i = m.inputs.findIndex((inp) => inp.id === id);
   return i < 0 ? 0 : (row >> (m.inputs.length - 1 - i)) & 1;
@@ -407,6 +440,7 @@ export function numberValue(group: NumberGroup, valueOf: (id: string) => number 
 
 /* ───────────── průběh úlohy ───────────── */
 
+/** Úloha, která se právě řeší (po dokončení null). */
 export function currentTask(cfg: MachineConfig, st: MachineState): MachineTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
 }
@@ -416,6 +450,7 @@ export function shownTask(cfg: MachineConfig, st: MachineState): MachineTask {
   return cfg.tasks[Math.min(st.step, cfg.tasks.length - 1)];
 }
 
+/** Čistá deska na začátku každé úlohy (tahy a chyby se přenášejí, tohle ne). */
 const fresh = {
   inputs: 0,
   runes: {},
@@ -427,6 +462,7 @@ const fresh = {
   restless: false,
 };
 
+/** Výchozí stav; s cfg rovnou ustálí paměť první úlohy z tmy. */
 export function initMachine(cfg?: MachineConfig): MachineState {
   const st: MachineState = {
     step: 0,
@@ -446,6 +482,7 @@ function withMemory(cfg: MachineConfig, st: MachineState): MachineState {
   return { ...st, memory: memoryOf(task.machine, s), restless: !s.stable };
 }
 
+/** Úloha splněná: další na čisté desce, po poslední konec komnaty. */
 function advance(cfg: MachineConfig, st: MachineState, events: MachineEvent[]): Result {
   events.push({ type: 'step', index: st.step });
   const step = st.step + 1;
@@ -630,6 +667,7 @@ export function test(cfg: MachineConfig, st: MachineState): Result {
 
 /* ───────────── řešitel ───────────── */
 
+/** Jedno řešení stavby: runy v prázdných kamenech a natočení točitých kamenů. */
 export interface MachineSolution {
   runes: Record<string, Rune>;
   wires: Record<string, string>;
@@ -647,6 +685,7 @@ export function solutions(task: MachineTask, limit = Infinity): MachineSolution[
   return all;
 }
 
+/** Hrubou silou projde všechna osazení a natočení (nejvýš limit řešení). */
 function search(task: MachineTask, limit: number): MachineSolution[] {
   const slots = slotNodes(task.machine);
   const socks = sockets(task.machine);
@@ -667,6 +706,7 @@ function search(task: MachineTask, limit: number): MachineSolution[] {
   return out;
 }
 
+/** Krok cesty k cíli: přepnout vstup, nebo Tep. */
 type Action = { input: number } | { pulse: true };
 
 /** Nejkratší cesta k cíli (přepínání vstupů a tepy), nebo null, když cíl nejde splnit. */
@@ -755,6 +795,7 @@ export function par(cfg: MachineConfig): number {
  */
 export type MachineHint = { input: number } | { pulse: true } | { node: string; rune: Rune } | { socket: string; source: string };
 
+/** Krok, který ukáže ukázka kroku (nápověda 3. stupně); viz MachineHint. */
 export function hint(cfg: MachineConfig, st: MachineState): MachineHint | null {
   const task = currentTask(cfg, st);
   if (!task) return null;

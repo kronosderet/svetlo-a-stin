@@ -1,7 +1,14 @@
+<!--
+  Replika Echa: čitelný text a slova Lumenitů. Slovo, které hráč už přeložil v Kodexu, svítí;
+  nepřeložené se ukáže jako řada glyfů a čtečka o něm řekne jen „nečitelné slovo“.
+  Props: text (replika se značkami slov, viz segments v game/words/text.ts),
+  visible (kolik znaků už je vypsaných; bublina repliku vypisuje postupně).
+  Použití: EchoBubble.
+-->
 <script lang="ts">
   import Glyph from './Glyph.svelte';
-  import { segments } from '../game/text';
-  import { progress } from '../game/progress.svelte.ts';
+  import { segments } from '../game/words/text';
+  import { progress } from '../game/progress/progress.svelte.ts';
 
   let { text, visible = Infinity }: { text: string; visible?: number } = $props();
 

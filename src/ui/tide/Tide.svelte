@@ -1,3 +1,11 @@
+<!--
+  Deska Přílivu: řada krystalů, pod ní páky (posun vlevo a vpravo, +1, −1, převrácení) a nahoře kolo
+  s požadovanou vahou. Krystaly hráč nepřepíná, světlo hýbe jen pákami; posun je vidět jako jízda celé řady.
+  Varianty z core/puzzles/tide.ts: Váhy Osudu (misky vah místo kola, omezené tahy), Dělení posunem
+  (miska zbytku a Potvrdit) a Prázdná nádoba (tip: kotouč Kolik jedniček? a Přidej místo pák).
+  Props: game (TideGame), pulse (záblesk po splněné zkoušce).
+  Použití: Level.svelte (deska komnaty Příliv).
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import CrystalRow, { type WeightState } from '../CrystalRow.svelte';
@@ -13,9 +21,10 @@
   import MiniPattern from '../MiniPattern.svelte';
   import type { TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
-  import { crystalName, plural, upFirst } from '../../game/text';
-  import type { TideGame } from '../../game/tideGame.svelte.ts';
+  import { crystalName, plural, upFirst } from '../../game/words/text';
+  import type { TideGame } from '../../game/archetypes/tideGame.svelte.ts';
 
+  /** game: herní stav Přílivu. pulse roste s každou splněnou zkouškou (čítač drží Level.svelte). */
   let { game, pulse }: { game: TideGame; pulse: number } = $props();
 
   const level = $derived(game.level);
@@ -29,10 +38,16 @@
   // Deska zmizela uprostřed přitékání (odchod z komnaty): jedničky už nedotečou.
   $effect(() => () => game.stopPour());
   const pres = $derived(level.presentation);
+  /** Popisky pák: shift = jen směr (posun se teprve objevuje), math = ×2, ÷2, +1, −1. */
   const levers = $derived(pres.levers ?? 'math');
   const digits = $derived(pres.showDigits || settings.alwaysDigits);
+  /** Co ukazují krystaly: při Přidej průběh přitékání, během pauzy dosažený cíl (game.value). */
   const value = $derived(game.value);
 
+  /**
+   * Páky: symbol podle popisků pák (math, shift), popisek pod symbolem, klávesa v rohu a jméno pro čtečku.
+   * Samotné klávesy obsluhuje screens/level/keys.ts.
+   */
   const LEVER: Record<TideOp, { math: string; shift: string; caption: string; key: string; name: string }> = {
     shl: { math: '×2', shift: '←', caption: 'posun vlevo', key: '←', name: 'Posun vlevo' },
     shr: { math: '÷2', shift: '→', caption: 'posun vpravo', key: '→', name: 'Posun vpravo' },
@@ -44,7 +59,8 @@
   let registerEl: HTMLElement | undefined = $state();
 
   // Posun: nové rozsvícení se objeví o lůžko vedle a dojede na místo, jako by se posunul
-  // celý kamenný pás s krystaly.
+  // celý kamenný pás s krystaly. Třídy .crystal a .crystals jsou z CrystalRow a Crystal,
+  // rozteč krystalů se měří na desce.
   $effect(() => {
     const p = game.lastPull;
     if (!p || settings.reducedMotion) return;
@@ -64,6 +80,7 @@
     });
   });
 
+  /** Váhy Příliv neukazuje, jen s nastavením „váhy vždy“. CrystalRow chce funkci (stav pro každý krystal). */
   function weightState(): WeightState {
     return settings.alwaysWeights ? 'known' : 'hidden';
   }
@@ -74,6 +91,7 @@
     return `${upFirst(name)}: ${isBitSet(value, i) ? 'světlo' : 'stín'}`;
   }
 
+  /** Jméno páky pro čtečku; posuny s popisky math řeknou i ×2 a ÷2. */
   function leverLabel(op: TideOp): string {
     const l = LEVER[op];
     return levers === 'math' && (op === 'shl' || op === 'shr') ? `${l.name}, ${l.math}` : l.name;
@@ -81,6 +99,7 @@
 </script>
 
 <div class="tide" class:with-ledger={pres.ledger}>
+  <!-- Záblesk po splněné zkoušce: s každou změnou pulse se prvek vytvoří znovu a animace přehraje. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -88,6 +107,11 @@
   <section class="main">
     <header class="task">
       <p class="task-text carved">{pres.task}</p>
+      <!--
+        Požadovaná váha: ve Vahách Osudu misky vah, jinak kamenné kolo, které se s každou zkouškou
+        pootočí. Kolo ukazuje cílovou váhu, nebo vlastní nápis zkoušky (÷ 8, −3); v branách ji žádá
+        Brána, jinde Oltář.
+      -->
       <div class="side">
         {#if pres.scale}
           <Scale target={game.demand} {value} />
@@ -98,7 +122,10 @@
       <Pips total={cfg.tasks.length} done={game.state.step} />
     </header>
 
-    <!-- Řada světel: páky ji posouvají celou najednou. -->
+    <!--
+      Řada světel: páky ji posouvají celou najednou. Krystaly jsou jen k zobrazení (disabled), světlo
+      se hýbe pákami. Nad řadou krátké efekty (kapka, přepadnutí, vlna), s omezeným pohybem žádné.
+    -->
     <div class="register" bind:this={registerEl}>
       <CrystalRow
         bits={cfg.bits}
@@ -121,6 +148,7 @@
           {/if}
         {/key}
       {/if}
+      <!-- Efekt posledního tahu pákou: lastPull.n roste s každým tahem, přehraje se i stejná páka. -->
       {#key game.lastPull?.n}
         {#if game.lastPull && !settings.reducedMotion}
           {@const p = game.lastPull}
@@ -136,11 +164,13 @@
       {/key}
     </div>
 
+    <!-- Po poslední zkoušce kvíz komnaty; ovládání jen ve fázi hry (ve volné hře po vyřešení zmizí). -->
     {#if game.phase === 'quiz' && game.question}
       {#key game.quizIndex}
         <Quiz {game} />
       {/key}
     {:else if game.phase === 'play'}
+      <!-- Živý součet vah a miska zbytku; prázdný řádek se skryje (:empty ve stylu). -->
       <div class="readouts">
       {#if pres.showSum}
         <div class="sum stone-inset">
@@ -190,6 +220,7 @@
         <p class="keys hide-narrow">Počet můžeš i napsat na klávesnici a přidat klávesou Enter.</p>
       {:else}
       <div class="controls">
+        <!-- Páky v pořadí cfg.ops (v něm je zkouší i nápověda); počet pák dává sloupce na úzkém displeji. -->
         <div class="levers" role="group" aria-label="Páky" style:--n={cfg.ops.length}>
           {#each cfg.ops as op (op)}
             <Lever
@@ -218,6 +249,7 @@
       </div>
       {/if}
 
+      <!-- Váhy Osudu: kolik tahů zkouška ještě dovolí (kameny ubývají); po přečerpání začíná znovu. -->
       {#if game.limit !== null && game.movesLeft !== null}
         <div class="fate" role="status">
           <span>Osud dovolí ještě</span>
@@ -233,6 +265,7 @@
     {/if}
   </section>
 
+  <!-- Zápisník: s tipem pokusy s kotoučem (i netrefy), jinak cesty pákami splněných zkoušek. -->
   {#if pres.ledger}
     <TideLedger {cfg} trails={game.trails} {levers} tries={tip ? game.tries : null} />
   {/if}
@@ -430,7 +463,10 @@
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
-  /* Ukázka kroku: světlo už váží, kolik zkouška žádá, zbývá Potvrdit. */
+  /*
+   * Ukázka kroku: Potvrdit, když světlo už váží, kolik zkouška žádá; u tipu kotouč, nebo s nastaveným
+   * počtem Přidej.
+   */
   .hl {
     outline: 3px solid var(--ok);
     outline-offset: 3px;
@@ -549,6 +585,7 @@
     .main > :global(*) {
       grid-column: 1 / -1;
     }
+    /* Hlavička se rozpustí do mřížky: zadání a puntíky přes celou šířku, kolo nebo váhy vlevo od řady. */
     .task {
       display: contents;
     }
@@ -588,6 +625,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* Telefon: páky v jedné řadě stejně širokých sloupců (--n = počet pák). */
   @media (max-width: 560px) {
     .levers {
       display: grid;

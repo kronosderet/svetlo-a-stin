@@ -1,6 +1,8 @@
 /**
  * Čistá logika práce s bity. Žádné UI, žádný stav.
  * Konvence: pozice 0 je nejpravější krystal (nejnižší váha).
+ * Spodní vrstva core/: stojí na ní všechny archetypy v core/puzzles/, generátory úloh
+ * v content/ i texty v game/words/.
  */
 
 /** Váha pozice i: 1, 2, 4, 8… */
@@ -26,8 +28,10 @@ export const combinations = (bits: number): number => 2 ** bits;
 /** Největší hodnota z n krystalů: 2ⁿ − 1. */
 export const maxValue = (bits: number): number => 2 ** bits - 1;
 
+/** Svítí krystal na pozici i? */
 export const isBitSet = (mask: number, i: number): boolean => ((mask >>> i) & 1) === 1;
 
+/** Přepne krystal na pozici i (výsledek vždy kladný, i pro 32. bit). */
 export const flipBit = (mask: number, i: number): number => (mask ^ (1 << i)) >>> 0;
 
 /** Zápis od nejvyšší pozice, např. toBinaryString(5, 4) === "0101". */
@@ -44,8 +48,11 @@ export function decompose(value: number): number[] {
   return out;
 }
 
+/** Části zápisu „1101₂ = 8 + 4 + 1 = 13“ (viz notationParts). */
 export interface Notation {
+  /** Dvojkový zápis doplněný nulami na počet krystalů. */
   binary: string;
+  /** Váhy rozsvícených krystalů od největší. */
   terms: number[];
   value: number;
 }

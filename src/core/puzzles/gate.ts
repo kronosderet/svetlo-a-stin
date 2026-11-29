@@ -5,9 +5,13 @@
  *  - slots:   hráč vkládá runy do prázdných kamenů, aby lampa svítila přesně podle desky
  *             (požadované pravdivostní tabulky), a ověří to Zkouškou.
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/gateGame.svelte.ts, kreslí ui/gate/Gate.svelte a Board.svelte, události
+ * ozvučuje ui/screens/level/gateEvents.ts; obvody píše content/act3.ts a generators3.ts.
+ * Typ Circuit a funkci lampTable sdílí i Deska zákona (table.ts).
  */
 import { ARITY, applyRune, inputBit, rowCount, type Rune } from '../logic';
 
+/** Kámen obvodu: pevná runa, nebo prázdný kámen, do kterého hráč runu vkládá. */
 export interface GateNode {
   id: string;
   /** Pevná runa. */
@@ -26,7 +30,9 @@ export interface GateNode {
   row: number;
 }
 
+/** Obvod na desce: vstupy, kameny s runami a jedna lampa. */
 export interface Circuit {
+  /** Jména vstupů (A, B…); první je nejvyšší bit řádku tabulky. */
   inputs: string[];
   /** Runy v pořadí, ve kterém teče světlo (každá bere jen z dřívějších). */
   nodes: GateNode[];
@@ -34,6 +40,7 @@ export interface Circuit {
   output: string;
 }
 
+/** Jedna úloha Brány: obvod a co s ním hráč dělá (zkoumá, nebo osazuje kameny). */
 export interface GateTask {
   circuit: Circuit;
   mode: 'explore' | 'slots';
@@ -52,11 +59,14 @@ export interface GateTask {
   veilTarget?: boolean;
 }
 
+/** Zadání Brány: úlohy jdou po sobě. */
 export interface GateConfig {
   tasks: GateTask[];
 }
 
+/** Rozehraná Brána (neměnná; každý tah vrací novou). */
 export interface GateState {
+  /** Index aktuální úlohy. */
   step: number;
   /** Vstupy jako řádek tabulky (A je nejvyšší bit). */
   inputs: number;
@@ -66,7 +76,9 @@ export interface GateState {
   wires: Record<string, string>;
   /** explore: řádky, které hráč už vyzkoušel (první je počáteční tma). */
   tried: number[];
+  /** Tahy: přepnutí vstupu při zkoumání a Zkoušky (vkládání run tah není). */
   moves: number;
+  /** Neúspěšné Zkoušky. */
   mistakes: number;
   /** slots: řádky, ve kterých lampa při poslední Zkoušce nesvítila správně. */
   failed: number[] | null;
@@ -75,8 +87,10 @@ export interface GateState {
   complete: boolean;
 }
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type GateEvent =
   | { type: 'input'; index: number; on: boolean }
+  /** Zkoumání: nová kombinace vstupů (row), kolik jich je vyzkoušeno a jak svítila lampa. */
   | { type: 'tried'; row: number; count: number; lamp: number }
   | { type: 'rune'; node: string; rune: Rune }
   | { type: 'wire'; key: string; source: string }
@@ -132,8 +146,10 @@ export function sockets(circuit: Circuit): { key: string; node: string; choices:
   );
 }
 
+/** Prázdné kameny obvodu (ty bez pevné runy). */
 export const slotNodes = (circuit: Circuit): GateNode[] => circuit.nodes.filter((n) => !n.rune);
 
+/** Úloha, která se právě řeší (po dokončení null). */
 export function currentTask(cfg: GateConfig, st: GateState): GateTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
 }
@@ -143,10 +159,12 @@ export function shownTask(cfg: GateConfig, st: GateState): GateTask {
   return cfg.tasks[Math.min(st.step, cfg.tasks.length - 1)];
 }
 
+/** Výchozí stav: první úloha, vstupy ve tmě (tma se počítá jako vyzkoušená kombinace). */
 export function initGate(): GateState {
   return { step: 0, inputs: 0, runes: {}, wires: {}, tried: [0], moves: 0, mistakes: 0, failed: null, tested: false, complete: false };
 }
 
+/** Úloha splněná: další úloha od tmy a s prázdnými kameny, po poslední konec komnaty. */
 function advance(cfg: GateConfig, st: GateState, events: GateEvent[]): Result {
   events.push({ type: 'step', index: st.step });
   const step = st.step + 1;
@@ -242,6 +260,7 @@ export function par(cfg: GateConfig): number {
   return cfg.tasks.reduce((sum, t) => sum + (t.mode === 'explore' ? rowCount(t.circuit.inputs.length) - 1 : 1), 0);
 }
 
+/** Jedno řešení úlohy slots: runy v prázdných kamenech a natočení točitých kamenů. */
 export interface GateSolution {
   runes: Record<string, Rune>;
   wires: Record<string, string>;
@@ -302,6 +321,7 @@ export function hintDone(h: GateHint | null, st: GateState, events: GateEvent[])
  */
 export type GateHint = { input: number } | { node: string; rune: Rune } | { socket: string; source: string };
 
+/** Krok, který ukáže ukázka kroku (nápověda 3. stupně); viz GateHint. */
 export function hint(cfg: GateConfig, st: GateState): GateHint | null {
   const task = currentTask(cfg, st);
   if (!task) return null;

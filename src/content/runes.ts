@@ -1,3 +1,8 @@
+/**
+ * Runy pro hráče: lumenitská jména, zákon jednou větou, moderní značka, tvar runy (SVG cesta)
+ * a záznam Kodexu, který ji přeloží. Logiku run (výpočet) má core/logic.ts; tady jsou jen texty
+ * a vzhled pro ui/gate/, game/words/ a obsah patra III a IV.
+ */
 import type { Rune } from '../core/logic';
 
 /** Jména run, jak jim říkali Lumenité. */

@@ -1,6 +1,8 @@
 /**
  * Svelte akce: hlásí, jestli se obsah prvku vejde do šířky, nebo jde posouvat do strany
- * (deska Dílny nebo Brány na úzkém telefonu). Podle toho se pod deskou ukáže výzva k posunu.
+ * (deska Dílny na úzkém telefonu). Podle toho se pod deskou ukáže výzva k posunu.
+ * Deska Brány jde posouvat také, akci ale zatím nepoužívá, takže výzvu nemá.
+ * Hlídá i velikost dětí, protože deska může narůst, aniž se změní velikost obalu.
  */
 export function scrollable(node: HTMLElement, onChange: (wide: boolean) => void) {
   let last: boolean | null = null;

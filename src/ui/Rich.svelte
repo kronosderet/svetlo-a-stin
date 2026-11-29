@@ -1,7 +1,12 @@
+<!--
+  Text z dat hry s indexy a šipkami vysázenými písmem hry (viz richParts v game/words/text.ts).
+  Fonty hry nemají znaky ₂, ⁿ ani →: indexy jdou do sub/sup, šipky kreslí Arrow.
+  Props: text (řetězec z obsahu nebo slovníku hlášek).
+  Použití: Kodex, kvízy, vítězná deska, účetní knihy Kaskády a Přílivu, páky, souhrn, schody, pracovní list.
+-->
 <script lang="ts">
-  /** Text z dat hry s indexy a šipkami vysázenými písmem hry (viz richParts). */
   import Arrow from './Arrow.svelte';
-  import { richParts } from '../game/text';
+  import { richParts } from '../game/words/text';
 
   let { text }: { text: string } = $props();
 

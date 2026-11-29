@@ -1,3 +1,7 @@
+/**
+ * Hlídá jádro Kaskády (cascade.ts): správné výsledky a přenosy u sčítání, odčítání a násobení,
+ * přetečení, výběr kopií, přenos o dvě místa, ukázkovou úlohu a pořadí, v jakém se hlásí chyby.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   answer,

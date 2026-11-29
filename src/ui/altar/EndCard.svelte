@@ -1,3 +1,12 @@
+<!--
+  Závěrečná karta prototypu po bráně posledního patra: Echo, souhrn komnat, pečetí a přeložených
+  zákonů po patrech s odkazem na Shrnutí patra a věta, že další patro spí (texty v content/ending.ts).
+  Otevře se z vítězné desky tlačítkem Dál; Escape a Zpět k výsledku vracejí na desku. Dokud zbývá
+  Hlubší síň, nabídne stejnou odbočku jako deska (DeepBranch) a fokus dostane ona: základní cesta končí.
+  Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
+  Props: level (brána posledního patra), onDeep a deepId (odbočka), onMap, onBack, test (výstupní test).
+  Použití: screens/Level.svelte.
+-->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { fade, fly } from 'svelte/transition';
@@ -9,7 +18,7 @@
   import { deepLine, endEcho, floorTally, sleepLine, totalTally } from '../../content/ending';
   import type { LevelDef } from '../../content/types';
   import { go } from '../../game/nav.svelte.ts';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
 
   interface Props {
@@ -28,14 +37,13 @@
 
   let { level, onDeep, deepId, onMap, onBack, test }: Props = $props();
 
-  /**
-   * Závěrečná karta prototypu: Echo, souhrn pečetí a přeložených zákonů po patrech s odkazem
-   * na Shrnutí patra a věta, že další patro spí. Z vítězné desky tlačítkem Dál.
-   */
   const act = $derived(actOf(level.id));
+  /** Titulek a repliky Echa podle brány, po které karta přišla. */
   const echo = $derived(endEcho(level.id));
+  /** Souhrn každého patra (komnaty, pečetě, zákony) z uloženého postupu. */
   const floors = $derived(ACTS.map((a) => floorTally(a, progress.levels, progress.kodex)));
   const total = $derived(totalTally(floors));
+  /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Glyf dveří odbočky: Hlubší síň, kam vede, jinak první z nich (komnata 8). */
   const deepGlyph = $derived(act.glyphBase + (deepId ? roomNumber(deepId) : 8));
@@ -70,6 +78,7 @@
       <cite>Echo</cite>
     </blockquote>
 
+    <!-- Souhrn po patrech; Shrnutí otevře tisknutelný přehled zákonů patra (SummaryScreen). -->
     <section class="tally parchment" aria-labelledby="ec-tally">
       <h3 id="ec-tally">Patra observatoře</h3>
       <ul>
@@ -109,6 +118,7 @@
 </div>
 
 <style>
+  /* Stejné patro jako vítězná deska (LevelComplete): nad komnatou, pod Kodexem a Nastavením. */
   .wrap {
     position: fixed;
     inset: 0;
@@ -142,6 +152,7 @@
     padding: 24px clamp(18px, 4vw, 34px);
     text-align: center;
   }
+  /* Zlatá medaile: Glyph kreslí barvami --lumen a --umbra, tady tmavými, ať je glyf vyražený do zlata. */
   .medal {
     display: inline-grid;
     place-items: center;

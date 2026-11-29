@@ -1,9 +1,11 @@
+<!--
+  Čtveřicový glyf Lumenitů: čtyři strany čtverce = čtyři bity.
+  horní = 8, pravá = 4, dolní = 2, levá = 1. Rozsvícený střed (16) mají glyfy Síně Počtářů,
+  kosočtverec uprostřed (32) glyfy Zahrady Bran a čtvereček s tečkou (48) glyfy Hlubiny Strojů.
+  Props: value (bity 0–3 strany, bity 4–5 znak patra), size (px), label (pro čtečku; bez něj ozdoba).
+  Použití: Echova řeč, kotouč a kolo, Kodex, mapa, schody, vítězná deska, souhrn, učitelská obrazovka.
+-->
 <script lang="ts">
-  /**
-   * Čtveřicový glyf Lumenitů: čtyři strany čtverce = čtyři bity.
-   * horní = 8, pravá = 4, dolní = 2, levá = 1. Rozsvícený střed (16) mají glyfy Síně Počtářů,
-   * kosočtverec uprostřed (32) glyfy Zahrady Bran a čtvereček s tečkou (48) glyfy Hlubiny Strojů.
-   */
   let { value, size = 24, label }: { value: number; size?: number; label?: string } = $props();
 
   const sides = [

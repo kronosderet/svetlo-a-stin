@@ -1,7 +1,11 @@
+/**
+ * Hlídá lightFlow v Kaskádě: kudy světla na desce tečou (výsledek zdola, přenos shora, výpůjčky)
+ * a že u každé Kaskády v obsahu se správným výsledkem odteče každé světlo.
+ */
 import { describe, expect, it } from 'vitest';
 import { answer, lightFlow, wallRows, type CascadeConfig, type CascadeTask, type FlowMarks, type FlowMove } from './cascade';
 import { LEVELS, instantiate, partsOf } from '../../content/levels';
-import { seeded } from '../../content/random';
+import { seeded } from '../random';
 import type { CascadeLevel } from '../../content/types';
 
 const marks = (p: Partial<FlowMarks>): FlowMarks => ({ result: 0, carries: 0, far: 0, copies: 0, ...p });

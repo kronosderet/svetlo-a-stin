@@ -1,20 +1,38 @@
+<!--
+  Jeden krystal (bit) na kamenném podstavci: hlavní herní prvek. Rozsvícený se vznáší na světle
+  z otvoru v podstavci, zhasnutý sedí na bronzových drápcích. Pod ním mosazná destička s váhou
+  a vytesaná číslice 0/1, podle toho, co komnata ukazuje. Je to tlačítko s aria-pressed; stav
+  nedrží, klepnutí jen ohlásí přes onToggle a herní stav pošle nové on.
+  Šířku bere z CSS proměnné --crystal-w rodiče (výchozí v app.css), přechody z GemDefs.svelte.
+  Props: on, weight, weightState, label, onToggle; volitelně scale, digit, highlight, disabled,
+  celebrate, delay.
+  Použití: CrystalRow, StreamRow, Cascade (výsledkový řádek).
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { settings } from '../game/settings.svelte.ts';
 
+  // Stejný typ jako WeightState v CrystalRow.svelte (hidden = bez váhy, unknown = otazník, known = číslo).
   type WeightState = 'hidden' | 'unknown' | 'known';
 
   interface Props {
+    /** Svítí (bit je 1). */
     on: boolean;
+    /** Váha krystalu, která se ukáže na destičce (u známé váhy). */
     weight: number;
     weightState: WeightState;
     /** Relativní velikost (velikost naznačuje váhu). */
     scale?: number;
+    /** Pod krystalem vytesat číslici 0/1. */
     digit?: boolean;
+    /** Zelený kroužek: na tento krystal ukazuje ukázka kroku (nápověda 3. stupně). */
     highlight?: boolean;
     disabled?: boolean;
+    /** Komnata otevřena: krystal poskočí a rozsvícený vyšle sloup světla. */
     celebrate?: boolean;
+    /** Zpoždění oslavy v ms, aby krystaly v řadě poskočily postupně. */
     delay?: number;
+    /** Popisek pro čtečku (pořadí, váha, stav). */
     label: string;
     onToggle: () => void;
   }
@@ -33,7 +51,9 @@
     onToggle,
   }: Props = $props();
 
+  /** Obrys krystalu v jeho souřadnicích 100 × 160. */
   const OUTER = '50,4 94,46 94,114 50,156 6,114 6,46';
+  /** Směry zrnek prachu při dosednutí: vějíř nad podstavcem, zleva doprava. */
   const DUST = Array.from({ length: 7 }, (_, k) => {
     const a = Math.PI * (0.08 + (0.84 * k) / 6);
     return { dx: Math.cos(a) * 46, dy: -Math.sin(a) * 18 - 4, s: 2 + (k % 3) };
@@ -41,10 +61,13 @@
 
   /** Krystal uvnitř SVG: hýbe se on, podstavec a jeho otvor (ořez) zůstávají na místě. */
   let press: SVGGElement | undefined = $state();
+  /** Počet přepnutí od zobrazení; každé přepnutí znovu vytvoří obláček prachu (key v šabloně). */
   let presses = $state(0);
+  /** Úvodní spuštění efektu (zobrazení krystalu) se za přepnutí nepočítá. */
   let mounted = false;
 
   // Krystal se při přepnutí zasune do otvoru v podstavci a zvíří prach.
+  // Sleduje jen on; zbytek v untrack, aby efekt nespouštěly jiné změny.
   $effect(() => {
     void on;
     untrack(() => {
@@ -141,6 +164,7 @@
 </button>
 
 <style>
+  /* min-width 44 px: dotyková plocha zůstane použitelná i u malých krystalů (Maska, Kaskáda). */
   .crystal {
     --w: calc(var(--crystal-w) * var(--s));
     position: relative;
@@ -283,6 +307,7 @@
     animation: burst 520ms ease-out;
   }
 
+  /* Zelený kroužek nápovědy: zelená je v celé hře barva nápovědy (viz Echo v tónu hint). */
   .ring {
     position: absolute;
     inset: -10% -28%;

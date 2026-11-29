@@ -1,7 +1,11 @@
+/**
+ * Hlídá výběr zkoušky navíc v bráně (extraTask.ts): stejný druh úlohy, nic, co už v části je,
+ * a že se pro každou úlohu každé brány s generátorem opravdu nějaká najde.
+ */
 import { describe, expect, it } from 'vitest';
 import { extraTaskFor, pickExtraTask } from './extraTask';
 import { LEVELS, instantiate, isGateRoom, partsOf } from '../content/levels';
-import { seeded } from '../content/random';
+import { seeded } from '../core/random';
 import type { PuzzleLevel } from '../content/types';
 
 describe('zkouška navíc v bráně', () => {

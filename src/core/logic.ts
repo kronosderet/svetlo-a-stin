@@ -2,13 +2,17 @@
  * Runy Zahrady Bran: logická hradla. Každá runa vezme jedno nebo dvě světla a pustí dál
  * světlo, nebo stín. Řádky pravdivostní tabulky se číslují jako dvojkové číslo ze vstupů,
  * první vstup (A) je nejvyšší bit: pro dva vstupy 00, 01, 10, 11.
+ * Používají to archetypy Brána, Deska zákona, Maska a Dílna (core/puzzles/); jména run pro hráče
+ * jsou v content/runes.ts.
  */
 
+/** Kód runy (hradla); id = průchod, imp = důsledek A ⇒ B. */
 export type Rune = 'id' | 'not' | 'and' | 'or' | 'xor' | 'nand' | 'nor' | 'xnor' | 'imp';
 
 /** Kolik světel runa bere. */
 export const ARITY: Record<Rune, 1 | 2> = { id: 1, not: 1, and: 2, or: 2, xor: 2, nand: 2, nor: 2, xnor: 2, imp: 2 };
 
+/** Výstup runy (0 = stín, 1 = světlo) pro vstupy a, b; jednovstupé runy b ignorují. */
 export function applyRune(rune: Rune, a: number, b = 0): number {
   switch (rune) {
     case 'id':
@@ -44,6 +48,3 @@ export function runeTable(rune: Rune): number[] {
   const n = ARITY[rune];
   return Array.from({ length: rowCount(n) }, (_, r) => applyRune(rune, inputBit(r, 0, n), n === 2 ? inputBit(r, 1, n) : 0));
 }
-
-/** Dvě tabulky jsou stejné. */
-export const sameTable = (a: number[], b: number[]): boolean => a.length === b.length && a.every((v, k) => v === b[k]);

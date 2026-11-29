@@ -1,3 +1,14 @@
+<!--
+  Deska Kaskády: počítání pod sebou jako na papíře. Ve stěně svítí řádky (sčítance, menšenec a menšitel,
+  posunuté kopie prvního činitele), hráč pod čarou rozsvěcí krystaly výsledku, nad sloupci krystaly přenosu
+  (u odčítání pod spodní řadou krystaly výpůjčky) a výsledek potvrdí.
+  Jedna mřížka kreslí všechny varianty z core/puzzles/cascade.ts: bez přenosů, s ručními přenosy, pevnou
+  nádobu s přepadem (overflow), tři řady s přenosem o dvě místa (farCarries), násobení s hotovými kopiemi
+  i s výběrem kopií (pickCopies). Se zachováním světla (conserve) jsou vidět přesuny světel z buněk do
+  krystalů (lightFlow); kaskády v branách zachování nemají a tok ukážou až po přijatém výsledku.
+  Props: game (CascadeGame), pulse (záblesk po přijatém výsledku), wobble (otřes žlabu po chybě).
+  Použití: Level.svelte (deska komnaty Kaskáda).
+-->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
@@ -21,12 +32,17 @@
     type FlowSource,
   } from '../../core/puzzles/cascade';
   import { settings } from '../../game/settings.svelte.ts';
-  import type { CascadeGame } from '../../game/cascadeGame.svelte.ts';
+  import type { CascadeGame } from '../../game/archetypes/cascadeGame.svelte.ts';
   import { aidOn } from '../../content/types';
   import { cascadeCrystal, cascadeWeights } from '../screens/level/cascadeEvents';
 
+  /**
+   * game: herní stav Kaskády. pulse roste s každým přijatým výsledkem, wobble s každým chybným
+   * potvrzením; oba čítače drží Level.svelte a deska podle nich přehraje záblesk, nebo otřes žlabu.
+   */
   let { game, pulse, wobble }: { game: CascadeGame; pulse: number; wobble: number } = $props();
 
+  // Znaménko mezi řádky ve stěně a jak ho čte čtečka. Násobení posunuté kopie sčítá, proto plus.
   const SIGN = { add: '+', sub: '−', mul: '+' } as const;
   const SAY = { add: 'plus', sub: 'minus', mul: 'plus' } as const;
 
@@ -34,9 +50,12 @@
   const cfg = $derived(level.config);
   const pres = $derived(level.presentation);
   const width = $derived(cfg.width);
+  /** Šířka řádků ve stěně (u násobení šířka prvního činitele), výsledek má width krystalů. */
   const bits = $derived(cfg.bits ?? cfg.width);
+  /** Co je na stěně: během pauzy po přijatém výsledku zamrzlý výsledek, jinak rozpracovaná úloha. */
   const view = $derived(game.view);
   const task = $derived(view.task);
+  /** Řádky ve stěně a o kolik míst jsou posunuté (při výběru kopií všechny nabízené kopie). */
   const lines = $derived(wallRows(cfg, task));
   const shifts = $derived(wallShifts(cfg, task));
   const sub = $derived(task.op === 'sub');
@@ -45,7 +64,9 @@
   const carryCols = $derived(carryColumns(cfg));
   /** Tři řady: nad přenosy ještě řada přenosů o dvě místa. */
   const farCols = $derived(sub ? [] : farColumns(cfg));
+  /** Pevná nádoba: žlab přepadu vlevo a krystal přepadu jen tam, kde hráč přenosy zapisuje sám. */
   const spout = $derived(!!cfg.overflow && cfg.carries === 'manual');
+  /** Číslice 0/1 pod krystaly: po překladu v Kodexu (showDigits), nebo natrvalo v nastavení. */
   const digits = $derived(pres.showDigits || settings.alwaysDigits);
   /**
    * Pořadí úlohy na stěně: během pauzy po splnění ještě ta přijatá, po dokončení komnaty (kvíz, volná hra)
@@ -56,20 +77,27 @@
   );
   /** Váhy pod krystaly výsledku: natrvalo, nebo jen v prvních úlohách komnaty (fade.weights, Dvě dvojky). */
   const weights = $derived(cascadeWeights(level, shownStep));
+  /** Živé počty pod sloupci: natrvalo (columnCounts), nebo v prvních úlohách (fade.counts). Odčítání je nemá. */
   const counts = $derived((!!pres.columnCounts || aidOn(pres, 'counts', shownStep)) && !sub);
   const values = $derived(!!pres.showValues);
   /** Sloupce zleva doprava jako indexy bitů (nejvyšší vlevo). */
   const columns = $derived(Array.from({ length: width }, (_, k) => width - 1 - k));
+  /** Buňka, na kterou ukázalo chybné potvrzení; během pauzy s přijatým výsledkem žádná. */
   const wrong = $derived(game.holding ? null : game.state.wrong);
+  /** Buňka zvýrazněná ukázkou kroku (nápověda 3. stupně). */
   const hint = $derived(game.hintCell);
+  /** Přijaté úlohy do zápisníku (ve volné hře do prohlížené, zadání je pak zkrácené). */
   const solvedTasks = $derived(cfg.tasks.slice(0, game.state.step));
+  /** Násobek délek animací: s omezeným pohybem 0, přechody proběhnou hned a lety světel se nespustí. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Krystaly jdou přepínat při řešení i ve volné hře po vyřešení. */
   const touch = $derived(game.playing || game.free);
 
   // Mřížka: [znaménko] [přepad] sloupce… [hodnota].
-  // Řádky: přenosy, řady ve stěně, (výpůjčky), počty, čára, výsledek. Přenos se při sčítání píše
-  // nad sloupec, výpůjčka při odčítání pod spodní řadu: ve sloupci se pak odečítají dva krystaly od jednoho.
+  // Řádky: (přenosy o dvě místa), přenosy nebo půjčené světlo, řady ve stěně, (výpůjčky), počty, čára,
+  // výsledek. Přenos se při sčítání píše nad sloupec, výpůjčka při odčítání pod spodní řadu: ve sloupci
+  // se pak odečítají dva krystaly od jednoho.
+  // Čísla řádků (r…) se počítají shora od 1; 0 znamená, že deska ten řádek nemá.
   const cellStart = $derived(spout ? 3 : 2);
   const valueCol = $derived(cellStart + width);
   const carryTop = $derived(carryCols.length > 0 && !sub);
@@ -84,10 +112,12 @@
   const rCounts = $derived(counts ? afterLines : 0);
   const rRule = $derived(afterLines + (counts ? 1 : 0));
   const rResult = $derived(rRule + 1);
+  /** Šířky sloupců mřížky: znaménko (s vypínači kopií širší), přepad, krystaly, desítkové hodnoty. */
   const template = $derived(
     `${pick ? '48px' : '28px'} ${spout ? 'var(--cell) ' : ''}repeat(${width}, var(--cell))${values ? ' minmax(56px, auto)' : ''}`,
   );
 
+  /** Sloupec mřížky pro bit i (nejvyšší vlevo). Bit width je přepad: stojí nad žlabem vlevo od nádoby. */
   const colOf = (i: number): number => (i === width ? 2 : cellStart + (width - 1 - i));
   const lineRow = (j: number): number => firstLine + j;
 
@@ -96,6 +126,7 @@
     return task.op === 'mul' ? i < shifts[j] + bits : i < bits;
   }
 
+  /** Desítková hodnota řádku vedle stěny (showValues). */
   function lineValue(j: number): string {
     if (task.op !== 'mul') return String(lines[j]);
     // Desítkově školně (R7); vyrytý znak mezi činiteli zůstává lumenitský ×.
@@ -109,6 +140,8 @@
    * Brána (bez zachování světla) ukáže tok až po přijatém výsledku: let by jinak prozradil, co sedí.
    */
   const flow = $derived(cfg.conserve || game.holding || game.phase !== 'play' ? lightFlow(cfg, task, view) : []);
+  // Klíče zdrojů a cílů světla: stejné řetězce nese šablona v data-flow, podle nich launch najde buňky
+  // na desce a isSpent ztlumí krystaly, ze kterých světlo odteklo.
   const srcKey = (f: FlowSource): string =>
     f.kind === 'line' ? `line:${f.row}:${f.column}` : f.kind === 'loan' ? `loan:${f.column}:${f.k}` : `${f.kind}:${f.column}`;
   const sinkKey = (t: FlowSink): string => `${t.kind}:${t.column}`;
@@ -128,10 +161,18 @@
   let flightId = 0;
   /** Přesuny, které už deska ukázala (nové se ukážou letem, zrušené jen znovu rozsvítí zdroj). */
   let shownMoves = new Set<string>();
+  /** Úloha (pořadí a obsah), ke které shownMoves patří. Obě proměnné čte jen efekt, proto nejsou $state. */
   let shownTaskKey = '';
+  /**
+   * Cíle, do kterých světlo viditelně letí. Půjčené světlo (lend) přiletí jako dvojice krystalů přechodem
+   * v šabloně, vyrušené světlo (cancel) jen pohasne.
+   */
   const FLYING = new Set<FlowSink['kind']>(['result', 'carry', 'far']);
   const moveKey = (mv: FlowMove): string => `${srcKey(mv.from)}>${sinkKey(mv.to)}`;
 
+  // Nové přesuny v téže úloze odletí jako kopie světel. Při změně úlohy (další úloha, konec pauzy,
+  // jiná úloha ve volné hře) se přesuny jen zapamatují, ať naráz neodletí všechna světla. Let počká
+  // na tick(), až deska vykreslí nový stav, a s omezeným pohybem se nespustí.
   $effect(() => {
     const moves = flow;
     const key = `${shownStep}:${JSON.stringify(task)}`;
@@ -159,6 +200,7 @@
       const a = centre(srcKey(mv.from));
       const b = centre(sinkKey(mv.to));
       if (!a || !b) continue;
+      // Víc světel do jednoho cíle (dvě do přenosu) vyráží po 90 ms za sebou.
       const order = perSink.get(sinkKey(mv.to)) ?? 0;
       perSink.set(sinkKey(mv.to), order + 1);
       next.push({ id: ++flightId, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, delay: order * 90 });
@@ -207,6 +249,7 @@
     });
   });
 
+  /** Mřížka desky: v ní se měří lety světel a hledají krystaly pro šipky a zachvění. */
   let gridEl: HTMLElement | undefined = $state();
   const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
@@ -231,6 +274,7 @@
       const dx = c.x - here.x;
       const dy = c.y - here.y;
       const along = dx * dir[0] + dy * dir[1];
+      // Jen krystaly opravdu ve směru šipky; vyhraje nejbližší, odchylka napříč váží trojnásob.
       if (along <= 4) continue;
       const score = along + 3 * Math.abs(dir[0] ? dy : dx);
       if (score < bestScore) {
@@ -244,6 +288,7 @@
     }
   }
 
+  // Šipky poslouchá celá mřížka: keydown z krystalů k ní probublá.
   $effect(() => {
     const el = gridEl;
     if (!el) return;
@@ -254,6 +299,8 @@
   /** Sloupce, které dostaly půjčené světlo (jejich soused vlevo má krystal výpůjčky). */
   const loaned = $derived(carryBelow ? columns.filter((j) => isBitSet(view.carries, j + 1)) : []);
 
+  // Popisky krystalů pro čtečku: výsledek, přenosy a výpůjčky skládá cascadeCrystal stejně jako hlášení
+  // po doteku (screens/level/cascadeEvents.ts). Přepad a vypínače kopií mají vlastní text.
   function sparkLabel(i: number): string {
     if (i === width) return 'Přepad: světlo, které vyteklo z nádoby';
     return cascadeCrystal(cfg, { row: 'carry', column: i }, sub, weights);
@@ -271,6 +318,7 @@
     return cascadeCrystal(cfg, { row: 'result', column: i }, sub, weights);
   }
 
+  /** Pro čtečku: co je ve stěně (řádky dvojkově, u násobení i činitele); s novou úlohou se ohlásí (aria-live). */
   const description = $derived.by(() => {
     const parts = lines.map((l, j) => (j === 0 ? '' : `${SAY[task.op]} `) + toBinaryString(l, task.op === 'mul' ? width : bits));
     const head =
@@ -282,16 +330,19 @@
 </script>
 
 <div class="cascade" class:with-ledger={pres.ledger}>
+  <!-- Záblesk po přijatém výsledku: s každou změnou pulse se prvek vytvoří znovu a animace přehraje. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
 
+  <!-- Nejširší deska: sloupce po 76 px (největší buňka), sloupec znamének, hodnoty a okraje. -->
   <section class="main" style:--board-max="{(width + (spout ? 1 : 0)) * 76 + 28 + (values ? 76 : 0) + 24}px">
     <header class="task">
       <p class="task-text carved">{pres.task}</p>
       <Pips total={cfg.tasks.length} done={game.state.step} />
     </header>
 
+    <!-- Násobení: oba činitele nad deskou, s novou úlohou vlétnou shora. -->
     {#if task.op === 'mul'}
       {@const [a, b] = task.operands}
       {#key task}
@@ -315,7 +366,10 @@
         style:--cols={width + (spout ? 1 : 0)}
         style:--value-w={values ? '64px' : '0px'}
       >
-        <!-- Kamenné žlaby sloupců: při chybě se otřese ten pravý, při úspěchu jimi proteče světlo. -->
+        <!--
+          Kamenné žlaby sloupců: při chybě se otřese ten pravý, při úspěchu jimi proteče světlo.
+          Změna wobble žlaby vytvoří znovu, takže se otřes přehraje i při opakované chybě ve stejném sloupci.
+        -->
         {#key wobble}
           {#each columns as i (i)}
             <div
@@ -337,6 +391,7 @@
           {/each}
         {/key}
 
+        <!-- Pevná nádoba: rám kolem krystalů a vlevo žlab přepadu (jeho krystal je v řadě přenosů nad ním). -->
         {#if spout}
           <div class="vessel" style:grid-column="{cellStart} / span {width}" style:grid-row="{firstLine} / {rResult + 1}"></div>
           <div
@@ -374,6 +429,7 @@
           <!-- Výpůjčky se odečítají spolu se spodní řadou. -->
           <span class="sign carved" style:grid-column="1" style:grid-row={rCarry}>−</span>
         {/if}
+        <!-- Tři řady: horní řada krystalů přenosu o dvě místa, na začátku řady vyrytá dvojka. -->
         {#each farCols as i (i)}
           <div class="cell" style:grid-column={colOf(i)} style:grid-row={rFar} data-flow="far:{i}">
             <Spark
@@ -392,6 +448,7 @@
           <span class="sign carved far-mark" style:grid-column="1" style:grid-row={rFar} title="přenos o dvě místa">2</span>
         {/if}
 
+        <!-- Krystaly přenosu nad sloupci, u odčítání výpůjčky pod spodní řadou (rCarry). Bit width je přepad. -->
         {#each carryCols as i (i)}
           <div class="cell" style:grid-column={colOf(i)} style:grid-row={rCarry} data-flow="carry:{i}">
             <Spark
@@ -407,6 +464,10 @@
           </div>
         {/each}
 
+        <!--
+          Řady ve stěně: s novou úlohou se vytvoří znovu a krystaly vlétnou shora. U posunutých kopií jsou
+          nuly doplněné vpravo bledší (pad), nerozsvícená nabízená kopie zešedne (off).
+        -->
         {#key task}
           {#each lines as line, j (j)}
             {#if pick}
@@ -447,6 +508,7 @@
           {/each}
         {/key}
 
+        <!-- Živé počty: kolik světla se ve sloupci slévá podle toho, co hráč právě rozsvítil (liveInflow). -->
         {#if counts}
           {#each columns as i (i)}
             {#if cfg.carries !== 'none' || i < bits}
@@ -463,6 +525,7 @@
 
         <div class="rule" style:grid-column="{cellStart} / span {width}" style:grid-row={rRule}></div>
 
+        <!-- Výsledek pod čarou, s vahami pod krystaly (weights); po vyřešení krystaly postupně zazáří. -->
         <span class="sign carved" style:grid-column="1" style:grid-row={rResult}>=</span>
         {#each columns as i, k (i)}
           <div class="cell" style:grid-column={colOf(i)} style:grid-row={rResult} data-flow="result:{i}">
@@ -495,6 +558,7 @@
       <p class="vessel-note">Nádoba unese nejvýš {2 ** width - 1}. Co je víc, vyteče do přepadu.</p>
     {/if}
 
+    <!-- Po poslední úloze místo tlačítka kvíz komnaty; po vyřešení (volná hra) ani jedno. -->
     {#if game.phase === 'quiz' && game.question}
       {#key game.quizIndex}
         <Quiz {game} />
@@ -504,6 +568,7 @@
         <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>Potvrdit</button>
       </div>
       <p class="visually-hidden">Na desce se mezi krystaly pohybuješ šipkami a přepínáš je mezerníkem nebo klávesou Enter.</p>
+      <!-- Legenda k malému krystalu jen tam, kde hráč přenosy zapisuje sám; text podle varianty desky. -->
       {#if cfg.carries === 'manual'}
         <p class="legend">
           <svg class="mini-gem" viewBox="0 0 20 32" aria-hidden="true" focusable="false">
@@ -629,6 +694,10 @@
     padding: 16px 10px 12px;
     container-type: inline-size;
   }
+  /*
+   * Velikost buňky podle šířky desky (cqi, deska je container), výšky okna (vh) a v mezích 46 až 76 px.
+   * Krystaly výsledku i řádků se z ní odvozují, takže se deska vejde i s přepadem a hodnotami.
+   */
   .grid {
     --cell: clamp(46px, min(calc((100cqi - 40px - var(--value-w)) / var(--cols)), 9.5vh), 76px);
     --gem-w: calc(var(--cell) * 0.34);
@@ -668,6 +737,7 @@
   .chute {
     align-self: stretch;
   }
+  /* Žlab přesahuje krajní řádky (záporné okraje) a leží pod krystaly: z-index 0, buňky mají 1. */
   .strip {
     z-index: 0;
     margin: -8px 4px -4px;
@@ -685,6 +755,7 @@
       0 0 18px rgba(240, 149, 122, 0.3);
     animation: shake 0.5s ease-out;
   }
+  /* Kotva pro prasklinu (SVG přes celý žlab). */
   .strip {
     position: relative;
   }
@@ -696,6 +767,7 @@
     overflow: visible;
     pointer-events: none;
   }
+  /* Prasklina se dokreslí (dasharray a dashoffset), chvíli zůstane a pak vybledne. */
   .crack path {
     fill: none;
     stroke: rgba(10, 6, 3, 0.45);
@@ -771,6 +843,7 @@
     color: var(--text-muted);
     text-align: center;
   }
+  /* Nápis přepad svisle podél žlabu, čte se zdola nahoru. */
   .chute-label {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
@@ -854,6 +927,7 @@
     overflow: visible;
     filter: drop-shadow(0 0 4px rgba(255, 210, 130, 0.8));
   }
+  /* Přechod #gem-on je sdílený pro celou hru (GemDefs.svelte). */
   .mini-gem polygon {
     fill: url(#gem-on);
     stroke: #ffe9b0;

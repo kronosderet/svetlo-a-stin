@@ -1,3 +1,10 @@
+<!--
+  Značka runy jako SVG tah (RUNE_PATH z content/runes.ts); bez runy otazník prázdného kamene.
+  Kreslí barvou currentColor, takže svit (rozsvícená runa, lumen) určuje rodič. Čtečce je skrytá:
+  runu jmenuje popisek kamene nebo tlačítka kolem ní.
+  Props: rune (null = prázdný kámen), size v px.
+  Použití: gate/Board.svelte, Gate.svelte, Desk.svelte, Mask.svelte, machine/MachineBoard.svelte.
+-->
 <script lang="ts">
   import type { Rune } from '../../core/logic';
   import { RUNE_PATH } from '../../content/runes';
@@ -15,6 +22,7 @@
 </svg>
 
 <style>
+  /* Tlustý tah s kulatými konci smí přesahovat viewBox 24 × 24: bez overflow by se okraje runy ořízly. */
   .rune {
     display: block;
     overflow: visible;

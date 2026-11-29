@@ -1,3 +1,10 @@
+<!--
+  Plynoucí nápis: řada roste bez prázdných míst, ať není vidět, kolik krystalů přijde. Nový krystal
+  přibude vpravo a starší se posunou o místo doleva (jejich váha se zdvojí). Zhaslé krystaly jsou
+  jen tmavé kameny bez číslice: přečíst znovu nejdou. Svítit může jen nejnovější krystal.
+  Props: passed (kolik zhaslo), on (nejnovější svítí), digits, label a newestLabel (texty pro čtečku).
+  Použití: inscription/Inscription.svelte (úloha stream místo CrystalRow).
+-->
 <script lang="ts">
   import { flip } from 'svelte/animate';
   import { fly } from 'svelte/transition';
@@ -20,14 +27,10 @@
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Krystaly zleva v pořadí, jak přišly; poslední je nejnovější. */
   const slots = $derived(Array.from({ length: passed + 1 }, (_, k) => k));
+  /** Obrys krystalu (stejný jako v Crystal.svelte), ze kterého je zhaslý kámen. */
   const OUTER = '50,4 94,46 94,114 50,156 6,114 6,46';
 </script>
 
-<!--
-  Plynoucí nápis: řada roste bez prázdných míst, ať není vidět, kolik krystalů přijde. Nový krystal
-  přibude vpravo a starší se posunou o místo doleva (jejich váha se zdvojí). Zhaslé krystaly jsou
-  jen tmavé kameny bez číslice: přečíst znovu nejdou.
--->
 <div class="stream-wrap">
   <div class="stream" role="group" aria-label={label}>
     {#each slots as k (k)}
@@ -49,6 +52,7 @@
     width: 100%;
     container-type: inline-size;
   }
+  /* Krystal stejně velký jako v osmibitové řadě CrystalRow (cqi = šířka .stream-wrap), ale nejvýš 11vh. */
   .stream {
     --crystal-w: min(104px, calc(70cqi / 8), 11vh);
     display: flex;
@@ -75,6 +79,7 @@
     height: auto;
     overflow: visible;
   }
+  /* Přechod #gem-off je společný pro celou hru (GemDefs.svelte). */
   .spent polygon {
     fill: url(#gem-off);
     stroke: var(--umbra);

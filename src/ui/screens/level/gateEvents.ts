@@ -1,9 +1,14 @@
+/**
+ * Obsluha událostí patra III v komnatě: Brána (zkoumání obvodu přepínáním vstupů, vkládání run,
+ * točité kameny, Zkouška) a Deska zákona (vyplnění pravdivostní tabulky, poznání runy pod
+ * závojem). Na každou událost zvuk, Echo, hlášení čtečce a efekt; texty v game/words/stepWords.ts.
+ */
 import { rowCount } from '../../../core/logic';
 import type { GateEvent, GateState } from '../../../core/puzzles/gate';
 import type { TableEvent, TableState } from '../../../core/puzzles/table';
 import { tableOf } from '../../../core/puzzles/table';
 import { RUNE_NAME } from '../../../content/runes';
-import { gateWrongWords, inputWords, rowWords, sourceWords, wrongRuneWords } from '../../../game/stepWords';
+import { gateWrongWords, inputWords, rowWords, sourceWords, wrongRuneWords } from '../../../game/words/stepWords';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 

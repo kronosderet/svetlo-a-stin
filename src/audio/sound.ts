@@ -2,9 +2,12 @@
  * Procedurální zvuk přes Web Audio API. Žádné zvukové soubory.
  * Každá pozice krystalu má tón pentatonické stupnice, takže každá
  * kombinace zní souzvučně a číslo se dá „slyšet“ jako akord.
+ * Volají ho hlavně obsluhy událostí v ui/screens/level/ (*Events.ts) a obrazovky; vypínač zvuku
+ * je v game/settings.svelte.ts (bez zvuku se AudioContext ani nevytvoří).
  */
 import { settings } from '../game/settings.svelte.ts';
 
+/** Sdílený zvukový řetěz: master jde do reproduktoru, send do ozvěny observatoře. */
 interface Graph {
   ctx: AudioContext;
   master: GainNode;
@@ -13,6 +16,7 @@ interface Graph {
 
 let graph: Graph | null = null;
 
+/** Zvukový řetěz, vytvořený napoprvé líně; null, když je zvuk vypnutý nebo ho prohlížeč neumí. */
 function audio(): Graph | null {
   if (!settings.sound || typeof window === 'undefined') return null;
   if (!graph) {
@@ -60,6 +64,7 @@ interface ToneOptions {
   attack?: number;
 }
 
+/** Jeden tón s rychlým náběhem a doznívající obálkou; at = zpoždění v sekundách. */
 function tone(freq: number, { at = 0, dur = 0.8, gain = 0.15, type = 'sine', attack = 0.008 }: ToneOptions = {}): void {
   const g = audio();
   if (!g) return;
@@ -81,6 +86,7 @@ function tone(freq: number, { at = 0, dur = 0.8, gain = 0.15, type = 'sine', att
 let noiseBuffer: AudioBuffer | null = null;
 const NOISE_SECONDS = 3;
 
+/** Sdílený buffer šumu (vytvoří se jednou, každý úder z něj čte jiný úsek). */
 function noise(ctx: AudioContext): AudioBuffer {
   if (!noiseBuffer) {
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * NOISE_SECONDS, ctx.sampleRate);
@@ -106,6 +112,7 @@ interface NoiseOptions {
   wet?: boolean;
 }
 
+/** Krátký filtrovaný šum: základ kamenných zvuků (cvaknutí, dunění, skřípění); wet = i do ozvěny. */
 function noiseBurst({
   at = 0,
   dur = 0.2,
@@ -152,6 +159,7 @@ function bell(freq: number, opts: ToneOptions = {}): void {
 const PENTATONIC = [0, 2, 4, 7, 9];
 const BASE = 261.63; // C4
 
+/** Tón krystalu na pozici i: pentatonika od C4, každých pět pozic o oktávu výš. */
 export function bitFrequency(i: number): number {
   const semis = PENTATONIC[i % 5] + 12 * Math.floor(i / 5);
   return BASE * 2 ** (semis / 12);
@@ -196,12 +204,14 @@ export function playCarve(): void {
   noiseBurst({ at: 0.22, dur: 0.14, gain: 0.22, freq: 1500, q: 1 });
 }
 
+/** Přepnutý krystal: rozsvícený zazvoní svým tónem, zhasnutý tiše o oktávu níž. */
 export function playBit(i: number, on: boolean): void {
   playStone();
   if (on) bell(bitFrequency(i), { at: 0.02, dur: 1.1, gain: 0.13 });
   else tone(bitFrequency(i) / 2, { dur: 0.3, gain: 0.05, type: 'triangle' });
 }
 
+/** Kombinace jako akord: tóny rozsvícených krystalů těsně po sobě; tma zní jako nízký tón. */
 export function playChord(mask: number, bits: number, at = 0): void {
   if (mask === 0) {
     tone(BASE / 2, { at, dur: 1.4, gain: 0.07, type: 'triangle' });
@@ -216,19 +226,23 @@ export function playChord(mask: number, bits: number, at = 0): void {
   }
 }
 
+/** Tiché „nic nového“: opakovaná kombinace, odmítnutý tah. */
 export function playSoft(): void {
   tone(146.83, { dur: 0.4, gain: 0.05, type: 'triangle' });
 }
 
+/** Vysoké zazvonění: odhalená váha krystalu, otevřená vítězná deska. */
 export function playReveal(): void {
   bell(1046.5, { dur: 1.4, gain: 0.05 });
   bell(1568, { at: 0.09, dur: 1.2, gain: 0.035 });
 }
 
+/** Krátká vzestupná trojice: správná odpověď nebo dílčí úspěch. */
 export function playChime(): void {
   [0, 2, 4].forEach((step, k) => bell(bitFrequency(step + 5), { at: k * 0.08, dur: 1.2, gain: 0.07 }));
 }
 
+/** Vyřešená komnata: vzestupná řada tónů nad nízkou prodlevou, delší u širší řady krystalů. */
 export function playSolved(bits: number): void {
   const n = Math.max(bits, 3) + 3;
   tone(BASE / 2, { at: 0.25, dur: 3, gain: 0.06 });

@@ -8,7 +8,18 @@
     "Claude (Anthropic)"
   ],
   "license": "CC-BY-NC-SA-4.0",
+  "homepage": "https://kronosderet.github.io/svetlo-a-stin/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kronosderet/svetlo-a-stin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kronosderet/svetlo-a-stin/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

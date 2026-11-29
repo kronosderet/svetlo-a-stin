@@ -1,8 +1,14 @@
+<!--
+  Nabídka nové verze hry: lišta dole (na titulní obrazovce nahoře) s tlačítky Načíst a Později.
+  Service worker aktualizaci najde hned (game/pwa.svelte.ts), lišta ji ale ukáže až mimo komnatu,
+  aby hráče nevyrušila uprostřed hádanky. Bez props, čte stav pwa a nav.
+  Použití: App.svelte.
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import { nav } from '../game/nav.svelte.ts';
   import { applyUpdate, pwa } from '../game/pwa.svelte.ts';
-  import { fileLink } from '../game/progressLink.svelte.ts';
+  import { fileLink } from '../game/progress/progressLink.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
 
   const m = $derived(settings.reducedMotion ? 0 : 1);

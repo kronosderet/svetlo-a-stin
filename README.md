@@ -1,7 +1,13 @@
 # Světlo & Stín
 
 Didaktická hra o binární matematice, logice a výpočtech v atmosféře zapomenuté civilizace.
-Cílová skupina: sexta gymnázia. Herní design a plán vývoje jsou v [PLAN.md](PLAN.md).
+Cílová skupina: sexta gymnázia (16–17 let). Hraje se v prohlížeči na počítači, tabletu
+i telefonu, bez účtů a bez serveru.
+
+**Hrát online:** <https://kronosderet.github.io/svetlo-a-stin/>
+
+[Pro učitele](#pro-učitele) · [Pro vývojáře](#pro-vývojáře) · [Autoři a licence](#autoři-a-licence)
+· [About (English)](#about-english)
 
 **Stav:** verze 0.4.8 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
@@ -23,63 +29,38 @@ Archetypy Oltář, Nápis (kotouče, i s glyfy), Počítadlo, Kaskáda (počít�
 (páky posunu), Brána (obvod s runami a točitými kameny), Deska zákona (pravdivostní tabulka),
 Maska (bitové operace s oktávou) a Dílna (stroje z run a součástek s pamětí a tepem); brány pater jsou
 smíšené komnaty. Komnaty na procvičování a zkoušky losují úlohy při každém vstupu
-(`src/content/generators.ts`, `generators3.ts`, `generators4.ts`).
+(`src/content/generators1.ts` až `generators4.ts`, jeden soubor na patro).
 
-## Spuštění
+Herní design a plán vývoje jsou v [docs/PLAN.md](docs/PLAN.md), přehled všech dokumentů
+v [docs/README.md](docs/README.md) a změny po verzích v [CHANGELOG.md](CHANGELOG.md).
 
-```bash
-npm install
-npm run dev        # vývojový server na http://localhost:5173
-npm test           # testy logiky a obsahu levelů
-npm run check      # typová kontrola (svelte-check)
-npm run build      # webová aplikace (PWA) do dist/
-npm run preview    # vyzkoušet build na http://localhost:4173 (i s offline režimem)
-npm run build:single  # jeden samostatný HTML soubor do release/
-```
+## Pro učitele
 
-## Webová aplikace (doporučená cesta k hráčům)
+### Webová aplikace (doporučená cesta k hráčům)
 
-Hra je progresivní webová aplikace (PWA). Stačí ji nahrát na statický hosting a hráčům dát
-adresu, třeba jako QR kód na tabuli.
+Hra je progresivní webová aplikace (PWA). Hráčům stačí dát adresu
+<https://kronosderet.github.io/svetlo-a-stin/>, třeba jako QR kód na tabuli. Vlastní kopii jde
+nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 
 - Běží v prohlížeči na počítači, tabletu i telefonu.
 - Jde nainstalovat jako aplikace s vlastní ikonou, která se spouští v celém okně: v Chrome a Edge
   tlačítkem Nainstalovat hru (na úvodní obrazovce nebo v Nastavení), na Androidu i z nabídky
   prohlížeče, na iPhonu a iPadu v Safari přes Sdílet → Přidat na plochu.
-- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 700 kB).
+- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 1 MB).
 - Novou verzi nabídne sama. Načte se, až ji hráč potvrdí, a nikdy ne uprostřed komnaty.
 - Postup zůstává jen v zařízení. Hra nemá server ani účty a nic neodesílá.
 - Safari na iPhonu a iPadu maže data webů, které nikdo delší dobu neotevřel. Hry přidané
   na plochu se to netýká, proto tam doporučte instalaci a zálohu postupu do souboru.
 
-### Nasazení
+### Samostatný soubor (bez serveru a bez internetu)
 
-`npm run build` vytvoří složku `dist/` s relativními cestami, takže hra funguje v kořeni domény
-i v podsložce.
-
-- **GitHub Pages:** workflow `.github/workflows/deploy.yml` po každém pushi do `main` spustí
-  typovou kontrolu, testy a build a hru nasadí na `https://<uživatel>.github.io/svetlo-a-stin/`.
-  GitHub Pages jsou zdarma jen pro veřejné repozitáře; u soukromého se nasazení přeskočí.
-  Jednorázově v repozitáři: Settings → Pages → Source: GitHub Actions.
-- **Cloudflare Pages nebo Netlify** (zdarma i pro soukromý repozitář): propojit repozitář,
-  příkaz pro build `npm run build`, výstupní složka `dist`.
-
-Ikony aplikace jsou v `public/`: 192 a 512 px, maskovatelná 512 px pro Android a 180 px pro
-iPhone. Vycházejí ze znaku hry ve `favicon.svg`.
-
-## Samostatný soubor (bez serveru a bez internetu)
-
-```bash
-npm run build:single
-```
-
-Vznikne jediný soubor `release/Svetlo-a-Stin.html` (asi 740 kB), ve kterém je vložené všechno:
-skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
+Příkaz `npm run build:single` (viz Pro vývojáře) sestaví jediný soubor `release/Svetlo-a-Stin.html`
+(asi 1 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
 a otevřít dvojklikem v prohlížeči (Edge, Chrome). Nepotřebuje server ani připojení k internetu.
 Hodí se pro počítače bez internetu. Instalaci ani automatické aktualizace nemá a na telefonu
 se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor vytvořte znovu.
 
-## Postup, učitel a nastavení
+### Postup, učitelský režim a nastavení
 
 - Postup se ukládá v prohlížeči daného počítače. Mezi dvěma hráči u jednoho počítače ho smažte
   v Nastavení → Smazat postup.
@@ -119,7 +100,7 @@ Stejná data jako karta patra ve Shrnutí patra (`src/content/teacher.ts`), tady
 cesta (komnaty 0–7) je povinná, Hlubší síně (8–15) nepovinné. Čas patra I vychází z playtestu
 se třídou 24. 11. 2026 (18 žáků, hra 0.4.6, hodina 45 minut): základní cestu patra I dohráli všichni,
 12 z 18 po bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé, za 45
-minut žáci dohráli 9 až 22 komnat (medián kolem 15). Čas ostatních pater je odhad bez měření z modelového playtestu (`PLAYTEST.md`) a recenze
+minut žáci dohráli 9 až 22 komnat (medián kolem 15). Čas ostatních pater je odhad bez měření z modelového playtestu (`docs/PLAYTEST.md`) a recenze
 kurikulisty, upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude jejich znění ověřené.
 
 | Patro | Základní cesta: nové pojmy | Hlubší síně: nové pojmy | Odhad času | Cíle z PLAN 1.1 jen v Hlubších síních |
@@ -129,13 +110,74 @@ kurikulisty, upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude j
 | III Zahrada Bran | NOT, AND, OR, XOR, pravdivostní tabulka, NAND, NOR, XNOR | De Morganovy zákony, ekvivalence a implikace, funkce většiny, univerzální NAND, masky, šifra XOR a ASCII, zjednodušení obvodu | základ 12 až 45 minut (jedna hodina), Hlubší síně jedna až dvě hodiny (odhad bez měření) | De Morganovy zákony (III-8, III-15), ASCII (III-13) |
 | IV Hlubina Strojů | poloviční a úplná sčítačka, součástka a abstrakce, porovnávač, multiplexor, dekodér | klopné obvody RS a D, registr, čítač, sčítačka-odčítačka, ALU, násobička | základ 25 až 60 minut (pro běžnou třídu dvě hodiny), Hlubší síně jedna až dvě hodiny (odhad bez měření) | zpětná vazba (IV-8), klopný obvod (IV-8 až IV-10, IV-15), čítač (IV-11, IV-15), dvojkový doplněk (IV-12) |
 
+## Pro vývojáře
+
+Hra je napsaná ve Svelte 5, TypeScriptu a Vite, texty jsou česky. Kde začít:
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): spuštění, konvence, pravidla textů a přístupnosti, jak poslat
+  změnu,
+- [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md): vrstvy, cesta jednoho tahu, archetypy, nápovědy,
+  postup, build, jak přidat komnatu nebo archetyp,
+- [docs/TESTY.md](docs/TESTY.md): co který test hlídá a jak spustit jeden soubor,
+- [docs/README.md](docs/README.md): přehled všech dokumentů,
+- [CHANGELOG.md](CHANGELOG.md): změny po verzích.
+
+### Spuštění
+
+Potřebuje Node.js 24 nebo novější.
+
+```bash
+npm install
+npm run dev        # vývojový server na http://localhost:5173
+npm test           # testy logiky, obsahu komnat a textů
+npm run check      # typová kontrola (svelte-check)
+npm run build      # webová aplikace (PWA) do dist/
+npm run preview    # vyzkoušet build na http://localhost:4173 (i s offline režimem)
+npm run build:single  # jeden samostatný HTML soubor do release/
+```
+
+### Struktura
+
+```
+src/
+  core/        čistá logika bez UI: bity, runy, losování, všechny archetypy (core/puzzles/)
+  content/     data komnat po patrech (act1.ts až act4.ts), generátory, kvízy, Kodex, učitel
+  game/        stav hry: herní třídy, hlášky, postup, učitel, Echo, navigace, PWA
+  ui/          komponenty a obrazovky (Svelte 5, SVG)
+  audio/       procedurální zvuk (Web Audio, pentatonika)
+  tests/       testy celé hry a obsahu po patrech
+docs/          design, plán oprav, playtesty, recenze, architektura, testy
+scripts/       samostatný HTML soubor, výřez písma pro logické znaky
+public/        ikony aplikace
+```
+
+Postup hráče a nastavení se ukládají do `localStorage` prohlížeče. Přidání komnaty je hlavně
+úprava dat v `src/content/`, postup je v [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Nasazení
+
+`npm run build` vytvoří složku `dist/` s relativními cestami, takže hra funguje v kořeni domény
+i v podsložce.
+
+- **GitHub Pages:** workflow `.github/workflows/deploy.yml` po každém pushi do `main` spustí
+  typovou kontrolu, testy a build a hru nasadí na <https://kronosderet.github.io/svetlo-a-stin/>.
+  GitHub Pages jsou zdarma jen pro veřejné repozitáře; u soukromého se nasazení přeskočí.
+  Jednorázově v repozitáři: Settings → Pages → Source: GitHub Actions.
+- **Cloudflare Pages nebo Netlify** (zdarma i pro soukromý repozitář): propojit repozitář,
+  příkaz pro build `npm run build`, výstupní složka `dist`.
+
+Ikony aplikace jsou v `public/`: 192 a 512 px, maskovatelná 512 px pro Android a 180 px pro
+iPhone. Vycházejí ze znaku hry ve `favicon.svg`.
+
 ## Autoři a licence
 
 Hru vytvořil **Jakub Kotyza** ve spolupráci s **Claude**, umělou inteligencí od Anthropic.
 
 Celé dílo (kód, texty, úlohy, grafika) je pod licencí
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.cs), podrobnosti jsou
-v souboru [LICENSE](LICENSE).
+v souboru [LICENSE](LICENSE). Zdrojový kód je veřejný, licence ale není open source podle OSI:
+zakazuje komerční užití, a to definice open source nepřipouští. Pro komerční užití nabízí autor
+samostatné licence.
 
 - **Veřejné školy, doma, samostudium:** hru můžete volně používat, upravovat a sdílet, když
   uvedete autora („Světlo & Stín, Jakub Kotyza, CC BY-NC-SA 4.0“) a upravené verze sdílíte pod
@@ -149,19 +191,28 @@ uvádí v souboru `licence-knihoven.md`. Hra používá Cinzel (nadpisy), Atkins
 (text), Atkinson Hyperlegible Mono (číslice a vzorce) a Cormorant Garamond (citáty). Logické znaky
 ∧ ∨ ⊻ ⇔ ⇒ kreslí výřez z Noto Sans Math (`src/assets/fonts/`, licence vedle písma).
 
-Příspěvky (pull requesty) jsou vítané. Posláním příspěvku souhlasíte, že ho autor smí šířit pod
-licencí projektu i pod komerční licencí.
+Příspěvky (pull requesty) jsou vítané, postup je v [CONTRIBUTING.md](CONTRIBUTING.md). Posláním
+příspěvku souhlasíte, že se zveřejní pod licencí CC BY-NC-SA 4.0 a že ho autor smí nabízet také
+pod komerční licencí.
 
-## Struktura
+## About (English)
 
-```
-src/
-  core/        čistá logika bez UI (bity, logika run, všechny archetypy) + testy
-  content/     data levelů po patrech (act1.ts až act4.ts) a Kodexu; přidání levelu = úprava dat
-               (pravidla textů ze slovníčku v PLAN.md, kap. 2.3, hlídá texty.test.ts)
-  game/        reaktivní stav: hra, postup, nastavení, Echo, navigace, PWA (pwa.svelte.ts)
-  audio/       procedurální zvuk (Web Audio, pentatonika)
-  ui/          komponenty a obrazovky (Svelte 5, SVG)
-```
+Světlo & Stín (Light & Shadow) is an educational browser game that teaches binary numbers, Boolean
+logic and digital circuits to Czech upper-secondary students aged 16–17. Players wake up a
+forgotten observatory: crystals are bits, runes are logic gates, and a Codex translates each
+discovery into modern notation. The game and its documentation are in Czech.
 
-Postup hráče a nastavení se ukládají do `localStorage` prohlížeče.
+Play online at <https://kronosderet.github.io/svetlo-a-stin/>. After the first visit it also runs
+offline and can be installed as an app.
+
+To run it locally you need Node.js 24 or newer: `npm install`, then `npm run dev`
+(http://localhost:5173), `npm test` and `npm run build`. Contributor guides (in Czech) are in
+[CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md) and
+[docs/TESTY.md](docs/TESTY.md).
+
+License: the whole work (code, texts, tasks and graphics) is licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The source code is public,
+but the license is not open source in the OSI sense, because it does not allow commercial use.
+Commercial licenses are available from the author at kotyza.jakub@centrum.cz. By sending a
+contribution you agree that it is published under CC BY-NC-SA 4.0 and that the author may also
+offer it under a commercial license.

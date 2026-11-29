@@ -1,6 +1,7 @@
 /**
- * Závěrečná karta prototypu (PLAN-OPRAV.md, D2). Přijde po bráně a po velké bráně posledního
+ * Závěrečná karta prototypu (docs/PLAN-OPRAV.md, D2). Přijde po bráně a po velké bráně posledního
  * patra v ACTS (endsPrototype v levels.ts), takže texty berou jména z dat patra, ne z patra IV.
+ * Kartu kreslí ui/altar/EndCard.svelte.
  */
 import { GREAT_GATE, roomNumber } from './levels';
 import type { ActDef } from './types';
@@ -45,7 +46,7 @@ export interface FloorTally {
 /** Zápisy komnat z postupu (ProgressData.levels): karta potřebuje jen pečetě. */
 type RoomRecords = Record<string, { seals?: { solved?: boolean; skill?: boolean; pure?: boolean } } | undefined>;
 
-/** Souhrn patra pro závěrečnou kartu (pečetě počítá stejně jako sealCount v progress.svelte.ts). */
+/** Souhrn patra pro závěrečnou kartu (pečetě počítá stejně jako sealCount v game/progress/progress.svelte.ts). */
 export function floorTally(act: ActDef, levels: RoomRecords, kodex: readonly string[]): FloorTally {
   const recs = act.levels.flatMap((l) => levels[l.id] ?? []);
   const laws = act.levels.flatMap((l) => (l.kodex ? [l.kodex] : []));

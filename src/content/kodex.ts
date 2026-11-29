@@ -1,5 +1,11 @@
+/**
+ * Kodex: slovník pojmů, který se hráči „překládá“ komnatu po komnatě. Každá komnata odemyká
+ * nejvýš jeden záznam (LevelDef.kodex); zobrazuje ho ui/KodexPanel.svelte, přečtené záznamy
+ * drží postup (game/progress/). Kapitoly a pořadí v panelu určují komnaty pater, ne pořadí v poli.
+ */
 import type { KodexEntry } from './types';
 
+/** Všechny záznamy Kodexu; id je klíč, na který odkazují komnaty a postup. */
 export const KODEX: KodexEntry[] = [
   {
     id: 'jiskra',
@@ -659,6 +665,7 @@ export const KODEX: KodexEntry[] = [
   },
 ];
 
+/** Záznam podle id (undefined, když neexistuje). */
 export function kodexById(id: string): KodexEntry | undefined {
   return KODEX.find((e) => e.id === id);
 }

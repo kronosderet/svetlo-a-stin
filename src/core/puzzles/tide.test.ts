@@ -1,3 +1,4 @@
+/** Hlídá jádro Přílivu (tide.ts): páky a přetečení, nejkratší cesty, průběh zkoušek, Váhy Osudu, doplněk a tip na kotouči. */
 import { describe, expect, it } from 'vitest';
 import { applyOp, bestOp, bestTip, distance, initTide, par, pour, pourValue, pull, taskLimit, taskStart, type TideConfig } from './tide';
 

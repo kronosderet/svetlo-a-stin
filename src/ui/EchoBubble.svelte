@@ -1,17 +1,22 @@
+<!--
+  Bublina Echa, průvodce komnatou: světelný automat vlevo a replika, která se postupně vypisuje.
+  Bublina je pro oko a myš: klik dopíše repliku, nebo přejde na další. Čtečka obrazovky čte
+  celý text ze skrytého řádku (nové repliky jí ohlásí komnata), klávesnice má tlačítko dál.
+  Nápověda (tón hint) má zelenou barvu místo zlaté. Echo jde skrýt a zase zobrazit.
+  Props: echo (fronta replik a stav bubliny, game/echo.svelte.ts).
+  Použití: Level.svelte.
+-->
 <script lang="ts">
   import { tick } from 'svelte';
   import EchoText from './EchoText.svelte';
   import type { Echo } from '../game/echo.svelte.ts';
-  import { plainLength, plainText } from '../game/text';
-  import { progress } from '../game/progress.svelte.ts';
+  import { plainLength, plainText } from '../game/words/text';
+  import { progress } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
 
-  /**
-   * Bublina Echa je pro oko a myš: klik dopíše repliku, nebo přejde na další. Čtečka obrazovky čte
-   * celý text ze skrytého řádku (nové repliky jí ohlásí komnata), klávesnice má tlačítko dál.
-   */
   let { echo }: { echo: Echo } = $props();
 
+  /** Kolik znaků repliky (bez značek slov) už je vypsaných. */
   let visible = $state(0);
   const line = $derived(echo.current);
   const total = $derived(line ? plainLength(line) : 0);
@@ -28,6 +33,7 @@
   });
 
   // Postupné vypisování repliky; při omezených animacích hned celá.
+  // echo.serial: každá nová replika se vypisuje od začátku, i když má stejný text jako předchozí.
   $effect(() => {
     void echo.serial;
     const t = total;
@@ -76,6 +82,7 @@
     </button>
   </div>
 {:else if line}
+  <!-- Skryté Echo: zůstane jen světelný automat, klepnutím se bublina vrátí. -->
   <button type="button" class="reopen" onclick={() => (echo.open = true)} aria-label="Zobrazit Echo">
     <span class="orb" aria-hidden="true"></span>
   </button>

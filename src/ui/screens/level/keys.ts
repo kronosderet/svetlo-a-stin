@@ -1,16 +1,23 @@
+/**
+ * Klávesy hádanek v komnatě: číslice na kotoučích Nápisu a tipu Přílivu, šipky a znaménka pro páky,
+ * T pro tep Srdce a Enter, který potvrdí nebo spustí Zkoušku, jen když fokus nestojí na tlačítku
+ * vybraném klávesnicí (to si Enter stiskne samo). Společné klávesy (Ctrl+Z, H) řeší Level.svelte.
+ */
 import type { TideOp } from '../../../core/puzzles/tide';
-import type { AltarGame } from '../../../game/altarGame.svelte.ts';
-import type { CascadeGame } from '../../../game/cascadeGame.svelte.ts';
-import type { InscriptionGame } from '../../../game/inscriptionGame.svelte.ts';
-import type { TideGame } from '../../../game/tideGame.svelte.ts';
-import type { GateGame } from '../../../game/gateGame.svelte.ts';
-import type { TableGame } from '../../../game/tableGame.svelte.ts';
-import type { MaskGame } from '../../../game/maskGame.svelte.ts';
-import type { MachineGame } from '../../../game/machineGame.svelte.ts';
+import type { AltarGame } from '../../../game/archetypes/altarGame.svelte.ts';
+import type { CascadeGame } from '../../../game/archetypes/cascadeGame.svelte.ts';
+import type { InscriptionGame } from '../../../game/archetypes/inscriptionGame.svelte.ts';
+import type { TideGame } from '../../../game/archetypes/tideGame.svelte.ts';
+import type { GateGame } from '../../../game/archetypes/gateGame.svelte.ts';
+import type { TableGame } from '../../../game/archetypes/tableGame.svelte.ts';
+import type { MaskGame } from '../../../game/archetypes/maskGame.svelte.ts';
+import type { MachineGame } from '../../../game/archetypes/machineGame.svelte.ts';
 import * as sound from '../../../audio/sound';
 
+/** Hra kteréhokoli archetypu; podle kind se zúží na konkrétní třídu. */
 export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame;
 
+/** Klávesy pák Přílivu; minus i jako typografické „−“ a N v obou velikostech. */
 const TIDE_KEYS: Record<string, TideOp> = {
   ArrowLeft: 'shl',
   ArrowRight: 'shr',

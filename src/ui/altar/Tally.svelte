@@ -1,10 +1,14 @@
+<!--
+  Kamenná deska s čárkami poutníků (po pěti, pátá škrtá čtveřici), cíl Oltáře s počítadlem
+  (presentation.counter). Čekající poutník je světelný obrys čárky, která se teprve vyryje.
+  Pro čtečku je celá deska jeden obrázek, počet nese aria-label.
+  Props: count (vyrytí poutníci), pending (přichází další: ukázat obrys).
+  Použití: altar/Altar.svelte.
+-->
 <script lang="ts">
-  /**
-   * Kamenná deska s čárkami poutníků (po pěti, pátá škrtá čtveřici).
-   * Čekající poutník je světelný obrys čárky, která se teprve vyryje.
-   */
   let { count, pending }: { count: number; pending: boolean } = $props();
 
+  /** Šířka jedné pětice čárek v jednotkách viewBoxu. */
   const GROUP = 58;
 
   interface Mark {
@@ -14,6 +18,7 @@
     y2: number;
   }
 
+  /** Souřadnice j-té čárky: čtyři svislé vedle sebe, pátá šikmo přes ně. */
   function mark(j: number): Mark {
     const x0 = Math.floor(j / 5) * GROUP + 8;
     const p = j % 5;
@@ -23,6 +28,7 @@
 
   const total = $derived(count + (pending ? 1 : 0));
   const marks = $derived(Array.from({ length: count }, (_, j) => j));
+  /** Deska roste po pěticích; místo dostane i obrys čekajícího poutníka. */
   const width = $derived(Math.max(1, Math.ceil(total / 5)) * GROUP + 4);
   const ghost = $derived(pending ? mark(count) : null);
 </script>
@@ -75,11 +81,13 @@
     height: auto;
     overflow: visible;
   }
+  /* Světlý okraj rýhy, posunutý o kousek dolů a doprava pod tmavou čárou: vypadá vyrytě. */
   .lip {
     stroke: rgba(255, 236, 200, 0.16);
     stroke-width: 4;
     stroke-linecap: round;
   }
+  /* Vyrytí: pathLength 1 a dasharray 1, takže animace dashoffset z 1 na 0 čáru protáhne celou. */
   .cut {
     stroke: #120d08;
     stroke-width: 4.5;

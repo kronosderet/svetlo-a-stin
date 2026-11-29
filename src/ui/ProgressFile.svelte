@@ -1,9 +1,17 @@
+<!--
+  Uložení a načtení postupu ze souboru JSON. Postup jinak žije jen v úložišti prohlížeče,
+  takže soubor je jediná cesta na jiný počítač (žáci střídají školní počítače).
+  V Edge a Chrome umí soubor propojit a průběžně do něj ukládat (logika v game/progress/progressLink).
+  Props: compact (jen tlačítko Načíst, bez popisu).
+  Použití: Title.svelte (compact), SettingsPanel.
+-->
 <script lang="ts">
-  import { fileLink, keepSavingToLoaded, loadFile, pickAndLoad, saveToFile } from '../game/progressLink.svelte.ts';
+  import { fileLink, keepSavingToLoaded, loadFile, pickAndLoad, saveToFile } from '../game/progress/progressLink.svelte.ts';
 
   /** compact = jen načtení (úvodní obrazovka), jinak uložení i načtení (Nastavení). */
   let { compact = false }: { compact?: boolean } = $props();
 
+  /** Skrytý výběr souboru pro prohlížeče bez File System Access API. */
   let input: HTMLInputElement | undefined = $state();
 
   async function load() {
@@ -15,6 +23,7 @@
     const el = e.currentTarget as HTMLInputElement;
     const file = el.files?.[0];
     if (file) await loadFile(file);
+    // Vyprázdnit, aby šel stejný soubor načíst znovu (jinak change nepřijde).
     el.value = '';
   }
 </script>

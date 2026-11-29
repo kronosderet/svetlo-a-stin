@@ -1,5 +1,10 @@
+<!--
+  Malý krystal zasazený ve stěně: chrám ho rozsvítí, hráč na něj nesahá.
+  Výplň bere z přechodů #gem-on a #gem-off v GemDefs.svelte.
+  Props: on (svítí), digit (pod krystalem ukázat číslici 0/1).
+  Použití: Kaskáda (zadané řádky čísel, půjčená světla, světla v letu).
+-->
 <script lang="ts">
-  /** Malý krystal zasazený ve stěně: chrám ho rozsvítí, hráč na něj nesahá. */
   let { on, digit = false }: { on: boolean; digit?: boolean } = $props();
 </script>
 

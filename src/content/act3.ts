@@ -1,3 +1,9 @@
+/**
+ * Obsah patra III, Zahrada Bran (logika): runy, desky zákona, obvody z run, masky a šifra. Komnaty
+ * s úlohami, zadáním, nápovědami, replikami Echa a kvízy. Archetypy Brána, Deska zákona a Maska
+ * (core/puzzles/), obvody a losování z generators3.ts, jména run z runes.ts.
+ * Texty hlídají src/tests/floor3*.test.ts a texts.test.ts, řešitelnost content/levels.test.ts.
+ */
 import { runeTable } from '../core/logic';
 import {
   EXPLORE_HINTS,
@@ -25,6 +31,7 @@ import {
 import { qAdd, qRead, qShiftLeft, qTableLit, qTableRows } from './quizzes';
 import type { ActDef, LevelDef } from './types';
 
+/** Komnaty patra podle čísla: 0–7 základní cesta, 8–15 Hlubší síně. */
 const levels: LevelDef[] = [
   // Nultá komnata patra: světlovod bez runy, lampa ukazuje, co k ní doteče.
   {
@@ -1107,6 +1114,7 @@ const levels: LevelDef[] = [
   },
 ];
 
+/** Patro III: Zahrada Bran. */
 export const ACT_III: ActDef = {
   numeral: 'III',
   title: 'Zahrada Bran',

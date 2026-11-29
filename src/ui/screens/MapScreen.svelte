@@ -1,3 +1,10 @@
+<!--
+  Mapa observatoře: pergamen na dřevěné desce s jedním patrem najednou. Ukazuje trasu základní cesty
+  (komnaty 0 až 7 a brána patra), schody do dalšího patra (Strážce schodů), mřížku Hlubších síní
+  8 až 15 a souhrn komnat a pečetí. Odtud se vstupuje do komnat, na Shrnutí patra, v učitelském
+  režimu na pracovní list a přehled třídy. Lišta nahoře: zpět na titul, stav ukládání, Nastavení
+  a Kodex. Otevírá ji titul (Pokračovat) a návrat z komnat a ostatních obrazovek; nemá props.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
   import Glyph from '../Glyph.svelte';
@@ -5,13 +12,15 @@
   import { fade } from 'svelte/transition';
   import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, gateOf, roomNumber } from '../../content/levels';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
-  import { isUnlocked, progress, sealCount, unseenKodex } from '../../game/progress.svelte.ts';
+  import { isUnlocked, progress, sealCount, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import { fileLink } from '../../game/progressLink.svelte.ts';
+  import { fileLink } from '../../game/progress/progressLink.svelte.ts';
   import { toHex } from '../../core/bits';
 
+  /** Tři pečetě komnaty v pořadí, v jakém se kreslí u uzlu. */
   const SEALS = ['solved', 'skill', 'pure'] as const;
 
+  /** Komnata čeká na hráče: je odemčená, ale ještě ji neotevřel. */
   const open = (id: string) => !progress.levels[id] && isUnlocked(id);
   /** Nejbližší neotevřená komnata na základní cestě (napříč patry). */
   const basicNext = $derived(BASIC_PATH.find((l) => open(l.id))?.id ?? null);
@@ -19,6 +28,8 @@
    * Zobrazené patro: to s naposledy hranou komnatou (po bráně patra tak hráč hned vidí otevřené
    * Hlubší síně), po návratu odjinud naposledy prohlížené, jinak patro nejbližší komnaty.
    */
+  // untrack: počáteční patro se spočítá jednou při otevření mapy. ui.lastRoom se tu zároveň
+  // vynuluje, aby další návrat na mapu odjinud nepřepnul patro podle staré komnaty.
   let shown = $state(
     untrack(() => {
       const from = ui.lastRoom;
@@ -28,6 +39,7 @@
       return ACTS.indexOf(actOf(basicNext ?? LEVELS.find((l) => open(l.id))?.id ?? LEVELS[LEVELS.length - 1].id));
     }),
   );
+  // Prohlížené patro si pamatuje nav: mapa se k němu vrátí i po Shrnutí, pracovním listu nebo přehledu třídy.
   $effect(() => {
     ui.mapAct = shown;
   });
@@ -37,6 +49,7 @@
   );
 
   const act = $derived(ACTS[shown]);
+  /** Další patro, které prototyp obsahuje (null u posledního: tam jen act.nextAct jako výhled). */
   const below = $derived(ACTS[shown + 1] ?? null);
   const basic = $derived(basicRooms(act));
   const deep = $derived(advancedRooms(act));
@@ -59,17 +72,21 @@
   );
   /** Uzly na trase: komnaty a na konci schodiště do dalšího patra. */
   const stops = $derived(basic.length + (below || act.nextAct ? 1 : 0));
+  /** Další komnata leží na trase tohoto patra: trasa pak dosáhne do půli cesty k ní. */
   const actNext = $derived(basic.some((l) => l.id === nextId));
   /** Jak daleko vede červená trasa (podíl výšky cesty). */
   const routeShare = $derived(Math.min(1, (done + (actNext ? 0.5 : 0)) / Math.max(1, stops - 1)));
+  /** Násobič délek animací: 0 při omezeném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Po Řeči glyfů umí hráč číslo komnaty přečíst i šestnáctkově. */
   const hexKnown = $derived(progress.kodex.includes('glyf'));
 
+  /** Patro jde zobrazit, jakmile je odemčená jeho první komnata. */
   function floorOpen(k: number): boolean {
     return isUnlocked(ACTS[k].levels[0].id);
   }
 
+  /** Popisek uzlu pro čtečku: číslo, název a stav komnaty, který jinak nese jen vzhled. */
   function nodeLabel(id: string, title: string): string {
     const rec = progress.levels[id];
     if (!isUnlocked(id)) return `${id} ${title}, zamčeno`;

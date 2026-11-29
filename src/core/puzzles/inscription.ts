@@ -6,19 +6,26 @@
  * Plynoucí nápis (stream, Velký nápis) se čte zleva: krystaly přicházejí po jednom, starší
  * zhasnou a hráč na kotoučích drží váhu všeho, co už prošlo (zdvoj a přičti, Hornerovo schéma).
  * Čistě funkční: každá operace vrací nový stav a seznam událostí pro UI.
+ * Stav drží game/archetypes/inscriptionGame.svelte.ts, kreslí ui/inscription/Inscription.svelte,
+ * hlášky o chybách skládá game/words/inscriptionWords.ts; úlohy píše content/act1.ts a generators1.ts.
  */
 import { flipBit, isBitSet, maxValue, popcount } from '../bits';
 
+/** Jedna úloha: přečíst hodnotu (read), rozsvítit číslo (write), nebo číst plynoucí nápis (stream). */
 export type InscriptionTask = { dir: 'read'; value: number } | { dir: 'write'; value: number } | { dir: 'stream'; value: number };
 
+/** Zadání Nápisu: šířka nápisu, úlohy po sobě a soustava kotoučů. */
 export interface InscriptionConfig {
+  /** Počet krystalů nápisu. */
   bits: number;
   tasks: InscriptionTask[];
   /** Soustava kotoučů: 10 = desítková čísla, 16 = glyfy (každý kotouč je jedna čtveřice krystalů). */
   radix?: 10 | 16;
 }
 
+/** Rozehraný Nápis (neměnný; každý tah vrací nový). */
 export interface InscriptionState {
+  /** Index aktuální úlohy. */
   step: number;
   /** Krystaly, které hráč rozsvěcí při zápisu. */
   mask: number;
@@ -35,6 +42,7 @@ export interface InscriptionState {
   complete: boolean;
 }
 
+/** Co se při tahu stalo; UI podle toho hraje zvuky, Echo mluví a čtečka hlásí. */
 export type InscriptionEvent =
   | { type: 'toggle'; bit: number; on: boolean }
   /** U plynoucího nápisu je target váha všeho, co zatím prošlo, a kotouče se vrátí na tu předchozí. */
@@ -55,10 +63,12 @@ type Result = { state: InscriptionState; events: InscriptionEvent[] };
 export const dialWheels = (bits: number, radix: 10 | 16 = 10): number =>
   radix === 16 ? Math.ceil(bits / 4) : String(maxValue(bits)).length;
 
+/** Výchozí stav: první úloha, krystaly ve tmě, kotouče na nule. */
 export function initInscription(): InscriptionState {
   return { step: 0, mask: 0, dial: 0, moves: 0, mistakes: 0, strays: 0, lastGuess: null, passed: 0, complete: false };
 }
 
+/** Úloha, která se právě řeší (po dokončení null). */
 export function currentTask(cfg: InscriptionConfig, st: InscriptionState): InscriptionTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
 }
@@ -93,6 +103,7 @@ export function shownMask(cfg: InscriptionConfig, st: InscriptionState): number 
   return task.dir === 'write' && !st.complete ? st.mask : task.value;
 }
 
+/** Úloha splněná: další od tmy a s kotouči na nule; po poslední zůstane vidět poslední zápis. */
 function advance(cfg: InscriptionConfig, st: InscriptionState, moves: number, events: InscriptionEvent[]): Result {
   const task = cfg.tasks[st.step];
   events.push({ type: 'step', index: st.step, task });

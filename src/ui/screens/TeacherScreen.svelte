@@ -1,3 +1,11 @@
+<!--
+  Přehled třídy (učitelský režim): učitel přetáhne nebo vybere soubory s postupem od studentů
+  a obrazovka z nich sestaví dvě tabulky. Studenti: postup po patrech, pečetě, další komnata
+  základní cesty, ukázky kroku a výsledky Strážce schodů. Komnaty: kolik studentů prošlo,
+  nedokončilo, opakovalo, chtělo ukázku kroku nebo šlo nad ideál; komnaty s potížemi se zvýrazní
+  (pravidla a výpočty jsou v src/game/teacher/classOverview.ts). Soubory se čtou jen v paměti
+  okna, nic se neukládá ani neodesílá. Bez props; otevírá ji ikona na mapě a Nastavení.
+-->
 <script lang="ts">
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
@@ -13,24 +21,31 @@
     stairsSummary,
     troubleNotes,
     type Student,
-  } from '../../game/classOverview';
+  } from '../../game/teacher/classOverview';
   import { go } from '../../game/nav.svelte.ts';
-  import { parseProgress } from '../../game/progressFile';
-  import type { StairsResult } from '../../game/roomStats';
+  import { parseProgress } from '../../game/progress/progressFile';
+  import type { StairsResult } from '../../game/progress/roomStats';
   import { settings } from '../../game/settings.svelte.ts';
-  import { plural } from '../../game/text';
+  import { plural } from '../../game/words/text';
 
+  /** Načtení studenti, seřazení podle jména; jen v paměti, po odchodu z obrazovky zmizí. */
   let students: Student[] = $state([]);
+  /** Soubory, které nešly přečíst, s důvodem (z posledního nahrání). */
   let problems: string[] = $state([]);
+  /** Nad místem pro soubory se právě něco táhne (zvýraznění). */
   let dragging = $state(false);
+  /** Skrytý výběr souborů, otevírá ho tlačítko Vybrat soubory. */
   let picker: HTMLInputElement | undefined = $state();
 
+  /** Souhrn každé komnaty přes všechny studenty (tabulka Komnaty). */
   const rooms = $derived(roomSummaries(students, LEVELS));
+  /** Číslo s jedním desetinným místem česky, nula jako pomlčka. */
   const fmt = (n: number) => (n ? n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : '–');
   /** Patra se Strážcem schodů (do prvního patra schody nevedou). */
   const guarded = ACTS.filter((a, i) => i > 0 && (a.review?.length ?? 0) > 0);
   /** Strážce u studenta: napoprvé z kolika, v závorce průchody, když jich bylo víc. */
   const fmtStairs = (r: StairsResult | null) => (r ? `${r.clean}/${r.total}${r.tries > 1 ? ` (${r.tries}×)` : ''}` : '–');
+  /** Souhrn Strážce za celou třídu po patrech, jeden řádek pod tabulkou studentů. */
   const stairsLine = $derived(
     guarded
       .map((a) => ({ numeral: a.numeral, sum: stairsSummary(students, a.numeral) }))
@@ -42,6 +57,10 @@
       .join(' · '),
   );
 
+  /**
+   * Přečte soubory s postupem a přidá studenty. Jméno bere ze souboru, jinak z názvu souboru
+   * (bez výchozí předpony, kterou dává hra). Chybné soubory přeskočí a vypíše proč.
+   */
   async function addFiles(files: FileList | File[]) {
     const fresh: Student[] = [];
     const errors: string[] = [];

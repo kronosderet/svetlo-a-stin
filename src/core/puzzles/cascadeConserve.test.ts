@@ -1,3 +1,7 @@
+/**
+ * Hlídá zachování světla v Kaskádě (conserve): krystal bez přítoku se nerozsvítí, zhasnutí vezme
+ * světlo i krystalům, které z něj svítily, a výpůjčka dá sousedovi vpravo dvě světla.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   firstWrong,

@@ -1,17 +1,27 @@
+<!--
+  Váhy Osudu: bronzové váhy v SVG, vlevo miska Osudu se závažím s požadovanou vahou, vpravo hráčovo světlo.
+  Těžší miska klesne, takže hráč hned vidí, jestli je pod cílem, nebo nad ním. Kreslí se místo
+  kamenného kola (Disc) v komnatách s presentation.scale.
+  Props: target (požadovaná váha, null = všechno splněno), value (kolik váží světlo v řadě).
+  Použití: Tide.svelte.
+-->
 <script lang="ts">
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import { settings } from '../../game/settings.svelte.ts';
 
-  /** Váhy Osudu: vlevo miska Osudu s požadovanou váhou, vpravo hráčovo světlo. */
+  /** Po splnění všeho (target null) jsou misky vyrovnané a na závaží je místo čísla fajfka. */
   let { target, value }: { target: number | null; value: number } = $props();
 
+  // Rozměry kresby ve viewBoxu: šířka, otočný bod ramene (CX, CY), délka ramene od osy ke každému
+  // konci, délka řetízků k miskám.
   const W = 360;
   const CX = W / 2;
   const CY = 46;
   const ARM = 122;
   const DROP = 62;
 
+  /** Náklon ramene ve stupních (kladný: pravá miska, tedy světlo, klesá). */
   const tilt = new Tween(0, { duration: 700, easing: cubicOut });
 
   const goal = $derived(target ?? value);
@@ -23,6 +33,7 @@
     tilt.set(Math.max(-1, Math.min(1, diff / 12)) * 13, { duration: settings.reducedMotion ? 0 : 700 });
   });
 
+  // Konce ramene podle aktuálního náklonu; misky na řetízcích pod nimi zůstávají svisle.
   const a = $derived((tilt.current * Math.PI) / 180);
   const left = $derived({ x: CX - ARM * Math.cos(a), y: CY - ARM * Math.sin(a) });
   const right = $derived({ x: CX + ARM * Math.cos(a), y: CY + ARM * Math.sin(a) });
@@ -40,6 +51,7 @@
     <circle class="pivot" cx={CX} cy={CY} r="9" />
     <path class="pointer" d="M{CX} {CY - 30} L{CX - 6} {CY - 12} L{CX + 6} {CY - 12}Z" transform="rotate({tilt.current} {CX} {CY})" />
 
+    <!-- Misky na řetízcích z konců ramene: vlevo závaží Osudu (po splnění fajfka), vpravo světlo hráče. -->
     {#each [{ end: left, kind: 'fate' }, { end: right, kind: 'mine' }] as pan (pan.kind)}
       <g class="pan {pan.kind}">
         <line class="chain" x1={pan.end.x} y1={pan.end.y} x2={pan.end.x - 34} y2={pan.end.y + DROP} />
@@ -66,6 +78,7 @@
 </div>
 
 <style>
+  /* Na nízké obrazovce se váhy zmenší i podle výšky okna (46vh), ať se pod ně vejdou páky. */
   .scale {
     width: min(100%, 380px, 46vh);
   }
@@ -75,6 +88,7 @@
     height: auto;
     overflow: visible;
   }
+  /* Přechody #plinth-front, #plinth-top, #bronze a #gem-on jsou sdílené pro celou hru (GemDefs.svelte). */
   .base {
     fill: url(#plinth-front);
     stroke: rgba(0, 0, 0, 0.6);

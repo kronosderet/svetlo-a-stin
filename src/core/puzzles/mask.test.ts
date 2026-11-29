@@ -1,3 +1,4 @@
+/** Hlídá jádro Masky (mask.ts): runy AND/OR/XOR, nejbližší masku, ideál podle nápovědy a klíč přenesený do další úlohy. */
 import { describe, expect, it } from 'vitest';
 import { applyMask, arrive, closestMask, hintBit, initMask, par, toggle, type MaskConfig } from './mask';
 

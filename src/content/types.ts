@@ -1,3 +1,8 @@
+/**
+ * Datové typy obsahu: komnata (LevelDef), patro (ActDef), kvíz, Kodex a Presentation (co deska
+ * ukazuje a jaké opory hráč má). Konfigurace hádanek bere z core/puzzles/; data píšou act1.ts–act4.ts
+ * a kodex.ts, seznam a pořadí skládá levels.ts, hraje je game/ a kreslí ui/.
+ */
 import type { AltarConfig } from '../core/puzzles/altar';
 import type { CascadeConfig } from '../core/puzzles/cascade';
 import type { GateConfig } from '../core/puzzles/gate';
@@ -6,8 +11,9 @@ import type { MaskConfig } from '../core/puzzles/mask';
 import type { InscriptionConfig } from '../core/puzzles/inscription';
 import type { TideConfig } from '../core/puzzles/tide';
 import type { MachineConfig } from '../core/puzzles/machine';
-import type { Rng } from './random';
+import type { Rng } from '../core/random';
 
+/** Otázka kvízu se čtyřmi možnostmi (pořadí možností zamíchá hra, viz shuffleOptions). */
 export interface QuizQuestion {
   question: string;
   options: string[];
@@ -27,11 +33,15 @@ export interface QuizQuestion {
 /** Otázka kvízu, nebo generátor, který vylosuje čísla (src/content/quizzes.ts). */
 export type QuizItem = QuizQuestion | ((rng: Rng) => QuizQuestion);
 
+/**
+ * Jak komnata vypadá a jaké opory hráč dostane: zadání, číslice, součty, zápisník, opory, které
+ * postupně mizí. Většina polí platí jen pro některé archetypy (uvedeno u pole).
+ */
 export interface Presentation {
   /**
    * Zkratka „Desku znám“ u zkoumání před deskou zákona (jen III-2 až III-4): zkoumání jde přeskočit
    * a desku pak hráč píše zpaměti. S kodex se nabídne, jen když je ten záznam Kodexu přeložený
-   * (připraveno pro Glyfy znám ve V-1, PLAN.md:440).
+   * (připraveno pro Glyfy znám ve V-1, docs/PLAN.md, Akt V).
    */
   knownBoard?: true | { kodex: string };
   /**
@@ -39,6 +49,7 @@ export interface Presentation {
    * neřekne, kolik jich je celkem. Počet ukáže až rozdělená deska (Kolik kombinací?, D-I-07).
    */
   growBoard?: boolean;
+  /** Zadání komnaty (u Nápisu zadání čtení). */
   task: string;
   /** Zadání pro zápis (jen u Nápisu, který střídá čtení a zápis). */
   writeTask?: string;
@@ -56,11 +67,11 @@ export interface Presentation {
   ledger: boolean;
   /** Počítadlo: cíle se zadávají čárkami poutníků místo čísla, zápisník ukazuje přenos. */
   counter?: boolean;
-  /** Váhy pod krystaly výsledku (Kaskáda). */
+  /** Váhy pod krystaly výsledku (Kaskáda), v Dílně váhy krystalů a lamp čísel (false je skryje). */
   showWeights?: boolean;
   /** Kaskáda: pod sloupci živě ukazuje, kolik světla se v nich slévá. */
   columnCounts?: boolean;
-  /** Kaskáda: desítkové hodnoty řádků vedle stěny. */
+  /** Kaskáda: desítkové hodnoty řádků vedle stěny. Dílna: živé hodnoty čísel pod deskou (false je skryje). */
   showValues?: boolean;
   /**
    * Oltář (všechny kombinace): plná deska se rozdělí na dvě poloviny podle levého krystalu.
@@ -85,6 +96,7 @@ export interface Presentation {
   veilLamp?: boolean;
 }
 
+/** Opora, která může v komnatě postupně mizet (Presentation.fade). */
 export type FadingAid = 'weights' | 'sizes' | 'counts' | 'sum';
 
 /** Svítí v úloze s pořadím step opora, která v komnatě postupně mizí? */
@@ -92,9 +104,11 @@ export function aidOn(pres: Presentation, aid: FadingAid, step: number): boolean
   return step < (pres.fade?.[aid] ?? 0);
 }
 
+/** Společná pole všech komnat s jednou hádankou. */
 interface LevelBase {
   /** Např. "I-3". */
   id: string;
+  /** Jméno komnaty na mapě a v nadpisu. */
   title: string;
   presentation: Presentation;
   /**
@@ -105,9 +119,13 @@ interface LevelBase {
   hints: [string, string, string?];
   /** Repliky průvodce. {{slovo}} = zatím nečitelné slovo (zobrazí se glyfy). */
   echo: {
+    /** Úvodní repliky při vstupu do komnaty. */
     intro: string[];
+    /** Replika po splnění úlohy s daným pořadím (od nuly). */
     step?: Record<number, string>;
+    /** Replika po n-té nalezené kombinaci (Oltář, zkoumání v Bráně a Dílně; v cílech Dílny po n-tém cíli). */
     found?: Record<number, string>;
+    /** Oltář: kombinace, kterou deska už zná. */
     repeat?: string;
     /** První chybné čtení nápisu. */
     wrong?: string;
@@ -117,9 +135,13 @@ interface LevelBase {
     reset?: string;
     /** Příliv: první tah +1 z jedničky, kde ×2 dá totéž (Zdvojení). */
     incFromOne?: string;
+    /** Oltář: první odhalená váha. */
     firstReveal?: string;
+    /** Oltář: odhalené jsou všechny váhy. */
     allRevealed?: string;
+    /** Hádanka dokončená, než začne kvíz (jen u komnat s kvízem). */
     complete?: string;
+    /** Repliky po vyřešení komnaty. */
     solved: string[];
     /** Přidá se po vyřešení v ideálním počtu tahů. */
     skill?: string;
@@ -132,6 +154,10 @@ interface LevelBase {
   quizTitle?: string;
 }
 
+/**
+ * Komnata s Oltářem. Ostatní *Level typy mají stejný tvar: kind určuje archetyp, config výchozí
+ * úlohy a generate (u komnat na procvičování a zkoušek) vylosuje nové při každém vstupu.
+ */
 export interface AltarLevel extends LevelBase {
   kind: 'altar';
   /** Výchozí (ukázková) podoba úloh. */
@@ -140,42 +166,49 @@ export interface AltarLevel extends LevelBase {
   generate?: (rng: Rng) => AltarConfig;
 }
 
+/** Komnata s Nápisem (čtení, zápis, plynoucí nápis). */
 export interface InscriptionLevel extends LevelBase {
   kind: 'inscription';
   config: InscriptionConfig;
   generate?: (rng: Rng) => InscriptionConfig;
 }
 
+/** Komnata s Kaskádou (počítání pod sebou). */
 export interface CascadeLevel extends LevelBase {
   kind: 'cascade';
   config: CascadeConfig;
   generate?: (rng: Rng) => CascadeConfig;
 }
 
+/** Komnata s Přílivem (páky posunu). */
 export interface TideLevel extends LevelBase {
   kind: 'tide';
   config: TideConfig;
   generate?: (rng: Rng) => TideConfig;
 }
 
+/** Komnata s Bránou (obvod z run). */
 export interface GateLevel extends LevelBase {
   kind: 'gate';
   config: GateConfig;
   generate?: (rng: Rng) => GateConfig;
 }
 
+/** Komnata s Deskou zákona (pravdivostní tabulka). */
 export interface TableLevel extends LevelBase {
   kind: 'table';
   config: TableConfig;
   generate?: (rng: Rng) => TableConfig;
 }
 
+/** Komnata s Maskou (bitové operace). */
 export interface MaskLevel extends LevelBase {
   kind: 'mask';
   config: MaskConfig;
   generate?: (rng: Rng) => MaskConfig;
 }
 
+/** Komnata s Dílnou (stroje Hlubiny Strojů). */
 export interface MachineLevel extends LevelBase {
   kind: 'machine';
   config: MachineConfig;
@@ -203,11 +236,15 @@ export interface MixedLevel {
   kodex?: string;
 }
 
+/** Jakákoli komnata: s jednou hádankou, nebo smíšená (brány). */
 export type LevelDef = PuzzleLevel | MixedLevel;
 
+/** Patro observatoře (akt): jméno, komnaty a karta na schodech. */
 export interface ActDef {
+  /** Římská číslice patra (I, II…), zároveň předpona id komnat. */
   numeral: string;
   title: string;
+  /** Čemu se patro věnuje (vedle čísla patra na mapě, na schodech a ve Shrnutí). */
   theme: string;
   /** Glyfy komnat na mapě: patro I má prázdný střed (0), Síň Počtářů rozsvícený (16). */
   glyphBase: number;
@@ -226,17 +263,24 @@ export interface ActDef {
   review?: QuizItem[];
 }
 
+/** Záznam Kodexu: pojem, jak mu říkali Lumenité, a jak se mu říká dnes (data v kodex.ts). */
 export interface KodexEntry {
   id: string;
   /**
    * Glyf záznamu: stejný jako glyf komnaty, která záznam přeloží (glyphBase patra + číslo komnaty,
-   * čtyři strany 0–15 a znak patra ve středu). Hlídá to v046tok.test.ts.
+   * čtyři strany 0–15 a znak patra ve středu). Hlídá to gameFlow.test.ts.
    */
   glyph: number;
+  /** Jméno v řeči Lumenitů (Krystal). */
   ancientName: string;
+  /** Dnešní jméno (Bit). */
   modernName: string;
+  /** Citát Lumenitů (Kodex ho píše v uvozovkách). */
   ancient: string;
+  /** Výklad dnešními pojmy. */
   modern: string;
+  /** Zápis vzorcem, je-li. */
   formula?: string;
+  /** Kde se s tím člověk potká dnes. */
   today: string;
 }

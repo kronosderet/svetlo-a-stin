@@ -1,3 +1,11 @@
+<!--
+  Deska komnaty Brána: obvod z run (Board) a vedle něj panel podle úlohy. Při zkoumání (explore)
+  deska objevů s vyzkoušenými kombinacemi, při osazování (slots) deska „Brána žádá“ se Zkouškou.
+  V Méně je víc stojí vedle starý obvod Lumenitů, který hráč nahradí kratším, a kámen s mnoha
+  runami má pod deskou nabídku run. Po vyřešení přijde místo panelu kvíz, má-li ho komnata (altar/Quiz).
+  Props: game (stav GateGame), pulse (každá změna přehraje záblesk po splněném kroku).
+  Použití: Level.svelte (deska komnaty Brána, game.kind 'gate').
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import Arrow from '../Arrow.svelte';
@@ -9,9 +17,9 @@
   import { inputBit, rowCount, type Rune } from '../../core/logic';
   import { evaluate, slotNodes } from '../../core/puzzles/gate';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
-  import type { GateGame } from '../../game/gateGame.svelte.ts';
+  import type { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
 
   let { game, pulse }: { game: GateGame; pulse: number } = $props();
 
@@ -22,16 +30,21 @@
   const circuit = $derived(task.circuit);
   const n = $derived(circuit.inputs.length);
   const rows = $derived(Array.from({ length: rowCount(n) }, (_, r) => r));
+  /** Číslice 0/1 místo ● a ○ a moderní značky run (po překladu v Kodexu, nebo podle nastavení). */
   const modern = $derived(level.presentation.showDigits || settings.alwaysDigits);
   const explore = $derived(task.mode === 'explore');
+  /** Násobič délky animací: při omezeném pohybu 0. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  /** Ukázka kroku ve tvaru pro Board. U kamene stačí id, konkrétní runu ukáže nabídka run (pickHint). */
   const hl = $derived.by(() => {
     const h = game.hintTarget;
     if (!h) return null;
     if ('input' in h) return { input: h.input };
     return 'node' in h ? { node: h.node } : { socket: h.socket };
   });
+  /** Co dělá lampa v řádku r s tím, co je teď na desce (deska objevů). */
   const lampAt = (r: number) => evaluate(circuit, view.runes, r, view.wires)[circuit.output] ?? 0;
+  /** Kombinace vstupů slovy pro čtečku: „A světlo, B stín“. */
   const label = (r: number) => circuit.inputs.map((name, i) => `${name} ${inputBit(r, i, n) ? 'světlo' : 'stín'}`).join(', ');
 
   /**
@@ -41,13 +54,16 @@
    */
   const MENU_FROM = 4;
   const menuSlots = $derived(explore ? [] : slotNodes(circuit).filter((g) => (g.choices?.length ?? 0) >= MENU_FROM));
+  /** Kámen, kterého se hráč dotkl naposledy (id); bez dotyku patří nabídka prvnímu kameni s nabídkou. */
   let picking: string | null = $state(null);
   const pickSlot = $derived(menuSlots.find((g) => g.id === picking) ?? menuSlots[0] ?? null);
+  /** Ukázka kroku míří na tuhle runu v nabídce run. */
   const pickHint = (rune: Rune) => {
     const h = game.hintTarget;
     return !!h && 'node' in h && h.node === pickSlot?.id && h.rune === rune;
   };
 
+  /** Dotek na kámen: runa se posune o jednu a kámen s mnoha runami si přivlastní nabídku pod deskou. */
   function onSlot(id: string, back: boolean) {
     if (menuSlots.some((g) => g.id === id)) picking = id;
     game.cycleRune(id, back);
@@ -58,6 +74,7 @@
 </script>
 
 <div class="gate">
+  <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -68,6 +85,7 @@
   </header>
 
   <div class="work">
+    <!-- Nová úloha: deska se postaví znovu a přiletí shora. -->
     {#key task}
       <div class="board-wrap" class:with-ref={!!task.reference} in:fly={{ y: -12, duration: 360 * m }}>
         {#if task.reference}
@@ -95,6 +113,7 @@
       </div>
     {/key}
 
+    <!-- Panel vedle desky: kvíz po vyřešení, deska objevů při zkoumání, jinak deska Brány se Zkouškou. -->
     {#if game.phase === 'quiz' && game.question}
       {#key game.quizIndex}
         <Quiz {game} />
@@ -197,6 +216,7 @@
     align-items: center;
     gap: clamp(10px, 2vh, 20px);
   }
+  /* Záblesk přesahuje desku do stran a nechytá kliknutí. */
   .pulse {
     position: absolute;
     inset: -10%;
@@ -232,6 +252,7 @@
     gap: 24px 40px;
     width: 100%;
   }
+  /* Obvod, který se nevejde ani zmenšený (K_MIN v Board), jde posouvat do strany. */
   .board-wrap {
     flex: 0 1 600px;
     min-width: 0;

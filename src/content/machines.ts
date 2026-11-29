@@ -2,6 +2,8 @@
  * Stroje Hlubiny Strojů (Akt IV): rozložení run, součástek a lamp na desce Dílny.
  * Souřadnice jsou v jednotkách mřížky desky (40 px). Každý stroj má i svou desku zákona,
  * kterou spočítá z pravidla, takže obsah nemusí vypisovat tabulky ručně.
+ * Stavební funkce vracejí Machine (core/puzzles/machine.ts), funkce *Target desku lamp, *Script
+ * zkušební posloupnost s tepy. Skládají z nich komnaty act4.ts a úlohy generators4.ts.
  */
 import type { Rune } from '../core/logic';
 import {
@@ -43,6 +45,7 @@ export function halfAdder(carry: Rune | Rune[] = 'and', sum: Rune | Rune[] = 'xo
   };
 }
 
+/** Deska poloviční sčítačky: lampy 2 a 1 ukazují A + B. */
 export const halfTarget = (m: Machine) => targetFrom(m, (v) => bitsOf(v('A') + v('B'), ['l2', 'l1']));
 
 /** Úplná sčítačka z run: dvě Výluky, dvě Pouta a Rozcestí. Prázdné kameny podle slots. */
@@ -69,6 +72,7 @@ export function fullAdder(slots: Partial<Record<'x1' | 's' | 'c1' | 'c2' | 'c', 
   };
 }
 
+/** Deska úplné sčítačky: lampy 2 a 1 ukazují A + B + P. */
 export const fullTarget = (m: Machine) => targetFrom(m, (v) => bitsOf(v('A') + v('B') + v('P'), ['l2', 'l1']));
 
 /**
@@ -136,6 +140,7 @@ export function adderChain(bits: number, carry: (k: number) => Pin = (k) => (k =
   };
 }
 
+/** Id krystalů nebo lamp čísla od nejtěžšího: ids('A', 3) → A2, A1, A0. */
 const ids = (p: string, n: number) => Array.from({ length: n }, (_, j) => `${p}${n - 1 - j}`);
 
 /** Deska řetězu: lampy ukazují A + B (+ extra). */
@@ -200,6 +205,7 @@ export function compare2(bitChoices: Rune[], joinChoices: Rune[], lamp: 'stejné
   };
 }
 
+/** Deska porovnávače (compare1 nebo compare2): lampa svítí, když jsou A a B stejná (same), nebo různá. */
 export function compareTarget(m: Machine, bits: 1 | 2, same = true) {
   const a = bits === 1 ? ['A'] : ['A1', 'A0'];
   const b = bits === 1 ? ['B'] : ['B1', 'B0'];
@@ -211,7 +217,7 @@ export function compareTarget(m: Machine, bits: 1 | 2, same = true) {
 /* ───────────── výhybka ───────────── */
 
 /**
- * Výhybka z run: Obraceč na voliči, dvě Pouta a Rozcestí. pins: odkud bere volič horní a dolní
+ * Výhybka z run: Obraceč na voliči, dvě Pouta a Rozcestí. top, bottom: odkud bere volič horní a dolní
  * Pouto (pevně, nebo točitý kámen), join: runa, která obě cesty spojí.
  */
 export function mux(top: Pin = 'nv', bottom: Pin = 'V', join: Rune | Rune[] = 'or'): Machine {
@@ -275,6 +281,7 @@ export function decoder(order: number[] = [0, 1, 2, 3], open: number[] = [0, 1, 
   };
 }
 
+/** Deska rozdělovače: svítí právě lampa, jejíž číslo ukazuje A (order jako u decoder). */
 export function decoderTarget(m: Machine, order: number[]) {
   return targetFrom(m, (v) => Object.fromEntries(order.map((value, k) => [`L${k}`, numberOf(v, ['A1', 'A0']) === value ? 1 : 0])));
 }
@@ -283,7 +290,7 @@ export function decoderTarget(m: Machine, order: number[]) {
 
 /**
  * Ozvěna ze dvou Zavřených rozcestí, která si navzájem vracejí světlo. Horní (R) rozsvěcí lampu Q,
- * dolní (S) drží její opak. feedback: odkud bere druhý vstup každé runy (pevně, nebo točitý kámen).
+ * dolní (S) drží její opak. toQ, toNq: odkud bere druhý vstup horní a dolní runa (pevně, nebo točitý kámen).
  */
 export function srLatch(toQ: Pin = 'nq', toNq: Pin = 'q'): Machine {
   return {
@@ -328,6 +335,7 @@ export function gatedLatch(toS: Pin = 'D', toR: Pin = 'nd'): Machine {
   };
 }
 
+/** Zkouška ozvěny s Pouty: bez T se D neprojeví, s T se zapíše, a po zhasnutí T zůstane. */
 export const gatedScript: ScriptStep[] = [
   { set: { D: 1 }, expect: { Q: 0 } },
   { set: { D: 1, T: 1 }, expect: { Q: 1 } },
@@ -643,6 +651,7 @@ export function subtractor(mode: 'invert' | 'switch', carry: Pin, choices: Rune[
   };
 }
 
+/** Deska odčítačky: A − B (u switch jen se svítícím M, jinak A + B), přetočené dokola na tři krystaly. */
 export function subtractTarget(m: Machine, mode: 'invert' | 'switch') {
   return targetFrom(m, (v) => {
     const a = numberOf(v, ['A2', 'A1', 'A0']);
@@ -698,6 +707,7 @@ export function alu(runes: (Rune | Rune[] | 'sum')[], sel: [Pin, Pin, Pin] = ['O
   };
 }
 
+/** Deska voliče operace: lampa výsledek ukáže operaci s kódem O (ops[kód]); má-li stroj lampu přenos, ta ukáže A AND B. */
 export function aluTarget(m: Machine, ops: AluOp[]) {
   const carry = m.lamps.some((l) => l.id === 'c');
   return targetFrom(m, (v): Record<string, number> => {
@@ -756,5 +766,6 @@ export function multiplier(h1: [Pin, Pin], h2: [Pin, Pin]): Machine {
   };
 }
 
+/** Deska násobičky: lampy 8, 4, 2, 1 ukazují A × B. */
 export const multiplyTarget = (m: Machine) =>
   targetFrom(m, (v) => bitsOf(numberOf(v, ['A1', 'A0']) * numberOf(v, ['B1', 'B0']), ['L8', 'L4', 'L2', 'L1']));

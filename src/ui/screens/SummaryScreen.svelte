@@ -1,3 +1,10 @@
+<!--
+  Shrnutí patra k tisku: pergamen se zákony Kodexu patra (staré jméno → moderní, výklad, vzorec),
+  zvlášť základní cesta a Hlubší síně. Hráč vidí jen zákony, které už přeložil; v učitelském
+  režimu je vidět všechno a pod tím karta patra pro učitele (odhad času, cíle, tabulka komnat
+  s pojmem, zápisem a tím, co ověřuje kvíz), která se tiskne na vlastní stránku.
+  Prop act: index patra v ACTS. Otevírá ji tlačítko Shrnutí patra na mapě a závěrečná karta.
+-->
 <script lang="ts">
   import Arrow from '../Arrow.svelte';
   import Glyph from '../Glyph.svelte';
@@ -8,7 +15,7 @@
   import { TEACHER_FLOORS, cardRows, deepOnlyGoals, goalsIn, type CardRow, type GoalUse } from '../../content/teacher';
   import type { KodexEntry, LevelDef } from '../../content/types';
   import { go } from '../../game/nav.svelte.ts';
-  import { progress } from '../../game/progress.svelte.ts';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
 
   let { act: index }: { act: number } = $props();
@@ -16,17 +23,19 @@
   const act = $derived(ACTS[index] ?? ACTS[0]);
   /** Učitel vidí celé shrnutí, hráč jen zákony, které Kodex už přeložil. */
   const shown = (e: KodexEntry) => settings.teacher || progress.kodex.includes(e.id);
+  /** Zákony Kodexu, které komnaty překládají, v pořadí komnat (jen ty, které smí hráč vidět). */
   const entries = (levels: LevelDef[]) =>
     levels.flatMap((l) => (l.kodex ? [kodexById(l.kodex)] : [])).filter((e): e is KodexEntry => !!e && shown(e));
   const basic = $derived(entries(basicRooms(act)));
   const deep = $derived(entries(advancedRooms(act)));
 
-  // Karta patra pro učitele (PLAN-OPRAV.md, D6): jen v učitelském režimu, tiskne se na samostatnou stránku.
+  // Karta patra pro učitele (docs/PLAN-OPRAV.md, D6): jen v učitelském režimu, tiskne se na samostatnou stránku.
   const time = $derived(TEACHER_FLOORS[act.numeral]);
   const basicGoals = $derived(goalsIn(basicRooms(act)));
   const deepGoals = $derived(deepOnlyGoals(act));
   const basicRows = $derived(cardRows(basicRooms(act)));
   const deepRows = $derived(cardRows(advancedRooms(act)));
+  /** Cíl s komnatami, kde se cvičí, např. „co je bit (I-0, I-1)“. */
   const goalText = (g: GoalUse) => `${g.label} (${g.rooms.join(', ')})`;
 </script>
 
@@ -128,8 +137,14 @@
           </table>
         </div>
         <p class="small">
-          Cíle jsou ze seznamu vzdělávacích cílů hry (PLAN.md, kap. 1.1). Čas je odhad z modelového playtestu a recenze,
-          upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude jejich znění ověřené.
+          Cíle jsou ze seznamu vzdělávacích cílů hry (docs/PLAN.md, kap. 1.1).
+          <!-- Patro I má čas z hodiny se třídou (TEACHER_FLOORS v content/teacher.ts), ostatní patra zatím jen odhad. -->
+          {#if act.numeral === 'I'}
+            Čas vychází z hodiny se třídou (24. 11. 2026, 18 žáků).
+          {:else}
+            Čas je odhad z modelového playtestu a recenze, upřesní ho hodina se třídou.
+          {/if}
+          Výstupy RVP přibudou, až bude jejich znění ověřené.
         </p>
       </section>
     {/if}

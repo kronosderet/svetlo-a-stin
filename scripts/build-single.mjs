@@ -5,6 +5,9 @@
  * Prohlížeč z disku (file://) nenačte moduly ani písma uložená v samostatných souborech,
  * proto se skript, styly, písma i ikona vloží přímo do stránky.
  * Písma: jen woff2 (umí ho každý dnešní prohlížeč) a jen latinka s diakritikou.
+ *
+ * Spouští ho npm run build:single po `vite build --mode single` (v tom režimu vite.config.ts vypne
+ * service worker). Výsledek: release/Svetlo-a-Stin.html.
  */
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -17,6 +20,7 @@ const outFile = join(outDir, 'Svetlo-a-Stin.html');
 
 /** Cesta v buildu (/assets/x.css, ./favicon.svg) → soubor v dist/. */
 const fileOf = (url) => join(dist, url.replace(/^\.?\//, ''));
+/** Obsah souboru jako data: URI, ať ho stránka nemusí načítat zvlášť. */
 const dataUri = (file, mime) => `data:${mime};base64,${readFileSync(file).toString('base64')}`;
 /** Nahrazuje funkcí, aby se znaky $ v kódu nebraly jako vzory náhrady. */
 const replaceOnce = (text, pattern, fn, what) => {
@@ -24,8 +28,10 @@ const replaceOnce = (text, pattern, fn, what) => {
   return text.replace(pattern, fn);
 };
 
+/** Výřezy písem (podle jména souboru), které hra nepotřebuje: texty jsou jen česky. */
 const SKIP_SUBSETS = /-(cyrillic|cyrillic-ext|greek|greek-ext|vietnamese)-/;
 
+/** Styly s vloženými písmy: zahodí cizí abecedy a formát woff, woff2 vloží jako data: URI. */
 function inlineCss(cssFile) {
   let css = readFileSync(cssFile, 'utf8');
   // Celé deklarace písem pro abecedy, které hra nepotřebuje.

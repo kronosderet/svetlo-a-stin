@@ -1,13 +1,23 @@
+<!--
+  Kamenné kotouče s vykládanými číslicemi, jako zámek s heslem: každý válec nese jednu číslici
+  (řád), s radix 16 jeden glyf (čtveřici krystalů); se span je to jediný válec s celým počtem min–max.
+  Válec se otáčí šipkami nad a pod ním nebo klávesami nahoru a dolů, za krajem dokola.
+  Hodnotu nedrží: otočení jen ohlásí přes onNudge a nové value přijde zpátky v props.
+  Props: value, wheels (počet válců), radix, span, disabled, onNudge(wheel, delta).
+  Použití: inscription/Inscription.svelte (čtení, volná hra), tide/Tide.svelte (tip počtu jedniček).
+-->
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import { toHex } from '../../core/bits';
   import { settings } from '../../game/settings.svelte.ts';
-  import { glyphWords } from '../../game/text';
+  import { glyphWords } from '../../game/words/text';
 
   interface Props {
+    /** Nastavené číslo (u span počet), rozkládá se na válce podle radix. */
     value: number;
+    /** Počet válců, nejlevější nese nejvyšší řád. Se span se nepoužije. */
     wheels: number;
     disabled?: boolean;
     /** 10 = číslice, 16 = glyfy (každý kotouč nese jednu čtveřici krystalů). */
@@ -17,19 +27,24 @@
      * name jmenuje válec pro čtečku („počet jedniček“).
      */
     span?: { min: number; max: number; name: string } | null;
+    /** Otočení válce wheel (index zleva) o delta (+1 nahoru, −1 dolů); nové value spočítá rodič. */
     onNudge: (wheel: number, delta: number) => void;
   }
 
   let { value, wheels, disabled = false, radix = 10, span = null, onNudge }: Props = $props();
 
+  /** Jména válců pro čtečku, od nejnižšího řádu (proto se indexuje zprava). */
   const PLACES = ['jednotky', 'desítky', 'stovky'];
   const QUARTETS = ['pravá čtveřice', 'levá čtveřice'];
 
+  /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
+  /** Indexy válců zleva; se span jen jeden. */
   const order = $derived(Array.from({ length: span ? 1 : wheels }, (_, w) => w));
   /** Směr posledního otočení každého kotouče (+1 nahoru, −1 dolů) pro animaci. */
   let dirs: number[] = $state([]);
 
+  /** Číslice na válci w (zleva); se span celé value. */
   function digitAt(w: number): number {
     return span ? value : Math.floor(value / radix ** (wheels - 1 - w)) % radix;
   }
@@ -41,12 +56,14 @@
     return low + ((((n - low + d) % size) + size) % size);
   }
 
+  /** Jméno válce pro čtečku (jednotky, levá čtveřice, počet jedniček…); za koncem seznamu číslem. */
   function place(w: number): string {
     if (span) return span.name;
     if (radix === 16) return wheels === 1 ? 'glyf' : (QUARTETS[wheels - 1 - w] ?? `glyf ${w + 1}`);
     return PLACES[wheels - 1 - w] ?? `řád ${wheels - w}`;
   }
 
+  /** Znak na válci: číslice, nebo šestnáctková číslice glyfu (i u sousedů nad a pod okénkem). */
   const face = (d: number): string => (radix === 16 ? toHex(d) : String(d));
   /** Čtečka: u glyfu i svítící strany, které vidící hráč na kotouči vidí („A: svítí horní a dolní strana“). */
   const spoken = (d: number): string => (radix === 16 ? `${toHex(d)}: ${glyphWords([d])}` : String(d));
@@ -57,6 +74,7 @@
     onNudge(w, delta);
   }
 
+  /** Šipky na zaměřeném válci (role spinbutton); ostatní klávesy (číslice, Enter) řeší komnata. */
   function onKey(e: KeyboardEvent, w: number) {
     if (e.key === 'ArrowUp') nudge(w, 1);
     else if (e.key === 'ArrowDown') nudge(w, -1);
@@ -65,7 +83,6 @@
   }
 </script>
 
-<!-- Kamenné kotouče s vykládanými číslicemi, jako zámek s heslem. -->
 <div
   class="dial stone"
   class:glyphs={radix === 16 && !span}
@@ -92,6 +109,7 @@
         onkeydown={(e) => onKey(e, w)}
       >
         <span class="ghost above" aria-hidden="true">{face(beside(d, -1))}</span>
+        <!-- Při změně stará číslice odjede a nová přijede ve směru posledního otočení (dirs). -->
         {#key d}
           <span
             class="digit inlaid"
@@ -167,6 +185,7 @@
     outline: 2px solid var(--lumen);
     outline-offset: 3px;
   }
+  /* Odjíždějící a přijíždějící číslice sdílí jednu buňku; přesah ořízne válec (overflow: hidden). */
   .digit {
     grid-area: 1 / 1;
     font-family: var(--font-display);

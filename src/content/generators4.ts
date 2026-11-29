@@ -2,6 +2,8 @@
  * Losování strojů pro Hlubinu Strojů (Akt IV). Brány patra vylosují při každém vstupu jinou
  * podobu zkoušek, ať se nedají opsat od souseda: jiné pořadí lamp rozdělovače, obrácenou výhybku,
  * „stejné“ nebo „různé“ u porovnávače, posun nahoru nebo dolů, jiné kódy operací.
+ * Úlohy (*Task) skládají stroj z content/machines.ts s deskou zákona a pravidlem; berou je komnaty
+ * v act4.ts i generátory bran (gen*). Na konci jsou kvízy patra IV s losovanými čísly (q*).
  */
 import type { Rune } from '../core/logic';
 import { LIGHT, SHADOW, numberOf, type MachineConfig, type MachineTask } from '../core/puzzles/machine';
@@ -28,8 +30,12 @@ import {
   type RunWay,
 } from './machines';
 import { RUNE_MODERN, RUNE_NAME } from './runes';
-import { int, pick, shuffled, until, type Rng } from './random';
+import { int, pick, shuffled, until, type Rng } from '../core/random';
 
+/**
+ * Stavba rozdělovače: order = čísla lamp shora dolů (nemusí jít popořadě), open = Pouta (pořadí
+ * shora), která mají točité kameny místo pevných vodičů.
+ */
 export function decoderTask(order: number[], open: number[] = [0, 1, 2, 3]): MachineTask {
   const machine = decoder(order, open);
   return {
@@ -41,6 +47,7 @@ export function decoderTask(order: number[], open: number[] = [0, 1, 2, 3]): Mac
   };
 }
 
+/** Stavba výhybky z run; swap = obrácená výhybka (volič ve stínu pustí B). */
 export function muxTask(swap = false): MachineTask {
   const machine = mux(['V', 'nv'], ['V', 'nv'], ['and', 'or']);
   return {
@@ -83,6 +90,7 @@ export function compareHints(same: boolean): [string, string] {
       ];
 }
 
+/** Stavba dvoubitového porovnávače s lampou „stejné“ (same), nebo „různé“. */
 export function compareTask(same: boolean): MachineTask {
   const machine = compare2(['xor', 'xnor'], ['and', 'or'], same ? 'stejné' : 'různé');
   return {
@@ -95,6 +103,7 @@ export function compareTask(same: boolean): MachineTask {
   };
 }
 
+/** Stavba posuvného registru se zkušební posloupností tepů: světlo putuje o patro výš (left), nebo níž. */
 export function shiftTask(dir: 'left' | 'right'): MachineTask {
   const machine =
     dir === 'left'
@@ -139,6 +148,7 @@ export function subtractHints(mode: 'invert' | 'switch'): [string, string] {
       ];
 }
 
+/** Odčítačka: invert = jen odčítá (natáčí se převrácené B a jednička), switch = vstup M přepíná sčítání a odčítání. */
 export function subtractTask(mode: 'invert' | 'switch'): MachineTask {
   const machine = mode === 'invert' ? subtractor('invert', [SHADOW, LIGHT]) : subtractor('switch', [SHADOW, LIGHT, 'M']);
   return {
@@ -178,6 +188,10 @@ export const aluSlot = (code: number, wiring: keyof typeof ALU_WIRING): number =
 /** Runy, ze kterých hráč vybírá do prázdných kamenů voliče. */
 const ALU_RUNES: Rune[] = ['and', 'or', 'xor', 'nand'];
 
+/**
+ * Volič operace (ALU): ops[k] = operace s kódem k. open = co hráč dělá (osazuje runy, nebo natáčí
+ * voliče výhybek), wiring = jak voliče výhybek vedou kódy na cesty.
+ */
 export function aluTask(ops: AluOp[], open: 'runes' | 'selectors', wiring: keyof typeof ALU_WIRING = 'straight'): MachineTask {
   // Kameny stojí shora dolů podle cest: kód, který výhybky pustí na k-tou cestu, patří k-tému kameni.
   const bySlot = [0, 1, 2, 3].map((slot) => ops[[0, 1, 2, 3].find((code) => aluSlot(code, wiring) === slot)!]);
@@ -203,6 +217,7 @@ export function aluTask(ops: AluOp[], open: 'runes' | 'selectors', wiring: keyof
 
 /* ───────────── brána Hlubiny (IV-7) ───────────── */
 
+/** První zkouška brány: řetěz tří sčítaček; losuje se, jestli lampy ukážou A + B, nebo A + B + 1. */
 export const genIV7Adder = (rng: Rng): MachineConfig => ({
   tasks: [chainTask(3, pick(rng, [0, 1]))],
 });
@@ -218,6 +233,7 @@ export const genIV7Route = (rng: Rng): MachineConfig => ({
   ),
 });
 
+/** Porovnávač brány: lampa „stejné“, nebo „různé“ napůl. */
 export const genIV7Compare = (rng: Rng): MachineConfig => ({
   tasks: [compareTask(rng() < 0.5)],
 });

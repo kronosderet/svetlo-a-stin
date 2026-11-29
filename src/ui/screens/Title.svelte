@@ -1,17 +1,26 @@
+<!--
+  Titulní obrazovka: znak se dvěma krystaly, název hry, pochodně a jediné hlavní tlačítko. Nový hráč
+  jde rovnou do první komnaty, rozehraný na mapu. Pod tlačítkem je nahrání souboru s postupem
+  (pokračování na jiném počítači), v patičce Nastavení, verze, instalace hry a licence.
+  Otevírá ji App.svelte jako výchozí obrazovku (nav.screen = title), bez props.
+-->
 <script lang="ts">
   import Icon from '../Icon.svelte';
   import ProgressFile from '../ProgressFile.svelte';
   import { go, ui } from '../../game/nav.svelte.ts';
-  import { hasStarted } from '../../game/progress.svelte.ts';
+  import { hasStarted } from '../../game/progress/progress.svelte.ts';
   import { install, pwa } from '../../game/pwa.svelte.ts';
   import { AUTHOR, LICENSE_NAME, VERSION, YEAR } from '../../content/about';
   import { BASIC_PATH } from '../../content/levels';
   import { playDoor, unlock } from '../../audio/sound';
 
+  /** Hráč už něco rozehrál (podle uloženého postupu): mění popisek i cíl hlavního tlačítka. */
   const started = $derived(hasStarted());
+  /** Úhly 32 rysek na okraji znaku (po 11,25°). */
   const ticks = Array.from({ length: 32 }, (_, k) => k * 11.25);
 
   function enter() {
+    // Zvuk smí začít až po gestu hráče (pravidlo prohlížečů), proto se odemyká právě tady.
     unlock();
     playDoor();
     // Nová hra začíná první komnatou základní cesty (nultá komnata Předsíně), ne pevným id.

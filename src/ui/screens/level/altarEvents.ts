@@ -1,9 +1,14 @@
+/**
+ * Obsluha událostí Oltáře (a Počítadla) v komnatě: tah nebo odhalení váhy → zvuk, replika Echa,
+ * hlášení čtečce a efekt. Popisky krystalů pro čtečku odtud bere i Altar.svelte, aby obrazovka
+ * i hlášení mluvily stejně. Texty hlášek jsou v src/game/words/altarWords.ts.
+ */
 import { isBitSet, patternWords } from '../../../core/bits';
 import type { AltarConfig, AltarEvent, AltarState } from '../../../core/puzzles/altar';
 import type { Echo } from '../../../game/echo.svelte.ts';
-import { foundLine, foundNews, refuseLine, sumShown } from '../../../game/altarWords';
+import { foundLine, foundNews, refuseLine, sumShown } from '../../../game/words/altarWords';
 import { settings } from '../../../game/settings.svelte.ts';
-import { crystalName, upFirst } from '../../../game/text';
+import { crystalName, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 

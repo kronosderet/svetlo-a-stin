@@ -1,3 +1,14 @@
+<!--
+  Vítězná deska po vyřešení komnaty: repliky Echa, tři pečetě, přeložený zákon Kodexu a cesta dál.
+  Deska se ukáže sama, pak se na ni jedna po druhé otisknou získané pečetě (s ťuknutím kamene).
+  Dveře do další komnaty se otevřou až po kliknutí na Další komnatu (enterThroughDoors v Level.svelte).
+  Po bráně patra nabízí odbočku do Hlubších síní (DeepBranch), u brány posledního patra vede jen Dál
+  na závěrečnou kartu (EndCard). Escape vrací do otevřené komnaty. Pod tlačítky připomínka uložení.
+  Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
+  Props: level, result (pečetě a počty), lines (repliky Echa), kodex, stav patra (floorDone, deepDone,
+  nextFloor) a tlačítka (onNext, onMap, onReplay, onBack, onDeep, onEnd).
+  Použití: screens/Level.svelte.
+-->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade, fly } from 'svelte/transition';
@@ -10,18 +21,22 @@
   import { autofocus } from '../actions';
   import { actOf, roomNumber } from '../../content/levels';
   import { openKodex } from '../../game/nav.svelte.ts';
-  import { fileLink, saveToFile } from '../../game/progressLink.svelte.ts';
-  import { plural } from '../../game/text';
+  import { fileLink, saveToFile } from '../../game/progress/progressLink.svelte.ts';
+  import { plural } from '../../game/words/text';
   import { settings } from '../../game/settings.svelte.ts';
   import * as sound from '../../audio/sound';
   import type { KodexEntry, LevelDef } from '../../content/types';
-  import type { LevelResult } from '../../game/baseGame.svelte.ts';
+  import type { LevelResult } from '../../game/archetypes/baseGame.svelte.ts';
 
   interface Props {
     level: LevelDef;
+    /** Výsledek celé komnaty (u smíšené součet částí): pečetě, kroky, nápovědy, chyby v kvízu. */
     result: LevelResult;
+    /** Repliky Echa po vyřešení, případně s replikou navíc za pečeť přesnosti. */
     lines: string[];
+    /** Zákon, který komnata přeložila do Kodexu; null, když komnata žádný nepřekládá. */
     kodex: KodexEntry | null;
+    /** Je kam pokračovat (nextAfterSolved); jinak zbude jen Zpět na mapu. */
     hasNext: boolean;
     /** Otevřela se brána patra: schody vedou dál (nebo prototyp končí) a otevřely se Hlubší síně. */
     floorDone: { numeral: string; next: string | null } | null;
@@ -38,10 +53,12 @@
     deepId?: string | null;
     /** Brány posledního patra: místo cesty dál vede tlačítko Dál na závěrečnou kartu prototypu. */
     onEnd?: () => void;
+    /** Další komnata dveřmi, do nulté komnaty dalšího patra po schodech (řeší Level.svelte). */
     onNext: () => void;
     onMap: () => void;
+    /** Hrát znovu: komnata od začátku. */
     onReplay: () => void;
-    /** Zpátky do otevřené komnaty: hráč si s ní může dál hrát. */
+    /** Zpátky do otevřené komnaty: hráč v ní může dál zkoušet (volná hra). */
     onBack?: () => void;
   }
 
@@ -67,18 +84,17 @@
     }
   }
 
+  /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
-  /**
-   * Vítězná deska: nejdřív se ukáže, pak se na ni jedna po druhé otisknou získané pečetě (s ťuknutím
-   * kamene). Dveře do další komnaty se otevřou až po kliknutí na Další komnatu (enterThroughDoors).
-   */
+  /** Kdy se otiskne pečeť brány, přesnosti a odvahy (ms od zobrazení desky, předává se Seal jako delay). */
   const STAMP_MS = [450, 750, 1050];
   /**
    * Kdy pečeť po začátku otisku dosedne: animace stamp v Seal.svelte (650 ms, cubic-bezier(0.2, 1.6, 0.4, 1))
    * má plnou velikost kolem 150 ms a nejhlubší otisk kolem 270 ms. Ťuknutí patří na dopad.
    */
   const LAND_MS = 160;
+  // Ťuknutí jen za získané pečetě. Se zklidněným pohybem se pečetě objeví hned naráz (app.css), bez zvuku.
   onMount(() => {
     if (settings.reducedMotion) return;
     const seals = [result.seals.solved, result.seals.skill, result.seals.pure];
@@ -105,6 +121,7 @@
 
 <svelte:window onkeydown={onKey} />
 
+<!-- Překryv přes celou komnatu: tmavý závoj, záře a karta jako modální dialog. -->
 <div class="wrap" transition:fade={{ duration: 200 * m }}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
@@ -132,6 +149,7 @@
     </div>
 
     {#if kodex}
+      <!-- Zákon, který komnata právě přeložila: staré jméno, moderní jméno a cesta rovnou do Kodexu. -->
       <div class="kodex parchment">
         <Glyph value={kodex.glyph} size={30} />
         <p>
@@ -199,6 +217,10 @@
 </div>
 
 <style>
+  /*
+   * z-index 30: nad komnatou (ta má nejvýš 20), pod Kodexem (40) a Nastavením (50), ať Otevřít Kodex
+   * ukáže panel nad deskou. Vysoká karta se na nízké obrazovce posouvá svisle.
+   */
   .wrap {
     position: fixed;
     inset: 0;

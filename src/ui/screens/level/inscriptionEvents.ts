@@ -1,3 +1,8 @@
+/**
+ * Obsluha událostí Nápisu v komnatě: čtení na kotoučích, zápis krystaly a plynoucí nápis. Kromě
+ * reakcí na události (zvuk, Echo, čtečka, efekty) tu jsou i texty, které sdílí deska
+ * (Inscription.svelte) a hlášení: zadání podle směru úlohy, váhy pod krystaly a popisky krystalů.
+ */
 import { maxValue, nibbles, toHex } from '../../../core/bits';
 import {
   dialWheels,
@@ -9,9 +14,9 @@ import {
   type InscriptionState,
 } from '../../../core/puzzles/inscription';
 import { aidOn, type InscriptionLevel, type PuzzleLevel } from '../../../content/types';
-import { demandLabel, readSlipLine, STREAM_FIRST_DARK, streamArriveWords, streamWrongLine, writeSlipLine } from '../../../game/inscriptionWords';
+import { demandLabel, readSlipLine, STREAM_FIRST_DARK, streamArriveWords, streamWrongLine, writeSlipLine } from '../../../game/words/inscriptionWords';
 import { settings } from '../../../game/settings.svelte.ts';
-import { crystalName, glyphWords, upFirst } from '../../../game/text';
+import { crystalName, glyphWords, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 
@@ -23,6 +28,7 @@ const WRONG_AGAIN = ['Ještě ne. Který krystal nesedí?', 'Porovnej obě kombi
  * i přes správnou váhu, proto ji příchod krystalu přepíše krátkým potvrzením.
  */
 let streamMissed = false;
+/** Krátké potvrzení po trefě, která následuje po netrefě v plynoucím nápisu (exportuje se pro testy). */
 export const STREAM_BACK_ON_TRACK = 'Kotouče zapadly. S dalším krystalem znovu zdvoj a přičti.';
 
 /** Hodnota tak, jak ji ukazují kotouče: číslo, nebo u Řeči glyfů šestnáctkově. */
