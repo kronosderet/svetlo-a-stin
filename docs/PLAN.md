@@ -34,7 +34,7 @@ základní cestu.
 | Logika | používat NOT, AND, OR, XOR, NAND, NOR, číst a sestavit pravdivostní tabulku, chápat De Morganovy zákony | všech šest run a desky zákona (III-1 až III-7) | De Morgan (III-8), ekvivalence a implikace (III-9), univerzalita NAND (III-11), masky (III-12) | – |
 | Obvody | postavit poloviční a úplnou sčítačku, porovnávač, multiplexor, dekodér | všechno (IV-1 až IV-7) | volič operace (IV-13), násobička (IV-14) | – |
 | Paměť | pochopit zpětnou vazbu, klopný obvod a čítač | nic: paměť je záměrně celá v Hlubších síních (Akt IV v kap. 6) | ozvěna, tep, registr, čítač (IV-8 až IV-11) | – |
-| Kódování | dekódovat ASCII, chápat paritu a opravu chyb, obraz a zvuk jako řady čísel, záporná čísla ve dvojkovém doplňku | nic | dvojkový doplněk (II-13, IV-12), ASCII v Tajné řeči (III-13) | ASCII, parita, oprava chyb, obraz a zvuk (V-2 až V-7) |
+| Kódování | dekódovat ASCII, chápat paritu a opravu chyb, obraz a zvuk jako řady čísel, záporná čísla ve dvojkovém doplňku; vysvětlit digitalizaci a parametry kvality obrazu a zvuku, porovnat bezztrátovou a ztrátovou kompresi, odhadnout velikost záznamu | nic | dvojkový doplněk (II-13, IV-12), ASCII v Tajné řeči (III-13) | základní cesta: ASCII, barvy, obraz a zvuk, komprese a rozpočet police (V-1 až V-7); Hlubší síně: parita a oprava chyb, UTF-8, odhady ve skutečných jednotkách (V-8 až V-13), viz docs/PATRO-V.md |
 | Abstrakce | skládat složitější součástky z jednodušších a chápat, že i program je jen posloupnost bitů | součástka jako jeden kámen (IV-3) | – | program jako posloupnost bitů (Finále) |
 
 ### 1.2 Pocit ze hry
@@ -496,15 +496,19 @@ vrací čtení čísel z Aktu I. Stroje se staví z kamenů a točitých kamenů
 
 ### Akt V — Archiv Hlasů (kódy)
 
-> Návrh osnovy · 17. 11. 2026, zatím bez kódu. Předpoklady o základní cestě ověří playtest
-> kompletního průchodu.
+> Koncept z 29. 11. 2026 je v [PATRO-V.md](PATRO-V.md): komnata po komnatě, rozhodnutí autora,
+> rozpočet police, archetypy a otevřené otázky. Nahradil osnovu ze 17. 11. 2026, tady zůstal přehled.
+> Předpoklady o základní cestě ověří playtest kompletního průchodu.
 
-Do Archivu Lumenité ukládali zprávy, obrazy i hlasy. Patro vede ke třem myšlenkám:
-- **cokoli jde zapsat světlem a stínem:** písmeno, obraz, zvuk;
-- **zápis se dá ochránit:** strážné krystaly prasklinu odhalí, nebo ji i opraví;
-- **co oktáva znamená, určuje dohoda:** stejné světlo je číslo, písmeno, nebo řádek obrazu.
+Do Archivu Lumenité ukládali zprávy, barvy, obrazy i hlasy. Základní cesta vede ke třem myšlenkám:
+- **cokoli jde zapsat světlem a stínem, je to jen otázka dohody:** stejné světlo je číslo, písmeno,
+  nebo řádek obrazu;
+- **digitalizace měří po krocích a vždycky něco zahodí:** kvalitu určují parametry a platí se místem;
+- **komprese buď zapíše totéž chytřeji, nebo zahodí, co nepoznáme.**
 
-Na poslední myšlenku navazuje Finále: i rozkaz pro Srdce je jen oktáva.
+Hlubší síně přidají čtvrtou: **zápis se dá ochránit**, hlídací krystaly chybu odhalí, nebo ji i opraví.
+
+Na první myšlenku navazuje Finále: i rozkaz pro Srdce je jen oktáva.
 
 **Co zná hráč základní cesty.** Základní cesta Archivu počítá jen se základními cestami Aktů I až IV:
 
@@ -521,7 +525,7 @@ Co z toho plyne:
 - **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:**
   - V-1 nabídne zkratku Glyfy znám (jako Desku znám), když má hráč přeloženou Řeč glyfů;
   - ve V-2 Echo naváže na Tajnou řeč: tohle je kniha, ze které byla písmena;
-  - ve V-3 Echo odliší strážný krystal od Sudé a liché: tam rozhodoval pravý krystal čísla, tady
+  - ve V-8 Echo odliší hlídače od Sudé a liché: tam rozhodoval pravý krystal čísla, tady
     počet světel.
 - **Hlubší síně Archivu** se otevřou i hráči základní cesty. Staví proto jen na základních cestách
   a na základní cestě Archivu, ne na Hlubších síních předchozích pater.
@@ -529,43 +533,29 @@ Co z toho plyne:
   Echa v I-0 (Tajná řeč). Obě slova dostanou druhý záznam, který je přeloží taky: glyfy V-1, jméno
   Echa V-2. První slova Echa v I-0 („… ticho… věky ticha“) přeloží brána V-7.
 
-| # | Název | Archetyp | Nové | Popis |
-|---|---|---|---|---|
-| V-0 | Znak na dveřích | Oltář | (nultá komnata) | Na dveřích je glyf, kolem čtverce čtyři krystaly. Když svítí stejné strany jako na glyfu, dveře se otevřou: glyf je čtveřice krystalů. |
-| V-1 | Čtveřice | Nápis s glyfy | šestnáctková číslice | Strany glyfu se čtou od horní po směru hodinových ručiček, horní váží 8. Dveře komnat, kterými hráč prošel, nesou jejich čísla (I-5 je 5). Pro 10 až 15 číslice nestačí, proto A až F. Čtení i zápis jednoho glyfu. Kdo má přeloženou Řeč glyfů (I-13), přeskočí rovnou na závěrečnou zkoušku. Kvíz: proč právě 16 znaků. |
-| V-2 | Kniha znaků | Kniha znaků | ASCII (oktáva = dva glyfy) | Písmeno má v knize řádek podle levého glyfu a sloupec podle pravého, tak se tabulka ASCII tiskne dodnes: 4 a 5 je E. Hráč přečte krátké slovo písmeno po písmenu, pak sám zapíše slovo pro Echo. Osmý krystal zůstává zhasnutý. Kvíz: proč v knize chybí č a ř. |
-| V-3 | Strážný krystal | Léčitel | paritní bit | Osmý krystal Lumenité nechávali na hlídání: rozsvítí se tak, aby v oktávě svítil sudý počet krystalů. Hráč nejdřív doplní strážný krystal k několika písmenům, pak mezi přijatými deskami pozná ty, které poškodila prasklina (lichý počet světel). Kvíz: dvě praskliny ve stejné oktávě strážný krystal neodhalí. |
-| V-4 | Obrazy ze světla | Mozaika | bitmapa | Každý řádek mřížky je čtveřice, nebo oktáva. Nejdřív 4 × 4 s jedním glyfem na řádek, pak 8 × 8 se dvěma. Hráč podle glyfů nakreslí symbol Lumenitů, pak obraz přepíše do glyfů. Kvíz: stejná oktáva je písmeno i řádek obrazu, rozhoduje dohoda. |
-| V-5 | Kříž strážců | Léčitel | oprava chyby | Deska 4 × 4 má strážce na konci každého řádku i pod každým sloupcem. Po jedné prasklině se ozve jeden řádek a jeden sloupec a poškozený krystal je v jejich průsečíku. Hráč ho najde a opraví, nejdřív na obrazu, pak na vzoru, ve kterém chybu okem poznat nejde. |
-| V-6 | Hlas v číslech | Mozaika (sloupce) | zvuk jako čísla | Hlas je vlna. Lumenité ji v pravidelných chvílích změřili a každou výšku zapsali čtveřicí. Hráč nastaví výšky podle nakreslené vlny a Srdce zvuk přehraje. Pak podle řady glyfů vlnu nakreslí sám. Kvíz: víc měření a víc krystalů na měření zní věrněji, ale zabere víc místa. |
-| V-7 | **Poslední zpráva** | smíšená | syntéza | Poškozená deska s křížem strážců: opravit, přečíst písmena z dvojic glyfů, nakreslit obraz. Zpráva řekne, proč se Srdce zastavilo, a Echo konečně vysloví svá první slova z I-0. Kvíz: co znamená oktáva 0100 1000 (podle dohody 72, H, nebo řádek obrazu). Otevře Finále, Hlubší síně a „Zákony Archivu“. |
-| | *Hlubší síně* | | | *Nepovinné, otevřou se po bráně patra.* |
-| V-8 | Tři kruhy | Léčitel | Hammingův kód (7,4) | Čtyři krystaly zprávy leží v průnicích tří kruhů. V každém kruhu je jeden strážce a v kruhu musí svítit sudý počet krystalů. Hráč nejdřív strážce doplní, pak podle kruhů, které se ozvou, najde poškozený krystal. Tři strážci uhlídají čtyři krystaly, kříž by na ně potřeboval čtyři. |
-| V-9 | Strážci s vahami | Léčitel | poloha chyby | Krystaly stojí v řadě s čísly 1 až 7, strážci na místech 1, 2 a 4. Čísla strážců, kteří se ozvou, dají v součtu místo poškozeného krystalu (ozve se 1 a 4: krystal 5). Váhy kamenů z I-4 tu ukazují na chybu. Kvíz: kolik strážců potřebuje 15 krystalů. |
-| V-10 | Krátký zápis | Mozaika | komprese (RLE) | Řádek obrazu jde zapsat i jako „tři stíny, dvě světla, tři stíny“. Hráč obrazy zkracuje a podle krátkého zápisu kreslí. Aha: velká plocha se zkrátí hodně, šachovnice se naopak prodlouží. |
-| V-11 | Barvy světla | Mozaika s barvou | barva RGB | Barva jsou tři oktávy: červené, zelené a modré světlo, každé dvěma glyfy. Hráč míchá světlo (červená a zelená dají žlutou) a nastavuje barvy podle zápisu #FF8800. |
-| V-12 | Háčky a čárky | Kniha znaků | UTF-8 | Česká písmena se do knihy nevejdou. Glyfy C3, C4 a C5 znamenají, že písmeno je v jiné knize a ukáže ho další oktáva (č = C4 8D). Hráč čte a píše slova s háčky. Kvíz: proč se v e-mailu místo č objeví „ÄŤ“. |
-| V-13 | Krátké pro časté | Strom znaků | kód s proměnnou délkou | Kód je strom rozcestí jako rozdělovač z IV-6: stín vede vlevo, světlo vpravo, na konci cesty je písmeno. Častá písmena jsou blízko kořene a mají krátký kód. Hráč čte zprávu bez mezer (žádný kód není začátkem jiného), pak sám rozmístí písmena tak, aby zpráva byla co nejkratší. |
-| V-14 | Police Archivu | Kniha znaků | adresa | Police Archivu jsou číslované dvojicemi glyfů. Na některých leží písmeno, na jiných číslo další police. Hráč jde z police na polici a skládá zprávu. Číslo tu znamená místo, další dohoda. Kvíz: co když police ukazuje sama na sebe. |
-| V-15 | **Velká brána Archivu** | smíšená | syntéza | Zpráva chráněná strážci s vahami, slovo s háčky, obraz v barvách a cesta po policích. Odemyká „Hlubší zákony Archivu“ a poslední část příběhu: komu patřil hlas, ze kterého je Echo. |
+| # | Název | Archetyp | Nové |
+|---|---|---|---|
+| V-0 | Znak na dveřích | Oltář s glyfem | (nultá komnata) |
+| V-1 | Čtveřice | Nápis s glyfy | šestnáctková číslice |
+| V-2 | Kniha znaků | Kniha znaků | ASCII, velká a malá písmena |
+| V-3 | Barvy světla | Mísič barev | RGB, #RRGGBB |
+| V-4 | Obrazy ze světla | Mozaika s policí | rozlišení a barevná hloubka |
+| V-5 | Hlas v číslech | Mozaika s policí (sloupce) | vzorkování zvuku |
+| V-6 | Krátký zápis | Mozaika s policí | bezztrátová a ztrátová komprese |
+| V-7 | **Poslední zpráva** | smíšená | syntéza |
+| | *Hlubší síně* | | *nepovinné, otevřou se po bráně patra* |
+| V-8 | Hlídač | Léčitel | paritní bit |
+| V-9 | Kříž hlídačů | Léčitel | oprava jedné chyby |
+| V-10 | Tři kruhy | Léčitel | Hammingův kód (7,4) |
+| V-11 | Háčky a čárky | Kniha znaků | UTF-8 |
+| V-12 | Krátké pro časté | Strom znaků | kód s proměnnou délkou |
+| V-13 | Kolik se vejde? | Odhad | jednotky a odhad velikosti |
+| V-14 | Police Archivu | Kniha znaků | adresa |
+| V-15 | **Velká brána Archivu** | smíšená | syntéza síní |
 
-**Z původní osnovy vypadlo:**
-- šestnáctková soustava jako samostatný začátek: hráči Hlubších síní ji mají v I-13 a I-14, ve V-1 dostanou zkratku;
-- Stínová čísla: doplněk je v II-13 a IV-12;
-- Ozvěny minulosti: střepy ve hře nejsou a návrat ke starým patrům dělají nečitelná slova, která přeloží Kodex.
-
-**Co to znamená pro kód:**
-- Nové archetypy:
-  - Kniha znaků: V-2, V-12, V-14;
-  - Léčitel: V-3, V-5, V-8, V-9;
-  - Mozaika: V-4, V-6, V-10, V-11;
-  - Strom znaků: V-13.
-  Oltář s glyfem (V-0) a Nápis s glyfy (V-1) už jsou.
-- Glyf patra potřebuje třetí bit značky: základ 64 a maska 112 místo 48, uprostřed glyfu nový znak.
-- Nečitelné slovo s víc záznamy: `{{Echo|sifra,kniha}}` přeloží kterýkoli z nich.
-- Zkratka Glyfy znám ve V-1 jako Desku znám (`skip()`).
-- Strážce schodů do Archivu se ptá na základní cestu Hlubiny: sčítačka, výhybka, rozdělovač.
-- Přehrání vlny ve V-6 přes Web Audio, které hra už používá na zvuky.
+Proti osnově ze 17. 11. přešly barvy a komprese na základní cestu, parita a kříž strážců do Hlubších
+síní a Strážci s vahami se spojili s Třemi kruhy. Paritní krystal se jmenuje hlídač, ať se nesrazí
+se Strážcem shody a Strážcem schodů. Rozdělení a důvody jsou v PATRO-V.md, kap. 2.
 
 ### Finále — Srdce Observatoře
 

@@ -13,6 +13,8 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
   hra jde i dotykem a myší (dřív zmizely a zbyla jen klávesnice). Potvrdit a kameny Osudu se ve
   volné hře neukazují.
 
+- **Koncept patra V** (Archiv Hlasů) v [docs/PATRO-V.md](docs/PATRO-V.md), přehled v docs/PLAN.md, kap. 6.
+
 Přestavba repozitáře pro přispěvatele. Hra se pro hráče ani učitele nemění.
 
 - Dokumenty o designu a vývoji se přestěhovaly z kořene do `docs/`: `PLAN.md`, `PLAN-OPRAV.md`,
