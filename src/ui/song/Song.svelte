@@ -456,6 +456,13 @@
       justify-content: center;
       gap: 4px 16px;
     }
+    .task-text {
+      font-size: var(--fs-md);
+      line-height: 1.25;
+    }
+    .actions .btn-lg {
+      min-height: 44px;
+    }
     .bench,
     .bench.order {
       --heart: 128px;
@@ -468,7 +475,7 @@
     .bench.fix,
     .bench.return,
     .bench.own {
-      --heart: 94px;
+      --heart: 90px;
     }
     .col {
       gap: 7px;
@@ -518,15 +525,12 @@
       padding: 0 16px;
     }
     .bench.tip {
-      flex-wrap: wrap;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 124px;
       gap: 12px 8px;
     }
-    .bench.tip .desk {
-      flex: 1 1 178px;
-    }
-    .bench.tip .ask {
-      flex: 0 1 auto;
+    .bench.tip .col:last-child {
+      grid-column: 1 / -1;
     }
   }
   @keyframes pulse {
