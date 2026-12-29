@@ -12,7 +12,7 @@
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
   import { autofocus } from '../actions';
-  import { ACTS, basicRooms } from '../../content/levels';
+  import { ACTS, basicRooms, floorName, isFinale } from '../../content/levels';
   import { shuffleOptions } from '../../core/random';
   import type { QuizQuestion } from '../../content/types';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
@@ -37,6 +37,7 @@
   const prev = untrack(() => ACTS[index - 1] ?? null);
   /** Nultá komnata patra: do ní schody vedou. V seznamu „co čeká“ se proto nevypisuje. */
   const first = `${act.numeral}-0`;
+  const enterLabel = isFinale(act) ? tr('Vstoupit k Srdci') : tr('Vstoupit do patra');
   const rooms = basicRooms(act).filter((l) => l.id !== first);
   /** Otázky Strážce: pevné, nebo losované generátorem, se zamíchanými možnostmi. */
   const questions: QuizQuestion[] = (act.review ?? []).map((q) => shuffleOptions(typeof q === 'function' ? q(Math.random) : q));
@@ -90,13 +91,13 @@
     <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">{tr`Schody do patra ${act.numeral}`}</span>
+    <span class="place carved">{isFinale(act) ? tr('Schody k Finále') : tr`Schody do patra ${act.numeral}`}</span>
     <span class="spacer" aria-hidden="true"></span>
   </header>
 
   <article class="card panel" in:fly={{ y: 24, duration: 420 * m }}>
     <span class="seal" aria-hidden="true"><Glyph value={act.glyphBase} size={44} /></span>
-    <p class="eyebrow carved">{tr`Patro ${act.numeral} · ${act.theme}`}</p>
+    <p class="eyebrow carved">{floorName(act)} · {act.theme}</p>
     <h1 class="inlaid">{act.title}</h1>
     {#if act.lore}<p class="lore">{act.lore}</p>{/if}
     {#if act.preview}<p class="preview"><strong>{tr('Co tě čeká:')}</strong> {act.preview}</p>{/if}
@@ -156,13 +157,13 @@
               : tr`Strážce ustoupí. Napoprvé ${clean} z ${questions.length}. Kdyby něco vypadlo, Kodex a Shrnutí patra to připomenou.`}
           </p>
           <div class="actions">
-            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
+            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{enterLabel}</button>
           </div>
         {/if}
       </section>
     {:else}
       <div class="actions">
-        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
+        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{enterLabel}</button>
       </div>
     {/if}
   </article>

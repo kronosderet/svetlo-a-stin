@@ -819,6 +819,41 @@ export const KODEX: KodexEntry[] = localize([
     formula: 'komprese, pak kontrola chyb, nakonec adresa',
     today: 'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
   },
+
+  // Finále: Srdce Observatoře
+  {
+    id: 'rozkaz',
+    glyph: 0b1010001,
+    ancientName: 'Rozkaz',
+    modernName: 'Instrukce',
+    ancient: 'Jedna oktáva, jeden úder.',
+    modern:
+      'Procesor čte z paměti čísla a některá z nich bere jako instrukce. Instrukce má dvě části: operační kód říká, co se má udělat, a operand s čím. Který kód znamená sčítání a který posun, určuje instrukční sada, tedy dohoda, podle které je procesor postavený. Tentýž bajt může být jinde číslo, znak nebo barva.',
+    formula: '25₁₆ = 0010 0101₂: kód 2 (přičti), operand 5',
+    today: 'Skutečné procesory znají stovky instrukcí. Telefon a stolní počítač mívají různé instrukční sady, a proto program přeložený pro jeden na druhém rovnou nepoběží.',
+  },
+  {
+    id: 'pisen',
+    glyph: 0b1010010,
+    ancientName: 'Píseň',
+    modernName: 'Program',
+    ancient: 'Kdo změní pořadí řádků, napíše jinou píseň.',
+    modern:
+      'Program je posloupnost instrukcí uložených v paměti za sebou. Procesor jednu provede, výsledek si nechá v registru a pokračuje další, takže záleží na pořadí. Hledání chyb se říká ladění: program se prochází krok po kroku, dokud se nenajde místo, kde se poprvé rozejde s tím, co má dělat.',
+    formula: 'vlož 3, zdvoj, přičti 1 → 7; vlož 3, přičti 1, zdvoj → 8',
+    today: 'Programy se píšou v jazycích, které přečte člověk, třeba v Pythonu. Nakonec z nich vždycky vznikne řada instrukcí, tedy čísel. Nahradit delší řadu kratší se stejným výsledkem umí dnes překladač, říká se tomu optimalizace.',
+  },
+  {
+    id: 'srdce',
+    glyph: 0b1010011,
+    ancientName: 'Srdce Observatoře',
+    modernName: 'Procesor',
+    ancient: 'Přečte, udeří, jde dál. Dokud má co číst, nepřestane.',
+    modern:
+      'Procesor opakuje pořád totéž: přečte instrukci z paměti, provede ji a přejde k další. V registrech drží hodnoty, aritmeticko-logická jednotka počítá, řadič podle operačního kódu vybírá, která část bude pracovat, a hodiny udávají tempo. Instrukce skoku určí, že se má pokračovat jinde. Když skočí zpátky, vznikne smyčka, a ta nemusí nikdy skončit.',
+    formula: '5F 61: převrať všechny bity, skoč na řádek 1',
+    today: 'Procesor v telefonu provede za sekundu miliardy instrukcí. Je v něm to, co v Observatoři: bity, hradla, sčítačky, výběr z několika cest a paměť. A jedna smyčka v něm běží pořád: čeká, co uděláš.',
+  },
 ]);
 
 /** Záznam podle id (undefined, když neexistuje). */

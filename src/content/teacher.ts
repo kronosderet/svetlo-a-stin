@@ -5,9 +5,9 @@
  *   tabulka po patrech je v README. Které cíle z docs/PLAN.md, kap. 1.1 jsou jen v Hlubších síních,
  *   se počítá z cílů u komnat.
  * - Pracovní list: otázky z kvízů zvolené části patra (WorksheetScreen.svelte).
- * Šablona platí i pro patro V: jeho komnaty dostanou záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
+ * Stejně patro V a Finále: komnaty mají záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
  * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/tests/teacher.test.ts.
- * Data jsou tu, ne v act1.ts až act5.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
+ * Data jsou tu, ne v act1.ts až act6.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
  */
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
 import { shuffleOptions, shuffled, type Rng } from '../core/random';
@@ -86,6 +86,8 @@ export const TEACHER_FLOORS: Record<string, TeacherFloor> = localize({
   IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)', deep: 'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)' },
   // Odhad z konceptu (docs/PATRO-V.md, kap. 7), upřesní ho hodina se třídou.
   V: { basic: 'asi 45 až 60 minut, jedna hodina (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
+  // Finále Hlubší síně nemá (docs/FINALE.md).
+  F: { basic: 'asi 25 až 35 minut, jedna hodina i s povídáním o epilogu (odhad bez měření)', deep: 'žádné, Finále je nemá' },
 });
 
 /** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */
@@ -505,6 +507,26 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
     notation: 'komprese → kontrola chyb → adresa',
     quiz: ['pořadí komprese a ochrany proti chybám', 'moderní jméno ukazatele'],
     goals: ['parita', 'ascii', 'komprese'],
+  },
+  // Finále: Srdce Observatoře
+  'F-0': { concept: 'Úvod: stroj drží hodnotu i mezi kroky (registr), záleží na pořadí kroků' },
+  'F-1': {
+    concept: 'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis',
+    notation: '25₁₆ = přičti 5; 31₁₆ = zdvoj',
+    quiz: ['tentýž bajt jako znak a jako instrukce', 'co říká operační kód'],
+    goals: ['program', 'sestnactkova'],
+  },
+  'F-2': {
+    concept: 'Program jako posloupnost instrukcí, ladění krok po kroku a nahrazení kratším programem se stejným výsledkem',
+    notation: 'vlož 3; zdvoj; přičti 1 → 7',
+    quiz: ['výsledek programu o třech instrukcích', 'proč záleží na pořadí instrukcí'],
+    goals: ['program'],
+  },
+  'F-3': {
+    concept: 'Skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru',
+    notation: '5F₁₆ = převrať bity; 61₁₆ = skoč na řádek 1',
+    quiz: ['co udělá smyčka se sčítáním na čtyřech bitech', 'co je program'],
+    goals: ['program', 'soucastky'],
   },
 });
 

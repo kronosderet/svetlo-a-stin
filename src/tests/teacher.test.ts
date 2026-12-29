@@ -290,6 +290,7 @@ describe('D6 karta patra pro učitele', () => {
       'komprese',
       'velikost',
       'soucastky',
+      'program',
     ]);
   });
 

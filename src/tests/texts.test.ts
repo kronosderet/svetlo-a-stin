@@ -95,7 +95,7 @@ const REVIEW_TEXTS: Text[] = ACTS.flatMap((act) =>
 );
 
 const ACT_TEXTS: Text[] = ACTS.flatMap((act) =>
-  strings([act.title, act.theme, act.lore, act.preview, act.nextAct]).map((text) => ({ owner: { kind: 'act' as const, id: act.numeral }, where: `patro ${act.numeral}`, text })),
+  strings([act.title, act.theme, act.lore, act.preview]).map((text) => ({ owner: { kind: 'act' as const, id: act.numeral }, where: `patro ${act.numeral}`, text })),
 );
 
 // --- Hlášky a ukázky kroku: hra jen podle ukázky kroku, s jednou chybou na začátku úlohy ---
@@ -476,6 +476,8 @@ addName('Krystal', 'I-0');
 addName('Kaskáda', 'II-0');
 addName('Deska zákona', 'III-2');
 addName('Oktáva', 'V-1');
+// Srdce Observatoře zná hráč z příběhu od začátku, záznam Kodexu přijde ve F-3.
+addName('Srdce Observatoře', 'I-0');
 
 /**
  * Vzory jmen. Zrcadlo (jednotné číslo) je v patře I postup Tichého kroku, ne komnata Zrcadla
@@ -497,7 +499,7 @@ const CONCEPTS: [RegExp, string[]][] = [
   [/(?<!\p{L})De Morgan/u, ['III-8']],
 ];
 /** Id komnaty přímo v textu („II-5“). */
-const ROOM_ID = /(?<![\p{L}\d-])(I{1,3}|IV|V)-(\d{1,2})(?!\d)/gu;
+const ROOM_ID = /(?<![\p{L}\d-])(I{1,3}|IV|V|F)-(\d{1,2})(?!\d)/gu;
 
 describe('C1: odkazy jen na komnaty a záznamy Kodexu na cestě', () => {
   it('jména se v datech najdou', () => {

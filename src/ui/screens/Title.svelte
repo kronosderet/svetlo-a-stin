@@ -106,7 +106,7 @@
       <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label={tr('Nastavení')} title={tr('Nastavení')}>
         <Icon name="settings" />
       </button>
-      <span class="carved">{tr`Verze ${VERSION} · Patra I až ${ACTS[ACTS.length - 1].numeral}, ${LEVELS.length} ${plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}`}</span>
+      <span class="carved">{tr`Verze ${VERSION} · Patra I až ${ACTS[ACTS.length - 2].numeral} a Finále, ${LEVELS.length} ${plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}`}</span>
       {#if pwa.canInstall && !pwa.installed}
         <button type="button" class="btn btn-ghost install" onclick={install}>
           <Icon name="install" size={18} /> {tr('Nainstalovat hru')}

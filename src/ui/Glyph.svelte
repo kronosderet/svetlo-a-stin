@@ -2,7 +2,7 @@
   Čtveřicový glyf Lumenitů: čtyři strany čtverce = čtyři bity.
   horní = 8, pravá = 4, dolní = 2, levá = 1. Rozsvícený střed (16) mají glyfy Síně Počtářů,
   kosočtverec uprostřed (32) glyfy Zahrady Bran, čtvereček s tečkou (48) glyfy Hlubiny Strojů
-  a tři řádky zápisu (64) glyfy Archivu Hlasů.
+  tři řádky zápisu (64) glyfy Archivu Hlasů a srdce (80) glyfy Finále.
   Props: value (bity 0–3 strany, bity 4–6 znak patra, viz glyphBase v content/types.ts), size (px),
   label (pro čtečku; bez něj ozdoba).
   Použití: Echova řeč, kotouč a kolo, Kodex, mapa, schody, vítězná deska, souhrn, učitelská obrazovka.
@@ -33,7 +33,9 @@
   {#each sides as s (s.bit)}
     <path d={s.d} class:lit={((value >> s.bit) & 1) === 1} />
   {/each}
-  {#if sign === 64}
+  {#if sign === 80}
+    <path class="lit heart" d="M12 15.6L8.7 12.1A2 2 0 0 1 12 9.9A2 2 0 0 1 15.3 12.1Z" />
+  {:else if sign === 64}
     <path class="lit script" d="M9.2 9.6H14.8M9.2 12H14.8M9.2 14.4H13" />
   {:else if sign === 48}
     <path class="lit gear" d="M9.4 9.4H14.6V14.6H9.4Z" />
@@ -67,6 +69,11 @@
   }
   circle.hub {
     fill: var(--lumen);
+  }
+  path.heart {
+    fill: var(--lumen);
+    stroke-width: 1;
+    stroke-linejoin: round;
   }
   path.diamond {
     fill: var(--lumen);

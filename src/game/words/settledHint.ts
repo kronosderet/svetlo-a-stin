@@ -11,9 +11,11 @@ import { currentTask as gateTask, hint as gateHint, type GateState } from '../..
 import { currentTask as machineTask, hint as machineHint, type MachineState } from '../../core/puzzles/machine';
 import { currentTask as healerTask, hint as healerHint, type HealerState } from '../../core/puzzles/healer';
 import { currentTask as mosaicTask, hint as mosaicHint, type MosaicState } from '../../core/puzzles/mosaic';
+import { currentTask as songTask, hint as songHint, type SongState } from '../../core/puzzles/song';
 import { awaitsConfirm, divisorOf, type TideState } from '../../core/puzzles/tide';
 import { healerSettled } from './healerWords';
 import { mosaicSettled } from './mosaicWords';
+import { songSettled } from './songWords';
 import { tr } from '../../i18n';
 
 /**
@@ -58,6 +60,12 @@ export function settledHint(level: PuzzleLevel, state: unknown): string | null {
       const st = state as MosaicState;
       const task = mosaicTask(level.config, st);
       return task && !mosaicHint(level.config, st) ? mosaicSettled(task) : null;
+    }
+    case 'song': {
+      // Údery řádků a volba se splní samy; rozkaz a píseň čekají, až je hráč udeří nebo zazpívá.
+      const st = state as SongState;
+      const task = songTask(level.config, st);
+      return task && !songHint(level.config, st) ? songSettled(task) : null;
     }
     case 'healer': {
       // Hledání praskliny se splní samo; hlídači a značky čekají na potvrzení.

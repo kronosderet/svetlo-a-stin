@@ -1342,7 +1342,7 @@ const levels: LevelDef[] = [
   },
 ];
 
-/** Patro V: Archiv Hlasů. Zatím poslední patro prototypu, Finále přijde po něm. */
+/** Patro V: Archiv Hlasů. Po něm přijde Finále (act6.ts). */
 export const ACT_V: ActDef = {
   numeral: 'V',
   title: 'Archiv Hlasů',
@@ -1354,5 +1354,4 @@ export const ACT_V: ActDef = {
   // Strážce schodů: základní cesta Hlubiny (docs/PATRO-V.md, kap. 6). Malý počtář, výhybka a rozdělovač
   // jsou to, na čem stojí Finále.
   review: [qHalfAdder, qMux, qDecoder],
-  nextAct: { numeral: 'F', title: 'Srdce Observatoře', theme: 'Program' },
 };

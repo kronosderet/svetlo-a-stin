@@ -10,7 +10,7 @@
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import { fade } from 'svelte/transition';
-  import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, floorName, gateOf, roomNumber } from '../../content/levels';
+  import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, floorName, gateOf, isFinale, roomNumber } from '../../content/levels';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
   import { isUnlocked, progress, sealCount, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
@@ -50,7 +50,7 @@
   );
 
   const act = $derived(ACTS[shown]);
-  /** Další patro, které prototyp obsahuje (null u posledního: tam jen act.nextAct jako výhled). */
+  /** Patro, do kterého vedou schody (null u Finále: tam cesta končí). */
   const below = $derived(ACTS[shown + 1] ?? null);
   const basic = $derived(basicRooms(act));
   const deep = $derived(advancedRooms(act));
@@ -72,7 +72,7 @@
     }),
   );
   /** Uzly na trase: komnaty a na konci schodiště do dalšího patra. */
-  const stops = $derived(basic.length + (below || act.nextAct ? 1 : 0));
+  const stops = $derived(basic.length + (below ? 1 : 0));
   /** Další komnata leží na trase tohoto patra: trasa pak dosáhne do půli cesty k ní. */
   const actNext = $derived(basic.some((l) => l.id === nextId));
   /** Jak daleko vede červená trasa (podíl výšky cesty). */
@@ -154,10 +154,10 @@
               aria-pressed={k === shown}
               disabled={!floorOpen(k)}
               onclick={() => (shown = k)}
-              aria-label={tr`Patro ${a.numeral}${floorOpen(k) ? '' : tr(', zamčeno')}`}
+              aria-label={`${floorName(a)}${floorOpen(k) ? '' : tr(', zamčeno')}`}
             >
               {#if !floorOpen(k)}<Icon name="lock" size={14} />{/if}
-              <span class="word">{tr('Patro')}</span>&nbsp;{a.numeral}
+              {#if isFinale(a)}<span class="word">{tr('Finále')}</span><span class="short">{a.numeral}</span>{:else}<span class="word">{tr('Patro')}</span>&nbsp;{a.numeral}{/if}
             </button>
           {/each}
         </div>
@@ -166,7 +166,7 @@
       {#key shown}
       <div class="floor-sheet" in:fade={{ duration: 260 * m }}>
       <section class="head">
-        <p class="eyebrow">{tr`Patro ${act.numeral} · ${act.theme}`}</p>
+        <p class="eyebrow">{floorName(act)} · {act.theme}</p>
         <h1>{act.title}</h1>
         <p class="stats">
           <span>{tr`${done} / ${basic.length} komnat`}</span>
@@ -178,7 +178,7 @@
           <span>{tr`${sealCount(roomIds)} / ${roomIds.length * 3} pečetí`}</span>
         </p>
         <button type="button" class="summary-btn" onclick={() => go({ name: 'summary', act: shown })}>
-          <Icon name="print" size={16} /> {tr('Shrnutí patra')}
+          <Icon name="print" size={16} /> {isFinale(act) ? tr('Shrnutí Finále') : tr('Shrnutí patra')}
         </button>
         {#if settings.teacher}
           <!-- Učitel: krátký test bez hry na papír, s klíčem odpovědí. -->
@@ -220,14 +220,14 @@
           </li>
         {/each}
         {#if below}
-          <!-- Schody do dalšího patra, které prototyp obsahuje -->
+          <!-- Schody do dalšího patra nebo k Finále -->
           <li class="node upcoming" class:locked={!actDone} class:done={actDone}>
             <button
               type="button"
               class="node-btn"
               disabled={!actDone}
               onclick={() => go({ name: 'stairs', act: shown + 1 })}
-              aria-label={tr`Schody do patra ${below.numeral}: ${below.title}${actDone ? '' : tr(', zatím zavřeno')}`}
+              aria-label={`${isFinale(below) ? tr('Schody k Finále') : tr`Schody do patra ${below.numeral}`}: ${below.title}${actDone ? '' : tr(', zatím zavřeno')}`}
             >
               <span class="medallion stairs" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
@@ -235,32 +235,18 @@
                 </svg>
               </span>
               <span class="info">
-                <span class="code">{tr`Patro ${below.numeral} · ${below.theme}`}</span>
+                <span class="code">{floorName(below)} · {below.theme}</span>
                 <span class="name">{below.title}</span>
                 <span class="soon">{actDone ? tr('schody jsou volné') : tr('otevře se po bráně patra')}</span>
               </span>
               {#if actDone}<span class="go">{tr('Jít dál')}</span>{/if}
             </button>
           </li>
-        {:else if act.nextAct}
-          <li class="node upcoming" class:locked={!actDone} class:done={actDone}>
-            <div class="node-btn" aria-label={tr`${floorName(act.nextAct)}: ${act.nextAct.title}, mimo prototyp`}>
-              <span class="medallion stairs" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <path d="M4 27h7v-6h6v-6h6V9h5" />
-                </svg>
-              </span>
-              <span class="info">
-                <span class="code">{floorName(act.nextAct)} · {act.nextAct.theme}</span>
-                <span class="name">{act.nextAct.title}</span>
-                <span class="soon">{actDone ? tr('schody jsou volné, patro ale v prototypu ještě není') : tr('mimo prototyp')}</span>
-              </span>
-            </div>
-          </li>
         {/if}
       </ol>
 
-      <!-- Hlubší síně: nepovinné komnaty 8–15, glyf má rozsvícenou i horní stranu. -->
+      <!-- Hlubší síně: nepovinné komnaty 8–15, glyf má rozsvícenou i horní stranu. Finále je nemá. -->
+      {#if !isFinale(act)}
       <section class="deep" aria-labelledby="deep-title">
         <h2 id="deep-title" class="deep-title">{tr('Hlubší síně')}</h2>
         <p class="deep-note">
@@ -315,6 +301,7 @@
           {/each}
         </ol>
       </section>
+      {/if}
       </div>
       {/key}
     </div>
@@ -480,6 +467,10 @@
   }
   .floor:hover:not(:disabled) {
     background: rgba(92, 74, 51, 0.1);
+  }
+  /* Na úzkém telefonu zbude z „Finále“ jen F, jako z „Patro V“ jen V. */
+  .floor .short {
+    display: none;
   }
   .floor.active {
     border-color: var(--ink-red);
@@ -764,6 +755,9 @@
     }
     .floor .word {
       display: none;
+    }
+    .floor .short {
+      display: inline;
     }
   }
 </style>

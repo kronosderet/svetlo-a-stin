@@ -58,7 +58,7 @@
 
   /* Typografická škála. Cinzel: nadpisy, popisky velkými písmeny, velká čísla.
      Atkinson: veškerý text a tlačítka. Mono: nuly, jedničky, vzorce.
-     Cormorant (kurzíva): jen citáty (Kodex, Echo na závěrečné kartě) a & v názvu hry. */
+     Cormorant (kurzíva): jen citáty (Kodex, Echo na vítězné desce a v epilogu) a & v názvu hry. */
   --fs-xs: 0.75rem; /* 12 px: popisky velkými písmeny, klávesy, číslice malých krystalů */
   --fs-sm: 0.875rem; /* 14 px: poznámky, legendy, popisky pod ovládáním */
   --fs-md: 1rem; /* 16 px: tlačítka, zápisník, vzorce */

@@ -23,10 +23,10 @@ každý telefon v jeho kapse.
 
 Cíle pokrývají tři vrstvy hry (kap. 6). **Základní cesta** (komnaty 0–7 Aktů I až IV) je povinná
 a projde ji celá třída. **Hlubší síně** (komnaty 8–15) jsou nepovinné. **Akt V** je
-ve hře od verze 0.5 beta, **Finále** má zatím jen osnovu. Učitel tak vidí, s čím může počítat u hráče, který prošel jen
+ve hře od verze 0.5 beta, **Finále** je postavené a čeká na vydání (docs/FINALE.md). Učitel tak vidí, s čím může počítat u hráče, který prošel jen
 základní cestu.
 
-| Oblast | Hráč dokáže… | Základní cesta | Hlubší síně | Akt V a Finále (Finále zatím ve hře není) |
+| Oblast | Hráč dokáže… | Základní cesta | Hlubší síně | Akt V a Finále |
 |---|---|---|---|---|
 | Bit a stav | vysvětlit, co je bit, kolik stavů má *n* bitů (2ⁿ), co je bajt | bit a 2ⁿ kombinací (I-1 až I-3), bajt jen větou v Kodexu | oktáva a 2ⁿ − 1 (I-10, I-12) | oktáva jako dva glyfy (V-2) |
 | Soustavy | převádět mezi dvojkovou, desítkovou a šestnáctkovou soustavou | dvojková a desítková na čtyřech krystalech, oběma směry (I-4 až I-7) | šestnáctková (I-13, I-14), oktáva desítkově (I-12) | šestnáctková i pro hráče základní cesty (V-1) |
@@ -35,7 +35,7 @@ základní cestu.
 | Obvody | postavit poloviční a úplnou sčítačku, porovnávač, multiplexor, dekodér | všechno (IV-1 až IV-7) | volič operace (IV-13), násobička (IV-14) | – |
 | Paměť | pochopit zpětnou vazbu, klopný obvod a čítač | nic: paměť je záměrně celá v Hlubších síních (Akt IV v kap. 6) | ozvěna, tep, registr, čítač (IV-8 až IV-11) | – |
 | Kódování | dekódovat ASCII, chápat paritu a opravu chyb, obraz a zvuk jako řady čísel, záporná čísla ve dvojkovém doplňku; vysvětlit digitalizaci a parametry kvality obrazu a zvuku, porovnat bezztrátovou a ztrátovou kompresi, odhadnout velikost záznamu | nic | dvojkový doplněk (II-13, IV-12), ASCII v Tajné řeči (III-13) | základní cesta: ASCII, barvy, obraz a zvuk, komprese a rozpočet police (V-1 až V-7); Hlubší síně: parita a oprava chyb, UTF-8, odhady ve skutečných jednotkách (V-8 až V-13), viz docs/PATRO-V.md |
-| Abstrakce | skládat složitější součástky z jednodušších a chápat, že i program je jen posloupnost bitů | součástka jako jeden kámen (IV-3) | – | program jako posloupnost bitů (Finále) |
+| Abstrakce | skládat složitější součástky z jednodušších a chápat, že i program je jen posloupnost bitů | součástka jako jeden kámen (IV-3) | – | program jako posloupnost bitů (F-1 až F-3) |
 
 ### 1.2 Pocit ze hry
 
@@ -376,7 +376,7 @@ Díky tomu je přidávání levelů rychlé a datově řízené.
 | **Léčitel** | deska krystalů se strážnými krystaly: hráč strážce doplní, pozná poškozenou desku, nebo podle strážců, kteří se ozvou, najde a opraví poškozený krystal (kříž, tři kruhy, strážci s vahami) | parita, oprava chyb, Hamming | V |
 | **Mozaika** | mřížka krystalů, každý řádek je čtveřice nebo oktáva zapsaná glyfy; hráč podle glyfů kreslí, nebo obraz zapíše. Varianty: sloupce výšek (zvuk), krátký zápis (komprese), barvy | bitmapa, zvuk, komprese, RGB | V |
 | **Strom znaků** | strom rozcestí: každý krystal zprávy vybere levou, nebo pravou cestu, na konci cesty je písmeno | kód s proměnnou délkou | V |
-| **Zpěv** | z karet sestavíš krátký program pro Srdce | instrukce = bity | ✦ |
+| **Zpěv** | Srdce drží číslo a řádek písně je rozkaz o jedné oktávě; hráč rozkazy čte, píše, skládá do písně, opravuje a vrací do smyčky | instrukce, program, skok | F |
 
 ---
 
@@ -558,6 +558,9 @@ síní a Strážci s vahami se spojili s Třemi kruhy. Paritní krystal se jmenu
 se Strážcem shody a Strážcem schodů. Rozdělení a důvody jsou v PATRO-V.md, kap. 2.
 
 ### Finále — Srdce Observatoře
+
+Postavené 29. 12. 2026 jako čtyři komnaty F-0 až F-3 s epilogem místo jediné. Platí
+[FINALE.md](FINALE.md), tabulka níže je původní osnova ze 17. 11. 2026.
 
 | # | Název | Archetyp | Nové | Popis |
 |---|---|---|---|---|
@@ -1128,4 +1131,8 @@ osnovy nejde naučit těmi stávajícími.
     Archivu nic z Hlubších síní nepotřebuje. Každá komnata patra V dostane záznam pro kartu patra
     v `src/content/teacher.ts` (nový pojem, formální zápis, co ověřuje kvíz, cíle z kap. 1.1) a patro
     odhad času. Chybějící záznam nebo kvíz, který nesedí, najde test `src/tests/teacher.test.ts`.
-    Hotovo 29. 12. 2026: všech 16 komnat, verze 0.5 beta (docs/PATRO-V.md, kap. 9). Zbývá Finále a playtest se třídou.
+    Hotovo 29. 12. 2026: všech 16 komnat, verze 0.5 beta (docs/PATRO-V.md, kap. 9). Zbývá playtest se třídou.
+21. **Finále, Srdce Observatoře:** návrh, který rozšířil jedinou komnatu z osnovy na čtyři a přidal návrat
+    na řádek (smyčku), je ve [FINALE.md](FINALE.md). Postavené 29. 12. 2026: archetyp Zpěv, F-0 až F-3,
+    epilog místo závěrečné karty prototypu, česky i anglicky. Zbývá vydání, playtest se třídou a zkouška
+    zasvěcení (kap. 3.8), která se od Finále oddělila.

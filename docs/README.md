@@ -21,6 +21,7 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 | [PLAN.md](PLAN.md) | herní design a plán vývoje: cíle, osnova pater a komnat, didaktický rámec, slovníček pojmů a značek (kap. 2.3), původní technický plán (kap. 11), historie vývoje (kap. 17) |
 | [PLAN-OPRAV.md](PLAN-OPRAV.md) | etapa oprav 0.4.4 až 0.4.8: balíky A až F a rozhodnutí autora R1 až R7 |
 | [PATRO-V.md](PATRO-V.md) | patro V, Archiv Hlasů: koncept z 29. 11. 2026 a rozhodnutí ze stavby (kap. 9): 16 komnat, co je na základní cestě a co v Hlubších síních, rozpočet police, archetypy, podklady pro učitele a otevřené otázky |
+| [FINALE.md](FINALE.md) | Finále, Srdce Observatoře: návrh z 29. 12. 2026, rozkazy Srdce, čtyři komnaty F-0 až F-3, epilog a co se při stavbě rozhodlo (kap. 7) |
 
 ## Ověřování se hráči a odborníky
 

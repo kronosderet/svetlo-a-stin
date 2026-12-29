@@ -16,6 +16,7 @@ import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
 import { HealerGame } from '../game/archetypes/healerGame.svelte.ts';
 import { MosaicGame } from '../game/archetypes/mosaicGame.svelte.ts';
 import { hintAction, shelfAt } from '../core/puzzles/mosaic';
+import { SongGame } from '../game/archetypes/songGame.svelte.ts';
 import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
 import { MaskGame } from '../game/archetypes/maskGame.svelte.ts';
 import { TableGame } from '../game/archetypes/tableGame.svelte.ts';
@@ -28,6 +29,7 @@ import { onInscription } from '../ui/screens/level/inscriptionEvents';
 import { onMachine } from '../ui/screens/level/machineEvents';
 import { onHealer } from '../ui/screens/level/healerEvents';
 import { onMosaic } from '../ui/screens/level/mosaicEvents';
+import { onSong } from '../ui/screens/level/songEvents';
 import { onMask } from '../ui/screens/level/maskEvents';
 import { onTide } from '../ui/screens/level/tideEvents';
 import { seeded } from '../core/random';
@@ -35,8 +37,10 @@ import type { PuzzleLevel } from '../content/types';
 
 /** Pauza po splněné úloze (BaseGame.hold) je nejvýš 1,1 s. */
 const HOLD_MS = 1500;
+/** Zpěv celé písně (SongGame.sing) trvá nejvýš 3 s a kousek. */
+const SONG_MS = 4000;
 
-export type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
+export type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame | SongGame;
 
 function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
   switch (level.kind) {
@@ -60,6 +64,8 @@ function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
       return new MosaicGame(level, emit);
     case 'healer':
       return new HealerGame(level, emit);
+    case 'song':
+      return new SongGame(level, emit);
   }
 }
 
@@ -69,6 +75,7 @@ function bitsOf(l: PuzzleLevel): number {
   if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
   if (l.kind === 'mask') return l.config.bits;
   if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
+  if (l.kind === 'song') return 4;
   if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
   return l.config.bits;
 }
@@ -126,6 +133,8 @@ function handle(ctx: LevelCtx, e: GameEvent, out: string[]) {
       return onMosaic(ctx, e.event, e.state);
     case 'healer':
       return onHealer(ctx, e.event, e.state);
+    case 'song':
+      return onSong(ctx, e.event, e.state);
     case 'settled':
       out.push(e.text);
       return;
@@ -133,7 +142,7 @@ function handle(ctx: LevelCtx, e: GameEvent, out: string[]) {
 }
 
 /** Úloha, ve které hra je (u cílů Dílny i s pořadím cíle, u plynoucího nápisu s krystalem). */
-const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : 0}`;
+const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : g.kind === 'song' ? g.state.found.length : 0}`;
 
 /** Čtení nápisu: kotouče nastaví číslicemi z klávesnice. */
 function setDial(g: InscriptionGame, value: number) {
@@ -178,6 +187,20 @@ function spoil(g: Game) {
       if (task.mode === 'find') return g.touch((task.flaw + 1) % task.good.length);
       if (g.settledHint) g.touch(0);
       return g.confirm();
+    }
+    case 'song': {
+      const task = g.view.task;
+      if (task.mode === 'beat') return g.beat(task.lines.length - 1);
+      if (task.mode === 'why') {
+        // Píseň doznít a pak zkusit špatnou možnost.
+        g.sing();
+        vi.advanceTimersByTime(SONG_MS);
+        return g.pick((task.correct + 1) % task.options.length);
+      }
+      if (task.mode === 'order') task.cards.slice(0, task.slots).forEach((_, k) => g.placeCard(k));
+      if (task.mode === 'fix') g.next();
+      g.sing();
+      return vi.advanceTimersByTime(SONG_MS);
     }
     case 'mosaic': {
       const task = g.view.task;
@@ -237,6 +260,9 @@ function act(g: Game) {
       const h = g.hintTarget!;
       return g.touch('cell' in h ? h.cell : h.board);
     }
+    case 'song':
+      g.follow(g.hintTarget!);
+      return vi.advanceTimersByTime(g.playback ? SONG_MS : 0);
     case 'mosaic': {
       const a = hintAction(g.state, g.hintTarget!);
       if (a.do === 'paint') return g.paint(a.cell);
@@ -272,6 +298,9 @@ function finish(g: Game, where: string) {
     case 'gate':
     case 'machine':
       return g.test();
+    case 'song':
+      g.sing();
+      return vi.advanceTimersByTime(g.playback ? SONG_MS : 0);
     default:
       throw new Error(`${where}: ${g.kind} nemá co potvrdit`);
   }

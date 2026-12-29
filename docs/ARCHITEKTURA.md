@@ -36,11 +36,11 @@ jeden modul. Operace dostane zadání (`config`) a stav (`state`) a vrátí nov�
 Každý modul počítá i ideální počet tahů (`par`) a krok pro nápovědu (`hintBit`, `bestOp`, `hint`
 a podobně).
 
-**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act5.ts`, generátory úloh
-v `generators1.ts` až `generators5.ts` (jeden soubor na patro), kvízy v `quizzes.ts` (losované kvízy patra V u jeho generátorů, společný
+**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act6.ts` (`act6.ts` je krátké Finále), generátory úloh
+v `generators1.ts` až `generators6.ts` (jeden soubor na patro), kvízy v `quizzes.ts` (losované kvízy patra V u jeho generátorů, společný
 pomocník `make` v `makeQuiz.ts`), Kodex
 v `kodex.ts`, stroje Dílny v `machines.ts`, jména run v `runes.ts`, podklady pro učitele
-v `teacher.ts`, závěrečná karta prototypu v `ending.ts` a autorství v `about.ts`. Typy dat jsou
+v `teacher.ts`, texty epilogu a souhrny pater v `ending.ts` a autorství v `about.ts`. Typy dat jsou
 v `types.ts`, seznam pater a pomocníci (`ACTS`, `instantiate`, `partsOf`, `nextLevelId`…)
 v `levels.ts` a pravidla herních textů v `textRules.ts`.
 
@@ -53,7 +53,7 @@ aplikace (`pwa.svelte.ts`).
 
 **`src/ui/`** kreslí. Obrazovky jsou v `ui/screens/` (titul, mapa, komnata, schody, Shrnutí patra,
 přehled třídy, pracovní list), desky archetypů v `ui/altar/`, `ui/inscription/`, `ui/cascade/`,
-`ui/tide/`, `ui/gate/` a `ui/machine/`. Společné prvky (krystal, bublina Echa, Kodex, Nastavení,
+`ui/tide/`, `ui/gate/`, `ui/machine/`, `ui/mosaic/`, `ui/healer/` a `ui/song/` (tam je i epilog). Společné prvky (krystal, bublina Echa, Kodex, Nastavení,
 pečeť, vrstva efektů) leží přímo v `ui/`.
 
 **Vstup:** `index.html` načte `src/main.ts`. Ten načte písma a `app.css`, připojí `App.svelte`
@@ -121,12 +121,16 @@ Archetyp je typ hádanky. Každý má modul jádra, herní třídu, komponentu d
 | Dílna | `machine.ts` | `machineGame.svelte.ts` | `machine/Workshop.svelte` | `machineEvents.ts` | všechny komnaty patra IV (IV-0 až IV-15) |
 | Mozaika | `mosaic.ts` | `mosaicGame.svelte.ts` | `mosaic/Mosaic.svelte` | `mosaicEvents.ts` | V-3 až V-6, V-12 až V-14, části V-7, V-11, V-15 |
 | Léčitel | `healer.ts` | `healerGame.svelte.ts` | `healer/Healer.svelte` | `healerEvents.ts` | V-8 až V-10, část V-15 |
+| Zpěv | `song.ts` | `songGame.svelte.ts` | `song/Song.svelte` | `songEvents.ts` | F-0 až F-3 |
 
 Počítadlo není samostatný archetyp: je to Oltář s `presentation.counter`. Oltář s glyfem (V-0) je Oltář s `presentation.glyphDoor`: cíl je glyf na dveřích a vedle něj svítí glyf z krystalů. Kniha znaků (V-2) je Nápis s `config.book`:
 vedle kotoučů leží tabulka ASCII (`src/core/ascii.ts`), s `book.utf8` (V-11) i další knihy podle UTF-8
 (`src/core/utf8.ts`). Mozaika má deset druhů úloh: kreslení, výšky měření, police, krátký zápis, mísič
 barev, volba, cesta po adresách, čtení stromu kódů, osazení stromu a odhad. Předlohy obrazu, zvuku
-a barev bere z `src/core/media.ts`. Léčitel má tři rozložení desky (oktáva, kříž, tři kruhy). Režimy uvnitř archetypu
+a barev bere z `src/core/media.ts`. Léčitel má tři rozložení desky (oktáva, kříž, tři kruhy).
+Zpěv je malý počítač: řádek písně je rozkaz o jedné oktávě a `run()` píseň odehraje celou. Srdce má jen
+šestnáct hodnot, takže se smyčka pozná podle opakovaného stavu a hra se nemůže zaseknout. Píseň zní v čase
+(`SongGame.sing`, `playback`) a vyhodnotí se, teprve když dozní. Režimy uvnitř archetypu
 (Tichý krok, plynoucí nápis, Váhy Osudu, tip na kotouči, točité kameny…) popisuje hlavička
 modulu jádra.
 
@@ -280,7 +284,8 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 ## 10. Jak přidat komnatu
 
 1. **Číslo:** 0 až 7 je základní cesta (0 nultá komnata, 7 brána patra), 8 až 15 Hlubší síně
-   (15 velká brána). Volné číslo je na mapě zapečetěné. Číslo je zároveň glyf komnaty.
+   (15 velká brána). Volné číslo je na mapě zapečetěné. Číslo je zároveň glyf komnaty. Krátké patro
+   má v `ActDef` vlastní `gate` (Finále 3) a Hlubší síně mít nemusí.
 2. **Data:** komnatu zapište do `src/content/actN.ts` na místo podle čísla: `id`, `title`, `kind`,
    `config` (zadání archetypu, typy v `src/core/puzzles/*.ts`), `presentation` (zadání a opory),
    `hints` (náznak a strategie), `echo` (úvod, repliky, závěr), případně `quiz` a `kodex`.

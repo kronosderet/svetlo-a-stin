@@ -46,7 +46,7 @@ Spouští se jen tehdy, když texty začnou používat nový znak.
 ```
 src/
   core/        čistá logika bez UI: bity, runy, losování, archetypy (core/puzzles/)
-  content/     data: komnaty po patrech (act1.ts až act5.ts), generátory, kvízy, Kodex, učitel
+  content/     data: komnaty po patrech (act1.ts až act6.ts), generátory, kvízy, Kodex, učitel
   game/        stav hry v runách Svelte: archetypes/, words/, progress/, teacher/
   ui/          komponenty a obrazovky; ui/screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
@@ -63,10 +63,11 @@ Herní pojmy mají v kódu anglická jména:
 | patro | `act` (`ActDef`, `ACTS`, `act1.ts`) |
 | komnata | `level` (`LevelDef`), číslo komnaty `roomNumber()` |
 | Hlubší síně (komnaty 8–15) | `advanced` (`isAdvanced`, `advancedRooms`) |
-| brána patra (7) a velká brána (15) | `GATE`, `GREAT_GATE`, `isGateRoom` |
+| brána patra (7, ve Finále 3) a velká brána (15) | `GATE`, `gateOf`, `GREAT_GATE`, `isGateRoom` |
 | Oltář, Nápis, Kaskáda, Příliv | `altar`, `inscription`, `cascade`, `tide` |
 | Brána (obvod s runami), Deska zákona, Maska, Dílna | `gate`, `table`, `mask`, `machine` |
 | Mozaika, Léčitel, Kniha znaků | `mosaic`, `healer`, `inscription` s `config.book` |
+| Zpěv: píseň, řádek, rozkaz, úder | `song`: `lines`, `code`, `Op`, `Beat` |
 | nápověda, ukázka kroku | `hint`, `stepHint` |
 | ideální počet tahů | `par` |
 | pečeť brány, přesnosti, odvahy | `seals.solved`, `seals.skill`, `seals.pure` |

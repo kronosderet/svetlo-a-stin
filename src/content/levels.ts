@@ -1,5 +1,5 @@
 /**
- * Rejstřík všech komnat: skládá patra z act1.ts–act5.ts, určuje pořadí (základní cesta, Hlubší
+ * Rejstřík všech komnat: skládá patra z act1.ts–act6.ts (act6 je krátké Finále), určuje pořadí (základní cesta, Hlubší
  * síně), čísla bran a kam se jde po vyřešení. instantiate připraví komnatu ke hraní (vylosuje úlohy).
  * Používá ho skoro celá hra: navigace, postup (game/progress/), mapa, schody, učitelský režim.
  */
@@ -8,18 +8,19 @@ import { ACT_II } from './act2';
 import { ACT_III } from './act3';
 import { ACT_IV } from './act4';
 import { ACT_V } from './act5';
+import { ACT_F } from './act6';
 import { kodexById } from './kodex';
 import { localize, tr } from '../i18n';
 import type { Rng } from '../core/random';
 import type { ActDef, LevelDef, PuzzleLevel } from './types';
 
-/** Patra observatoře, která prototyp obsahuje, v jazyce hry (i to, co vylosují generátory a kvízy). */
-export const ACTS: ActDef[] = localize([ACT_I, ACT_II, ACT_III, ACT_IV, ACT_V]);
+/** Patra observatoře v jazyce hry (i to, co vylosují generátory a kvízy). Poslední je Finále. */
+export const ACTS: ActDef[] = localize([ACT_I, ACT_II, ACT_III, ACT_IV, ACT_V, ACT_F]);
 
 /** Všechny komnaty: po patrech, v každém patře podle čísla. */
 export const LEVELS: LevelDef[] = ACTS.flatMap((a) => a.levels);
 
-/** Brána základní cesty má v každém patře číslo 7, velká brána Hlubších síní 15. */
+/** Brána základní cesty má v patrech I až V číslo 7, velká brána Hlubších síní 15. Finále viz ActDef.gate. */
 export const GATE = 7;
 /** Číslo velké brány Hlubších síní (viz GATE). */
 export const GREAT_GATE = 15;
@@ -31,10 +32,13 @@ export function roomNumber(id: string): number {
   return Number(id.slice(id.indexOf('-') + 1));
 }
 
-/** Brána patra (7) nebo velká brána Hlubších síní (15). */
+/** Číslo brány patra: 7, u krátkého Finále 3. */
+export const gateNumber = (act: ActDef): number => act.gate ?? GATE;
+
+/** Brána patra (7, ve Finále 3) nebo velká brána Hlubších síní (15). */
 export function isGateRoom(id: string): boolean {
   const n = roomNumber(id);
-  return n === GATE || n === GREAT_GATE;
+  return n === GREAT_GATE || n === (ACTS.find((a) => a.numeral === id.slice(0, id.indexOf('-')))?.gate ?? GATE);
 }
 
 /** Hlubší síně (8–15) jsou nepovinné a otevírají se po bráně patra. */
@@ -42,7 +46,7 @@ export function isAdvanced(id: string): boolean {
   return roomNumber(id) > GATE;
 }
 
-/** Základní cesta celou observatoří: 0–7 v každém patře (0 = nultá komnata, 7 = brána). */
+/** Základní cesta celou observatoří: 0–7 v každém patře (0 = nultá komnata, 7 = brána), ve Finále 0–3. */
 export const BASIC_PATH: LevelDef[] = LEVELS.filter((l) => !isAdvanced(l.id));
 
 /** Komnata podle id (undefined, když neexistuje, třeba ze starého souboru postupu). */
@@ -65,26 +69,24 @@ export function advancedRooms(act: ActDef): LevelDef[] {
   return act.levels.filter((l) => isAdvanced(l.id));
 }
 
-/** Jméno patra ve větě: „Patro IV“, závěr hry má číslo F a jmenuje se „Finále“. */
-export const floorName = (act: { numeral: string }): string => (act.numeral === 'F' ? tr('Finále') : tr`Patro ${act.numeral}`);
+/** Je to krátké Finále? Není to další patro: jmenuje se jinak a po jeho bráně přijde epilog. */
+export const isFinale = (act: { numeral: string }): boolean => act.numeral === 'F';
+/** Jméno patra na začátku věty nebo popisku: „Patro IV“, závěr hry má číslo F a jmenuje se „Finále“. */
+export const floorName = (act: { numeral: string }): string => (isFinale(act) ? tr('Finále') : tr`Patro ${act.numeral}`);
 
-/**
- * Má patro celou základní cestu 0–7 i s bránou? Patro V se staví po etapách (docs/PATRO-V.md,
- * kap. 9) a do etapy 5 bránu nemá: hraje se, co je hotové, ale testy, které počítají s bránou
- * a závěrečnou kartou, ho zatím přeskočí.
- */
+/** Má patro celou základní cestu i s bránou? Rozestavěné patro ji mít nemusí. */
 export function hasBasicPath(act: ActDef): boolean {
-  return basicRooms(act).length === GATE + 1;
+  return basicRooms(act).length === gateNumber(act) + 1;
 }
 
-/** Má patro všechny Hlubší síně 8–15? Archiv Hlasů je dostane až ve verzích 0.5.x. */
+/** Má patro všechny Hlubší síně 8–15? Finále je nemá. */
 export function hasDeepHalls(act: ActDef): boolean {
   return advancedRooms(act).length === ROOMS_PER_FLOOR - GATE - 1;
 }
 
-/** Id brány patra (komnata 7). */
+/** Id brány patra (komnata 7, ve Finále 3). */
 export function gateOf(act: ActDef): string {
-  return `${act.numeral}-${GATE}`;
+  return `${act.numeral}-${gateNumber(act)}`;
 }
 
 /**
@@ -121,12 +123,9 @@ export function isLaterFloor(from: string, to: string): boolean {
   return ACTS.indexOf(actOf(to)) > ACTS.indexOf(actOf(from));
 }
 
-/**
- * Brány posledního patra prototypu (7 i 15): po nich přijde závěrečná karta. Váže se na poslední
- * patro v ACTS, takže se s novým patrem přesune sama.
- */
-export function endsPrototype(id: string): boolean {
-  return actOf(id) === ACTS[ACTS.length - 1] && isGateRoom(id);
+/** Poslední komnata hry (brána Finále): po ní přijde epilog. */
+export function endsGame(id: string): boolean {
+  return id === gateOf(ACTS[ACTS.length - 1]);
 }
 
 /**
@@ -152,6 +151,8 @@ function instantiatePuzzle(level: PuzzleLevel, rng: Rng): PuzzleLevel {
     case 'healer':
       return level.generate ? { ...level, config: level.generate(rng) } : level;
     case 'mosaic':
+      return level.generate ? { ...level, config: level.generate(rng) } : level;
+    case 'song':
       return level.generate ? { ...level, config: level.generate(rng) } : level;
     case 'machine':
       return level.generate ? { ...level, config: level.generate(rng) } : level;

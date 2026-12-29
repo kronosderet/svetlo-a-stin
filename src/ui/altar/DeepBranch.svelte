@@ -1,15 +1,14 @@
 <!--
-  Odbočka do Hlubších síní na vítězné desce a závěrečné kartě: dveře s glyfem síně, věta a tlačítko.
+  Odbočka do Hlubších síní na vítězné desce: dveře s glyfem síně, věta a tlačítko.
   Stojí ve vlastním rámu nad řadou tlačítek, ne v ní: na místě Další komnaty hráči mačkají tlačítko
   zvykem. Z brány patra I pokračovalo do Hlubších síní 12 z 18 žáků a druhou skupinu musel učitel
   upozornit, kudy vede cesta do patra II (playtest 24. 11. 2026, docs/PLAYTEST.md kap. 11.1).
   Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
-  Props: text (věta nad tlačítkem), glyph (dveře), onDeep, focus (fokus jen na závěrečné kartě).
-  Použití: altar/LevelComplete.svelte, altar/EndCard.svelte.
+  Props: text (věta nad tlačítkem), glyph (dveře), onDeep.
+  Použití: altar/LevelComplete.svelte.
 -->
 <script lang="ts">
   import Glyph from '../Glyph.svelte';
-  import { autofocus } from '../actions';
   import { tr } from '../../i18n';
 
   interface Props {
@@ -18,11 +17,9 @@
     /** Glyf dveří Hlubší síně, kam odbočka vede (jako na mapě: svítí i horní strana). */
     glyph: number;
     onDeep: () => void;
-    /** Fokus na tlačítko: jen když jiná cesta dál nevede (závěrečná karta). */
-    focus?: boolean;
   }
 
-  let { text, glyph, onDeep, focus = false }: Props = $props();
+  let { text, glyph, onDeep }: Props = $props();
 </script>
 
 <!-- Skupinu pojmenuje věta: čtečka ohlásí, kam odbočka vede, ještě před tlačítkem. -->
@@ -32,7 +29,7 @@
     <span class="label">{tr('Odbočka')}</span>
     <span id="deep-branch-text">{text}</span>
   </p>
-  <button type="button" class="btn deep-btn" onclick={onDeep} use:autofocus={focus}>{tr('Do Hlubších síní')}</button>
+  <button type="button" class="btn deep-btn" onclick={onDeep}>{tr('Do Hlubších síní')}</button>
 </div>
 
 <style>

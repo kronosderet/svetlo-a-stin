@@ -35,6 +35,7 @@ import { GateGame } from '../game/archetypes/gateGame.svelte.ts';
 import { HealerGame } from '../game/archetypes/healerGame.svelte.ts';
 import { MosaicGame } from '../game/archetypes/mosaicGame.svelte.ts';
 import { hint as mosaicHint, hintAction, type MosaicAction } from '../core/puzzles/mosaic';
+import { SongGame } from '../game/archetypes/songGame.svelte.ts';
 import { toHex } from '../core/bits';
 import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
@@ -56,7 +57,7 @@ const SEEDS = 25;
 /** Pauza po splněné úloze (BaseGame.hold) je nejvýš 1,1 s. */
 const HOLD_MS = 1500;
 
-type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
+type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame | SongGame;
 
 function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
   switch (level.kind) {
@@ -80,6 +81,8 @@ function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
       return new MosaicGame(level, emit);
     case 'healer':
       return new HealerGame(level, emit);
+    case 'song':
+      return new SongGame(level, emit);
   }
 }
 
@@ -421,6 +424,19 @@ function look(g: Game, log: Log, where: string) {
       expect(text, at).toMatch(/[Zz]výrazněný krystal|zvýrazněného krystalu|zvýrazněné oktávy/);
       return;
     }
+    case 'song': {
+      // Zpěv: ukázka vždy zvýrazní prvek a větou řekne, co s ním a proč.
+      const h = g.hintTarget!;
+      expect(h, where).not.toBeNull();
+      expect(text, `${where}: Zpěv má ukázku kroku vždy se slovy`).toBeTruthy();
+      if ('bit' in h) expect(text, at).toMatch(h.on ? /Zvýrazněný krystal rozsviť\.$/ : /Zvýrazněný krystal zhasni\.$/);
+      else if ('beat' in h) expect(text, at).toMatch(/Udeř zvýrazněný řádek /);
+      else if ('tip' in h) expect(text, at).toMatch(new RegExp(`Nastav kotouč na ${h.tip}\\.$`));
+      else if ('add' in h || 'drop' in h) expect(text, at).toMatch('add' in h ? /Přidej řádek\.$/ : /Uber řádek\.$/);
+      else if ('play' in h) expect(text, at).toMatch(/Dotkni se Zpívej\.$/);
+      else expect(text, at).toMatch(/Dotkni se zvýrazněn(é karty|ého řádku|é možnosti)/);
+      return;
+    }
   }
 }
 
@@ -535,6 +551,9 @@ function act(g: Game, log: Log): { done: boolean } {
       // Bod s víc barvami chce víc doteků: ukázka zůstane, dokud barva nesedí.
       return { done: !('cell' in h) || g.phase !== 'play' || g.holding || g.state.cells[h.cell] === h.color };
     }
+    case 'song':
+      g.follow(g.hintTarget!);
+      return { done: true };
     case 'healer': {
       const h = g.hintTarget!;
       g.touch('cell' in h ? h.cell : h.board);
@@ -572,6 +591,9 @@ function finish(g: Game, where: string) {
     case 'healer':
       g.confirm();
       return;
+    case 'song':
+      g.sing();
+      return;
     case 'gate':
     case 'machine':
       g.test();
@@ -585,7 +607,7 @@ function finish(g: Game, where: string) {
  * Úloha, ve které hra je (u cílů Dílny i s pořadím cíle, u plynoucího nápisu s krystalem): typická
  * chyba se udělá jednou na úlohu, u plynoucího nápisu jednou na krystal.
  */
-const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : 0}`;
+const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : g.kind === 'song' ? g.state.found.length : 0}`;
 
 /**
  * Typický chybný stav na začátku úlohy: tah nebo dva mimo ukázku kroku. Oltář dotkne krystal,
@@ -711,6 +733,17 @@ function spoil(g: Game, rng: Rng) {
       if (task.mode === 'find') return g.touch((task.flaw + 1) % task.good.length);
       if (g.settledHint) g.touch(0);
       return g.confirm();
+    }
+    case 'song': {
+      // Zbytečný úder, karty bez rozmyslu, píseň zazpívaná beze změny, nebo špatná možnost.
+      const task = g.view.task;
+      if (task.mode === 'beat') return g.beat(task.lines.length - 1);
+      if (task.mode === 'order') task.cards.slice(0, task.slots).forEach((_, k) => g.placeCard(k));
+      if (task.mode === 'write' || task.mode === 'short') g.toggle(7);
+      g.sing();
+      if (g.playback) vi.advanceTimersByTime(HOLD_MS * 3);
+      if (task.mode === 'why') g.pick((task.correct + 1) % task.options.length);
+      return;
     }
     case 'mosaic': {
       // Potvrzená prázdná deska, dva doteky vedle, nebo špatná možnost.

@@ -271,4 +271,25 @@ export const TEACHER: Record<string, string> = {
   'komprese → kontrola chyb → adresa': 'compression → error checking → address',
   'pořadí komprese a ochrany proti chybám': 'the order of compression and protection against errors',
   'moderní jméno ukazatele': 'the modern name for a pointer',
+
+  // Finále: Srdce Observatoře
+  'asi 25 až 35 minut, jedna hodina i s povídáním o epilogu (odhad bez měření)':
+    'about 25 to 35 minutes, one lesson including a talk about the epilogue (an estimate, not measured)',
+  'žádné, Finále je nemá': 'none, the Finale does not have them',
+  'Úvod: stroj drží hodnotu i mezi kroky (registr), záleží na pořadí kroků':
+    'Introduction: a machine keeps a value between steps (a register), and the order of steps matters',
+  'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis': 'Instruction: operation code and operand in one byte, reading and writing',
+  '25₁₆ = přičti 5; 31₁₆ = zdvoj': '25₁₆ = add 5; 31₁₆ = double',
+  'tentýž bajt jako znak a jako instrukce': 'the same byte as a character and as an instruction',
+  'co říká operační kód': 'what the operation code says',
+  'Program jako posloupnost instrukcí, ladění krok po kroku a nahrazení kratším programem se stejným výsledkem':
+    'Program as a sequence of instructions, debugging step by step, and replacing a program with a shorter one that gives the same result',
+  'vlož 3; zdvoj; přičti 1 → 7': 'load 3; double; add 1 → 7',
+  'výsledek programu o třech instrukcích': 'the result of a program with three instructions',
+  'proč záleží na pořadí instrukcí': 'why the order of instructions matters',
+  'Skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru':
+    'Jump and infinite loop, your own program of two instructions, the parts of a processor',
+  '5F₁₆ = převrať bity; 61₁₆ = skoč na řádek 1': '5F₁₆ = flip the bits; 61₁₆ = jump to line 1',
+  'co udělá smyčka se sčítáním na čtyřech bitech': 'what a loop with addition on four bits does',
+  'co je program': 'what a program is',
 };

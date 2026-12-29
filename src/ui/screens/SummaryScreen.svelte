@@ -3,14 +3,14 @@
   zvlášť základní cesta a Hlubší síně. Hráč vidí jen zákony, které už přeložil; v učitelském
   režimu je vidět všechno a pod tím karta patra pro učitele (odhad času, cíle, tabulka komnat
   s pojmem, zápisem a tím, co ověřuje kvíz), která se tiskne na vlastní stránku.
-  Prop act: index patra v ACTS. Otevírá ji tlačítko Shrnutí patra na mapě a závěrečná karta.
+  Prop act: index patra v ACTS. Otevírá ji tlačítko Shrnutí patra na mapě a epilog.
 -->
 <script lang="ts">
   import Arrow from '../Arrow.svelte';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
-  import { ACTS, advancedRooms, basicRooms } from '../../content/levels';
+  import { ACTS, advancedRooms, basicRooms, floorName, hasDeepHalls } from '../../content/levels';
   import { kodexById } from '../../content/kodex';
   import { TEACHER_FLOORS, cardRows, deepOnlyGoals, goalsIn, type CardRow, type GoalUse } from '../../content/teacher';
   import type { KodexEntry, LevelDef } from '../../content/types';
@@ -32,6 +32,8 @@
 
   // Karta patra pro učitele (docs/PLAN-OPRAV.md, D6): jen v učitelském režimu, tiskne se na samostatnou stránku.
   const time = $derived(TEACHER_FLOORS[act.numeral]);
+  /** Finále Hlubší síně nemá, karta o nich proto mlčí. */
+  const halls = $derived(hasDeepHalls(act));
   const basicGoals = $derived(goalsIn(basicRooms(act)));
   const deepGoals = $derived(deepOnlyGoals(act));
   const basicRows = $derived(cardRows(basicRooms(act)));
@@ -88,7 +90,7 @@
   </header>
 
   <article class="sheet parchment">
-    <p class="eyebrow">{tr`Světlo & Stín · Patro ${act.numeral} · ${act.theme}`}</p>
+    <p class="eyebrow">{tr('Světlo & Stín')} · {floorName(act)} · {act.theme}</p>
     <h1>{act.title}</h1>
 
     {#if basic.length === 0 && deep.length === 0}
@@ -107,16 +109,18 @@
       <section class="teacher-card" aria-labelledby="teacher-card-title">
         <h2 id="teacher-card-title">{tr('Karta patra pro učitele')}</h2>
         {#if time}
-          <p><strong>{tr('Odhad času:')}</strong> {tr`základní cesta ${time.basic}; Hlubší síně ${time.deep}.`}</p>
+          <p><strong>{tr('Odhad času:')}</strong> {halls ? tr`základní cesta ${time.basic}; Hlubší síně ${time.deep}.` : `${time.basic}.`}</p>
         {/if}
         <p>
           <strong>{tr('Cíle hry na základní cestě:')}</strong>
           {#if basicGoals.length}<Rich text={basicGoals.map(goalText).join('; ')} />{:else}–{/if}
         </p>
-        <p>
-          <strong>{tr('Jen v Hlubších síních:')}</strong>
-          {#if deepGoals.length}<Rich text={deepGoals.map(goalText).join('; ')} />{:else}{tr('nic, cíle patra pokrývá základní cesta')}{/if}
-        </p>
+        {#if halls}
+          <p>
+            <strong>{tr('Jen v Hlubších síních:')}</strong>
+            {#if deepGoals.length}<Rich text={deepGoals.map(goalText).join('; ')} />{:else}{tr('nic, cíle patra pokrývá základní cesta')}{/if}
+          </p>
+        {/if}
         <div class="scroll">
           <table>
             <thead>

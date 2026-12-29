@@ -13,7 +13,7 @@
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
   import { KODEX, kodexById } from '../content/kodex';
-  import { ACTS, actOf } from '../content/levels';
+  import { ACTS, actOf, isFinale } from '../content/levels';
   import type { KodexEntry } from '../content/types';
   import { nav, ui } from '../game/nav.svelte.ts';
   import { markKodexSeen, progress, unseenKodex } from '../game/progress/progress.svelte.ts';
@@ -89,7 +89,7 @@
       <div class="entries">
         <!-- Kapitola, ve které hráč ještě nic nepřeložil, se sbalí do jednoho řádku s počtem stránek. -->
         {#each chapters as ch (ch.numeral)}
-          <h3 class="chapter">{tr`Kapitola ${ch.numeral} · ${ch.title}`}</h3>
+          <h3 class="chapter">{isFinale(ch) ? `${tr('Finále')} · ${ch.title}` : tr`Kapitola ${ch.numeral} · ${ch.title}`}</h3>
           {#if !ch.entries.some((e) => progress.kodex.includes(e.id))}
             <p class="chapter-locked">{tr`${ch.entries.length} nepřeložených stránek. Otevřou se v komnatách tohoto patra.`}</p>
           {:else}

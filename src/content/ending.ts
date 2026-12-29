@@ -1,36 +1,27 @@
 /**
- * Závěrečná karta prototypu (docs/PLAN-OPRAV.md, D2). Přijde po bráně a po velké bráně posledního
- * patra v ACTS (endsPrototype v levels.ts), takže texty berou jména z dat patra, ne z patra IV.
- * Kartu kreslí ui/altar/EndCard.svelte.
+ * Epilog a souhrny (docs/FINALE.md, kap. 3): co řekne Echo, až hráčova píseň rozezní Srdce, a co má hráč
+ * v kterém patře. Přijde po poslední komnatě (endsGame v levels.ts), kreslí ho ui/song/Epilogue.svelte.
  */
-import { GREAT_GATE, floorName, roomNumber } from './levels';
 import type { ActDef } from './types';
 import { tr } from '../i18n';
 
-/** Nadpis karty a replika Echa: po bráně patra Srdce čeká na píseň (program), po velké bráně už tluče. */
-export function endEcho(id: string): { title: string; lines: string[] } {
-  if (roomNumber(id) === GREAT_GATE) {
-    return {
-      title: tr('Srdce tluče'),
-      lines: [tr('Srdce Observatoře odpovídá. Tluče slabě, ale pravidelně.'), tr('Hlas už má. Chybí mu jen píseň.')],
-    };
-  }
-  return {
-    title: tr('Srdce čeká na píseň'),
-    lines: [tr('Archiv promluvil. Srdce Observatoře má zprávu, obraz i hlas.'), tr('Píseň mu ale musí někdo zapsat, úder po úderu.')],
-  };
-}
-
-/** Pod replikou, dokud v posledním patře zbývá Hlubší síň: kudy dál. */
-export function deepLine(act: ActDef): string {
-  return tr`Blíž k Srdci vedou Hlubší síně patra ${act.numeral}.`;
-}
-
-/** Další patro v prototypu ještě není: spí (Srdce Observatoře). */
-export function sleepLine(act: ActDef): string {
-  const next = act.nextAct;
-  return next ? tr`${floorName(next)}, ${next.title}, zatím spí. Tady prototyp končí.` : tr('Tady prototyp končí.');
-}
+/** Epilog: nadpis, repliky Echa a slova Lumenitů s dnešními jmény. */
+export const EPILOGUE: { title: string; lines: string[]; words: [string, string][]; closing: string } = {
+  title: tr('Srdce zpívá'),
+  lines: [
+    tr('Srdce tluče tvou píseň a Observatoř se rozsvěcuje, patro po patru.'),
+    tr('Lumenité nezmizeli. Jejich věda jen změnila jména.'),
+    tr('Jedno Srdce nosíš nejspíš v kapse. Stačí mu světlo, stín a píseň, kterou někdo napsal.'),
+  ],
+  words: [
+    [tr('Krystal'), tr('bit')],
+    [tr('Oktáva'), tr('bajt')],
+    [tr('Runa'), tr('hradlo')],
+    [tr('Píseň'), tr('program')],
+    [tr('Srdce'), tr('procesor')],
+  ],
+  closing: tr('A já? Zůstávám ozvěna. Jen už mám zase čemu odpovídat.'),
+};
 
 /** Co hráč v patře má: hotové komnaty, pečetě a zákony, které Kodex přeložil. */
 export interface FloorTally {
@@ -49,7 +40,7 @@ export interface FloorTally {
 /** Zápisy komnat z postupu (ProgressData.levels): karta potřebuje jen pečetě. */
 type RoomRecords = Record<string, { seals?: { solved?: boolean; skill?: boolean; pure?: boolean } } | undefined>;
 
-/** Souhrn patra pro závěrečnou kartu (pečetě počítá stejně jako sealCount v game/progress/progress.svelte.ts). */
+/** Souhrn patra pro epilog (pečetě počítá stejně jako sealCount v game/progress/progress.svelte.ts). */
 export function floorTally(act: ActDef, levels: RoomRecords, kodex: readonly string[]): FloorTally {
   const recs = act.levels.flatMap((l) => levels[l.id] ?? []);
   const laws = [...new Set(act.levels.flatMap((l) => (l.kodex ? [l.kodex] : [])))];
@@ -67,8 +58,8 @@ export function floorTally(act: ActDef, levels: RoomRecords, kodex: readonly str
 }
 
 /** Součet souhrnů všech pater. Záznam, který překládají komnaty dvou pater (Řeč glyfů), se počítá jednou. */
-export function totalTally(floors: FloorTally[], kodex: readonly string[]): Pick<FloorTally, 'seals' | 'sealsMax' | 'laws' | 'lawsMax'> {
-  const sum = (key: 'seals' | 'sealsMax') => floors.reduce((s, f) => s + f[key], 0);
+export function totalTally(floors: FloorTally[], kodex: readonly string[]): Pick<FloorTally, 'roomsDone' | 'rooms' | 'seals' | 'sealsMax' | 'laws' | 'lawsMax'> {
+  const sum = (key: 'seals' | 'sealsMax' | 'rooms' | 'roomsDone') => floors.reduce((s, f) => s + f[key], 0);
   const laws = [...new Set(floors.flatMap((f) => f.lawIds))];
-  return { seals: sum('seals'), sealsMax: sum('sealsMax'), laws: laws.filter((k) => kodex.includes(k)).length, lawsMax: laws.length };
+  return { roomsDone: sum('roomsDone'), rooms: sum('rooms'), seals: sum('seals'), sealsMax: sum('sealsMax'), laws: laws.filter((k) => kodex.includes(k)).length, lawsMax: laws.length };
 }

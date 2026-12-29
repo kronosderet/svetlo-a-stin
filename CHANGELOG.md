@@ -7,6 +7,25 @@ Co se měnilo ve verzích hry, nejnovější nahoře. Podrobnosti jsou v popisec
 Starší dokumenty a commity používají dřívější jména souborů. Jak se jmenují dnes, říká
 [docs/TESTY.md](docs/TESTY.md) (testy) a sekce 0.4.9 alpha níže.
 
+## Nevydáno
+
+**Finále, Srdce Observatoře:** hra má konec. Čtyři komnaty (celkem 84) o tom, co je program, a epilog.
+Česky i anglicky, návrh a rozhodnutí jsou v [docs/FINALE.md](docs/FINALE.md). Postup hráčů zůstává, soubor
+s postupem z téhle verze ale starší verze nepřečte (rozvržení 7).
+
+- **Nový archetyp Zpěv:** Srdce má čtyři krystaly a drží číslo i mezi údery. Řádek písně je rozkaz o jedné
+  oktávě, levý glyf vybírá stroj a pravý mu dává číslo (Vlož, Přičti, Zdvoj, Rozpul, Výluka, Znovu, Ticho).
+  Píseň zní úder po úderu a každá hodnota má svůj tón.
+- F-0 První úder: Srdce začíná tam, kde skončilo, a záleží na tom, co zazní první.
+- F-1 Rozkaz: přečíst instrukci podle knihy rozkazů a zapsat tři různé, které vedou ke stejnému číslu.
+- F-2 Píseň: složit z karet, najít řádek, od kterého zní falešně, a nahradit čtyři řádky jedním.
+- F-3 Zpěv Srdce: proč Srdce utichlo, návrat na dřívější řádek (smyčka) a vlastní píseň, která nikdy neskončí.
+- **Epilog** místo závěrečné karty prototypu: Srdce zpívá píseň hráče, slova Lumenitů dostanou dnešní jména
+  a patra se rozsvítí i se souhrnem pečetí a zákonů.
+- Kodex má tři nové záznamy (Instrukce, Program, Procesor), schody k Finále Strážce s otázkami na glyfy,
+  posun a runy a karta pro učitele poprvé pokrývá cíl „program jako posloupnost bitů“.
+- Mapa, shrnutí, pracovní list a přehled třídy počítají s krátkým patrem bez Hlubších síní.
+
 ## 0.5 beta (29. 12. 2026)
 
 Hra má páté patro, **Archiv Hlasů**: 16 komnat o tom, jak se do krystalů zapíše písmeno, barva, obraz

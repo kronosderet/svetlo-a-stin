@@ -13,6 +13,7 @@ import type { TideConfig } from '../core/puzzles/tide';
 import type { MachineConfig } from '../core/puzzles/machine';
 import type { HealerConfig } from '../core/puzzles/healer';
 import type { MosaicConfig } from '../core/puzzles/mosaic';
+import type { SongConfig } from '../core/puzzles/song';
 import type { Rng } from '../core/random';
 
 /** Otázka kvízu se čtyřmi možnostmi (pořadí možností zamíchá hra, viz shuffleOptions). */
@@ -131,7 +132,7 @@ interface LevelBase {
     intro: string[];
     /** Replika po splnění úlohy s daným pořadím (od nuly). */
     step?: Record<number, string>;
-    /** Replika po n-té nalezené kombinaci (Oltář, zkoumání v Bráně a Dílně; v cílech Dílny po n-tém cíli). */
+    /** Replika po n-té nalezené kombinaci (Oltář, zkoumání v Bráně a Dílně; v cílech Dílny po n-tém cíli; Zpěv po n-tém rozkazu). */
     found?: Record<number, string>;
     /** Oltář: kombinace, kterou deska už zná. */
     repeat?: string;
@@ -237,8 +238,15 @@ export interface HealerLevel extends LevelBase {
   generate?: (rng: Rng) => HealerConfig;
 }
 
+/** Komnata se Zpěvem (píseň jako program, Finále). */
+export interface SongLevel extends LevelBase {
+  kind: 'song';
+  config: SongConfig;
+  generate?: (rng: Rng) => SongConfig;
+}
+
 /** Komnata s jedinou hádankou. */
-export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel | MosaicLevel | HealerLevel;
+export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel | MosaicLevel | HealerLevel | SongLevel;
 
 /**
  * Smíšená komnata (brány): několik hádanek různých archetypů za sebou.
@@ -271,7 +279,7 @@ export interface ActDef {
   /**
    * Znak patra uprostřed glyfů komnat (bity 4 až 6, ui/Glyph.svelte): patro I má prázdný střed (0),
    * Síň Počtářů rozsvícený (16), Zahrada Bran kosočtverec (32), Hlubina Strojů čtvereček (48),
-   * Archiv Hlasů tři řádky zápisu (64).
+   * Archiv Hlasů tři řádky zápisu (64), Finále srdce (80).
    */
   glyphBase: number;
   /**
@@ -280,8 +288,8 @@ export interface ActDef {
    * 8–15 pokročilé Hlubší síně (15 = velká brána). Chybějící čísla jsou zatím zapečetěná.
    */
   levels: LevelDef[];
-  /** Další patro observatoře, které v prototypu ještě není. */
-  nextAct?: { numeral: string; title: string; theme: string };
+  /** Číslo brány. Patra I až V ho nepíšou (7), krátké Finále končí komnatou 3 a Hlubší síně nemá. */
+  gate?: number;
   /** Karta patra na schodech: věta z příběhu a co v patře čeká. */
   lore?: string;
   preview?: string;

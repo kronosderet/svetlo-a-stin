@@ -1,9 +1,10 @@
 <!--
   Komnata: hlavní herní obrazovka. Podle archetypu části vytvoří hru (src/game/archetypes/*Game)
-  a vykreslí její desku (Oltář, Nápis, Kaskáda, Příliv, Brána, Deska zákona, Maska, Dílna).
+  a vykreslí její desku (Oltář, Nápis, Kaskáda, Příliv, Brána, Deska zákona, Maska, Dílna, Mozaika,
+  Léčitel, Zpěv).
   Kolem desky drží společné věci všech komnat: lištu s názvem, Echo s replikami, nápovědy
   a pobídku k nápovědě, čtečku (živá oblast), efekty a otřesy scény, klávesy, části smíšené
-  brány, volnou hru po vyřešení a vítěznou desku s pečetěmi, případně závěrečnou kartu.
+  brány, volnou hru po vyřešení a vítěznou desku s pečetěmi, po poslední komnatě epilog.
   Události her rozdělí obsluhám archetypů v ./level/*Events.ts, které dostanou LevelCtx.
   Prop id: id komnaty („II-7“). Otevírá ji mapa, titul (první komnata), schody a dveře
   z předchozí komnaty; App.svelte ji staví znovu pro každé id i nový pokus (run).
@@ -13,7 +14,6 @@
   import { fade } from 'svelte/transition';
   import Altar from '../altar/Altar.svelte';
   import LevelComplete from '../altar/LevelComplete.svelte';
-  import EndCard from '../altar/EndCard.svelte';
   import Inscription from '../inscription/Inscription.svelte';
   import Cascade from '../cascade/Cascade.svelte';
   import Tide from '../tide/Tide.svelte';
@@ -23,10 +23,12 @@
   import Workshop from '../machine/Workshop.svelte';
   import Healer from '../healer/Healer.svelte';
   import Mosaic from '../mosaic/Mosaic.svelte';
+  import Song from '../song/Song.svelte';
+  import Epilogue from '../song/Epilogue.svelte';
   import EchoBubble from '../EchoBubble.svelte';
   import FxLayer, { type Area, type Point } from '../FxLayer.svelte';
   import Icon from '../Icon.svelte';
-  import { ACTS, GATE, GREAT_GATE, actOf, advancedRooms, endsPrototype, entersByStairs, getLevel, instantiate, isLaterFloor, nextAfterSolved, partsOf, roomNumber } from '../../content/levels';
+  import { ACTS, GREAT_GATE, actOf, advancedRooms, endsGame, entersByStairs, gateOf, getLevel, instantiate, isLaterFloor, nextAfterSolved, partsOf, roomNumber } from '../../content/levels';
   import type { PuzzleLevel } from '../../content/types';
   import { kodexById } from '../../content/kodex';
   import { patternWords, toBinaryString } from '../../core/bits';
@@ -41,6 +43,7 @@
   import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
   import { HealerGame } from '../../game/archetypes/healerGame.svelte.ts';
   import { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { SongGame } from '../../game/archetypes/songGame.svelte.ts';
   import { Echo } from '../../game/echo.svelte.ts';
   import { browse } from '../../game/browse.svelte.ts';
   import { FX, fxState } from '../../game/fx.svelte.ts';
@@ -60,6 +63,7 @@
   import { onMachine } from './level/machineEvents';
   import { onHealer } from './level/healerEvents';
   import { onMosaic } from './level/mosaicEvents';
+  import { onSong } from './level/songEvents';
   import { puzzleKey } from './level/keys';
   import { tr } from '../../i18n';
 
@@ -75,10 +79,10 @@
   /** Záznam Kodexu, který komnata přeloží (vítězná deska ho ukáže). */
   const kodex = room.kodex ? (kodexById(room.kodex) ?? null) : null;
   const act = actOf(room.id);
+  /** Poslední komnata hry: z desky se jde na epilog. */
+  const ending = endsGame(room.id);
   /** Brána patra (komnata 7): po ní deska nabídne Další patro a Hlubší síně. */
-  const isGate = roomNumber(room.id) === GATE;
-  /** Brány posledního patra: z desky se jde na závěrečnou kartu prototypu. */
-  const ending = endsPrototype(room.id);
+  const isGate = room.id === gateOf(act) && !ending;
 
   /** Šířka hádanky v bitech (krystaly, sloupce, vstupy obvodu): podle ní se píší vzory slovy. */
   const bitsOf = (l: PuzzleLevel): number => {
@@ -86,6 +90,7 @@
     if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
     if (l.kind === 'mask') return l.config.bits;
     if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
+    if (l.kind === 'song') return 4;
     if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
     return l.config.bits;
   };
@@ -102,8 +107,10 @@
   const deepId = $derived(isGate && result ? (advancedRooms(act).find((l) => !isCompleted(l.id) && isUnlocked(l.id))?.id ?? null) : null);
   /** Po velké bráně: všechny Hlubší síně patra jsou hotové. */
   const deepDone = $derived(roomNumber(room.id) === GREAT_GATE && !!result && advancedRooms(act).every((l) => isCompleted(l.id)));
-  /** Místo vítězné desky je otevřená závěrečná karta (z desky tlačítkem Dál, zpátky Escapem). */
+  /** Místo vítězné desky je otevřený epilog (z desky tlačítkem Dál, zpátky Escapem). */
   let endOpen = $state(false);
+  /** Píseň, kterou hráč v poslední komnatě napsal: v epilogu ji zpívá Srdce. */
+  let ownSong: readonly number[] = $state.raw([]);
 
   /** Text živé oblasti pro čtečku (aria-live na konci šablony). */
   let announcement = $state('');
@@ -111,7 +118,7 @@
   let speech: string[] = [];
   /** Roste po splněné úloze, části i komnatě: deska na každou změnu odpoví pulzem světla. */
   let pulse = $state(0);
-  /** Je otevřená vítězná deska (nebo závěrečná karta). */
+  /** Je otevřená vítězná deska (nebo epilog). */
   let showComplete = $state(false);
   /** Komnata je otevřená: výsledek je zapsaný a hráč si v ní může dál zkoušet (volná hra). */
   let ready = $state(false);
@@ -327,6 +334,8 @@
         return new MosaicGame(level, handle);
       case 'healer':
         return new HealerGame(level, handle);
+      case 'song':
+        return new SongGame(level, handle);
     }
   }
 
@@ -549,6 +558,9 @@
       case 'mosaic':
         onMosaic(ctx, e.event, e.state);
         break;
+      case 'song':
+        onSong(ctx, e.event, e.state);
+        break;
       case 'hint': {
         nudgeHint = false;
         const step = e.level >= 3 ? stepText : null;
@@ -591,6 +603,7 @@
           nextPart();
           break;
         }
+        if (game.kind === 'song') ownSong = game.state.lines;
         const total = combineResults(partResults);
         result = total;
         const lines = room.echo;
@@ -771,6 +784,8 @@
         <Mosaic {game} {pulse} />
       {:else if game.kind === 'healer'}
         <Healer {game} {pulse} />
+      {:else if game.kind === 'song'}
+        <Song {game} {pulse} />
       {:else}
         <Mask {game} {pulse} />
       {/if}
@@ -827,15 +842,9 @@
   <FxLayer bind:this={fx} />
 </div>
 
-<!-- Závěrečná karta prototypu zůstává pod showComplete: dokud je otevřená, komnata se chová jako pod deskou. -->
+<!-- Epilog zůstává pod showComplete: dokud je otevřený, komnata se chová jako pod deskou. -->
 {#if showComplete && result && endOpen}
-  <EndCard
-    level={room}
-    onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
-    {deepId}
-    onMap={() => go({ name: 'map' })}
-    onBack={() => (endOpen = false)}
-  />
+  <Epilogue song={ownSong} onMap={() => go({ name: 'map' })} onBack={() => (endOpen = false)} />
 {:else if showComplete && result}
   <LevelComplete
     level={room}
@@ -843,7 +852,7 @@
     lines={solvedLines}
     {kodex}
     hasNext={next !== null}
-    floorDone={isGate ? { numeral: act.numeral, next: next ? actOf(next).title : (act.nextAct?.title ?? null) } : null}
+    floorDone={isGate && next ? { numeral: act.numeral, next: actOf(next).title } : null}
     deepDone={deepDone ? { numeral: act.numeral, next: next ? { numeral: actOf(next).numeral, title: actOf(next).title } : null } : null}
     nextFloor={next !== null && isLaterFloor(room.id, next)}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}

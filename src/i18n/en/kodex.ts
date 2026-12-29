@@ -516,4 +516,26 @@ export const KODEX: Record<string, string> = {
   'komprese, pak kontrola chyb, nakonec adresa': 'compression, then error checking, and finally the address',
   'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.':
     'This is exactly how data lie on a disk and travel through a network. All the Heart of the Observatory lacks is a song: a row of numbers that are neither letters nor colours, but instructions.',
+
+  // Finále: Srdce Observatoře
+  'Instrukce': 'Instruction',
+  'Jedna oktáva, jeden úder.': 'One octave, one beat.',
+  'Procesor čte z paměti čísla a některá z nich bere jako instrukce. Instrukce má dvě části: operační kód říká, co se má udělat, a operand s čím. Který kód znamená sčítání a který posun, určuje instrukční sada, tedy dohoda, podle které je procesor postavený. Tentýž bajt může být jinde číslo, znak nebo barva.':
+    'A processor reads numbers from memory and takes some of them as instructions. An instruction has two parts: the operation code says what to do, and the operand says with what. Which code means addition and which one a shift is set by the instruction set, the agreement the processor is built on. Elsewhere the same byte can be a number, a character or a colour.',
+  '25₁₆ = 0010 0101₂: kód 2 (přičti), operand 5': '25₁₆ = 0010 0101₂: code 2 (add), operand 5',
+  'Skutečné procesory znají stovky instrukcí. Telefon a stolní počítač mívají různé instrukční sady, a proto program přeložený pro jeden na druhém rovnou nepoběží.':
+    'Real processors know hundreds of instructions. A phone and a desktop computer often have different instruction sets, and so a program compiled for one will not run directly on the other.',
+  'Kdo změní pořadí řádků, napíše jinou píseň.': 'Change the order of the lines and you write a different song.',
+  'Program je posloupnost instrukcí uložených v paměti za sebou. Procesor jednu provede, výsledek si nechá v registru a pokračuje další, takže záleží na pořadí. Hledání chyb se říká ladění: program se prochází krok po kroku, dokud se nenajde místo, kde se poprvé rozejde s tím, co má dělat.':
+    'A program is a sequence of instructions stored one after another in memory. The processor carries out one, keeps the result in a register and goes on to the next, so the order matters. Looking for errors is called debugging: you go through the program step by step until you find the place where it first differs from what it should do.',
+  'vlož 3, zdvoj, přičti 1 → 7; vlož 3, přičti 1, zdvoj → 8': 'load 3, double, add 1 → 7; load 3, add 1, double → 8',
+  'Programy se píšou v jazycích, které přečte člověk, třeba v Pythonu. Nakonec z nich vždycky vznikne řada instrukcí, tedy čísel. Nahradit delší řadu kratší se stejným výsledkem umí dnes překladač, říká se tomu optimalizace.':
+    'Programs are written in languages that people can read, such as Python. In the end they always become a row of instructions, that is, numbers. Today a compiler can replace a longer row with a shorter one that gives the same result. This is called optimisation.',
+  'Procesor': 'Processor',
+  'Přečte, udeří, jde dál. Dokud má co číst, nepřestane.': 'It reads, it beats, it goes on. As long as it has something to read, it does not stop.',
+  'Procesor opakuje pořád totéž: přečte instrukci z paměti, provede ji a přejde k další. V registrech drží hodnoty, aritmeticko-logická jednotka počítá, řadič podle operačního kódu vybírá, která část bude pracovat, a hodiny udávají tempo. Instrukce skoku určí, že se má pokračovat jinde. Když skočí zpátky, vznikne smyčka, a ta nemusí nikdy skončit.':
+    'A processor does the same thing over and over: it reads an instruction from memory, carries it out and moves on to the next. Registers hold values, the arithmetic logic unit calculates, the control unit uses the operation code to choose which part will work, and the clock sets the pace. A jump instruction says to go on somewhere else. When it jumps back, it makes a loop, and a loop may never end.',
+  '5F 61: převrať všechny bity, skoč na řádek 1': '5F 61: flip all the bits, jump to line 1',
+  'Procesor v telefonu provede za sekundu miliardy instrukcí. Je v něm to, co v Observatoři: bity, hradla, sčítačky, výběr z několika cest a paměť. A jedna smyčka v něm běží pořád: čeká, co uděláš.':
+    'The processor in a phone carries out billions of instructions per second. It has the same things inside as the Observatory: bits, gates, adders, a choice between several paths, and memory. And one loop in it runs all the time: it waits to see what you will do.',
 };

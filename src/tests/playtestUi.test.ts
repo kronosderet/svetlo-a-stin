@@ -3,7 +3,6 @@
  * hodinu po 45 minutách, hra 0.4.6; záznam v docs/PLAYTEST.md):
  * - vítězná deska po bráně patra: na místě Další komnaty (styl i fokus) je vždy Další patro a Hlubší
  *   síně jsou odbočka ve vlastním rámu nad řadou tlačítek (žáci tlačítko na tom místě mačkali zvykem);
- *   závěrečná karta posledního patra má stejnou odbočku;
  * - přehled třídy zvýrazní komnatu podle podílu žáků, ne podle průměru (vzor I-8 a II-3 z playtestu
  *   na syntetických datech, skutečné soubory žáků test nepoužívá);
  * - karta patra pro učitele: odhad času patra I z playtestu, ostatní patra odhad bez měření.
@@ -15,14 +14,10 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import playtest from '../../docs/PLAYTEST.md?raw';
 import readme from '../../README.md?raw';
-import { deepLine } from '../content/ending';
 import { ACTS, advancedRooms, gateOf, getLevel } from '../content/levels';
 import { TEACHER_FLOORS } from '../content/teacher';
 import { forbiddenIn } from '../content/textRules';
 import DeepBranch from '../ui/altar/DeepBranch.svelte';
-import deepSrc from '../ui/altar/DeepBranch.svelte?raw';
-import EndCard from '../ui/altar/EndCard.svelte';
-import endCardSrc from '../ui/altar/EndCard.svelte?raw';
 import LevelComplete from '../ui/altar/LevelComplete.svelte';
 import levelCompleteSrc from '../ui/altar/LevelComplete.svelte?raw';
 import type { LevelResult } from '../game/archetypes/baseGame.svelte.ts';
@@ -32,8 +27,6 @@ import type { ProgressData } from '../game/progress/progress.svelte.ts';
 import type { RoomStats } from '../game/progress/roomStats';
 
 const LAST = ACTS[ACTS.length - 1];
-/** Hlubší síň, kam vede odbočka z brány posledního patra; rozestavěné patro ji ještě nemá. */
-const LAST_HALL = advancedRooms(LAST)[0]?.id ?? null;
 const result: LevelResult = { moves: 4, par: 4, hintsUsed: 0, stepHints: 0, quizMistakes: 0, seals: { solved: true, skill: true, pure: true } };
 const noop = () => {};
 
@@ -135,10 +128,6 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
     expect(focused.some((b) => b.includes('Hlubších'))).toBe(false);
     const tags = branchTags(levelCompleteSrc);
     expect(tags).toHaveLength(1);
-    expect(tags[0]).not.toMatch(/\bfocus\b/);
-    // Odbočka si fokus vezme, jen když o to komponenta požádá.
-    expect(deepSrc).toContain('use:autofocus={focus}');
-    expect(deepSrc).toMatch(/focus = false/);
   });
 
   it('glyf na dveřích odbočky je glyf Hlubší síně, kam vede', () => {
@@ -148,45 +137,12 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
     expect(lit(gateBoard(0, 'I-9'))).toBe(2);
   });
 
-  it('brána posledního patra: na desce jen Dál, odbočka čeká na závěrečné kartě', () => {
+  it('poslední komnata hry: na desce jen Dál, dál vede epilog', () => {
     const html = render(LevelComplete, {
-      props: {
-        level: getLevel(gateOf(LAST))!,
-        result,
-        lines: [],
-        kodex: null,
-        hasNext: false,
-        floorDone: { numeral: LAST.numeral, next: LAST.nextAct?.title ?? null },
-        onDeep: noop,
-        deepId: LAST_HALL,
-        onEnd: noop,
-        onNext: noop,
-        onMap: noop,
-        onReplay: noop,
-        onBack: noop,
-      },
+      props: { level: getLevel(gateOf(LAST))!, result, lines: [], kodex: null, hasNext: false, floorDone: null, onEnd: noop, onNext: noop, onMap: noop, onReplay: noop, onBack: noop },
     }).body;
     expect(branchOf(html)).toBe('');
     expect(buttons(actionsOf(html)).filter((b) => b.cls.includes('btn-primary')).map((b) => b.text)).toEqual(['Dál']);
-  });
-
-  it('závěrečná karta: stejná odbočka s větou o Srdci, fokus na ní (základní cesta končí)', () => {
-    const html = render(EndCard, { props: { level: getLevel(gateOf(LAST))!, onDeep: noop, deepId: LAST_HALL, onMap: noop, onBack: noop } }).body;
-    const branch = branchOf(html);
-    expect(textOf(branch)).toBe(`Odbočka ${deepLine(LAST)} Do Hlubších síní`);
-    expect(html.indexOf(branch)).toBeLessThan(html.indexOf('<div class="actions'));
-    expect(buttons(actionsOf(html)).map((b) => b.text)).toEqual(['Zpět k výsledku', 'Mapa']);
-    // Věta o Hlubších síních je jen v odbočce, ne ještě jednou pod replikou Echa.
-    expect(html.split(deepLine(LAST))).toHaveLength(2);
-    const tags = branchTags(endCardSrc);
-    expect(tags).toHaveLength(1);
-    expect(tags[0]).toMatch(/\bfocus\b/);
-    expect(focusedButtons(endCardSrc).some((b) => b.includes('Hlubších'))).toBe(false);
-
-    // Bez Hlubších síní zůstává hlavním tlačítkem Zpět na mapu.
-    const plain = render(EndCard, { props: { level: getLevel(gateOf(LAST))!, onMap: noop, onBack: noop } }).body;
-    expect(branchOf(plain)).toBe('');
-    expect(buttons(actionsOf(plain)).filter((b) => b.cls.includes('btn-primary')).map((b) => b.text)).toEqual(['Zpět na mapu']);
   });
 
   it('odbočka sama: skupina pojmenovaná větou, tlačítko s textem', () => {
@@ -355,7 +311,8 @@ describe('karta patra: odhad času podle playtestu', () => {
     expect(TEACHER_FLOORS.I.deep).toContain('9 až 22 komnat');
     for (const act of ACTS.slice(1)) {
       expect(TEACHER_FLOORS[act.numeral].basic, act.numeral).toContain('odhad bez měření');
-      expect(TEACHER_FLOORS[act.numeral].deep, act.numeral).toContain('odhad bez měření');
+// Finále Hlubší síně nemá.
+      if (advancedRooms(act).length) expect(TEACHER_FLOORS[act.numeral].deep, act.numeral).toContain('odhad bez měření');
     }
   });
 

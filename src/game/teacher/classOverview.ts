@@ -27,7 +27,7 @@ export interface FloorProgress {
   deepTotal: number;
 }
 
-/** Hlubší síně mají čísla 8–15 (viz progress/migrate.ts). */
+/** Hlubší síně mají čísla 8–15 (viz progress/migrate.ts), Finále je nemá. */
 const isDeep = (id: string): boolean => Number(id.slice(id.indexOf('-') + 1)) > 7;
 
 /** Kolik komnat základu a Hlubších síní má student v patře hotových. */

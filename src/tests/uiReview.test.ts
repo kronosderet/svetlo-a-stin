@@ -6,7 +6,7 @@
  * Původně recenzeUI.test.ts (verze 0.4.3, opravy podle recenze v docs/RECENZE.md).
  */
 import { describe, expect, it } from 'vitest';
-import { ACTS, BASIC_PATH, GATE, LEVELS, advancedRooms, basicRooms, gateOf, hasBasicPath, instantiate, partsOf } from '../content/levels';
+import { ACTS, BASIC_PATH, GATE, LEVELS, advancedRooms, basicRooms, gateOf, hasBasicPath, instantiate, isFinale, partsOf } from '../content/levels';
 import { seeded } from '../core/random';
 import type { LevelDef, PuzzleLevel } from '../content/types';
 import { flipBit } from '../core/bits';
@@ -31,8 +31,8 @@ const basicBefore = (k: number) => ACTS.slice(0, k).flatMap((a) => basicRooms(a)
 describe('otevírání komnat bez zkratky do brány (H-I-01, D-III-01)', () => {
   it('brána každého patra se otevře až po komnatě 6, ne po prvních třech', () => {
     ACTS.forEach((act, k) => {
-      // Rozestavěné patro bez brány (docs/PATRO-V.md, kap. 9) se vrátí s bránou V-7.
-      if (!hasBasicPath(act)) return;
+      // Krátké Finále má bránu hned třetí (docs/FINALE.md), hlídá ho finaleContent.test.ts.
+      if (!hasBasicPath(act) || isFinale(act)) return;
       const n = act.numeral;
       const early = doneOf([...basicBefore(k), ...range(n, 0, 3)]);
       expect(unlockedIn(gateOf(act), early)).toBe(false);
@@ -45,7 +45,7 @@ describe('otevírání komnat bez zkratky do brány (H-I-01, D-III-01)', () => {
 
   it('kdo bránu prošel dřív zkratkou, o nic nepřijde', () => {
     ACTS.forEach((act, k) => {
-      if (!hasBasicPath(act)) return;
+      if (!hasBasicPath(act) || isFinale(act)) return;
       const n = act.numeral;
       const old = doneOf([...basicBefore(k), ...range(n, 0, 3), gateOf(act)]);
       expect(unlockedIn(gateOf(act), old)).toBe(true);

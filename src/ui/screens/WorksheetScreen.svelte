@@ -8,7 +8,7 @@
   import { untrack } from 'svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
-  import { ACTS, GATE, GREAT_GATE } from '../../content/levels';
+  import { ACTS, GATE, GREAT_GATE, floorName, gateOf, hasDeepHalls } from '../../content/levels';
   import { WORKSHEET_SCOPES, drawWorksheet, worksheetSources, type WorksheetScope } from '../../content/teacher';
   import { go } from '../../game/nav.svelte.ts';
   import { tr } from '../../i18n';
@@ -30,7 +30,7 @@
   const first = `${act.numeral}-0`;
   /** Věta do záhlaví listu: které komnaty zvolený rozsah pokrývá. */
   const covers: Record<WorksheetScope, string> = {
-    basic: tr`základní cestu (komnaty ${first} až ${act.numeral}-${GATE})`,
+    basic: tr`základní cestu (komnaty ${first} až ${gateOf(act)})`,
     deep: tr`Hlubší síně (komnaty ${act.numeral}-${GATE + 1} až ${act.numeral}-${GREAT_GATE})`,
     all: tr`celé patro, základní cestu i Hlubší síně (komnaty ${first} až ${act.numeral}-${GREAT_GATE})`,
   };
@@ -74,7 +74,7 @@
         type="button"
         class="scope"
         aria-pressed={scope === s.id}
-        disabled={worksheetSources(act, s.id).length === 0}
+        disabled={s.id !== 'basic' && !hasDeepHalls(act)}
         onclick={() => choose(s.id)}
       >
         {s.label}
@@ -83,7 +83,7 @@
   </div>
 
   <article class="sheet parchment">
-    <p class="eyebrow">{tr`Světlo & Stín · Patro ${act.numeral} · ${act.theme} · varianta ${variant}`}</p>
+    <p class="eyebrow">{tr('Světlo & Stín')} · {floorName(act)} · {act.theme} · {tr`varianta ${variant}`}</p>
     <h1>{tr`${act.title}: pracovní list`}</h1>
     <p class="covers">
       {tr`Pokrývá ${covers[scope]}. Otázky jsou z kvízů komnat ${sources.join(', ')}.`}

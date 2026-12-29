@@ -9,7 +9,7 @@
 <script lang="ts">
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
-  import { ACTS, BASIC_PATH, LEVELS, actOf, roomNumber } from '../../content/levels';
+  import { ACTS, BASIC_PATH, LEVELS, actOf, floorName, hasDeepHalls, roomNumber } from '../../content/levels';
   import { KODEX } from '../../content/kodex';
   import {
     RETRIES,
@@ -148,7 +148,7 @@
               <tr>
                 <th scope="col">{tr('Jméno')}</th>
                 {#each ACTS as a (a.numeral)}
-                  <th scope="col">{tr`Patro ${a.numeral}`}<span class="sub">{tr('základ · hlubší')}</span></th>
+                  <th scope="col">{floorName(a)}<span class="sub">{hasDeepHalls(a) ? tr('základ · hlubší') : tr('základ')}</span></th>
                 {/each}
                 <th scope="col">{tr('Pečetě')}</th>
                 <th scope="col">{tr('Další na základní cestě')}</th>
@@ -165,7 +165,7 @@
                   <th scope="row" title={s.file}>{s.name}</th>
                   {#each ACTS as a (a.numeral)}
                     {@const f = floorProgress(s, a)}
-                    <td class:full={f.basic === f.basicTotal}>{f.basic}/{f.basicTotal} · {f.deep}/{f.deepTotal}</td>
+                    <td class:full={f.basic === f.basicTotal}>{f.basic}/{f.basicTotal}{f.deepTotal ? ` · ${f.deep}/${f.deepTotal}` : ''}</td>
                   {/each}
                   <td>{sealTotal(s)}</td>
                   <td>{here ? `${here.id} ${here.title}` : tr('základ hotov')}</td>

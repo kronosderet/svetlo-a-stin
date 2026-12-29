@@ -15,10 +15,11 @@ import type { MachineGame } from '../../../game/archetypes/machineGame.svelte.ts
 import { canConfirm } from '../../../core/puzzles/mosaic';
 import type { HealerGame } from '../../../game/archetypes/healerGame.svelte.ts';
 import type { MosaicGame } from '../../../game/archetypes/mosaicGame.svelte.ts';
+import type { SongGame } from '../../../game/archetypes/songGame.svelte.ts';
 import * as sound from '../../../audio/sound';
 
 /** Hra kteréhokoli archetypu; podle kind se zúží na konkrétní třídu. */
-export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
+export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame | SongGame;
 
 /** Klávesy pák Přílivu; minus i jako typografické „−“ a N v obou velikostech. */
 const TIDE_KEYS: Record<string, TideOp> = {
@@ -99,6 +100,20 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
       game.confirm();
       return true;
     }
+  }
+  if (game.kind === 'song' && (game.playing || game.free)) {
+    if (/^[0-9]$/.test(ev.key) && game.view.task.mode === 'tip') {
+      game.typeTip(Number(ev.key));
+      return true;
+    }
+    // Krystal, kartu nebo řádek vybraný klávesnicí stiskne Enter sám; jinak udeří rozkaz nebo zazpívá píseň.
+    const target = ev.target as HTMLElement | null;
+    const ownButton = target instanceof HTMLButtonElement && !target.closest('.dial') && target.matches(':focus-visible');
+    if (ev.key === 'Enter' && !ownButton && game.playing && game.ready) {
+      game.sing();
+      return true;
+    }
+    return false;
   }
   if (game.kind === 'tide' && (game.playing || game.free) && game.level.config.tip) {
     // Tip na kotouči (II-13): počet jde napsat číslicemi jako kotouče Nápisu, Enter ho přidá.

@@ -317,6 +317,13 @@ export function playBeat(): void {
   noiseBurst({ at: 0.2, dur: 0.14, gain: 0.2, freq: 150, q: 0.8, type: 'lowpass' });
 }
 
+/** Úder písně (Finále): tlumený tep a nad ním tón hodnoty, kterou Srdce drží. Nula zní jako tma v akordu, nízko. */
+export function playHeart(value: number): void {
+  tone(55, { dur: 0.16, gain: 0.16, attack: 0.012 });
+  if (value === 0) tone(BASE / 2, { at: 0.02, dur: 0.7, gain: 0.09, type: 'triangle' });
+  else bell(bitFrequency(value - 1), { at: 0.02, dur: 0.9, gain: 0.12 });
+}
+
 let samplesSource: AudioBufferSourceNode | null = null;
 
 /**
