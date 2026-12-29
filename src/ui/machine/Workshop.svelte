@@ -145,7 +145,7 @@
 
   <div class="work">
     <!-- Deska se zmenší podle výšky okna; řada s čísly a tlačítkem Tep pod ní potřebuje místo navíc. -->
-    <div class="bench" style:--under="{(readouts.length && values) || game.canBeat ? 58 : 0}px">
+    <div class="bench" class:asked={game.phase === 'quiz'} style:--under="{(readouts.length && values) || game.canBeat ? 58 : 0}px">
       {#key task}
         <div class="board-wrap" in:fly={{ y: -12, duration: 360 * m }} use:scrollable={(v) => (wide = v)}>
           <MachineBoard
@@ -550,14 +550,11 @@
     gap: 10px;
     font-size: var(--fs-sm);
     color: var(--text-muted);
-    opacity: 0.55;
+    opacity: 0.9;
   }
   .goal.now {
     opacity: 1;
     color: var(--text);
-  }
-  .goal.done {
-    opacity: 0.85;
   }
   .mark {
     flex: none;
@@ -641,7 +638,7 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);
@@ -762,6 +759,11 @@
       flex: 1 1 auto;
       --bench-reserve: 80px;
       --k-min: 0.6;
+    }
+    /* Vedle kvízu pevný díl místa. Podle obsahu by ho měnila rada pod deskou: s ní se deska vejde, rada zmizí,
+       deska se zase nevejde, a obraz s kvízem by blikal (IV-9 na 740 × 360). */
+    .bench.asked {
+      flex: 1 0 40%;
     }
     .bench-under {
       display: none;

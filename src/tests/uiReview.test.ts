@@ -226,7 +226,7 @@ describe('čtečka slyší Echo (H-I-02, H-II-03)', () => {
   });
 });
 
-/** Echo bez Svelte: stejná fronta replik jako echo.svelte.ts (say nahradí, add přidá, follow podle fresh). */
+/** Echo bez Svelte: stejná fronta replik jako echo.svelte.ts (say nahradí, add přidá, follow a hush podle fresh). */
 function fakeEcho(lines: string[], fresh: boolean) {
   const echo = {
     lines,
@@ -242,6 +242,9 @@ function fakeEcho(lines: string[], fresh: boolean) {
     follow(next: string[]) {
       if (echo.fresh) echo.add(next);
       else echo.say(next);
+    },
+    hush() {
+      if (!echo.fresh) echo.lines = [];
     },
   };
   return echo;
@@ -277,10 +280,14 @@ describe('replika posledního kroku nezmizí (H-IV-05)', () => {
     }
   });
 
-  it('komnata bez kvízu nechá Echo být (závěr řekne výsledek komnaty)', () => {
+  it('komnata bez kvízu nechá repliku kroku být (závěr řekne výsledek komnaty), stará hláška zmizí', () => {
     const level = puzzles(1).find((l) => !l.quiz?.length)!;
     const echo = fakeEcho(['Replika kroku.'], true);
     sayComplete(ctxOf(level, echo).ctx);
     expect(echo.lines).toEqual(['Replika kroku.']);
+    // HD-06: chyba z předchozího tahu nad hotovou úlohou nezůstane.
+    const stale = fakeEcho(['Ještě ne.'], false);
+    sayComplete(ctxOf(level, stale).ctx);
+    expect(stale.lines).toEqual([]);
   });
 });

@@ -202,6 +202,12 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     this.#watchSlip();
   }
 
+  /** Odchod z komnaty: hláška o typické chybě, na kterou hra čekala, už nepřijde. */
+  dispose(): void {
+    clearTimeout(this.#slipTimer);
+    super.dispose();
+  }
+
   protected taskCount(cfg: InscriptionConfig): number {
     return cfg.tasks.length;
   }

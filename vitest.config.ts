@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // Test kontrastu (roomUi.test.ts) čte barvy z app.css, ostatní styly testy nepotřebují.
+    css: { include: [/app\.css/] },
   },
 });

@@ -18,8 +18,9 @@
   --stone-800: #29221b;
   --stone-700: #3a3027;
   --stone-600: #4d4134;
-  --stone-400: #7d6d5a;
-  --stone-200: #b9a88d;
+  /* Zhasnuté znaky v tmavých výklencích (0 u lampy, neznámé „?“) a popisky vytesané do desky: také 4,5 : 1. */
+  --stone-400: #a5947d;
+  --stone-200: #d8caae;
 
   /* Dřevo */
   --wood-900: #22140a;
@@ -35,7 +36,9 @@
   --line: rgba(201, 162, 74, 0.28);
   --line-strong: rgba(201, 162, 74, 0.55);
   --text: #f0e7d4;
-  --text-muted: #c9b99d;
+  /* Tlumený text: na tesaném kameni i na dřevě aspoň 4,5 : 1. Struktura kámen zesvětluje, rozhoduje proto
+     změřená barva pod písmem (až #64594a), ne --stone-700. Hlídá src/tests/roomUi.test.ts. */
+  --text-muted: #dfd1b7;
   --lumen: #f2c14e;
   --lumen-glow: #ffd98a;
   --lumen-ink: #1f1405;

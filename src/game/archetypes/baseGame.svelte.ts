@@ -197,9 +197,10 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
   /**
    * Další stupeň nápovědy: 1 a 2 jsou obecné náznaky, 3 ukázka kroku (bere pečeť odvahy a v bráně
    * může přidat zkoušku navíc). Co který stupeň ukáže, řeší potomek (hintTarget, stepHint) a UI.
+   * Během pauzy, znějící písně a přitékání není co ukázat: nápověda počká a nic nezapočítá.
    */
   useHint(): void {
-    if (this.phase !== 'play' || this.hintLevel >= 3) return;
+    if (this.phase !== 'play' || this.holding || this.hintLevel >= 3) return;
     // Ukázka kroku by na hotové desce nic neukázala: hra jen řekne, co zbývá, a nic nezapočítá
     // (pečeť odvahy zůstane, brána nepřidá zkoušku navíc). Stupeň nápovědy se nezvýší, takže
     // kdyby hráč desku potom pokazil, ukázka kroku zase něco ukáže a započítá se.
@@ -287,11 +288,13 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
   }
 
   /**
-   * Hráč odešel z komnaty (nebo začal znovu): všechny časovače hry se zruší, ať nic nedoběhne na další
-   * obrazovce. Potomek s vlastními časovači metodu rozšíří a zavolá super.dispose().
+   * Hráč odešel z komnaty (nebo začal znovu, nebo přišla další část): všechny časovače hry se zruší, ať
+   * nic nedoběhne na další obrazovce. Potomek s vlastními časovači metodu rozšíří a zavolá super.dispose().
+   * Pauza tím končí, ať jde dohraná část dál prohlížet ve volné hře.
    */
   dispose(): void {
     clearTimeout(this.#holdTimer);
+    this.holding = false;
   }
 
   /** Po pauze se splněným krokem (Maska tu vyřeší úlohu, kterou maska z minulé úlohy už splňuje). */

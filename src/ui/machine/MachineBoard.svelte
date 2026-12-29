@@ -549,7 +549,6 @@
     margin-left: 1px;
     font-family: var(--font-mono);
     color: var(--lumen);
-    opacity: 0.85;
   }
   .gem {
     width: 22px;
@@ -578,7 +577,6 @@
   }
   .under.weight {
     color: var(--lumen);
-    opacity: 0.8;
   }
   /* Kámen s runou */
   .stone-rune {

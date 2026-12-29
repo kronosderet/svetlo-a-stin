@@ -18,7 +18,7 @@
   import Rich from '../Rich.svelte';
   import Seal from '../Seal.svelte';
   import DeepBranch from './DeepBranch.svelte';
-  import { autofocus } from '../actions';
+  import { autofocus, modal } from '../actions';
   import { actOf, advancedRooms, isFinale, roomNumber } from '../../content/levels';
   import { openKodex } from '../../game/nav.svelte.ts';
   import { fileLink, saveToFile } from '../../game/progress/progressLink.svelte.ts';
@@ -81,7 +81,8 @@
       e.preventDefault();
       return;
     }
-    if (e.key === 'Escape' && onBack) {
+    // Escape, kterým se zavřel Kodex otevřený z desky, desku nechá stát.
+    if (e.key === 'Escape' && !e.defaultPrevented && onBack) {
       e.preventDefault();
       onBack();
     }
@@ -135,6 +136,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="lc-title"
+    use:modal
     in:fly={{ y: 40, duration: 500 * m, delay: 100 * m }}
   >
     <p class="eyebrow carved">{level.id} · {level.title}</p>

@@ -1,7 +1,8 @@
 /**
  * Klávesy hádanek v komnatě: číslice na kotoučích Nápisu a tipu Přílivu, šipky a znaménka pro páky,
  * T pro tep Srdce a Enter, který potvrdí nebo spustí Zkoušku, jen když fokus nestojí na tlačítku
- * vybraném klávesnicí (to si Enter stiskne samo). Společné klávesy (Ctrl+Z, H) řeší Level.svelte.
+ * vybraném klávesnicí (to si Enter stiskne samo). Společné klávesy všech komnat (Ctrl+Z, H) pozná commonKey.
+ * Páky a tep jsou počítané tahy, proto platí jen nový stisk, ne podržená klávesa.
  */
 import type { TideOp } from '../../../core/puzzles/tide';
 import type { AltarGame } from '../../../game/archetypes/altarGame.svelte.ts';
@@ -32,14 +33,36 @@ const TIDE_KEYS: Record<string, TideOp> = {
   N: 'not',
 };
 
+/**
+ * Číslice pro kotouče, nebo null. Horní řada české klávesnice píše bez Shiftu + ě š č ř ž ý á í é:
+ * tam rozhodne, která klávesa to je (Digit0 až Digit9). Se Shiftem platí jen skutečně napsaný znak.
+ */
+export function digitKey(ev: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey'>): number | null {
+  if (/^[0-9]$/.test(ev.key)) return Number(ev.key);
+  const top = ev.shiftKey ? null : /^Digit([0-9])$/.exec(ev.code);
+  return top ? Number(top[1]) : null;
+}
+
+/**
+ * Společná klávesa komnaty: Ctrl+Z = Zpět, H = Nápověda, jinak null. Podržené H neplatí: vzalo by všechny
+ * tři nápovědy najednou, i s pečetí odvahy.
+ */
+export function commonKey(ev: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'repeat'>): 'undo' | 'hint' | null {
+  const key = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && key === 'z') return 'undo';
+  return key === 'h' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.repeat ? 'hint' : null;
+}
+
 /** Klávesy hádanky (kotouče, potvrzení, páky). Vrací true, když klávesu zpracovala. */
 export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
   if (!plain) return false;
+  const digit = digitKey(ev);
   if (game.kind === 'inscription' && (game.reading || game.free)) {
     // Kotouče jdou nastavit i z klávesnice: číslice se přidávají zprava (u glyfů i A–F).
-    if (/^[0-9]$/.test(ev.key) || (game.radix === 16 && /^[a-fA-F]$/.test(ev.key))) {
-      game.typeDigit(parseInt(ev.key, 16));
+    const typed = digit ?? (game.radix === 16 && /^[a-fA-F]$/.test(ev.key) ? parseInt(ev.key, 16) : null);
+    if (typed !== null) {
+      game.typeDigit(typed);
       sound.playTick();
       return true;
     }
@@ -78,7 +101,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
     // T = tep Srdce (u strojů s ozvěnami s tepem); Enter spustí Zkoušku, když není vybraný kámen.
     if ((ev.key === 't' || ev.key === 'T') && game.canBeat) {
-      game.pulse();
+      if (!ev.repeat) game.pulse();
       return true;
     }
     if (ev.key === 'Enter' && !keyboardFocus && game.playing && game.view.task.mode === 'build') {
@@ -102,8 +125,8 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     }
   }
   if (game.kind === 'song' && (game.playing || game.free)) {
-    if (/^[0-9]$/.test(ev.key) && game.view.task.mode === 'tip') {
-      game.typeTip(Number(ev.key));
+    if (digit !== null && game.view.task.mode === 'tip') {
+      game.typeTip(digit);
       return true;
     }
     // Krystal, kartu nebo řádek vybraný klávesnicí stiskne Enter sám; jinak udeří rozkaz nebo zazpívá píseň.
@@ -117,8 +140,8 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   }
   if (game.kind === 'tide' && (game.playing || game.free) && game.level.config.tip) {
     // Tip na kotouči (II-13): počet jde napsat číslicemi jako kotouče Nápisu, Enter ho přidá.
-    if (/^[0-9]$/.test(ev.key)) {
-      game.typeTip(Number(ev.key));
+    if (digit !== null) {
+      game.typeTip(digit);
       sound.playTick();
       return true;
     }
@@ -139,7 +162,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   if (game.kind === 'tide' && (game.playing || game.free)) {
     const op = TIDE_KEYS[ev.key];
     if (op && game.level.config.ops.includes(op)) {
-      game.pull(op);
+      if (!ev.repeat) game.pull(op);
       return true;
     }
     // Potvrdit (Dělení posunem): páku vybranou klávesnicí stiskne Enter sám, jinak Enter potvrdí.

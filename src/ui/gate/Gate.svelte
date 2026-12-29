@@ -343,7 +343,7 @@
     height: 16px;
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .veil-note {
     margin: 0;
@@ -385,7 +385,7 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);
