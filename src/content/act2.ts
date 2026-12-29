@@ -244,7 +244,7 @@ const levels: LevelDef[] = [
       complete: 'Přenos doputoval až do pátého krystalu.',
       solved: [
         'Dvě světla ve sloupci: dole stín, dvojice přeteče jako jedno světlo vlevo. Tři světla: jedno zůstane dole, dvojice přeteče.',
-        'Takhle sčítá každý počítač na světě.',
+        'Tímhle pravidlem se řídí každý počítač na světě.',
       ],
       skill: 'Každý přenos na svém místě napoprvé.',
     },
@@ -295,7 +295,7 @@ const levels: LevelDef[] = [
       'V každém sloupci spočítej světla i s krystalem přenosu: dvě dají dole stín a přenos, tři dají dole světlo a přenos.',
     ],
     echo: {
-      intro: ['Velká kaskáda. Světlo tu padá přes šest stupňů.', 'Počty pod sloupci vydrží jen první součet.'],
+      intro: ['Světlo tu padá přes šest stupňů.', 'Počty pod sloupci vydrží jen první součet.'],
       step: {
         0: 'Přenos proběhl pěti sloupci, jeden za druhým. Teď počty pod sloupci zmizí.',
         1: 'Zbývá poslední: všechna světla dvakrát.',
@@ -411,7 +411,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Příliv a odliv. Lumenité tu světlo nepřidávali ani neubírali, jen ho posouvali.',
+        'Lumenité tu světlo nepřidávali ani neubírali. Jen ho posouvali, jako příliv a odliv.',
         'Zkus páky a sleduj, co se stane s váhou.',
       ],
       spill: 'Světlo spadlo přes okraj. Co přeteče, je pryč.',
@@ -421,6 +421,7 @@ const levels: LevelDef[] = [
         2: 'Odliv půlí. Tři je zpátky.',
         3: 'Třináct napůl je šest a půl. Ta půlka spadla přes okraj.',
       },
+      complete: 'Páky stojí a světlo je tam, kde má být.',
       solved: [
         'Posun vlevo zdvojí, posun vpravo rozpůlí.',
         'Každé světlo se posune na místo s dvojnásobnou, nebo poloviční váhou.',
@@ -438,7 +439,7 @@ const levels: LevelDef[] = [
     title: 'Brána Síně',
     kind: 'mixed',
     echo: {
-      intro: ['Brána Síně Počtářů. Projde jen ten, kdo umí světla sčítat i posouvat.', 'Dvě zkoušky: nejdřív kaskáda, potom páky.'],
+      intro: ['Do dveří jsou vytesané sloupce i páky. Projde jen ten, kdo umí světla sčítat i posouvat.', 'Dvě zkoušky: nejdřív kaskáda, potom páky.'],
       solved: [
         'Brána Síně Počtářů se otevírá. Umíš světla sčítat i posouvat, a na tom stojí každé počítání.',
         'Na dveřích se rozsvítila čtvrtá strana glyfu: Hlubší síně Počtářů jsou otevřené.',
@@ -553,13 +554,14 @@ const levels: LevelDef[] = [
     echo: {
       intro: [
         'Hlubší síně Počtářů. Tady se počítá i pozpátku.',
-        'Výpůjčka. Světla tu ubývají. Kde nemáš z čeho brát, půjč si od souseda vlevo.',
+        'Světla tu ubývají. Kde nemáš z čeho brát, půjč si od souseda vlevo.',
       ],
       step: {
         0: 'Sedm bez dvou je pět, zatím bez půjčování. V další úloze jsem výpůjčky zapsal za tebe: prohlédni si je a dopočítej výsledek.',
         1: 'Půjčené světlo se ve sloupci rozpadlo na dvě. Jedno se odečetlo, jedno zůstalo. Teď výpůjčky zapisuješ ty.',
         2: 'Výpůjčka prošla několika sloupci. Přenos pozpátku.',
       },
+      complete: 'Všechny výpůjčky jsou splacené.',
       solved: ['Odčítání je sčítání pozpátku: místo přenosu si půjčuješ.', 'Půjčené světlo váží ve sloupci vpravo dvě.'],
       skill: 'Každá výpůjčka napoprvé.',
     },
@@ -595,7 +597,7 @@ const levels: LevelDef[] = [
       'Jdi od cíle zpátky: od lichého čísla odečti jednu, sudé rozpul, dokud nedojdeš k jedničce. Páky pak použij v opačném pořadí.',
     ],
     echo: {
-      intro: ['Zdvojení. Z jediného světla tu Lumenité vystavěli každé číslo.', 'Máš jen dvě páky: zdvoj a přidej jednu.'],
+      intro: ['Z jediného světla tu Lumenité vystavěli každé číslo.', 'Máš jen dvě páky: zdvoj a přidej jednu.'],
       incFromOne: 'Z jedničky dá +1 totéž co ×2. Lumenité ale vždy začínali zdvojením.',
       step: {
         0: 'Šest. Podívej se na krystaly: 110.',
@@ -645,7 +647,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Násobení po lumenitsku. Násobilku tu nikdo neznal, a přesto násobili.',
+        'Násobilku tu nikdo neznal, a přesto Lumenité násobili.',
         'Stěna nabízí kopie prvního činitele, každou posunutou jinak. Které z nich se sčítají, rozhodneš ty.',
       ],
       step: {
@@ -696,7 +698,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Dělení posunem. Tady Lumenité dělili, a zbytek jim padal do misky.',
+        'Tady Lumenité dělili, a zbytek jim padal do misky.',
         'Jediná páka: rozpůlit. Kolikrát za ni zatáhneš? Až bude podíl na krystalech, dotkni se tlačítka Potvrdit.',
       ],
       spill: 'Světlo spadlo do misky. To je zbytek, který se do podílu nevešel.',
@@ -743,7 +745,7 @@ const levels: LevelDef[] = [
       'Dvě světla = 10, tři = 11, čtyři = 100, pět = 101. Číslice čti zprava: první zůstane dole, druhá jde do sousedního sloupce, třetí o dvě místa do horní řady.',
     ],
     echo: {
-      intro: ['Tři řady. Sem Lumenité nosili velké sbírky světla.', 'Ve sloupci se teď může slít víc světel než kdy dřív.'],
+      intro: ['Sem Lumenité nosili velké sbírky světla. Do dvou řad se nevešly.', 'Ve sloupci se teď může slít víc světel než kdy dřív.'],
       step: { 0: 'Sečteno. Tři řady jdou stejně jako dvě.', 1: 'Zbývá poslední: tři patnáctky.' },
       complete: 'Tři patnáctky: 45. V nejtěžším sloupci se slilo pět světel.',
       solved: ['Čtyři světla jsou 100: dole nic, vedle nic, o dvě místa dál jedno.', 'Proto má horní řada krystaly přenosu o dvě místa.'],
@@ -772,7 +774,7 @@ const levels: LevelDef[] = [
     kind: 'mixed',
     echo: {
       intro: [
-        'Doplněk. Tady Lumenité odčítali, a přitom si nic nepůjčovali.',
+        'Tady Lumenité odčítali, a přitom si nic nepůjčovali.',
         'Nejdřív zjistíš, jak v nádobě vypadá záporné číslo. Pak ho napíšeš zkratkou a budeš jím odčítat.',
       ],
       solved: [
@@ -922,7 +924,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Váhy Osudu. Nejpřísnější zkouška Hlubších síní.',
+        'Dvě misky a ani tah nazbyt. Nejpřísnější zkouška Hlubších síní.',
         'Osud dovolí jen tolik tahů, kolik je nezbytně potřeba. Kdo je přečerpá, začíná znovu.',
       ],
       reset: 'Tahy došly a misky se vrátily. Promysli cestu dřív, než zatáhneš.',
@@ -946,7 +948,7 @@ const levels: LevelDef[] = [
     title: 'Velká brána Síně',
     kind: 'mixed',
     echo: {
-      intro: ['Velká brána Síně Počtářů. Neprojde nikdo, kdo jen hádá.', 'Tři zkoušky: odčítání, násobení a Váhy Osudu.'],
+      intro: ['Tady neprojde nikdo, kdo jen hádá.', 'Tři zkoušky: odčítání, násobení a Váhy Osudu.'],
       solved: [
         'Velká brána Síně se otevírá. Na dveřích svítí celý glyf.',
         'Sčítat, odčítat, násobit i dělit umíš jen se světlem a posunem.',
@@ -1044,6 +1046,7 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Třetí zkouška: Váhy Osudu. Kdo přečerpá tahy, začíná znovu.'],
           reset: 'Tahy došly a misky se vrátily. Promysli cestu dřív, než zatáhneš.',
+          complete: 'Misky se srovnaly. Brána se ještě na něco zeptá.',
           solved: [],
         },
         // Dělení a doplněk se ve zkouškách brány nevrátí, kvíz je doplní (D-II-32): pak platí i závěr

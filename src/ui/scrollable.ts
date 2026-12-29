@@ -19,3 +19,17 @@ export function scrollable(node: HTMLElement, onChange: (wide: boolean) => void)
   check();
   return { destroy: () => ro.disconnect() };
 }
+
+/**
+ * Posune desku do strany (jen ji, ne stránku), ať je prvek vidět. Volba zdrojů pod deskou a ukázka kroku tak
+ * na úzkém displeji neukazují na točitý kámen za okrajem.
+ */
+export function showInside(node: HTMLElement | undefined, selector: string): void {
+  const el = node?.querySelector(selector);
+  if (!node || !el) return;
+  const box = node.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const gap = 24;
+  if (r.left < box.left + gap) node.scrollLeft += r.left - box.left - gap;
+  else if (r.right > box.right - gap) node.scrollLeft += r.right - box.right + gap;
+}

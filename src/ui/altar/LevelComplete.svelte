@@ -98,6 +98,13 @@
    * má plnou velikost kolem 150 ms a nejhlubší otisk kolem 270 ms. Ťuknutí patří na dopad.
    */
   const LAND_MS = 160;
+  /** Kdy po otevření desky udeří Srdce (echo.beat): pečetě už dozněly a hráč dočetl k pozvání, aby poslouchal. */
+  const BEAT_MS = 4000;
+  onMount(() => {
+    if (!('beat' in level.echo && level.echo.beat)) return;
+    const timer = setTimeout(() => sound.playBeat(), BEAT_MS);
+    return () => clearTimeout(timer);
+  });
   // Ťuknutí jen za získané pečetě. Se zklidněným pohybem se pečetě objeví hned naráz (app.css), bez zvuku.
   onMount(() => {
     if (settings.reducedMotion) return;

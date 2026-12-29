@@ -39,6 +39,6 @@
     font-size: 15px;
     font-weight: 700;
     fill: currentColor;
-    opacity: 0.6;
+    opacity: 0.8;
   }
 </style>

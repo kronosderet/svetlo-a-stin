@@ -21,6 +21,7 @@ import {
   settle,
   shownTask,
   slotNodes,
+  sockets,
   solutions,
   test as runTest,
   toggleInput as flipInput,
@@ -71,8 +72,8 @@ export class MachineGame extends BaseGame<MachineLevel> {
   readonly kind = 'machine';
 
   state: MachineState = $state(initMachine());
-  /** Splněný stroj, který během pauzy po splněné úloze zůstává vidět. */
-  held: MachineView | null = $state(null);
+  /** Splněný stroj, který během pauzy po splněné úloze zůstává vidět. Raw ze stejného důvodu jako v Bráně (gateGame). */
+  held: MachineView | null = $state.raw(null);
   /** Roste s každým tepem (animace srdce). */
   beats = $state(0);
 
@@ -296,11 +297,18 @@ export class MachineGame extends BaseGame<MachineLevel> {
     if (rune) this.#apply(setRune(this.level.config, $state.snapshot(this.state) as MachineState, node, rune));
   }
 
-  /** Kliknutí na točitý kámen: pootočí ho k dalšímu zdroji světla. */
+  /** Dotek na točitý kámen: pootočí ho k dalšímu zdroji světla. */
   cycleWire(key: string): void {
+    const task = this.free ? this.#liveTask : currentTask(this.level.config, this.state);
+    const source = task && nextSource(task, this.state, key);
+    if (source) this.chooseWire(key, source);
+  }
+
+  /** Zdroj vybraný v nabídce pod deskou (malý displej), nebo další v pořadí po dotyku na kámen. */
+  chooseWire(key: string, source: string): void {
     if (this.free) {
-      const source = nextSource(this.#liveTask, this.state, key);
-      if (!source) return;
+      const seat = sockets(this.#liveTask.machine).find((s) => s.key === key);
+      if (!seat?.choices.includes(source) || this.state.wires[key] === source) return;
       this.#freeSettle({
         inputs: this.state.inputs,
         runes: this.state.runes,
@@ -313,10 +321,8 @@ export class MachineGame extends BaseGame<MachineLevel> {
       });
       return;
     }
-    const task = currentTask(this.level.config, this.state);
-    if (!this.playing || !task) return;
-    const source = nextSource(task, this.state, key);
-    if (source) this.#apply(setWire(this.level.config, $state.snapshot(this.state) as MachineState, key, source));
+    if (!this.playing) return;
+    this.#apply(setWire(this.level.config, $state.snapshot(this.state) as MachineState, key, source));
   }
 
   /** Zkouška stavby: stroj projde řádky tabulky (nebo kroky posloupnosti) a lampy se porovnají se zadáním. */

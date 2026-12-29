@@ -79,7 +79,7 @@ export const ACT2: Record<string, string> = {
   'Přenos doputoval až do pátého krystalu.': 'The carry travelled all the way to the fifth crystal.',
   'Dvě světla ve sloupci: dole stín, dvojice přeteče jako jedno světlo vlevo. Tři světla: jedno zůstane dole, dvojice přeteče.':
     'Two lights in a column: shadow below, the pair overflows as one light to the left. Three lights: one stays below, the pair overflows.',
-  'Takhle sčítá každý počítač na světě.': 'This is how every computer in the world adds.',
+  'Tímhle pravidlem se řídí každý počítač na světě.': 'Every computer in the world follows this rule.',
   'Každý přenos na svém místě napoprvé.': 'Every carry in its place on the first try.',
   'Ve sloupci se slévají tři světla (1 + 1 a přenos 1). Co zapíšeš dolů a co přeteče?':
     'Three lights merge in a column (1 + 1 and a carry of 1). What do you write below, and what overflows?',
@@ -102,7 +102,7 @@ export const ACT2: Record<string, string> = {
     'Work from the right, column by column. The carry from one column changes the next.',
   'V každém sloupci spočítej světla i s krystalem přenosu: dvě dají dole stín a přenos, tři dají dole světlo a přenos.':
     'In each column, count the lights together with the carry crystal: two give shadow below and a carry, three give light below and a carry.',
-  'Velká kaskáda. Světlo tu padá přes šest stupňů.': 'The Great Cascade. Here the light falls down six steps.',
+  'Světlo tu padá přes šest stupňů.': 'Here the light falls down six steps.',
   'Počty pod sloupci vydrží jen první součet.': 'The counts under the columns will last for the first sum only.',
   'Přenos proběhl pěti sloupci, jeden za druhým. Teď počty pod sloupci zmizí.':
     'The carry ran through five columns, one after the other. Now the counts under the columns will vanish.',
@@ -152,20 +152,21 @@ export const ACT2: Record<string, string> = {
   'Zatáhni za páku a sleduj, co se stane s váhou světla.': 'Pull a lever and watch what happens to the weight of the light.',
   'Posun vlevo váhu zdvojí, posun vpravo ji rozpůlí. Kolikrát musíš zdvojit nebo rozpůlit?':
     'A shift left doubles the weight, a shift right halves it. How many times do you need to double or halve?',
-  'Příliv a odliv. Lumenité tu světlo nepřidávali ani neubírali, jen ho posouvali.':
-    'Flow and Ebb. Here the Lumenites neither added light nor took it away, they only shifted it.',
+  'Lumenité tu světlo nepřidávali ani neubírali. Jen ho posouvali, jako příliv a odliv.':
+    'Here the Lumenites neither added light nor took it away. They only shifted it, like flow and ebb.',
   'Zkus páky a sleduj, co se stane s váhou.': 'Try the levers and watch what happens to the weight.',
   'Světlo spadlo přes okraj. Co přeteče, je pryč.': 'A light fell over the edge. What overflows is gone.',
   'Tři… šest. Posun vlevo světlo zdvojil.': 'Three… six. The shift left doubled the light.',
   'Dvakrát zdvojit je čtyřikrát víc.': 'Doubling twice makes four times as much.',
   'Odliv půlí. Tři je zpátky.': 'The ebb halves. Three is back.',
   'Třináct napůl je šest a půl. Ta půlka spadla přes okraj.': 'Half of thirteen is six and a half. That half fell over the edge.',
+  'Páky stojí a světlo je tam, kde má být.': 'The levers are still and the light is where it should be.',
   'Posun vlevo zdvojí, posun vpravo rozpůlí.': 'A shift left doubles, a shift right halves.',
   'Každé světlo se posune na místo s dvojnásobnou, nebo poloviční váhou.': 'Each light moves to a place with twice the weight, or half of it.',
   'Ani jeden zbytečný tah pákou.': 'Not one wasted pull of a lever.',
   'Brána Síně': 'Gate of the Hall',
-  'Brána Síně Počtářů. Projde jen ten, kdo umí světla sčítat i posouvat.':
-    'The Gate of the Hall of Reckoners. Only those who can add and shift lights may pass.',
+  'Do dveří jsou vytesané sloupce i páky. Projde jen ten, kdo umí světla sčítat i posouvat.':
+    'Columns and levers are carved into these doors. Only those who can add and shift lights may pass.',
   'Dvě zkoušky: nejdřív kaskáda, potom páky.': 'Two trials: first the cascade, then the levers.',
   'Brána Síně Počtářů se otevírá. Umíš světla sčítat i posouvat, a na tom stojí každé počítání.':
     'The Gate of the Hall of Reckoners is opening. You can add and shift lights, and all reckoning stands on that.',
@@ -197,13 +198,14 @@ export const ACT2: Record<string, string> = {
   'Půjčené světlo váží ve sloupci dvě: 10 − 1 = 1. Když nemá co půjčit ani soused, jdi vlevo k prvnímu volnému světlu a půjčuj od něj sloupec po sloupci doprava.':
     'A borrowed light weighs two in its column: 10 − 1 = 1. When the neighbour has nothing to lend either, go left to the first free light and borrow from it, column by column, back to the right.',
   'Hlubší síně Počtářů. Tady se počítá i pozpátku.': 'The Deeper Halls of the Reckoners. Here you also reckon backwards.',
-  'Výpůjčka. Světla tu ubývají. Kde nemáš z čeho brát, půjč si od souseda vlevo.':
-    'The Loan. Here lights grow fewer. Where there is nothing to take from, borrow from the neighbour on the left.',
+  'Světla tu ubývají. Kde nemáš z čeho brát, půjč si od souseda vlevo.':
+    'Here lights grow fewer. Where there is nothing to take from, borrow from the neighbour on the left.',
   'Sedm bez dvou je pět, zatím bez půjčování. V další úloze jsem výpůjčky zapsal za tebe: prohlédni si je a dopočítej výsledek.':
     'Seven minus two is five, no borrowing yet. In the next task I wrote the loans for you: study them and work out the result.',
   'Půjčené světlo se ve sloupci rozpadlo na dvě. Jedno se odečetlo, jedno zůstalo. Teď výpůjčky zapisuješ ty.':
     'The borrowed light split into two in the column. One was subtracted, one stayed. Now you write the loans.',
   'Výpůjčka prošla několika sloupci. Přenos pozpátku.': 'The loan passed through several columns. A carry in reverse.',
+  'Všechny výpůjčky jsou splacené.': 'All the loans have been paid back.',
   'Odčítání je sčítání pozpátku: místo přenosu si půjčuješ.': 'Subtraction is addition backwards: instead of carrying, you borrow.',
   'Půjčené světlo váží ve sloupci vpravo dvě.': 'A borrowed light weighs two in the column to the right.',
   'Každá výpůjčka napoprvé.': 'Every loan on the first try.',
@@ -214,7 +216,7 @@ export const ACT2: Record<string, string> = {
     'Try it from the end: is the goal even or odd? An odd number was made by adding one, an even number by doubling.',
   'Jdi od cíle zpátky: od lichého čísla odečti jednu, sudé rozpul, dokud nedojdeš k jedničce. Páky pak použij v opačném pořadí.':
     'Go backwards from the goal: subtract 1 from an odd number, halve an even number, until you reach 1. Then use the levers in the opposite order.',
-  'Zdvojení. Z jediného světla tu Lumenité vystavěli každé číslo.': 'Doubling. Here the Lumenites built every number from a single light.',
+  'Z jediného světla tu Lumenité vystavěli každé číslo.': 'Here the Lumenites built every number from a single light.',
   'Máš jen dvě páky: zdvoj a přidej jednu.': 'You have only two levers: double and add one.',
   'Z jedničky dá +1 totéž co ×2. Lumenité ale vždy začínali zdvojením.':
     'From one, +1 gives the same as ×2. But the Lumenites always began by doubling.',
@@ -233,8 +235,7 @@ export const ACT2: Record<string, string> = {
     'Look at the second factor. Which of its crystals are lit? And what does a copy shifted by one place mean?',
   'Posun vlevo zdvojuje: kopie ·1 není posunutá, ·2 o jedno místo, ·4 o dvě. Rozsviť kopie, které patří k jedničkám druhého činitele, a sečti je jako obvykle.':
     'A shift left doubles: the ×1 copy is not shifted, ×2 is shifted by one place, ×4 by two. Light the copies that belong to the 1s in the second factor, and add them as usual.',
-  'Násobení po lumenitsku. Násobilku tu nikdo neznal, a přesto násobili.':
-    'Lumenite Multiplication. No one here knew the times tables, and still they multiplied.',
+  'Násobilku tu nikdo neznal, a přesto Lumenité násobili.': 'No one here knew the times tables, and still the Lumenites multiplied.',
   'Stěna nabízí kopie prvního činitele, každou posunutou jinak. Které z nich se sčítají, rozhodneš ty.':
     'The wall offers copies of the first factor, each one shifted differently. You decide which of them to add.',
   'Pětkrát tři: tři je 11, takže pětka a k ní zdvojená pětka. Patnáct.': 'Five times three: three is 11, so a five and a doubled five. Fifteen.',
@@ -251,8 +252,7 @@ export const ACT2: Record<string, string> = {
     'How many times must you halve to divide by four? And how many times for eight?',
   'Dělit 2ᵏ znamená posunout k-krát vpravo. Co spadne přes okraj, je zbytek: přesně těch k krystalů vpravo.':
     'To divide by 2ᵏ, shift right k times. What falls over the edge is the remainder: exactly the k crystals on the right.',
-  'Dělení posunem. Tady Lumenité dělili, a zbytek jim padal do misky.':
-    'Division by Shifting. Here the Lumenites divided, and the remainder fell into a bowl.',
+  'Tady Lumenité dělili, a zbytek jim padal do misky.': 'Here the Lumenites divided, and the remainder fell into a bowl.',
   'Jediná páka: rozpůlit. Kolikrát za ni zatáhneš? Až bude podíl na krystalech, dotkni se tlačítka Potvrdit.':
     'A single lever: halve. How many times will you pull it? When the quotient is on the crystals, touch Confirm.',
   'Světlo spadlo do misky. To je zbytek, který se do podílu nevešel.':
@@ -269,7 +269,7 @@ export const ACT2: Record<string, string> = {
     'Count all the lights in the column, including those that flowed into it from above.',
   'Dvě světla = 10, tři = 11, čtyři = 100, pět = 101. Číslice čti zprava: první zůstane dole, druhá jde do sousedního sloupce, třetí o dvě místa do horní řady.':
     'Two lights = 10, three = 11, four = 100, five = 101. Read the digits from the right: the first stays below, the second goes to the next column, the third goes two places over, to the top row.',
-  'Tři řady. Sem Lumenité nosili velké sbírky světla.': 'Three Rows. The Lumenites brought great collections of light here.',
+  'Sem Lumenité nosili velké sbírky světla. Do dvou řad se nevešly.': 'The Lumenites brought great collections of light here. Two rows could not hold them.',
   'Ve sloupci se teď může slít víc světel než kdy dřív.': 'Now more lights can merge in one column than ever before.',
   'Sečteno. Tři řady jdou stejně jako dvě.': 'Added up. Three rows work just like two.',
   'Zbývá poslední: tři patnáctky.': 'One left: three fifteens.',
@@ -294,7 +294,7 @@ export const ACT2: Record<string, string> = {
   '5 = 101₂: pravá jednička zůstane dole, prostřední nula nepošle nic vedle a levá jednička putuje o dvě místa.':
     '5 = 101₂: the 1 on the right stays below, the 0 in the middle sends nothing to the next column, and the 1 on the left travels two places.',
   'Doplněk': 'The Complement',
-  'Doplněk. Tady Lumenité odčítali, a přitom si nic nepůjčovali.': 'The Complement. Here the Lumenites subtracted, and yet they borrowed nothing.',
+  'Tady Lumenité odčítali, a přitom si nic nepůjčovali.': 'Here the Lumenites subtracted, and yet they borrowed nothing.',
   'Nejdřív zjistíš, jak v nádobě vypadá záporné číslo. Pak ho napíšeš zkratkou a budeš jím odčítat.':
     'First you will find out what a negative number looks like in a vessel. Then you will write it with a shortcut and use it to subtract.',
   'Odečíst znamená přičíst doplněk a zahodit, co přeteče.': 'To subtract is to add the complement and throw away what overflows.',
@@ -341,7 +341,7 @@ export const ACT2: Record<string, string> = {
     'Try it from the goal: from which weights can you reach it in one move? Doubling never makes an odd number.',
   'Zdvojení posune světla vlevo, půlení vpravo, páky ±1 doladí konec. Někdy je kratší přestřelit a pak ubrat.':
     'Doubling shifts the lights left, halving shifts them right, and the ±1 levers adjust the end. Sometimes it is shorter to overshoot and then take away.',
-  'Váhy Osudu. Nejpřísnější zkouška Hlubších síní.': 'The Scales of Fate. The strictest trial of the Deeper Halls.',
+  'Dvě misky a ani tah nazbyt. Nejpřísnější zkouška Hlubších síní.': 'Two pans and not a move to spare. The strictest trial of the Deeper Halls.',
   'Osud dovolí jen tolik tahů, kolik je nezbytně potřeba. Kdo je přečerpá, začíná znovu.':
     'Fate allows only as many moves as are truly needed. Use too many, and you start again.',
   'Tahy došly a misky se vrátily. Promysli cestu dřív, než zatáhneš.':
@@ -353,7 +353,7 @@ export const ACT2: Record<string, string> = {
   'Posun dělá velké kroky, ±1 malé. Nejkratší cesta potřebuje obojí.': 'A shift takes big steps, ±1 takes small ones. The shortest path needs both.',
   'Misky se ani jednou nevrátily.': 'The pans never swung back, not once.',
   'Velká brána Síně': 'Great Gate of the Hall',
-  'Velká brána Síně Počtářů. Neprojde nikdo, kdo jen hádá.': 'The Great Gate of the Hall of Reckoners. No one who only guesses will pass.',
+  'Tady neprojde nikdo, kdo jen hádá.': 'No one who only guesses will pass here.',
   'Tři zkoušky: odčítání, násobení a Váhy Osudu.': 'Three trials: subtraction, multiplication and the Scales of Fate.',
   'Velká brána Síně se otevírá. Na dveřích svítí celý glyf.': 'The Great Gate of the Hall is opening. The whole glyph is lit on the door.',
   'Sčítat, odčítat, násobit i dělit umíš jen se světlem a posunem.': 'You can add, subtract, multiply and divide with nothing but light and shifts.',
@@ -376,6 +376,7 @@ export const ACT2: Record<string, string> = {
   'Třetí zkouška: vyrovnej misky. Osud dovolí jen tolik tahů, kolik je nezbytně potřeba.':
     'Third trial: balance the pans. Fate allows only as many moves as are truly needed.',
   'Třetí zkouška: Váhy Osudu. Kdo přečerpá tahy, začíná znovu.': 'Third trial: the Scales of Fate. Use too many moves, and you start again.',
+  'Misky se srovnaly. Brána se ještě na něco zeptá.': 'The pans are level. The gate has something more to ask.',
   'Síň Počtářů': 'Hall of Reckoners',
   'Počítání ve dvojkové soustavě': 'Binary arithmetic',
   'Pod Předsíní hučí voda. Lumenité tu světla sčítali, přelévali a posouvali.':

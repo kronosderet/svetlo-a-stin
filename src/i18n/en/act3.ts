@@ -19,7 +19,7 @@ export const ACT3: Record<string, string> = {
     'Touch an empty stone: each touch brings another rune. Then flip the input and watch the lamp.',
   'Průchod pustí světlo, jak přišlo. Obraceč ho obrátí: ze světla udělá stín a ze stínu světlo.':
     'The Passage lets light through just as it came. The Reverser reverses it: it turns light into shadow and shadow into light.',
-  'Obraceč. První runa Zahrady.': 'The Reverser. The first rune of the Garden.',
+  'První runa Zahrady je Obraceč. Co asi obrací?': 'The first rune of the Garden is the Reverser. What might it reverse?',
   'Panel Brána žádá ukazuje, kdy má lampa svítit. Zkus, co runa se světlem udělá.':
     'The panel “The gate demands” shows when the lamp should be lit. See what the rune does to the light.',
   'Obraceč: kde bylo světlo, je stín. A naopak.': 'The Reverser: where there was light, there is shadow. And the other way round.',
@@ -43,7 +43,7 @@ export const ACT3: Record<string, string> = {
     'Each Reverser turns light into shadow and shadow into light. What do two of them do, one after the other?',
   'Dvojí obrácení vrátí původní stav: ¬¬A = A. Česky: „není pravda, že neprší“ znamená „prší“.':
     'Reversing twice brings back the original state: ¬¬A = A. In plain English: “it is not true that it is not raining” means “it is raining”.',
-  'Pouto. Dvě cesty světla se tu spojují v jednu.': 'The Bond. Here two paths of light join into one.',
+  'Dvě cesty světla se tu spojují v jednu. Runa mezi nimi je Pouto.': 'Here two paths of light join into one. The rune between them is the Bond.',
   'Pouto pustí světlo, jen když svítí oba vstupy.': 'The Bond lets light through only when both inputs are lit.',
   'Lumenité ho tesali jako stříšku: ∧.': 'The Lumenites carved it as a little roof: ∧.',
   'Bez jediného zbytečného kroku.': 'Without a single wasted step.',
@@ -73,7 +73,7 @@ export const ACT3: Record<string, string> = {
   'Vzpomeň si, ve kterém řádku desky lampa svítila.': 'Think back: in which row of the tablet was the lamp lit?',
   'Pouto (AND) pustí světlo, jen když svítí A i B. V matematice je to konjunkce A ∧ B: „prší a fouká“ platí, jen když platí obojí.':
     'The Bond (AND) lets light through only when both A and B are lit. In mathematics this is the conjunction A ∧ B: “it is raining and it is windy” is true only when both parts are true.',
-  'Rozcestí. Tady se cesty světla rozbíhají i sbíhají.': 'The Crossroads. Here the paths of light part and meet.',
+  'Kudy světlo půjde? Na Rozcestí se cesty rozbíhají i sbíhají.': 'Which way will the light go? At the Crossroads the paths part and meet.',
   'Rozcestí pustí světlo, když svítí aspoň jeden vstup.': 'The Crossroads lets light through when at least one input is lit.',
   'Lumenité ho tesali jako písmeno V: ∨.': 'The Lumenites carved it as the letter V: ∨.',
   'Zkus všechny kombinace. Kdy zůstane lampa tmavá?': 'Try all the combinations. When does the lamp stay dark?',
@@ -108,7 +108,7 @@ export const ACT3: Record<string, string> = {
   'V řádcích 0 0 a 1 1 dávají obě runy totéž. Liší se, když svítí právě jeden vstup: Pouto mlčí, Rozcestí svítí.':
     'In rows 0 0 and 1 1 both runes give the same result. They differ when exactly one input is lit: the Bond is dark, the Crossroads is lit.',
   'Jen jeden': 'Only One',
-  'Jen jeden. Tahle runa je vybíravá.': 'Only one. This rune is picky.',
+  'Tahle runa je vybíravá.': 'This rune is picky.',
   'Vzpomínáš na Síň Počtářů? Jedna a jedna tam dala dole stín.': 'Do you remember the Hall of Reckoners? There, one and one left a shadow below.',
   'Výluka pustí světlo, když svítí právě jeden vstup.': 'The Exclusion lets light through when exactly one input is lit.',
   'Dvě světla se v ní vyruší jako při sčítání jedna a jedna: dole zůstane stín.':
@@ -169,7 +169,7 @@ export const ACT3: Record<string, string> = {
   'Projdi desku řádek po řádku. Kdy runa pustí světlo k lampě?': 'Go through the tablet row by row. When does the rune let light reach the lamp?',
   'Pouto svítí jen v řádku 1 1, Rozcestí ve všech kromě 0 0, Výluka v řádcích 0 1 a 1 0.':
     'The Bond is lit only in row 1 1, the Crossroads in all rows except 0 0, the Exclusion in rows 0 1 and 1 0.',
-  'Které pravidlo? Lumenité si runy zakrývali závojem.': 'Which rule? The Lumenites used to cover their runes with a veil.',
+  'Lumenité si runy zakrývali závojem.': 'The Lumenites used to cover their runes with a veil.',
   'Deska zákona ale prozradí, co se pod ním skrývá.': 'But the law tablet reveals what is hidden beneath it.',
   'Ano. Deska runu prozradila.': 'Yes. The tablet gave the rune away.',
   'Deska nesedí. Jak tahle runa pouští světlo?': 'The tablet does not match. How does this rune let light through?',
@@ -184,7 +184,7 @@ export const ACT3: Record<string, string> = {
     'Start from the gate: in which rows should the lamp be dark? Which of the runes you know is dark in exactly the other rows?',
   'Najdi runu, která dá desku přesně obráceně, a za ni postav Obraceč.':
     'Find the rune that gives exactly the reversed tablet, and put a Reverser after it.',
-  'Řetězy. Světlo projde jednou runou a hned další.': 'Chains. Light passes through one rune and straight into the next.',
+  'Světlo tu projde jednou runou a hned další, článek po článku.': 'Here light passes through one rune and straight into the next, link by link.',
   'Ze známých run tu vznikají nové.': 'Here new runes are born from the ones you know.',
   'Runa a za ní Obraceč: deska runy se obrátí.': 'A rune and a Reverser after it: the rune\'s tablet is reversed.',
   'Pouto s Obracečem je Zlomené pouto, Rozcestí s Obracečem Zavřené rozcestí.':
@@ -237,8 +237,7 @@ export const ACT3: Record<string, string> = {
   'Obraceč obrátí výsledek celého Rozcestí, proto ¬ stojí před závorkou: ¬(A ∨ B). To je Zavřené rozcestí, moderně NOR, „ani A, ani B“.':
     'The Reverser reverses the result of the whole Crossroads, so ¬ stands before the bracket: ¬(A ∨ B). That is the Closed Crossroads, in modern terms NOR, “neither A nor B”.',
   'Brána Zahrady': 'Gate of the Garden',
-  'Brána Zahrady. Projde jen ten, kdo runy zná a umí je skládat.':
-    'The Gate of the Garden. Only those who know the runes and can combine them may pass.',
+  'Bránu obrostly runy. Projde jen ten, kdo je zná a umí je skládat.': 'Runes have grown over the gate. Only those who know them and can combine them may pass.',
   'Tři zkoušky: deska, kameny a závoj.': 'Three trials: the tablet, the stones and the veil.',
   'Brána Zahrady se otevírá. Runy už mluví tvou řečí.': 'The Gate of the Garden is opening. The runes speak your language now.',
   'Na dveřích se rozsvítila čtvrtá strana glyfu. Hlubší síně Zahrady se probouzejí.':
@@ -302,6 +301,7 @@ export const ACT3: Record<string, string> = {
     'The lamp should be lit only when both inputs are dark, that is, when both reversed inputs are lit. Which rune needs both?',
   'Druhé zrcadlo postavíš ty.': 'The second mirror is yours to build.',
   'Brána se nepohnula. Kdy mají svítit oba obrácené vstupy?': 'The gate did not move. When should both reversed inputs be lit?',
+  'I druhé zrcadlo drží. Lampa nepozná, který obvod ji rozsvítil.': 'The second mirror holds, too. The lamp cannot tell which circuit lit it.',
   'Jak jinak zapíšeš ¬(A ∨ B)?': 'How else can you write ¬(A ∨ B)?',
   'Negace prohodí i runu: z Rozcestí se stane Pouto. ¬A ∨ ¬B je zrcadlo Zlomeného pouta, ¬(A ∧ B).':
     'Negation swaps the rune too: the Crossroads becomes the Bond. ¬A ∨ ¬B is the mirror of the Broken Bond, ¬(A ∧ B).',
@@ -326,13 +326,12 @@ export const ACT3: Record<string, string> = {
   'Kdyby pršelo, nebo foukalo, věta by neplatila.': 'If it were raining or if it were windy, the sentence would be false.',
   'Podle De Morgana: ¬(prší ∨ fouká) = neprší ∧ nefouká.': 'By De Morgan\'s law: ¬(raining ∨ windy) = not raining ∧ not windy.',
   'Rovnost a Důsledek': 'Equality and Consequence',
-  'Rovnost a Důsledek. Dvě runy, které znáš z matematiky, jen v kamenném šatu.':
-    'The Equality and the Consequence. Two runes you know from mathematics, only dressed in stone.',
+  'Dvě runy, které znáš z matematiky, jen v kamenném šatu.': 'Two runes you know from mathematics, only dressed in stone.',
   'Rovnost svítí, když se vstupy shodují. Důsledek mlčí, jen když A platí a B ne.':
     'The Equality is lit when the inputs match. The Consequence is dark only when A is true and B is not.',
   'Lumenité je tesali jako ⇔ a ⇒.': 'The Lumenites carved them as ⇔ and ⇒.',
   'Vyzkoušej všechny čtyři kombinace. Kdy Rovnost pustí světlo?': 'Try all four combinations. When does the Equality let light through?',
-  'Rovnost. Kdy asi svítí?': 'The Equality. When might it be lit?',
+  'Kdy asi svítí Rovnost?': 'When might the Equality be lit?',
   'Rovnost svítí, když jsou oba vstupy stejné. Teď Důsledek.': 'The Equality is lit when both inputs are the same. Now the Consequence.',
   'Vyzkoušej všechny čtyři kombinace. Kdy Důsledek zůstane tmavý?': 'Try all four combinations. When does the Consequence stay dark?',
   'Důsledek: když A, pak B.': 'The Consequence: if A, then B.',
@@ -346,6 +345,7 @@ export const ACT3: Record<string, string> = {
     'The Equality is lit when the inputs match. The Consequence is dark only in row 1 0: it is raining and the ground is not wet.',
   'Desky zákona Rovnosti a Důsledku. Lampa je pod závojem: piš, co víš ze zkoumání.':
     'The law tablets of the Equality and the Consequence. The lamp is under the veil: write what you learned by exploring.',
+  'Obě desky sedí, i se zahalenou lampou.': 'Both tablets are right, even with the lamp under the veil.',
   'Deska nesedí. Kdy runa svítí?': 'The tablet does not match. When is the rune lit?',
   'Kdy neplatí důsledek „Když prší, je mokro“?': 'When is the Consequence “If it is raining, the ground is wet” false?',
   'prší a není mokro': 'it is raining and the ground is not wet',
@@ -372,7 +372,7 @@ export const ACT3: Record<string, string> = {
   'Výluka svítí, když se vstupy liší, Rovnost, když se shodují. A ⇔ B = ¬(A ⊻ B).':
     'The Exclusion is lit when the inputs differ, the Equality when they match. A ⇔ B = ¬(A ⊻ B).',
   'Hlas většiny': 'Voice of the Majority',
-  'Hlas většiny. Tři strážci hlasují a brána poslechne většinu.': 'The Voice of the Majority. Three guards vote and the gate obeys the majority.',
+  'Tři strážci hlasují a brána poslechne většinu.': 'Three guards vote and the gate obeys the majority.',
   'Hlas většiny svítí, když svítí aspoň dva ze tří vstupů.': 'The Voice of the Majority is lit when at least two of the three inputs are lit.',
   'Hlas většiny jde složit z Pout u dvojic vstupů a Rozcestí za nimi. Funguje to i obráceně: Rozcestí u dvojic a za nimi Pouta.':
     'You can build it with the Bond on each pair of inputs, then the Crossroads. Or the other way round: the Crossroads on each pair, then the Bond.',
@@ -393,6 +393,7 @@ export const ACT3: Record<string, string> = {
     'The stones on the left watch the pairs of inputs, those on the right merge them together.',
   'Pět kamenů, dvě runy. Hlas většiny je na tobě.': 'Five stones, two runes. The Voice of the Majority is up to you.',
   'Brána se nepohnula. Které dvojice musí svítit obě?': 'The gate did not move. Which inputs must be lit together, as a pair?',
+  'Většina rozhodla a brána poslechla.': 'The majority has decided, and the gate obeys.',
   'V kolika řádcích desky svítí Hlas většiny se třemi vstupy?': 'With three inputs, in how many rows of the tablet is the Voice of the Majority lit?',
   'Řádky s právě dvěma světly jsou tři: 011, 101 a 110. Aspoň dva vstupy svítí ale i v řádku 111.':
     'There are three rows with exactly two lights: 011, 101 and 110. But at least two inputs are lit in row 111 too.',
@@ -410,8 +411,7 @@ export const ACT3: Record<string, string> = {
     'The turning stones choose where each rune gets its light from. What does a Broken Bond do when both its inputs get the same light?',
   'Zlomené pouto se stejným světlem na obou vstupech je Obraceč. Obraceč za Zlomeným poutem dá Pouto. Rozcestí je Zlomené pouto obrácených vstupů.':
     'A Broken Bond with the same light on both inputs is a Reverser. A Reverser after a Broken Bond gives the Bond. The Crossroads is a Broken Bond of reversed inputs.',
-  'Prapečeť. Lumenité tvrdili, že z jediné runy postaví všechny ostatní.':
-    'The Primal Seal. The Lumenites claimed they could build all the other runes from a single one.',
+  'Jde z jediné runy postavit všechny ostatní? Lumenité tvrdili, že ano.': 'Can a single rune build all the others? The Lumenites claimed it could.',
   'Tady máš jen Zlomená pouta. Kolečka u jejich vstupů jsou točité kameny: vybírají, odkud do runy teče světlo, a dotek kámen pootočí.':
     'You have only Broken Bonds here. The circles at their inputs are turning stones: they choose where the light comes from. Touch one to turn it.',
   'Zlomené pouto se dvěma stejnými světly je Obraceč.': 'A Broken Bond with two identical lights is a Reverser.',
@@ -461,8 +461,7 @@ export const ACT3: Record<string, string> = {
     'Compare the result with the goal, crystal by crystal. What does the rune do where the mask is lit, and what does it do where the mask is dark?',
   'Pouto: kde maska mlčí, výsledek zhasne. Rozcestí: kde maska svítí, výsledek se rozsvítí. Výluka: kde maska svítí, krystal se přepne.':
     'The Bond: where the mask is dark, the result goes dark. The Crossroads: where the mask is lit, the result lights up. The Exclusion: where the mask is lit, the crystal flips.',
-  'Masky. Lumenité nepřepínali krystaly po jednom, ale všech osm naráz.':
-    'Masks. The Lumenites did not flip crystals one by one, but all eight at once.',
+  'Lumenité nepřepínali krystaly po jednom, ale všech osm naráz.': 'The Lumenites did not flip crystals one by one, but all eight at once.',
   'Maska řekne runě, kde má zasáhnout.': 'The mask tells the rune where to act.',
   'Maska 0000 1111 vybere pravou čtveřici z každého nápisu.': 'The mask 0000 1111 selects the right quartet of any inscription.',
   'Pouto vybírá: kde maska mlčí, světlo zhasne.': 'The Bond selects: where the mask is dark, the light goes out.',
@@ -506,8 +505,7 @@ export const ACT3: Record<string, string> = {
     'The key is in the panel “Key”. Light the mask exactly like it. You do not know the key to the second message: compare the cipher with the letter E, crystal by crystal.',
   'Výluka s klíčem písmeno zašifruje a stejný klíč ho vrátí. Neznámý klíč svítí právě tam, kde se šifra a písmeno E liší.':
     'The Exclusion with a key encrypts a letter, and the same key brings it back. The unknown key is lit exactly where the cipher and the letter E differ.',
-  'Tajná řeč. Tady si Lumenité posílali zprávy, které nikdo jiný nepřečetl.':
-    'Secret speech. Here the Lumenites sent each other messages that no one else could read.',
+  'Tady si Lumenité posílali zprávy, které nikdo jiný nepřečetl.': 'Here the Lumenites sent each other messages that no one else could read.',
   'Nejdřív jedno písmeno zašifruj.': 'First, encrypt one letter.',
   'Písmeno je k nepoznání. Klíč nechám v masce. Sleduj, co udělá se zprávou.':
     'The letter is beyond recognition. I will leave the key in the mask. Watch what it does to the message.',
@@ -541,7 +539,7 @@ export const ACT3: Record<string, string> = {
     'The panel “The gate demands” shows the tablet only after the first Trial. Until then, send light through the old circuit in your mind, combination by combination: when is the lamp lit?',
   'Najdi runu se stejnou deskou. Pomůžou zrcadla: obrácené vstupy a obrácený výstup prohodí Pouto s Rozcestím.':
     'Find the rune with the same tablet. Mirrors will help: reversed inputs together with a reversed output swap the Bond and the Crossroads.',
-  'Méně je víc. Staré obvody Lumenitů byly zbytečně dlouhé.': 'Less is more. The old circuits of the Lumenites were longer than they had to be.',
+  'Staré obvody Lumenitů byly zbytečně dlouhé.': 'The old circuits of the Lumenites were longer than they had to be.',
   'Kde stačí jedna runa, nestav čtyři.': 'Where one rune is enough, do not build four.',
   'Desku brány uvidíš až po první Zkoušce.': 'You will see the tablet of the gate only after the first Trial.',
   'Celý obvod, a přitom stačila jediná runa.': 'A whole circuit, and yet a single rune was enough.',
@@ -581,8 +579,8 @@ export const ACT3: Record<string, string> = {
   'Obvod svítí, když svítí aspoň jeden vstup, ale ne oba: v řádcích 0 1 a 1 0. To je deska Výluky: (A ∨ B) ∧ ¬(A ∧ B) = A ⊻ B. Čtyři runy nahradí jediná.':
     'The circuit is lit when at least one input is lit, but not both: in rows 0 1 and 1 0. That is the tablet of the Exclusion: (A ∨ B) ∧ ¬(A ∧ B) = A ⊻ B. One rune replaces four.',
   'Velká brána Zahrady': 'Great Gate of the Garden',
-  'Velká brána Zahrady. Tudy prošli jen ti nejzvídavější z Lumenitů.':
-    'The Great Gate of the Garden. Only the most curious of the Lumenites ever passed this way.',
+  'Za touhle bránou už runy nemají tajemství. Prošli jí jen ti nejzvídavější z Lumenitů.':
+    'Beyond this gate the runes have no more secrets. Only the most curious of the Lumenites ever passed through it.',
   'Tři zkoušky: závoj, Prapečeť a maska.': 'Three trials: the veil, the Primal Seal and the mask.',
   'Velká brána Zahrady se otevírá. Na dveřích svítí celý glyf.': 'The Great Gate of the Garden is opening. The whole glyph is lit on the door.',
   'Znáš všechny runy, umíš je zrcadlit, stavět z jediné a pouštět na všech osm krystalů naráz.':

@@ -5,8 +5,8 @@ export const ACT1: Record<string, string> = {
   'Probuď krystal.': 'Wake the crystal.',
   'Krystal před tebou čeká na dotek.': 'The crystal in front of you is waiting for a touch.',
   'Dotkni se krystalu.': 'Touch the crystal.',
-  'Někdo přišel. Dotkni se krystalu.': 'Someone has come. Touch the crystal.',
   'Světlo. Po tak dlouhé době.': 'Light. After such a long time.',
+  'Jsem Echo, hlas, který tu zůstal.': 'I am Echo, the voice that stayed here.',
   'Observatoř se probouzí.': 'The Observatory is waking.',
   'Ticho': 'Silence',
   'Napodob krystal ve stěně.': 'Copy the crystal in the wall.',
@@ -77,6 +77,7 @@ export const ACT1: Record<string, string> = {
     '{{Glyphs|glyf}}, quartets of crystals, are carved on the chamber doors. Perhaps one day you will read them.',
   'Osm. Sedí to s tvým odhadem?': 'Eight. Does it match your estimate?',
   'Osm, čtyři, dvě, jedna. Víc vah tu není.': 'Eight, four, two, one. There are no more weights here.',
+  'Čtyři váhy a oltář víc nechce.': 'Four weights, and the altar asks for nothing more.',
   'Čtyři krystaly: šestnáct kombinací, váhy od nuly do patnácti.': 'Four crystals: sixteen combinations, weights from zero to fifteen.',
   'Předsíň se probouzí.': 'The Antechamber is waking.',
   'Bez jediného zbytečného doteku. Lumenité by byli spokojeni.': 'Without a single wasted touch. The Lumenites would be pleased.',
@@ -90,6 +91,7 @@ export const ACT1: Record<string, string> = {
   'Teď váhy zmizí. Velikost krystalů ti ještě napoví.': 'Now the weights will vanish. The size of the crystals will still help you.',
   'A teď jsou krystaly stejné. Nejtěžší stojí vlevo.': 'And now the crystals are all the same size. The heaviest stands on the left.',
   'Čteš rychleji než já.': 'You read faster than I do.',
+  'Stěna je přečtená. Zbývá jedna otázka.': 'The wall has been read. One question remains.',
   'Kotouče nezapadly. Porovnej obě kombinace.': 'The dials did not click into place. Compare the two combinations.',
   'Číst světlo je snadné: sečti váhy krystalů, které svítí.': 'Reading light is easy: add up the weights of the crystals that are lit.',
   'Stín neváží nic.': 'Shadow weighs nothing.',
@@ -99,8 +101,8 @@ export const ACT1: Record<string, string> = {
   'Čtyři krystaly váží zprava 1, 2, 4, 8.': 'The four crystals weigh, from the right, 1, 2, 4, 8.',
   'Číst: sečti váhy svítících krystalů. Psát: začni největší váhou, která se vejde, a se zbytkem pokračuj doprava.':
     'To read: add up the weights of the lit crystals. To write: start with the largest weight that fits and go on to the right with what is left.',
-  'Brána Předsíně. Projde jen ten, kdo umí světlem číst i psát.':
-    'The Gate of the Antechamber. Only those who can read and write with light may pass.',
+  'Tyhle dveře neotevře síla. Projde jen ten, kdo umí světlem číst i psát.':
+    'Strength will not open these doors. Only those who can read and write with light may pass.',
   'Pět zkoušek, čtyři krystaly, žádné váhy ani součet.': 'Five trials, four crystals, no weights and no sum.',
   'Zapsáno. Teď čti.': 'Written. Now read.',
   'Správně. Brána se pohnula.': 'Correct. The gate moved.',
@@ -180,8 +182,7 @@ export const ACT1: Record<string, string> = {
     'Think back to How Many Combinations? There the tablet was split by the leftmost crystal. First go through the half with shadow on the left.',
   'Zrcadlo: projdi osm kombinací tří pravých krystalů, pak rozsviť levý a projdi těch osm pozpátku.':
     'The mirror: go through the eight combinations of the three crystals on the right, then light the leftmost one and go through those eight backwards.',
-  'Tichý krok. Tudy Lumenité chodili po špičkách: každým krokem jediná změna.':
-    'The Silent Step. Here the Lumenites walked on tiptoe: a single change with every step.',
+  'Tudy Lumenité chodili po špičkách: každým krokem jediná změna.': 'Here the Lumenites walked on tiptoe: a single change with every step.',
   'Šestnáct kombinací a ani jedna dvakrát. Krystal, který vede na známou kombinaci, se nepohne.':
     'Sixteen combinations and none of them twice. A crystal that leads to a known combination will not move.',
   'Polovina cesty.': 'Half of the path.',
@@ -201,7 +202,7 @@ export const ACT1: Record<string, string> = {
   'Oktáva váží zprava 1, 2, 4, 8, 16, 32, 64, 128.': 'The octave weighs, from the right, 1, 2, 4, 8, 16, 32, 64, 128.',
   'Čtení: sečti váhy svítících krystalů. Zápis: začni u 128 a ber každou váhu, která se ještě vejde.':
     'Reading: add up the weights of the lit crystals. Writing: start at 128 and take every weight that still fits.',
-  'Velký nápis. Celá oktáva v jediném slově.': 'The Great Inscription. A whole octave in a single word.',
+  'Nápis přes celou stěnu: oktáva v jediném slově.': 'An inscription across the whole wall: an octave in a single word.',
   'Tři kotouče, osm krystalů. Váhy už znáš až po sto dvacet osm.':
     'Three dials, eight crystals. You already know the weights up to one hundred and twenty-eight.',
   'Poslední nápis plyne zleva. Kolik krystalů přijde, nevíš.':
@@ -219,11 +220,12 @@ export const ACT1: Record<string, string> = {
   'Podívej se na glyf na kotouči: čtyři strany, čtyři krystaly.': 'Look at the glyph on the dial: four sides, four crystals.',
   'Glyf čti po směru hodinových ručiček od horní strany: horní váží 8, pravá 4, dolní 2, levá 1. Krystaly zleva také 8, 4, 2, 1.':
     'Read the glyph clockwise from the top side: the top weighs 8, the right 4, the bottom 2, the left 1. The crystals, from the left, also weigh 8, 4, 2, 1.',
-  'Řeč glyfů. Podívej se na dveře komnat: čtyři strany, čtyři světla.': 'The Speech of Glyphs. Look at the chamber doors: four sides, four lights.',
+  'Podívej se na dveře komnat: čtyři strany, čtyři světla.': 'Look at the chamber doors: four sides, four lights.',
   'Každá čtveřice krystalů má svůj glyf. Šestnáct kombinací, šestnáct znaků.':
     'Every quartet of crystals has its own glyph. Sixteen combinations, sixteen signs.',
   'Kotouč zapadl. Glyf sedí.': 'The dial clicked into place. The glyph is right.',
   'Teď opačně: z glyfu rozsviť krystaly.': 'Now the other way: light the crystals from the glyph.',
+  'Glyf a čtveřice jsou jedno a totéž, jen jinak napsané.': 'A glyph and a quartet are one and the same, only written differently.',
   'Kotouč nezapadl. Porovnej obě kombinace.': 'The dial did not click into place. Compare the two combinations.',
   'Glyfy Lumenitů jsou šestnáctková soustava. Moderně se píšou 0 až 9 a A až F.':
     'The glyphs of the Lumenites are the hexadecimal system. Today they are written 0 to 9 and A to F.',
@@ -235,7 +237,7 @@ export const ACT1: Record<string, string> = {
   'Rozděl oktávu na dvě čtveřice. Každá je jeden glyf.': 'Split the octave into two quartets. Each one is one glyph.',
   'Levá čtveřice patří na levý kotouč, pravá na pravý. Každou čti zvlášť: 8, 4, 2, 1.':
     'The left quartet belongs on the left dial, the right one on the right dial. Read each one separately: 8, 4, 2, 1.',
-  'Dvojznak. Celá oktáva se dá napsat dvěma glyfy.': 'The Twin Glyph. A whole octave can be written with two glyphs.',
+  'Kolik glyfů unese celou oktávu? Stačí jeden dvojznak.': 'How many glyphs does a whole octave need? One twin glyph is enough.',
   'Levá čtveřice, pravá čtveřice. Dva znaky místo osmi světel.': 'Left quartet, right quartet. Two signs instead of eight lights.',
   'Dva glyfy, jedna oktáva.': 'Two glyphs, one octave.',
   'Poslední dvojznak.': 'The last Twin Glyph.',
@@ -257,8 +259,8 @@ export const ACT1: Record<string, string> = {
   '88₁₆ = 8 · 16 + 8 = 136. Červený FF₁₆ = 255, modrý 00₁₆ = 0, a proto je barva oranžová.':
     '88₁₆ = 8 × 16 + 8 = 136. Red is FF₁₆ = 255, blue is 00₁₆ = 0, and that is why the colour is orange.',
   'Velká brána Předsíně': 'Great Gate of the Antechamber',
-  'Velká brána Předsíně. Tudy prošli jen ti nejzvídavější z Lumenitů.':
-    'The Great Gate of the Antechamber. Only the most curious of the Lumenites passed through here.',
+  'Práh téhle brány je skoro neošlapaný. Prošli tudy jen ti nejzvídavější z Lumenitů.':
+    'The threshold of this gate is hardly worn. Only the most curious of the Lumenites passed through here.',
   'Čtyři zkoušky: tichý krok, druh čísla, oktáva a glyfy.': 'Four trials: the Silent Step, the kind of number, the octave and the glyphs.',
   'Velká brána Předsíně se otevírá. Na dveřích svítí celý glyf.': 'The Great Gate of the Antechamber is opening. The whole glyph is lit on the door.',
   'Umíš chodit tichým krokem z kterékoli kombinace, poznat druh čísla podle krystalů, číst oktávu a psát ji glyfy.':
@@ -330,5 +332,5 @@ export const ACT1: Record<string, string> = {
     'A number less than 128 has the leftmost crystal in shadow, and an even number has the rightmost crystal in shadow too. It is largest when all six crystals between them are lit: 127 − 1 = 126.',
   // content/act1.ts
   '…{{ticho|archiv}}… {{věky|archiv}} ticha…': '…{{silence|archiv}}… {{ages|archiv}} of silence…',
-  'Jsem {{Echo|sifra,kniha}}. Hlas, který tu zůstal.': 'I am {{Echo|sifra,kniha}}. The voice that stayed here.',
+  'Někdo přišel. {{Echo|sifra,kniha}} tě slyší. Dotkni se krystalu.': 'Someone has come. {{Echo|sifra,kniha}} can hear you. Touch the crystal.',
 };

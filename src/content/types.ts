@@ -261,6 +261,8 @@ export interface MixedLevel {
     /** Úvod komnaty (před úvodem první části). */
     intro: string[];
     solved: string[];
+    /** Závěr zve k poslechu („Poslouchej: jeden úder“): na vítězné desce jednou udeří Srdce (IV-7). */
+    beat?: true;
     skill?: string;
   };
   kodex?: string;

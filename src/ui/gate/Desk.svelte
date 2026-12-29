@@ -291,6 +291,10 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
+    /* Tmavší kámen pod číslicemi: světlá místa textury by z nul a hlaviček udělala nečitelnou šeď (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.5),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .drow {
     display: grid;
