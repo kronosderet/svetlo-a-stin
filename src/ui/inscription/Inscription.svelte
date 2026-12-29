@@ -31,6 +31,7 @@
   import { upFirst } from '../../game/words/text';
   import { aidOn } from '../../content/types';
   import { inscriptionCrystal, inscriptionWeightOf, inscriptionWeights, presentedTask } from '../screens/level/inscriptionEvents';
+  import { tr } from '../../i18n';
 
   /**
    * pulse: počítadlo úspěchů z Level.svelte, každá změna přehraje záři. onNudge: otočení kotouče
@@ -126,7 +127,7 @@
   /** Krystal pro čtečku jako v hlášení po doteku: zprava, s váhou, když je pod krystalem vidět. */
   function crystalLabel(i: number): string {
     const name = inscriptionCrystal(cfg, i, weightState(i) === 'known');
-    return reading ? `Nápis, ${name}: ${isBitSet(game.mask, i) ? 'světlo' : 'stín'}` : upFirst(name);
+    return reading ? tr`Nápis, ${name}: ${isBitSet(game.mask, i) ? tr('světlo') : tr('stín')}` : upFirst(name);
   }
 </script>
 
@@ -144,6 +145,7 @@
           <Disc
             value={task ? (spot ? spot.char : fmt(task.value)) : null}
             glyphs={task && hex && !book ? nibbles(task.value, bits) : null}
+            letter={!!book}
             turn={st.step * 60}
             label={demandLabel(level.id)}
           />
@@ -152,7 +154,7 @@
       <Pips total={cfg.tasks.length} done={st.step} />
       {#if word}
         <p class="word">
-          <span class="visually-hidden">Slovo: {letters.map((l) => (l.hidden ? 'neznámý znak' : letterName(l.ch))).join(', ')}</span>
+          <span class="visually-hidden">{tr('Slovo:')} {letters.map((l) => (l.hidden ? tr('neznámý znak') : letterName(l.ch))).join(', ')}</span>
           {#each letters as l, k (k)}<span class="letter" class:done={l.done} class:now={l.now} aria-hidden="true">{l.hidden ? '·' : l.ch}</span>{/each}
         </p>
       {/if}
@@ -160,14 +162,14 @@
 
     <!-- Při čtení krystaly rozsvítí chrám: jsou zasazené ve stěně a nejdou přepnout. -->
     <div class="wall" class:reading>
-      {#if reading}<span class="wall-label carved">{streaming ? 'Plynoucí nápis' : 'Nápis'}</span>{/if}
+      {#if reading}<span class="wall-label carved">{streaming ? tr('Plynoucí nápis') : tr('Nápis')}</span>{/if}
       {#if streaming}
         <StreamRow
           passed={st.passed}
           on={newestOn}
           {digits}
           label={streamRowWords(st.passed, newestOn)}
-          newestLabel="Nový krystal: {newestOn ? 'světlo' : 'stín'}"
+          newestLabel={tr`Nový krystal: ${newestOn ? tr('světlo') : tr('stín')}`}
         />
       {:else}
         <CrystalRow
@@ -180,7 +182,7 @@
           highlight={game.hintTarget}
           disabled={!game.writing && !game.free}
           celebrate={game.phase === 'solved'}
-          label={reading ? `Nápis: ${words(game.mask)}` : 'Krystaly'}
+          label={reading ? tr`Nápis: ${words(game.mask)}` : tr('Krystaly')}
           {crystalLabel}
           onToggle={(i) => game.toggle(i)}
         />
@@ -196,12 +198,12 @@
       <!-- Čtení: kotouče a Potvrdit. Nápověda ke klávesnici se na úzké obrazovce (telefon) schová. -->
       <div class="reader side" bind:this={readerEl}>
         <Dial value={st.dial} wheels={game.wheels} radix={game.radix} {onNudge} />
-        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()}>Potvrdit</button>
+        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()}>{tr('Potvrdit')}</button>
       </div>
       <p class="keys hide-narrow">
         {hex
-          ? 'Glyf můžeš vybrat i na klávesnici (0–9 a A–F) a potvrdit klávesou Enter.'
-          : 'Číslo můžeš i napsat na klávesnici a potvrdit klávesou Enter.'}
+          ? tr('Glyf můžeš vybrat i na klávesnici (0–9 a A–F) a potvrdit klávesou Enter.')
+          : tr('Číslo můžeš i napsat na klávesnici a potvrdit klávesou Enter.')}
       </p>
 
       {#if st.lastGuess !== null && task && streaming}
@@ -209,7 +211,7 @@
         {#key st.moves}
           <div class="compare stone-inset" in:fly={{ y: 12, duration: 300 * m }}>
             <p>
-              Číslo {st.lastGuess} nezapadlo. Kotouče se vrátily {st.passed ? 'na váhu, která zapadla naposledy' : 'na nulu'}.
+              {tr`Číslo ${st.lastGuess} nezapadlo. Kotouče se vrátily ${st.passed ? tr('na váhu, která zapadla naposledy') : tr('na nulu')}.`}
             </p>
           </div>
         {/key}
@@ -217,14 +219,14 @@
         {#key st.moves}
           <div class="compare stone-inset" in:fly={{ y: 12, duration: 300 * m }} role="status">
             {#if st.lastGuess > maxValue(bits)}
-              <p>Číslo {st.lastGuess} se do {bits} krystalů nevejde. Nejvíc unesou {maxValue(bits)}.</p>
+              <p>{tr`Číslo ${st.lastGuess} se do ${bits} krystalů nevejde. Nejvíc unesou ${maxValue(bits)}.`}</p>
             {:else}
-              <p class="cmp-title">{game.wheels === 1 ? 'Kotouč nezapadl' : 'Kotouče nezapadly'}. Porovnej kombinace:</p>
+              <p class="cmp-title">{tr`${game.wheels === 1 ? tr('Kotouč nezapadl') : tr('Kotouče nezapadly')}. Porovnej kombinace:`}</p>
               <div class="cmp-grid">
-                <span class="cmp-name">nápis</span>
-                <MiniPattern mask={task.value} {bits} size="md" {digits} label="Nápis: {words(task.value)}" />
+                <span class="cmp-name">{tr('nápis')}</span>
+                <MiniPattern mask={task.value} {bits} size="md" {digits} label={tr`Nápis: ${words(task.value)}`} />
                 <span class="cmp-name">{fmt(st.lastGuess)}</span>
-                <MiniPattern mask={st.lastGuess} {bits} size="md" {digits} label="{fmt(st.lastGuess)} by svítilo: {words(st.lastGuess)}" />
+                <MiniPattern mask={st.lastGuess} {bits} size="md" {digits} label={tr`${fmt(st.lastGuess)} by svítilo: ${words(st.lastGuess)}`} />
               </div>
             {/if}
           </div>
@@ -235,12 +237,12 @@
       <div class="reader side">
         <Dial value={game.mask} wheels={game.wheels} radix={game.radix} {onNudge} />
       </div>
-      <p class="keys">Kotouče a krystaly jsou teď propojené. Zkus, jak se mění jedno s druhým.</p>
+      <p class="keys">{tr('Kotouče a krystaly jsou teď propojené. Zkus, jak se mění jedno s druhým.')}</p>
     {/if}
   </section>
 
   {#if book}
-    <Book code={pointed} by={game.reading ? 'Kotouče' : 'Krystaly'} page={spot?.page ?? null} utf8={!!book.utf8} name={bookName(cfg, st.step, pointed)} />
+    <Book code={pointed} by={game.reading ? tr('Kotouče') : tr('Krystaly')} page={spot?.page ?? null} utf8={!!book.utf8} name={bookName(cfg, st.step, pointed)} />
   {/if}
   {#if level.presentation.ledger}
     <Ledger
@@ -248,8 +250,8 @@
       {bits}
       mode={hex ? 'hex' : 'sum'}
       empty={cfg.tasks.some((t) => t.dir === 'write')
-        ? 'Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.'
-        : 'Zatím prázdný. Každý přečtený nápis si sem zapíšeš.'}
+        ? tr('Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.')
+        : tr('Zatím prázdný. Každý přečtený nápis si sem zapíšeš.')}
     />
   {/if}
 </div>

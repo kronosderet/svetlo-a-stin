@@ -20,6 +20,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { deskRowWords } from '../../game/words/stepWords';
   import type { TableGame } from '../../game/archetypes/tableGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, pulse }: { game: TableGame; pulse: number } = $props();
 
@@ -131,15 +132,15 @@
     {/key}
 
     <div class="side">
-      <p class="side-title carved">Deska zákona</p>
-      <p class="desk-note">Vyber řádek a obvod ukáže jeho kombinaci.</p>
+      <p class="side-title carved">{tr('Deska zákona')}</p>
+      <p class="desk-note">{tr('Vyber řádek a obvod ukáže jeho kombinaci.')}</p>
       <!-- Jen pro čtečku: hlášení vybraného řádku (sayRow). -->
       <p class="visually-hidden" aria-live="polite">{rowSpeech}</p>
-      <div class="desk stone" role="table" aria-label="Deska zákona">
+      <div class="desk stone" role="table" aria-label={tr('Deska zákona')}>
         <div class="drow head" role="row">
-          <span role="columnheader" class="rowno" title="Řádek desky je dvojkové číslo: 10 = 2">#</span>
+          <span role="columnheader" class="rowno" title={tr('Řádek desky je dvojkové číslo: 10 = 2')}>#</span>
           {#each circuit.inputs as name (name)}<span role="columnheader">{name}</span>{/each}
-          <span role="columnheader">lampa</span>
+          <span role="columnheader">{tr('lampa')}</span>
         </div>
         <!-- Řádek desky: klik nebo fokus ho vybere, najetí myší (ne prstem) ho jen ukáže. Při vyplňování
              se fokus drží na tlačítku lampy uvnitř, proto řádek sám není v pořadí Tabu. -->
@@ -157,7 +158,7 @@
             onfocusin={() => choose(r)}
           >
             <!-- Řádek je dvojkové číslo ze vstupů (řádek 10 = 2): čtení z Předsíně se vrací. -->
-            <span class="rowno" role="cell" aria-label="řádek {r}">{r}</span>
+            <span class="rowno" role="cell" aria-label={tr`řádek ${r}`}>{r}</span>
             {#each circuit.inputs as name, i (name)}
               <span class="bit" class:one={inputBit(r, i, n) === 1} role="cell">{modern ? inputBit(r, i, n) : inputBit(r, i, n) ? '●' : '○'}</span>
             {/each}
@@ -170,11 +171,11 @@
                   class:hl={hint && 'row' in hint && hint.row === r}
                   disabled={!game.playing && !(game.free && fill)}
                   aria-pressed={lit(r)}
-                  aria-label="{rowLabel(r)}: lampa {lit(r) ? 'svítí' : 'mlčí'}{hint && 'row' in hint && hint.row === r ? ', ukázka kroku' : ''}"
+                  aria-label={tr`${rowLabel(r)}: lampa ${lit(r) ? tr('svítí') : tr('mlčí')}${hint && 'row' in hint && hint.row === r ? tr(', ukázka kroku') : ''}`}
                   onclick={() => game.toggleCell(r)}
                 ></button>
               {:else}
-                <span class="cell static" class:on={lit(r)} role="img" aria-label="lampa {lit(r) ? 'svítí' : 'mlčí'}"></span>
+                <span class="cell static" class:on={lit(r)} role="img" aria-label={tr`lampa ${lit(r) ? tr('svítí') : tr('mlčí')}`}></span>
               {/if}
             </span>
           </div>
@@ -182,7 +183,7 @@
       </div>
 
       {#if game.phase === 'play' && fill}
-        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>Potvrdit</button>
+        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>{tr('Potvrdit')}</button>
       {/if}
     </div>
   </div>
@@ -190,8 +191,8 @@
   {#if game.phase === 'play' && task.mode === 'identify'}
     <!-- Runy k výběru pod celou deskou: celá Zahrada jich má sedm. -->
     <div class="pick">
-          <p class="side-title carved">Která runa je pod závojem?</p>
-          <div class="choices" class:many={task.choices.length > 5} role="group" aria-label="Runy">
+          <p class="side-title carved">{tr('Která runa je pod závojem?')}</p>
+          <div class="choices" class:many={task.choices.length > 5} role="group" aria-label={tr('Runy')}>
             {#each task.choices as rune (rune)}
               <button
                 type="button"
@@ -199,7 +200,7 @@
                 class:wrong={view.wrongPicks.includes(rune)}
                 class:hl={hint && 'rune' in hint && hint.rune === rune}
                 disabled={!game.playing || view.wrongPicks.includes(rune)}
-                aria-label={hint && 'rune' in hint && hint.rune === rune ? `${RUNE_NAME[rune]}, ukázka kroku` : undefined}
+                aria-label={hint && 'rune' in hint && hint.rune === rune ? tr`${RUNE_NAME[rune]}, ukázka kroku` : undefined}
                 onclick={() => game.pick(rune)}
               >
                 <RuneIcon {rune} size={28} />

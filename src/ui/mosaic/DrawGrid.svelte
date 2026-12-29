@@ -12,6 +12,7 @@
   import { cellColor, cellName, rowWords } from '../../game/words/mosaicWords';
   import { upFirst } from '../../game/words/text';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board }: { game: MosaicGame; task: DrawTask; board: MosaicState } = $props();
 
@@ -39,7 +40,7 @@
 
 <div class="draw" bind:this={grid} style:--w={task.width}>
   {#each rows as r (r)}
-    <div class="line" role="group" aria-label="Řádek {r + 1}, předloha: {rowWords(task, r)}">
+    <div class="line" role="group" aria-label={tr`Řádek ${r + 1}, předloha: ${rowWords(task, r)}`}>
       <span class="model" class:runs={task.from === 'runs'} class:wide={task.from === 'glyphs' && task.colors > 2} aria-hidden="true">
         {#if task.from === 'glyphs'}
           {#each rowGlyphs(task, r) as g, k (k)}<span class="g"><Glyph value={g} size={22} />{toHex(g)}</span>{/each}
@@ -62,7 +63,7 @@
           style:background={css(on)}
           tabindex={k === tabStop ? 0 : -1}
           disabled={k < given || (!game.playing && !game.free)}
-          aria-label="{upFirst(cellName(task, k))}: {cellColor(task, on)}{marked ? ', ukázka kroku' : ''}"
+          aria-label="{upFirst(cellName(task, k))}: {cellColor(task, on)}{marked ? tr(', ukázka kroku') : ''}"
           onclick={() => {
             at = k;
             game.paint(k);

@@ -11,6 +11,7 @@
   import { ACTS, GATE, GREAT_GATE } from '../../content/levels';
   import { WORKSHEET_SCOPES, drawWorksheet, worksheetSources, type WorksheetScope } from '../../content/teacher';
   import { go } from '../../game/nav.svelte.ts';
+  import { tr } from '../../i18n';
 
   /**
    * Pracovní list k tisku: otázky z kvízů patra, každý tisk s jinými čísly. Přepínač vybere
@@ -29,9 +30,9 @@
   const first = `${act.numeral}-0`;
   /** Věta do záhlaví listu: které komnaty zvolený rozsah pokrývá. */
   const covers: Record<WorksheetScope, string> = {
-    basic: `základní cestu (komnaty ${first} až ${act.numeral}-${GATE})`,
-    deep: `Hlubší síně (komnaty ${act.numeral}-${GATE + 1} až ${act.numeral}-${GREAT_GATE})`,
-    all: `celé patro, základní cestu i Hlubší síně (komnaty ${first} až ${act.numeral}-${GREAT_GATE})`,
+    basic: tr`základní cestu (komnaty ${first} až ${act.numeral}-${GATE})`,
+    deep: tr`Hlubší síně (komnaty ${act.numeral}-${GATE + 1} až ${act.numeral}-${GREAT_GATE})`,
+    all: tr`celé patro, základní cestu i Hlubší síně (komnaty ${first} až ${act.numeral}-${GREAT_GATE})`,
   };
 
   let scope: WorksheetScope = $state('basic');
@@ -57,17 +58,17 @@
 
 <div class="worksheet-screen">
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label="Zpět na mapu">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">Pracovní list</span>
-    <button type="button" class="btn btn-ghost" onclick={another}>Jiná čísla</button>
+    <span class="place carved">{tr('Pracovní list')}</span>
+    <button type="button" class="btn btn-ghost" onclick={another}>{tr('Jiná čísla')}</button>
     <button type="button" class="btn btn-ghost" onclick={() => window.print()}>
-      <Icon name="print" /> Tisknout
+      <Icon name="print" /> {tr('Tisknout')}
     </button>
   </header>
 
-  <div class="scopes" role="group" aria-label="Které komnaty list pokrývá">
+  <div class="scopes" role="group" aria-label={tr('Které komnaty list pokrývá')}>
     {#each WORKSHEET_SCOPES as s (s.id)}
       <button
         type="button"
@@ -82,16 +83,16 @@
   </div>
 
   <article class="sheet parchment">
-    <p class="eyebrow">Světlo &amp; Stín · Patro {act.numeral} · {act.theme} · varianta {variant}</p>
-    <h1>{act.title}: pracovní list</h1>
+    <p class="eyebrow">{tr`Světlo & Stín · Patro ${act.numeral} · ${act.theme} · varianta ${variant}`}</p>
+    <h1>{tr`${act.title}: pracovní list`}</h1>
     <p class="covers">
-      Pokrývá {covers[scope]}. Otázky jsou z kvízů komnat {sources.join(', ')}.
+      {tr`Pokrývá ${covers[scope]}. Otázky jsou z kvízů komnat ${sources.join(', ')}.`}
     </p>
-    <p class="who">Jméno: <span class="line"></span> Třída: <span class="line short"></span></p>
-    <p class="note">Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.</p>
+    <p class="who">{tr('Jméno:')} <span class="line"></span> {tr('Třída:')} <span class="line short"></span></p>
+    <p class="note">{tr('Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.')}</p>
 
     {#if questions.length === 0}
-      <p class="note">Tahle část patra zatím kvíz nemá.</p>
+      <p class="note">{tr('Tahle část patra zatím kvíz nemá.')}</p>
     {/if}
     <ol class="questions">
       {#each questions as q, k (k)}
@@ -107,7 +108,7 @@
     </ol>
 
     <section class="key">
-      <h2>Klíč pro učitele · {WORKSHEET_SCOPES.find((s) => s.id === scope)?.label} · varianta {variant}</h2>
+      <h2>{tr`Klíč pro učitele · ${WORKSHEET_SCOPES.find((s) => s.id === scope)?.label} · varianta ${variant}`}</h2>
       <ol>
         {#each questions as q, k (k)}
           <li><strong>{LETTERS[q.correct]})</strong> <Rich text={q.options[q.correct]} /> · <Rich text={q.explain} /></li>

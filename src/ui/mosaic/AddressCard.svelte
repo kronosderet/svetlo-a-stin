@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { toHex } from '../../core/bits';
+  import { tr } from '../../i18n';
   import type { AddressShelf } from '../../core/puzzles/mosaic';
 
   let { shelf }: { shelf: AddressShelf } = $props();
@@ -14,7 +15,7 @@
   <span class="at">{toHex(shelf.at, 2)}</span>
   <span class="inside">
     <span class="char">{shelf.char ?? ''}</span>
-    <span class="next">{shelf.next === undefined ? 'konec' : `▸ ${toHex(shelf.next, 2)}`}</span>
+    <span class="next">{shelf.next === undefined ? tr('konec') : `▸ ${toHex(shelf.next, 2)}`}</span>
   </span>
 </span>
 

@@ -8,6 +8,7 @@ import * as sound from '../../../audio/sound';
 import { onesWords } from '../../../game/words/stepWords';
 import { plural } from '../../../game/words/text';
 import { sayComplete, type LevelCtx, type SaidFlags } from './context';
+import { tr } from '../../../i18n';
 
 /**
  * Hlášení po splněné zkoušce. Kolo s vlastním nápisem (÷ 8, −3) cíl záměrně skrývá, a tak ho
@@ -15,9 +16,9 @@ import { sayComplete, type LevelCtx, type SaidFlags } from './context';
  */
 export function tideStepAnnounce(cfg: TideConfig, state: TideState): string {
   const upcoming = cfg.tasks[state.step];
-  if (!upcoming || state.complete) return 'Správně.';
-  if (upcoming.show) return `Správně. Na krystalech je ${state.value}, kolo žádá ${upcoming.show}.`;
-  return `Správně. Teď z ${state.value} na ${upcoming.target}.`;
+  if (!upcoming || state.complete) return tr('Správně.');
+  if (upcoming.show) return tr`Správně. Na krystalech je ${state.value}, kolo žádá ${upcoming.show}.`;
+  return tr`Správně. Teď z ${state.value} na ${upcoming.target}.`;
 }
 
 /**
@@ -26,16 +27,16 @@ export function tideStepAnnounce(cfg: TideConfig, state: TideState): string {
  */
 export function tideWrongWords(cfg: TideConfig, state: TideState): string {
   const task = cfg.tasks[state.step];
-  if (!task) return 'Ještě ne.';
+  if (!task) return tr('Ještě ne.');
   const d = divisorOf(task);
-  if (!d) return `Ještě ne. Světlo váží ${state.value}, kolo žádá ${task.show ?? task.target}.`;
+  if (!d) return tr`Ještě ne. Světlo váží ${state.value}, kolo žádá ${task.show ?? task.target}.`;
   const k = Math.log2(d);
   // Miska má nejvýš tolik krystalů, kolik má řada (páka jde tahat i po nule), stejně jako na desce.
   const n = Math.min(halvings(state.trail), cfg.bits);
   const crystals = (c: number) => `${c} ${plural(c, 'krystal', 'krystaly', 'krystalů')}`;
-  const want = `Dělení ${taskStart(cfg, state.step)} : ${d} chce ${k} ${plural(k, 'posun', 'posuny', 'posunů')} vpravo, miska zbytku pak má ${crystals(k)}.`;
-  const now = n ? `Teď má miska ${crystals(n)}.` : 'Teď je miska prázdná.';
-  return n > k ? `Posunů bylo víc, než je potřeba. ${want} ${now} Vrať tah tlačítkem Zpět.` : `Ještě ne. ${want} ${now}`;
+  const want = tr`Dělení ${taskStart(cfg, state.step)} : ${d} chce ${k} ${plural(k, 'posun', 'posuny', 'posunů')} vpravo, miska zbytku pak má ${crystals(k)}.`;
+  const now = n ? tr`Teď má miska ${crystals(n)}.` : tr('Teď je miska prázdná.');
+  return n > k ? tr`Posunů bylo víc, než je potřeba. ${want} ${now} Vrať tah tlačítkem Zpět.` : tr`Ještě ne. ${want} ${now}`;
 }
 
 /**
@@ -43,9 +44,9 @@ export function tideWrongWords(cfg: TideConfig, state: TideState): string {
  * a jestli nádoba už přetekla, správný počet ale ne.
  */
 export function tipMissWords(count: number, value: number, wraps: number): string {
-  const head = `Po ${count} ${plural(count, 'jedničce', 'jedničkách', 'jedničkách')} svítí ${value}.`;
-  if (!wraps) return `${head} Nádoba ještě nepřetekla.`;
-  return `${head} Nádoba přetekla${wraps > 1 ? ` ${wraps}krát` : ''} a už se zase plní.`;
+  const head = tr`Po ${count} ${plural(count, 'jedničce', 'jedničkách', 'jedničkách')} svítí ${value}.`;
+  if (!wraps) return tr`${head} Nádoba ještě nepřetekla.`;
+  return tr`${head} Nádoba přetekla${wraps > 1 ? tr` ${wraps}krát` : ''} a už se zase plní.`;
 }
 
 /** Části, ve kterých Echo už řeklo repliku o +1 z jedničky (ctx.said se s každou částí založí znovu). */
@@ -53,11 +54,11 @@ const toldIncFromOne = new WeakSet<SaidFlags>();
 
 /** Začátek hlášení čtečce po tahu pákou (co páka udělala). */
 const LEVER_NAME: Record<TideOp, string> = {
-  shl: 'Posun vlevo',
-  shr: 'Posun vpravo',
-  inc: 'Přidána jedna',
-  dec: 'Ubrána jedna',
-  not: 'Všechna světla převrácena',
+  shl: tr('Posun vlevo'),
+  shr: tr('Posun vpravo'),
+  inc: tr('Přidána jedna'),
+  dec: tr('Ubrána jedna'),
+  not: tr('Všechna světla převrácena'),
 };
 
 /** Příliv: páky posunu, ±1 a převrácení. */
@@ -87,7 +88,7 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
         ctx.echo.say([level.echo.incFromOne]);
         toldIncFromOne.add(ctx.said);
       }
-      ctx.announce(`${LEVER_NAME[ev.op]}. Světlo váží ${ev.to}.${lost ? ' Jedno světlo spadlo přes okraj.' : ''}`);
+      ctx.announce(tr`${LEVER_NAME[ev.op]}. Světlo váží ${ev.to}.${lost ? tr(' Jedno světlo spadlo přes okraj.') : ''}`);
       break;
     }
     case 'pour':
@@ -102,7 +103,7 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
       sound.playSpill();
       const reg = ctx.stage()?.querySelector('.register .crystals')?.getBoundingClientRect();
       if (reg) ctx.puff({ x: reg.left + 10, y: reg.bottom - 30 }, 14);
-      ctx.announce('Nádoba přetekla.');
+      ctx.announce(tr('Nádoba přetekla.'));
       break;
     }
     case 'miss': {
@@ -116,20 +117,20 @@ export function onTide(ctx: LevelCtx, ev: TideEvent, state: TideState): void {
     case 'reset':
       if (cfg.tip) {
         sound.playGrind(0.6);
-        ctx.announce(`Nádoba se vrátila na ${ev.to}. Zkus jiný počet.`);
+        ctx.announce(tr`Nádoba se vrátila na ${ev.to}. Zkus jiný počet.`);
         break;
       }
       ctx.failFx('.register');
       sound.playGrind(0.6);
       if (level.echo.reset) ctx.echo.say([level.echo.reset]);
-      ctx.announce(`Tahy došly. Světlo se vrátilo na ${ev.to}.`);
+      ctx.announce(tr`Tahy došly. Světlo se vrátilo na ${ev.to}.`);
       break;
     case 'wrong': {
       // Potvrdit mimo podíl (II-11): řada se otřese a Echo řekne, kolik posunů dělení chce.
       ctx.failFx('.register');
       const why = tideWrongWords(cfg, state);
       ctx.echo.say([why]);
-      ctx.announce(`Výsledek nepřijat. ${why}`);
+      ctx.announce(tr`Výsledek nepřijat. ${why}`);
       break;
     }
     case 'step': {

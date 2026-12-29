@@ -1,6 +1,6 @@
 # Patro V: Archiv Hlasů (koncept)
 
-**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, stojí ve větvi `patro-v`, Finále
+**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, je ve hře od verze 0.5 beta, Finále
 zatím ne (kap. 9, tam jsou i rozhodnutí, ve kterých se stavba od konceptu liší). Nahrazuje osnovu Aktu V ze 17. 11. 2026
 (docs/PLAN.md, kap. 6, tam zůstal jen přehled). Podklady:
 - hodiny sexty „Šestnáctková soustava a kódování“ a „Digitalizace a komprese“ (ŠVP 7.2.3, září);
@@ -340,8 +340,7 @@ hodinám sexty), Hlubší síně hodina až hodina a půl. Upřesní ho hodina s
 
 ## 9. Stavba 0.5.0
 
-Patro V se staví ve větvi `patro-v`. Commit a sloučení přijdou až na konci celého patra (rozhodnutí
-autora z 29. 12. 2026). Do `main` přijde až hotová verze 0.5.0, protože každý push do
+Patro V se stavělo ve větvi `patro-v` a do `main` přišlo až hotové jako verze 0.5 beta (rozhodnutí autora), protože každý push do
 `main` hru hned nasadí žákům. Po každé etapě musí projít `npm run check`, `npm test` a `npm run build`.
 
 | Etapa | Co přibude | Stav |
@@ -353,7 +352,7 @@ autora z 29. 12. 2026). Do `main` přijde až hotová verze 0.5.0, protože kaž
 | 5 | V-7 Poslední zpráva, konec prototypu po bráně Archivu | hotovo (29. 12. 2026) |
 | 6 | Hlubší síně V-8 až V-15 (nový archetyp Léčitel) | hotovo (29. 12. 2026) |
 | 7 | Finále, Zpěv Srdce | |
-| 8 | Vydání: README, CHANGELOG, playtest v prohlížeči, sloučení do `main` | |
+| 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přijde v další verzi |
 
 Rozhodnutí etapy 1, která koncept nechal otevřená:
 - **Znak patra na glyfu:** základ 64, maska znaku patra 112 (bity 4 až 6). Archiv má uprostřed glyfu tři
@@ -408,3 +407,11 @@ Rozhodnutí etapy 6 (Hlubší síně):
 - **V-14, vložení písmene:** poslední úloha ukáže, k čemu odkazy jsou: stačí přepsat jediný.
 - **V-15, čí hlas je Echo:** poslední archivářka se jmenovala Zář. Kruhy dají adresu 5C, cesta slovo HLAS,
   jméno se zapíše i s čárkou a háčkem a poslední slovo záznamu je JSEM.
+
+Rozhodnutí při překladu do angličtiny:
+- **Slova úloh se nepřekládají doslova.** Každý seznam slov je ve slovníku jako jeden text a anglický
+  protějšek drží stejná pravidla (žádná dvě stejná písmena za sebou, pět oktáv, písmena ze stromu).
+  Hlídá to `src/tests/englishRooms.test.ts`.
+- **V-11 má v angličtině jiná písmena:** místo háčků písmena jako ê, ñ, ö nebo ō, a tak i jiný rejstřík.
+- **Jméno archivářky** je anglicky Zoë (má tečky, které v první knize nejsou), poslední slovo záznamu ECHO
+  a slovo na policích VOICE. Zpráva Lumenitů je „Sing“.

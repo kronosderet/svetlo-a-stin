@@ -9,6 +9,7 @@ import { upFirst } from '../../../game/words/text';
 import { toHex } from '../../../core/bits';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+import { tr } from '../../../i18n';
 
 /** Mozaika: záznam barvy, obrazu a zvuku. */
 export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): void {
@@ -35,14 +36,14 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
       ctx.failFx('.option.wrong', '.options');
       const why = task.options[ev.option].why;
       ctx.echo.say([why]);
-      ctx.announce(`${task.options[ev.option].label}: ne. ${why}`);
+      ctx.announce(tr`${task.options[ev.option].label}: ne. ${why}`);
       break;
     }
     case 'leaf': {
       if (task.mode !== 'decode') break;
       if (ev.correct) {
         sound.playTick();
-        ctx.announce(`Písmeno ${task.codes[ev.leaf].char}. Zatím ${decoded(task, state.trail)}.`);
+        ctx.announce(tr`Písmeno ${task.codes[ev.leaf].char}. Zatím ${decoded(task, state.trail)}.`);
         break;
       }
       ctx.failFx('.leaf.wrong', '.tree');
@@ -53,14 +54,14 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
     }
     case 'lift':
       sound.playTick();
-      if (task.mode === 'plant') ctx.announce(`Teď ${leafWords(task, state.trail, ev.leaf - 1)}.`);
+      if (task.mode === 'plant') ctx.announce(tr`Teď ${leafWords(task, state.trail, ev.leaf - 1)}.`);
       break;
     case 'go': {
       if (task.mode !== 'walk') break;
       const shelf = task.shelves[ev.shelf];
       if (ev.correct) {
         sound.playGrind(0.35);
-        if (shelf) ctx.announce(`Police ${toHex(shelf.at, 2)}: ${shelfWords(shelf)}.`);
+        if (shelf) ctx.announce(`${tr`Police ${toHex(shelf.at, 2)}`}: ${shelfWords(shelf)}.`);
         break;
       }
       ctx.failFx('.shelf.wrong', '.shelves');
@@ -73,7 +74,7 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
       ctx.failFx('.mosaic .bench');
       const why = mosaicWrong(task, state);
       ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong ? level.echo.wrong : why]);
-      ctx.announce(`Záznam nepřijat. ${why}`);
+      ctx.announce(tr`Záznam nepřijat. ${why}`);
       break;
     }
     case 'step': {
@@ -87,8 +88,8 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       const next = state.complete ? null : cfg.tasks[state.step];
-      const result = done.mode === 'estimate' ? ` ${done.sum}` : done.mode === 'decode' ? ` Zpráva je ${done.text}.` : done.mode === 'walk' ? ` Slovo je ${lettersOn(done, walkPath(done))}.` : done.mode === 'mix' ? ` Vznikla barva: ${colorWords(done.value)}.` : '';
-      ctx.announce(next ? `Správně.${result} ${next.say}` : `Správně.${result}`);
+      const result = done.mode === 'estimate' ? ` ${done.sum}` : done.mode === 'decode' ? tr` Zpráva je ${done.text}.` : done.mode === 'walk' ? tr` Slovo je ${lettersOn(done, walkPath(done))}.` : done.mode === 'mix' ? tr` Vznikla barva: ${colorWords(done.value)}.` : '';
+      ctx.announce(next ? tr`Správně.${result} ${next.say}` : tr`Správně.${result}`);
       break;
     }
     case 'complete':

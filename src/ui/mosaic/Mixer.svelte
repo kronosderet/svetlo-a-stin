@@ -12,6 +12,7 @@
   import { STRENGTHS, colorWords } from '../../game/words/mosaicWords';
   import { upFirst } from '../../game/words/text';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board, done }: { game: MosaicGame; task: MixTask; board: MosaicState; done: boolean } = $props();
 
@@ -35,7 +36,7 @@
 
 <div class="mixer">
   <div class="light">
-    <svg viewBox="0 0 160 160" role="img" aria-label={hidden ? 'Barva se ukáže po potvrzení' : `Barva: ${colorWords(color)}`}>
+    <svg viewBox="0 0 160 160" role="img" aria-label={hidden ? tr('Barva se ukáže po potvrzení') : tr`Barva: ${colorWords(color)}`}>
       <rect width="160" height="160" rx="12" fill="#0b0810" />
       {#if hidden}
         <text x="80" y="98" text-anchor="middle">?</text>
@@ -60,7 +61,7 @@
             <Stepper
               value={place ? v >> 4 : v & 15}
               hex
-              label="{upFirst(c.name)}, {place ? 'levý' : 'pravý'} glyf{marked ? ', ukázka kroku' : ''}"
+              label="{upFirst(c.name)}, {place ? tr('levý glyf') : tr('pravý glyf')}{marked ? tr(', ukázka kroku') : ''}"
               disabled={!active}
               onSet={(g) => setGlyph(k, place, g)}
             />

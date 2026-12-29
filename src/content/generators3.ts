@@ -8,6 +8,7 @@ import { lampTable, type Circuit, type GateConfig, type GateTask } from '../core
 import type { MaskConfig, MaskTask } from '../core/puzzles/mask';
 import type { TableConfig, TableTask } from '../core/puzzles/table';
 import { int, pick, shuffled, type Rng } from '../core/random';
+import { tr } from '../i18n';
 
 /** Nabídky run pro prázdné kameny: se dvěma vstupy (TWO) a s jedním (ONE). */
 const TWO: Rune[] = ['and', 'or', 'xor'];
@@ -361,8 +362,8 @@ export function genIII13(rng: Rng): MaskConfig {
   return secretSpeech(key, draw(key));
 }
 
-/** Druhá zpráva Lumenitů: EXIL v ASCII (rozhodnutí autora, patro V ho může rozvést). */
-const EXIL = [0x45, 0x58, 0x49, 0x4c];
+/** Druhá zpráva Lumenitů: EXIL v ASCII, anglicky EXILE (rozhodnutí autora, patro V ho může rozvést). */
+const EXIL = [...tr('EXIL')].map((c) => c.charCodeAt(0));
 
 /**
  * Tajná řeč: hráč zašifruje první písmeno a klíč zůstane v masce. Tentýž klíč pak sám rozšifruje

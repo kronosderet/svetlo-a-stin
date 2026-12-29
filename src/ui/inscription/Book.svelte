@@ -13,10 +13,11 @@
   import { BOOK_ROWS, charOf } from '../../core/ascii';
   import { toHex } from '../../core/bits';
   import { INDEX, PAGE_ROWS, charOnPage, isLead } from '../../core/utf8';
+  import { tr } from '../../i18n';
 
   interface Props {
     code: number;
-    by: 'Kotouče' | 'Krystaly';
+    by: string;
     name: string;
     page?: number | null;
     utf8?: boolean;
@@ -33,13 +34,14 @@
     return c === 32 ? '␣' : (charOf(c) ?? '');
   };
   const rows = $derived<readonly number[]>(page !== null ? PAGE_ROWS : utf8 ? [...BOOK_ROWS, 12] : BOOK_ROWS);
-  const title = $derived(page === null ? 'Kniha znaků' : `Kniha ${toHex(page, 2)}`);
+  const title = $derived(page === null ? tr('Kniha znaků') : tr`Kniha ${toHex(page, 2)}`);
 </script>
 
 <div class="book parchment">
   <p class="title">{title}</p>
-  <table>
-    <caption class="visually-hidden">{title}: řádek je levý glyf, sloupec pravý glyf</caption>
+  <!-- Písmena knihy jsou obsah, ne text: překladač prohlížeče na ně nemá sahat. -->
+  <table translate="no">
+    <caption class="visually-hidden">{tr`${title}: řádek je levý glyf, sloupec pravý glyf`}</caption>
     <thead>
       <tr>
         <td></td>
@@ -61,14 +63,14 @@
   </table>
   {#if utf8 && page === null}
     <!-- Rejstřík: ve které knize písmeno s háčkem nebo čárkou hledat. -->
-    <ul class="index" aria-label="Rejstřík písmen s háčkem a čárkou">
+    <ul class="index" aria-label={tr('Rejstřík písmen s háčkem a čárkou')}>
       {#each INDEX as x (x.page)}
         <li class:lit={code === x.page}><strong>▸ {toHex(x.page, 2)}</strong> {[...x.letters].join(' ')}</li>
       {/each}
     </ul>
   {/if}
   <!-- Čtečka slyší po každém otočení i doteku, kam v knize oktáva ukazuje. -->
-  <p class="at" role="status">{by} ukazují na {name === 'žádný znak' ? 'místo, kde žádný znak nestojí' : name}: řádek {toHex(row)}, sloupec {toHex(column)}.</p>
+  <p class="at" role="status">{tr`${by} ukazují na ${name === tr('žádný znak') ? tr('místo, kde žádný znak nestojí') : name}: řádek ${toHex(row)}, sloupec ${toHex(column)}.`}</p>
 </div>
 
 <style>

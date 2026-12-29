@@ -9,6 +9,7 @@ import { RUNE_NAME } from '../../../content/runes';
 import { failureWords, fromWords, inputName, lampsWords, seatWords, triedWords } from '../../../game/words/machineWords';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+import { tr } from '../../../i18n';
 
 /** Úloha, ke které událost patří (po poslední úloze zůstává poslední, jako na desce). */
 function taskOf(ctx: LevelCtx, state: MachineState): MachineTask | null {
@@ -28,11 +29,11 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
   switch (ev.type) {
     case 'input':
       sound.playBit(n - 1 - ev.index, ev.on);
-      ctx.announce(`Vstup ${inputName(m, m.inputs[ev.index].id)}: ${ev.on ? 'světlo' : 'stín'}. ${lampsWords(m, lamps())}.`);
+      ctx.announce(tr`Vstup ${inputName(m, m.inputs[ev.index].id)}: ${ev.on ? tr('světlo') : tr('stín')}. ${lampsWords(m, lamps())}.`);
       break;
     case 'pulse':
       sound.playBeat();
-      ctx.announce(`Tep. ${lampsWords(m, lamps())}.`);
+      ctx.announce(tr`Tep. ${lampsWords(m, lamps())}.`);
       break;
     case 'tried': {
       sound.playChord(ev.row, n, 0.08);
@@ -50,16 +51,16 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
       const line = level.echo.found?.[ev.index + 1];
       if (line) ctx.echo.say([line]);
       const next = task.goals?.[ev.index + 1];
-      ctx.announce(`Cíl splněn.${next ? ` Další cíl: ${next.say}` : ''}`);
+      ctx.announce(tr`Cíl splněn.${next ? tr` Další cíl: ${next.say}` : ''}`);
       break;
     }
     case 'rune':
       sound.playSpark(true);
-      ctx.announce(`Do kamene vložena runa ${RUNE_NAME[ev.rune]}.`);
+      ctx.announce(tr`Do kamene vložena runa ${RUNE_NAME[ev.rune]}.`);
       break;
     case 'wire': {
       sound.playTick();
-      ctx.announce(`Točitý kámen ${seatWords(m, ev.key)}: světlo teče ${fromWords(m, ev.source)}.`);
+      ctx.announce(tr`Točitý kámen ${seatWords(m, ev.key)}: světlo teče ${fromWords(m, ev.source)}.`);
       break;
     }
     case 'wrong': {
@@ -69,12 +70,12 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
       // Losovaná podoba úlohy (velká brána) má vlastní první repliku: replika komnaty by mluvila o jiné.
       const first = task.wrong ?? level.echo.wrong;
       ctx.echo.say([ctx.said.wrongCount++ === 0 && first && !f.empty ? first : why]);
-      ctx.announce(`Brána se nepohnula. ${why}`);
+      ctx.announce(tr`Brána se nepohnula. ${why}`);
       break;
     }
     case 'dark':
       sound.playTick();
-      ctx.announce(`Od tmy: vstupy i paměť zhasly. ${lampsWords(m, lamps())}.`);
+      ctx.announce(tr`Od tmy: vstupy i paměť zhasly. ${lampsWords(m, lamps())}.`);
       break;
     case 'step': {
       sound.playChord(rowCount(Math.min(n, 4)) - 1, Math.min(n, 4), 0.1);
@@ -84,7 +85,7 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       // Další úloha může mít vlastní zadání (task je už ta nová): čtečka ho jinak neuslyší.
-      ctx.announce(state.complete ? 'Brána se otevřela.' : `Brána se pohnula. V dílně je další stroj.${task.say ? ` ${task.say}` : ''}`);
+      ctx.announce(state.complete ? tr('Brána se otevřela.') : tr`Brána se pohnula. V dílně je další stroj.${task.say ? ` ${task.say}` : ''}`);
       break;
     }
     case 'complete':
@@ -96,11 +97,11 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
 /** Popisek součástky pro čtečku (MachineBoard.svelte). */
 export function partWords(kind: keyof typeof PARTS): string {
   return {
-    half: 'poloviční sčítačka',
-    full: 'úplná sčítačka',
-    mux: 'výhybka',
-    dec: 'rozdělovač',
-    latch: 'ozvěna',
-    flip: 'ozvěna s tepem',
+    half: tr('poloviční sčítačka'),
+    full: tr('úplná sčítačka'),
+    mux: tr('výhybka'),
+    dec: tr('rozdělovač'),
+    latch: tr('ozvěna'),
+    flip: tr('ozvěna s tepem'),
   }[kind];
 }

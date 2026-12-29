@@ -18,6 +18,7 @@
   import { upFirst } from '../../game/words/text';
   import { settings } from '../../game/settings.svelte.ts';
   import type { HealerGame } from '../../game/archetypes/healerGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, pulse }: { game: HealerGame; pulse: number } = $props();
 
@@ -34,7 +35,7 @@
     if (task.mode === 'sort') return null;
     if (game.free || view.done || (task.mode === 'find' && !task.silent)) return ringWords(task.layout, rings);
     if (rings.length) return ringWords(task.layout, rings);
-    return task.mode === 'find' ? 'Tady se nikdo neozve. Spočítej světla v každé skupině.' : null;
+    return task.mode === 'find' ? tr('Tady se nikdo neozve. Spočítej světla v každé skupině.') : null;
   });
   /** Znak oktávy bez hlídače (sedm krystalů podle knihy). */
   const letter = (cells: readonly number[]): string | null => charOf(cells.slice(1).reduce((v, c) => v * 2 + c, 0));
@@ -63,7 +64,7 @@
     on={board.cells[k] === 1}
     {guard}
     text={t.layout === 'circles' ? String(k + 1) : String(board.cells[k])}
-    label="{upFirst(cellWords(t.layout, k))}: {board.cells[k] ? 'svítí' : 'mlčí'}{marked ? ', ukázka kroku' : ''}{board.tried.includes(k) ? ', není poškozený' : ''}"
+    label="{upFirst(cellWords(t.layout, k))}: {board.cells[k] ? tr('svítí') : tr('mlčí')}{marked ? tr(', ukázka kroku') : ''}{board.tried.includes(k) ? tr(', není poškozený') : ''}"
     highlight={marked}
     tried={board.tried.includes(k)}
     disabled={game.free ? false : !game.playing || board.tried.includes(k) || (t.mode === 'guard' && !guard)}
@@ -89,7 +90,7 @@
 
   <div class="bench">
     {#if task.mode === 'sort'}
-      <div class="boards" role="group" aria-label="Přijaté oktávy">
+      <div class="boards" role="group" aria-label={tr('Přijaté oktávy')}>
         {#each task.boards as b, k (k)}
           {@const marked = !!hint && 'board' in hint && hint.board === k}
           <button
@@ -98,25 +99,25 @@
             class:marked={board.marks[k] === 1}
             class:highlight={marked}
             aria-pressed={board.marks[k] === 1}
-            aria-label="{k + 1}. oktáva shora, hlídač {b[0]}, krystaly {b.slice(1).join(' ')}: {board.marks[k] ? 'označená jako poškozená' : 'bez značky'}{marked ? ', ukázka kroku' : ''}"
+            aria-label={tr`${k + 1}. oktáva shora, hlídač ${b[0]}, krystaly ${b.slice(1).join(' ')}: ${board.marks[k] ? tr('označená jako poškozená') : tr('bez značky')}${marked ? tr(', ukázka kroku') : ''}`}
             disabled={!game.playing}
             onclick={() => game.touch(k)}
           >
             {#each b as c, i (i)}<span class="bit" class:on={c === 1} class:guard={i === 0} aria-hidden="true">{c}</span>{/each}
-            <span class="flag" aria-hidden="true">{board.marks[k] ? 'poškozená' : ''}</span>
+            <span class="flag" aria-hidden="true">{board.marks[k] ? tr('poškozená') : ''}</span>
           </button>
         {/each}
       </div>
     {:else if task.layout === 'row'}
-      <div class="row" role="group" aria-label="Oktáva s hlídačem">
+      <div class="row" role="group" aria-label={tr('Oktáva s hlídačem')}>
         {#each GROUPS.row[0].cells as k (k)}
-          <span class="spot">{@render cell(task, k)}{#if k === 0}<span class="tag">hlídač</span>{/if}</span>
+          <span class="spot">{@render cell(task, k)}{#if k === 0}<span class="tag">{tr('hlídač')}</span>{/if}</span>
         {/each}
         {@render bell(0)}
       </div>
-      {#if letter(board.cells)}<p class="letter">Znak v knize: <strong>{letter(board.cells)}</strong></p>{/if}
+      {#if letter(board.cells)}<p class="letter">{tr('Znak v knize:')} <strong>{letter(board.cells)}</strong></p>{/if}
     {:else if task.layout === 'cross'}
-      <div class="cross" role="group" aria-label="Deska s hlídači řádků a sloupců">
+      <div class="cross" role="group" aria-label={tr('Deska s hlídači řádků a sloupců')}>
         {#each [0, 1, 2, 3] as r (r)}
           {#each [0, 1, 2, 3] as c (c)}{@render cell(task, r * 4 + c)}{/each}
           {@render cell(task, 16 + r)}
@@ -127,7 +128,7 @@
         {#each [0, 1, 2, 3] as c (c)}{@render bell(4 + c)}{/each}
       </div>
     {:else}
-      <div class="circles" role="group" aria-label="Tři kruhy s hlídači">
+      <div class="circles" role="group" aria-label={tr('Tři kruhy s hlídači')}>
         <svg viewBox="0 0 300 280" aria-hidden="true">
           {#each CIRCLES as c, g (g)}
             <circle class:ring={rings.includes(g)} cx={c.cx} cy={c.cy} r="88" />
@@ -148,7 +149,7 @@
       <Quiz {game} />
     {/key}
   {:else if task.mode !== 'find' && !game.free}
-    <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>Potvrdit</button>
+    <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>{tr('Potvrdit')}</button>
   {/if}
 </div>
 

@@ -8,6 +8,7 @@ import { combinations, flipBit } from '../../core/bits';
 import { backSteps, strictStuck, type AltarConfig, type AltarState } from '../../core/puzzles/altar';
 import { aidOn, type Presentation } from '../../content/types';
 import { plural } from './text';
+import { tr } from '../../i18n';
 
 /**
  * Proč právě zvýrazněný krystal (bit). Ze slepé uličky tichého kroku se nic nezvýrazní (bit null):
@@ -18,19 +19,19 @@ export function allStep(cfg: AltarConfig, st: AltarState, bit: number | null): s
   if (cfg.strict) {
     const back = backSteps(cfg, st);
     if (back > 0) {
-      const steps = back === 1 ? 'o krok' : `o ${back} ${plural(back, 'krok', 'kroky', 'kroků')}`;
-      return `Odtud už cesta bez opakování nevede. Vrať se ${steps} tlačítkem Zpět.`;
+      const steps = back === 1 ? tr('o krok') : tr`o ${back} ${plural(back, 'krok', 'kroky', 'kroků')}`;
+      return tr`Odtud už cesta bez opakování nevede. Vrať se ${steps} tlačítkem Zpět.`;
     }
   }
   if (bit === null) return null;
-  if (cfg.strict) return 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná, a odtud jde cesta dál bez opakování.';
+  if (cfg.strict) return tr('Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná, a odtud jde cesta dál bez opakování.');
   return st.found.includes(flipBit(st.mask, bit))
-    ? 'Všichni sousedé už na desce jsou. Zvýrazněný krystal vede přes známou kombinaci k té, která chybí.'
-    : 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná.';
+    ? tr('Všichni sousedé už na desce jsou. Zvýrazněný krystal vede přes známou kombinaci k té, která chybí.')
+    : tr('Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná.');
 }
 
 /** Strana glyfu, kterou krystal rozsvěcuje (Oltář s glyfem): krystaly zleva horní, pravá, dolní, levá. */
-export const GLYPH_DOOR_SIDE = ['levá', 'dolní', 'pravá', 'horní'] as const;
+export const GLYPH_DOOR_SIDE = [tr('levá'), tr('dolní'), tr('pravá'), tr('horní')] as const;
 
 /**
  * Ukázka kroku v Oltáři s glyfem (V-0): která strana glyfu na dveřích svítí, nebo mlčí, a co
@@ -39,8 +40,8 @@ export const GLYPH_DOOR_SIDE = ['levá', 'dolní', 'pravá', 'horní'] as const;
 export function glyphDoorStep(bit: number, on: boolean): string {
   const side = GLYPH_DOOR_SIDE[bit];
   return on
-    ? `Na dveřích ${side} strana nesvítí a kreslí ji zvýrazněný krystal. Zvýrazněný krystal zhasni.`
-    : `Na dveřích svítí ${side} strana a kreslí ji zvýrazněný krystal. Zvýrazněný krystal rozsviť.`;
+    ? tr`Na dveřích ${side} strana nesvítí a kreslí ji zvýrazněný krystal. Zvýrazněný krystal zhasni.`
+    : tr`Na dveřích svítí ${side} strana a kreslí ji zvýrazněný krystal. Zvýrazněný krystal rozsviť.`;
 }
 
 /**
@@ -48,12 +49,12 @@ export function glyphDoorStep(bit: number, on: boolean): string {
  * všechny kombinace, kam odtud vede jeden dotek, jiný krystal nepomůže: replika pošle ke Zpět.
  */
 export function refuseLine(cfg: AltarConfig, st: AltarState, line?: string, pattern?: number): string {
-  if (strictStuck(cfg, st)) return 'Deska už zná všechny kombinace, kam odtud vede jeden dotek. Vrať se o krok tlačítkem Zpět.';
+  if (strictStuck(cfg, st)) return tr('Deska už zná všechny kombinace, kam odtud vede jeden dotek. Vrať se o krok tlačítkem Zpět.');
   // Klepnutí zpátky na krystal, kterým cesta právě přišla: hráč se chce vrátit, na to je Zpět (playtest 0.4.7).
   if (pattern !== undefined && st.found.length > 1 && st.found[st.found.length - 2] === pattern) {
-    return 'Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.';
+    return tr('Odsud cesta právě přišla. Krok zpět vrátí tlačítko Zpět.');
   }
-  return line ?? 'Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.';
+  return line ?? tr('Tuhle kombinaci deska už zná. Dotkni se jiného krystalu.');
 }
 
 /**
@@ -68,7 +69,7 @@ export function foundLine(cfg: AltarConfig, found: number[], line?: string): str
   const start = (cfg.initial ?? 0) & left;
   const mirror = !!cfg.strict && found.length === combinations(cfg.bits) / 2 && found.every((p) => (p & left) === start);
   if (!mirror) return line ?? null;
-  return line ? `${line} Teď přijde zrcadlo.` : 'Teď přijde zrcadlo.';
+  return line ? tr`${line} Teď přijde zrcadlo.` : tr('Teď přijde zrcadlo.');
 }
 
 /** n kombinací se správným tvarem slova. */
@@ -79,14 +80,14 @@ const combos = (n: number): string => `${n} ${plural(n, 'kombinace', 'kombinace'
  * kolik kombinací je celkem: to ukáže až rozdělená deska.
  */
 export function boardLabel(pres: Presentation, found: number, total: number, split: boolean): string {
-  if (!pres.growBoard) return `Deska kombinací: nalezeno ${found} z ${total}`;
-  return split ? `Deska kombinací: ${combos(found)}, rozdělená podle levého krystalu` : `Deska kombinací: zatím ${combos(found)}`;
+  if (!pres.growBoard) return tr`Deska kombinací: nalezeno ${found} z ${total}`;
+  return split ? tr`Deska kombinací: ${combos(found)}, rozdělená podle levého krystalu` : tr`Deska kombinací: zatím ${combos(found)}`;
 }
 
 /** Hlášení čtečce po nalezené kombinaci. Rostoucí deska počet všech kombinací neprozradí. */
 export function foundNews(pres: Presentation, found: number, total: number): string {
-  if (!pres.growBoard) return `Nová kombinace. Nalezeno ${found} z ${total}.`;
-  return `Nová kombinace. Na desce ${plural(found, 'je', 'jsou', 'je')} ${combos(found)}.`;
+  if (!pres.growBoard) return tr`Nová kombinace. Nalezeno ${found} z ${total}.`;
+  return tr`Nová kombinace. Na desce ${plural(found, 'je', 'jsou', 'je')} ${combos(found)}.`;
 }
 
 /** Svítí pod krystaly součet? Natrvalo (showSum), nebo jen v prvních cílech komnaty (fade.sum, Skryté váhy). */

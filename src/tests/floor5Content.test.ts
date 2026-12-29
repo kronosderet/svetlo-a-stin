@@ -236,6 +236,11 @@ describe('V-2 Kniha znaků', () => {
     expect(game.par).toBe(flip.config.tasks.length * game.moves);
   });
 
+  it('kolo píše znak strojovým písmem: písmo nápisů kreslí malá písmena jako velká', () => {
+    const html = render(Inscription, { props: { game: new InscriptionGame(flip, () => {}), pulse: 0, onNudge: () => {} } }).body;
+    expect(html).toMatch(/class="value inlaid[^"]*\bletter\b[^"]*">[\s\S]{0,40}a/);
+  });
+
   it('deska ukáže knihu a jméno Echa přeloží i Tajná řeč, i Kniha znaků', () => {
     const html = render(Inscription, { props: { game: new InscriptionGame(read, () => {}), pulse: 0, onNudge: () => {} } }).body;
     expect(html).toContain('Kniha znaků');

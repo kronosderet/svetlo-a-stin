@@ -14,6 +14,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { kodexById } from '../../content/kodex';
   import type { BaseGame } from '../../game/archetypes/baseGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game }: { game: BaseGame } = $props();
 
@@ -27,7 +28,7 @@
 </script>
 
 <div class="quiz panel" in:fly={{ y: 24, duration: settings.reducedMotion ? 0 : 420 }}>
-  <p class="eyebrow carved">{topic} · otázka {game.quizIndex + 1} z {total}</p>
+  <p class="eyebrow carved">{tr`${topic} · otázka ${game.quizIndex + 1} z ${total}`}</p>
   <p class="question"><Rich text={q.question} /></p>
   <!-- Fokus dostane první odpověď; stav dlaždice (správně, nesprávně) čtečka slyší ze skrytého textu. -->
   <div class="options" class:long>
@@ -42,8 +43,8 @@
         use:autofocus={k === 0}
       >
         <span class="opt-face"><Rich text={opt} /></span>
-        {#if game.quizWrong.includes(k)}<span class="visually-hidden">(nesprávně)</span>{/if}
-        {#if game.quizAnswered && k === q.correct}<span class="visually-hidden">(správně)</span>{/if}
+        {#if game.quizWrong.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
+        {#if game.quizAnswered && k === q.correct}<span class="visually-hidden">{tr('(správně)')}</span>{/if}
       </button>
     {/each}
   </div>
@@ -52,7 +53,7 @@
     {#if game.quizAnswered}
       <p class="ok"><Rich text={q.explain} /></p>
       <button type="button" class="btn btn-primary" onclick={() => game.continueQuiz()} use:autofocus>
-        {game.quizIndex + 1 < total ? 'Další otázka' : 'Otevřít komnatu'}
+        {game.quizIndex + 1 < total ? tr('Další otázka') : tr('Otevřít komnatu')}
       </button>
     {:else if game.quizWrong.length > 0}
       <!-- Typická chyba má vlastní vysvětlení, jinak společná nápověda. -->

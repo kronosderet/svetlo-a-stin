@@ -21,6 +21,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/words/text';
   import * as sound from '../../audio/sound';
+  import { tr } from '../../i18n';
 
   /**
    * Schody mezi patry: karta patra (jméno, věta z příběhu, co čeká) a Strážce schodů,
@@ -86,41 +87,39 @@
 
 <div class="stairs-screen">
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label="Zpět na mapu">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">Schody do patra {act.numeral}</span>
+    <span class="place carved">{tr`Schody do patra ${act.numeral}`}</span>
     <span class="spacer" aria-hidden="true"></span>
   </header>
 
   <article class="card panel" in:fly={{ y: 24, duration: 420 * m }}>
     <span class="seal" aria-hidden="true"><Glyph value={act.glyphBase} size={44} /></span>
-    <p class="eyebrow carved">Patro {act.numeral} · {act.theme}</p>
+    <p class="eyebrow carved">{tr`Patro ${act.numeral} · ${act.theme}`}</p>
     <h1 class="inlaid">{act.title}</h1>
     {#if act.lore}<p class="lore">{act.lore}</p>{/if}
-    {#if act.preview}<p class="preview"><strong>Co tě čeká:</strong> {act.preview}</p>{/if}
-    <ol class="rooms" aria-label="Komnaty základní cesty">
+    {#if act.preview}<p class="preview"><strong>{tr('Co tě čeká:')}</strong> {act.preview}</p>{/if}
+    <ol class="rooms" aria-label={tr('Komnaty základní cesty')}>
       {#each rooms as l (l.id)}<li><span class="code">{l.id}</span> {l.title}</li>{/each}
     </ol>
 
     {#if questions.length && prev}
       <section class="guard stone-inset" aria-labelledby="guard-title">
-        <h2 id="guard-title" class="guard-title carved">Strážce schodů</h2>
+        <h2 id="guard-title" class="guard-title carved">{tr('Strážce schodů')}</h2>
         {#if phase === 'idle'}
           <!-- Otázky nejsou jen z minulého patra: čtení čísel z Předsíně se vrací i na schodech do III a IV. -->
           <p class="note">
-            Než pustí dál, zeptá se na {questions.length}
-            {plural(questions.length, 'zákon, který', 'zákony, které', 'zákonů, které')} už znáš. Bez pečetí, jen aby se
-            staré zákony nevypařily.
+            {tr`Než pustí dál, zeptá se na ${questions.length} ${plural(questions.length, 'zákon, který', 'zákony, které', 'zákonů, které')} už znáš. Bez pečetí, jen aby se staré zákony nevypařily.`}
           </p>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" onclick={enter}>Přeskočit</button>
-            <button type="button" class="btn btn-primary" onclick={() => (phase = 'ask')} use:autofocus>Odpovídat</button>
+            <button type="button" class="btn btn-ghost" onclick={enter}>{tr('Přeskočit')}</button>
+            <button type="button" class="btn btn-primary" onclick={() => (phase = 'ask')} use:autofocus>{tr('Odpovídat')}</button>
           </div>
         {:else if phase === 'ask'}
           {#key at}
             <div class="quiz" in:fly={{ y: 12, duration: 300 * m }}>
-              <p class="count carved">Otázka {at + 1} z {questions.length}</p>
+              <p class="count carved">{tr`Otázka ${at + 1} z ${questions.length}`}</p>
               <p class="question"><Rich text={q.question} /></p>
               <div class="options" class:long={q.options.some((o) => o.length > 8)}>
                 {#each q.options as opt, k (k)}
@@ -134,7 +133,7 @@
                     use:autofocus={k === 0}
                   >
                     <Rich text={opt} />
-                    {#if wrong.includes(k)}<span class="visually-hidden">(nesprávně)</span>{/if}
+                    {#if wrong.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
                   </button>
                 {/each}
               </div>
@@ -142,7 +141,7 @@
                 {#if answered}
                   <p class="ok"><Rich text={q.explain} /></p>
                   <button type="button" class="btn btn-primary" onclick={next} use:autofocus>
-                    {at + 1 < questions.length ? 'Další otázka' : 'Hotovo'}
+                    {at + 1 < questions.length ? tr('Další otázka') : tr('Hotovo')}
                   </button>
                 {:else if wrong.length}
                   <p class="try"><Rich text={q.why?.[wrong[wrong.length - 1]] || q.hint} /></p>
@@ -153,17 +152,17 @@
         {:else}
           <p class="note" role="status">
             {clean === questions.length
-              ? 'Strážce ustoupí. Všechno napoprvé: staré zákony držíš pevně.'
-              : `Strážce ustoupí. Napoprvé ${clean} z ${questions.length}. Kdyby něco vypadlo, Kodex a Shrnutí patra to připomenou.`}
+              ? tr('Strážce ustoupí. Všechno napoprvé: staré zákony držíš pevně.')
+              : tr`Strážce ustoupí. Napoprvé ${clean} z ${questions.length}. Kdyby něco vypadlo, Kodex a Shrnutí patra to připomenou.`}
           </p>
           <div class="actions">
-            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>Vstoupit do patra</button>
+            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
           </div>
         {/if}
       </section>
     {:else}
       <div class="actions">
-        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>Vstoupit do patra</button>
+        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
       </div>
     {/if}
   </article>

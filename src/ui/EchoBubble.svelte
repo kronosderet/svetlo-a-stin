@@ -13,6 +13,7 @@
   import { plainLength, plainText } from '../game/words/text';
   import { progress } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { tr } from '../i18n';
 
   let { echo }: { echo: Echo } = $props();
 
@@ -21,7 +22,7 @@
   const line = $derived(echo.current);
   const total = $derived(line ? plainLength(line) : 0);
   const typing = $derived(visible < total);
-  const who = $derived(echo.tone === 'hint' ? 'Nápověda' : 'Echo');
+  const who = $derived(echo.tone === 'hint' ? tr('Nápověda') : 'Echo');
   /** Celá replika pro čtečku (ne postupně vypisovaná), přeložená slova čitelná. */
   const spoken = $derived(line ? plainText(line, (key) => progress.kodex.includes(key)) : '');
   let bubbleEl: HTMLElement | undefined = $state();
@@ -72,18 +73,18 @@
       <span class="text" aria-hidden="true"><EchoText text={line} {visible} /></span>
       <span class="visually-hidden">{who}: {spoken}</span>
       {#if echo.hasMore}
-        <button type="button" class="more" class:typing bind:this={moreBtn} onclick={nextLine} aria-label="Další replika">
-          dál <svg class="more-tri" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1L7 5L1 9Z" /></svg>
+        <button type="button" class="more" class:typing bind:this={moreBtn} onclick={nextLine} aria-label={tr('Další replika')}>
+          {tr('dál')} <svg class="more-tri" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1L7 5L1 9Z" /></svg>
         </button>
       {/if}
     </div>
-    <button type="button" class="icon-btn hide" onclick={() => (echo.open = false)} aria-label="Skrýt Echo">
+    <button type="button" class="icon-btn hide" onclick={() => (echo.open = false)} aria-label={tr('Skrýt Echo')}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
 {:else if line}
   <!-- Skryté Echo: zůstane jen světelný automat, klepnutím se bublina vrátí. -->
-  <button type="button" class="reopen" onclick={() => (echo.open = true)} aria-label="Zobrazit Echo">
+  <button type="button" class="reopen" onclick={() => (echo.open = true)} aria-label={tr('Zobrazit Echo')}>
     <span class="orb" aria-hidden="true"></span>
   </button>
 {/if}

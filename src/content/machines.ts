@@ -20,6 +20,7 @@ import {
   type Pin,
   type ScriptStep,
 } from '../core/puzzles/machine';
+import { tr } from '../i18n';
 
 /** Kámen s runou: pevná runa, nebo prázdný kámen s nabídkou. */
 const stone = (rune: Rune | Rune[]): Pick<MachineNode, 'rune' | 'choices'> => (Array.isArray(rune) ? { choices: rune } : { rune });
@@ -164,7 +165,7 @@ export function chainTask(bits: number, extra = 0, first = true, any = false): M
     kind: 'chain',
     machine,
     target: chainTarget(machine, bits, extra),
-    rule: extra ? `Lampy mají ukázat součet A + B + ${extra}.` : 'Lampy mají ukázat součet A + B.',
+    rule: extra ? tr`Lampy mají ukázat součet A + B + ${extra}.` : 'Lampy mají ukázat součet A + B.',
   };
 }
 

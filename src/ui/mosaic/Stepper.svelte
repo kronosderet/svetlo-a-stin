@@ -8,6 +8,7 @@
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import { toHex } from '../../core/bits';
+  import { tr } from '../../i18n';
 
   interface Props {
     value: number;
@@ -39,7 +40,7 @@
 </script>
 
 <span class="stepper stone" class:highlight>
-  <button type="button" tabindex="-1" {disabled} aria-label="{label} o jedna víc" onclick={() => step(1)}><Icon name="up" size={20} /></button>
+  <button type="button" tabindex="-1" {disabled} aria-label={tr`${label} o jedna víc`} onclick={() => step(1)}><Icon name="up" size={20} /></button>
   <span
     class="face stone-inset"
     role="spinbutton"
@@ -54,7 +55,7 @@
     <span class="digit inlaid">{hex ? toHex(value) : value}</span>
     {#if hex}<Glyph {value} size={18} />{/if}
   </span>
-  <button type="button" tabindex="-1" {disabled} aria-label="{label} o jedna méně" onclick={() => step(-1)}><Icon name="down" size={20} /></button>
+  <button type="button" tabindex="-1" {disabled} aria-label={tr`${label} o jedna méně`} onclick={() => step(-1)}><Icon name="down" size={20} /></button>
 </span>
 
 <style>

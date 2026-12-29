@@ -11,6 +11,7 @@
   import type { CascadeConfig, CascadeTask } from '../../core/puzzles/cascade';
   import { ledgerLines } from '../../game/words/cascadeWords';
   import { settings } from '../../game/settings.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { cfg, tasks }: { cfg: CascadeConfig; tasks: CascadeTask[] } = $props();
 
@@ -18,11 +19,11 @@
   const m = $derived(settings.reducedMotion ? 0 : 1);
 </script>
 
-<aside class="ledger parchment" aria-label="Zápisník">
-  <h2>Zápisník</h2>
-  <p class="sub">moderní zápis</p>
+<aside class="ledger parchment" aria-label={tr('Zápisník')}>
+  <h2>{tr('Zápisník')}</h2>
+  <p class="sub">{tr('moderní zápis')}</p>
   {#if tasks.length === 0}
-    <p class="empty">Zatím prázdný. Každý přijatý výsledek si sem zapíšeš.</p>
+    <p class="empty">{tr('Zatím prázdný. Každý přijatý výsledek si sem zapíšeš.')}</p>
   {/if}
   <ol>
     {#each tasks as task, k (k)}
@@ -30,7 +31,7 @@
         {#each ledgerLines(cfg, task) as line, j (j)}
           <span class="sign" class:result={line.sign === '='}>{line.sign}</span>
           <span class="bin" class:result={line.sign === '='}>
-            {#if line.spilled}<span class="spilled" title="vyteklo z nádoby">({line.spilled})</span>{/if}{line.bin}<sub>2</sub>
+            {#if line.spilled}<span class="spilled" title={tr('vyteklo z nádoby')}>({line.spilled})</span>{/if}{line.bin}<sub>2</sub>
           </span>
           <span class="dec" class:result={line.sign === '='}><Rich text={line.dec} /></span>
         {/each}

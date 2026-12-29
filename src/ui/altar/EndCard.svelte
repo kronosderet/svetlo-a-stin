@@ -20,6 +20,7 @@
   import { go } from '../../game/nav.svelte.ts';
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
+  import { tr } from '../../i18n';
 
   interface Props {
     /** Brána posledního patra, po které karta přišla (7 nebo 15). */
@@ -70,31 +71,31 @@
 
   <div class="card panel" role="dialog" aria-modal="true" aria-labelledby="ec-title" in:fly={{ y: 40, duration: 500 * m, delay: 100 * m }}>
     <span class="medal" aria-hidden="true"><Glyph value={act.glyphBase + roomNumber(level.id)} size={40} /></span>
-    <p class="eyebrow carved">Konec prototypu · Patro {act.numeral}</p>
+    <p class="eyebrow carved">{tr`Konec prototypu · Patro ${act.numeral}`}</p>
     <h2 id="ec-title" class="inlaid">{echo.title}</h2>
 
     <blockquote class="quote">
       {#each echo.lines as l, k (k)}<p>{l}</p>{/each}
-      <cite>Echo</cite>
+      <cite>{tr('Echo')}</cite>
     </blockquote>
 
     <!-- Souhrn po patrech; Shrnutí otevře tisknutelný přehled zákonů patra (SummaryScreen). -->
     <section class="tally parchment" aria-labelledby="ec-tally">
-      <h3 id="ec-tally">Patra observatoře</h3>
+      <h3 id="ec-tally">{tr('Patra observatoře')}</h3>
       <ul>
         {#each floors as f, k (f.numeral)}
           <li>
             <span class="floor">
-              <strong>Patro {f.numeral}</strong> · {f.title}
-              <span class="nums">{f.roomsDone} / {f.rooms} komnat · {f.seals} / {f.sealsMax} pečetí · {f.laws} / {f.lawsMax} zákonů</span>
+              <strong>{tr`Patro ${f.numeral}`}</strong> · {f.title}
+              <span class="nums">{tr`${f.roomsDone} / ${f.rooms} komnat · ${f.seals} / ${f.sealsMax} pečetí · ${f.laws} / ${f.lawsMax} zákonů`}</span>
             </span>
-            <button type="button" class="link-btn" onclick={() => go({ name: 'summary', act: k })} aria-label="Shrnutí patra {f.numeral}">
-              <Icon name="print" size={16} /> Shrnutí
+            <button type="button" class="link-btn" onclick={() => go({ name: 'summary', act: k })} aria-label={tr`Shrnutí patra ${f.numeral}`}>
+              <Icon name="print" size={16} /> {tr('Shrnutí')}
             </button>
           </li>
         {/each}
       </ul>
-      <p class="total">Celkem {total.seals} / {total.sealsMax} pečetí. Kodex přeložil {total.laws} z {total.lawsMax} zákonů.</p>
+      <p class="total">{tr`Celkem ${total.seals} / ${total.sealsMax} pečetí. Kodex přeložil ${total.laws} z ${total.lawsMax} zákonů.`}</p>
     </section>
 
     <p class="note">{sleepLine(act)}</p>
@@ -107,11 +108,11 @@
     {/if}
 
     <div class="actions">
-      <button type="button" class="btn btn-ghost" onclick={onBack}>Zpět k výsledku</button>
+      <button type="button" class="btn btn-ghost" onclick={onBack}>{tr('Zpět k výsledku')}</button>
       {#if onDeep}
-        <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
+        <button type="button" class="btn btn-ghost" onclick={onMap}>{tr('Mapa')}</button>
       {:else}
-        <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>Zpět na mapu</button>
+        <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>{tr('Zpět na mapu')}</button>
       {/if}
     </div>
   </div>

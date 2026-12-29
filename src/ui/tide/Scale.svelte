@@ -9,6 +9,7 @@
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import { settings } from '../../game/settings.svelte.ts';
+  import { tr } from '../../i18n';
 
   /** Po splnění všeho (target null) jsou misky vyrovnané a na závaží je místo čísla fajfka. */
   let { target, value }: { target: number | null; value: number } = $props();
@@ -38,10 +39,10 @@
   const left = $derived({ x: CX - ARM * Math.cos(a), y: CY - ARM * Math.sin(a) });
   const right = $derived({ x: CX + ARM * Math.cos(a), y: CY + ARM * Math.sin(a) });
 
-  const verdict = $derived(balanced ? 'vyrovnáno' : value > goal ? 'tvé světlo je těžší' : 'tvé světlo je lehčí');
+  const verdict = $derived(balanced ? tr('vyrovnáno') : value > goal ? tr('tvé světlo je těžší') : tr('tvé světlo je lehčí'));
 </script>
 
-<div class="scale" class:balanced role="img" aria-label="Váhy: Osud žádá {goal}, tvé světlo váží {value}, {verdict}">
+<div class="scale" class:balanced role="img" aria-label={tr`Váhy: Osud žádá ${goal}, tvé světlo váží ${value}, ${verdict}`}>
   <svg viewBox="0 0 {W} 178" aria-hidden="true" focusable="false">
     <!-- podstavec a sloup -->
     <path class="base" d="M{CX - 54} 172 L{CX + 54} 172 L{CX + 34} 156 L{CX - 34} 156Z" />
@@ -72,8 +73,8 @@
     {/each}
   </svg>
   <div class="labels" aria-hidden="true">
-    <span class="carved">Osud žádá</span>
-    <span class="carved">Tvé světlo</span>
+    <span class="carved">{tr('Osud žádá')}</span>
+    <span class="carved">{tr('Tvé světlo')}</span>
   </div>
 </div>
 

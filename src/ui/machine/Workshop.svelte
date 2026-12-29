@@ -21,6 +21,7 @@
   import { lampsWords, rowWords } from '../../game/words/machineWords';
   import { scrollable } from '../scrollable';
   import { PART_ABBR, PART_FULL } from './layout';
+  import { tr } from '../../i18n';
 
   let { game, pulse }: { game: MachineGame; pulse: number } = $props();
   /** Deska se na úzkém displeji nevejde a jde posouvat do strany. */
@@ -132,11 +133,11 @@
             class:thump={game.beats > 0}
             disabled={!touch}
             onclick={() => game.pulse()}
-            aria-label="Tep Srdce (klávesa T){hlPulse ? ', ukázka kroku' : ''}"
-            title="Tep Srdce (T)"
+            aria-label={tr`Tep Srdce (klávesa T)${hlPulse ? tr(', ukázka kroku') : ''}`}
+            title={tr('Tep Srdce (T)')}
           >
             <Icon name="heart" size={26} />
-            <span>Tep</span>
+            <span>{tr('Tep')}</span>
           </button>
         {/key}
       {/if}
@@ -175,8 +176,8 @@
       <!-- Deska je širší než místo (scrollable): na výšku rada otočit telefon, na šířku jen posunout.
            Kterou větu vidět, vybírá CSS podle orientace. -->
       {#if wide}
-        <p class="scroll-hint portrait"><Icon name="rotate" size={18} /> Deska je širší než displej. Otoč telefon na šířku, nebo desku posouvej do strany.</p>
-        <p class="scroll-hint landscape">Deska je širší než displej, desku jde posunout do strany.</p>
+        <p class="scroll-hint portrait"><Icon name="rotate" size={18} /> {tr('Deska je širší než displej. Otoč telefon na šířku, nebo desku posouvej do strany.')}</p>
+        <p class="scroll-hint landscape">{tr('Deska je širší než displej, desku jde posunout do strany.')}</p>
       {/if}
 
       <!-- Na telefonu na šířku je tahle řada skrytá a stejný obsah je v bočním panelu (sideTask). -->
@@ -188,7 +189,7 @@
 
       <!-- Zpětná vazba bez ustálení (třeba Obraceč zapojený sám do sebe): settle nenašel klidný stav. -->
       {#if view.restless}
-        <p class="restless carved">Stroj se neustálí: světlo v kruhu pořád přeskakuje.</p>
+        <p class="restless carved">{tr('Stroj se neustálí: světlo v kruhu pořád přeskakuje.')}</p>
       {/if}
     </div>
 
@@ -200,13 +201,13 @@
       <!-- Deska objevů: vyzkoušené kombinace vstupů a co udělaly lampy -->
       <div class="side">
         {@render sideTask()}
-        <p class="side-title carved">Vyzkoušeno {view.tried.length} z {rows.length}</p>
-        <div class="registry stone" role="list" aria-label="Vyzkoušené kombinace">
+        <p class="side-title carved">{tr`Vyzkoušeno ${view.tried.length} z ${rows.length}`}</p>
+        <div class="registry stone" role="list" aria-label={tr('Vyzkoušené kombinace')}>
           {#each rows as r (r)}
             {@const seen = view.tried.includes(r)}
             {@const lamps = lampsAt(r)}
             <!-- Tečky lamp jsou aria-hidden: co lampy ukázaly, řekne čtečce popisek výklenku. -->
-            <div class="niche stone-inset" class:found={seen} class:current={r === view.inputs} role="listitem" aria-label={seen ? `${rowWords(machine, r)}, ${lampsWords(machine, lamps)}` : 'Zatím nevyzkoušeno'}>
+            <div class="niche stone-inset" class:found={seen} class:current={r === view.inputs} role="listitem" aria-label={seen ? `${rowWords(machine, r)}, ${lampsWords(machine, lamps)}` : tr('Zatím nevyzkoušeno')}>
               {#if seen}
                 <MiniPattern mask={r} bits={n} size="sm" digits={modern} />
                 <span class="dots" aria-hidden="true">
@@ -218,13 +219,13 @@
             </div>
           {/each}
         </div>
-        <p class="legend carved">lampy: {machine.lamps.map((l) => l.label).join(' · ')}</p>
+        <p class="legend carved">{tr`lampy: ${machine.lamps.map((l) => l.label).join(' · ')}`}</p>
       </div>
     {:else if task.mode === 'goals'}
       <!-- Cíle stroje: splněné odškrtnuté, aktuální zvýrazněný, ostatní tlumené. -->
       <div class="side">
         {@render sideTask()}
-        <p class="side-title carved">Cíle stroje</p>
+        <p class="side-title carved">{tr('Cíle stroje')}</p>
         <ol class="goals stone">
           {#each task.goals ?? [] as goal, k (k)}
             <li class="goal" class:done={k < view.goal} class:now={k === view.goal} class:just={k === view.goal - 1}>
@@ -240,13 +241,13 @@
         {@render sideTask()}
         {#if task.script}
           <!-- Zkušební posloupnost: kroky, které Zkouška projde od zhasnuté paměti -->
-          <p class="side-title carved">Zkouška paměti</p>
-          <p class="note small carved">Kroky jdou po sobě, od zhasnuté paměti.</p>
-          <div class="tests stone" role="table" aria-label="Zkušební posloupnost">
+          <p class="side-title carved">{tr('Zkouška paměti')}</p>
+          <p class="note small carved">{tr('Kroky jdou po sobě, od zhasnuté paměti.')}</p>
+          <div class="tests stone" role="table" aria-label={tr('Zkušební posloupnost')}>
             <div class="trow head" role="row">
               <span role="columnheader">#</span>
               {#each machine.inputs as inp (inp.id)}<span role="columnheader">{inp.label ?? inp.id}{#if weightOf[inp.id]}<sub>{weightOf[inp.id]}</sub>{/if}</span>{/each}
-              {#if game.canBeat}<span role="columnheader" aria-label="tep"><Icon name="heart" size={14} /></span>{/if}
+              {#if game.canBeat}<span role="columnheader" aria-label={tr('tep')}><Icon name="heart" size={14} /></span>{/if}
               {#each machine.lamps as l (l.id)}<span role="columnheader">{l.label}</span>{/each}
             </div>
             {#each task.script as stepItem, k (k)}
@@ -258,7 +259,7 @@
                 {/each}
                 {#if game.canBeat}<span role="cell" class="beat-cell">{#if stepItem.pulse}<Icon name="heart" size={14} />{/if}</span>{/if}
                 {#each machine.lamps as l (l.id)}
-                  <span role="cell"><span class="dot" class:on={stepItem.expect[l.id] === 1} aria-label={stepItem.expect[l.id] ? 'svítí' : 'mlčí'}></span></span>
+                  <span role="cell"><span class="dot" class:on={stepItem.expect[l.id] === 1} aria-label={stepItem.expect[l.id] ? tr('svítí') : tr('mlčí')}></span></span>
                 {/each}
               </div>
               {#if view.failed?.at === k && !view.failed.empty}
@@ -266,9 +267,9 @@
                 {@const shown = view.failed.shown}
                 <div class="trow shown" role="row">
                   <!-- aria-colspan: čtečka jinak přiřadí tečky lamp ke sloupcům vstupů (CSS span nezná). -->
-                  <span class="shown-label" role="cell" style:grid-column="span {shownSpan}" aria-colspan={shownSpan} aria-label="Stroj ukázal">stroj:</span>
+                  <span class="shown-label" role="cell" style:grid-column="span {shownSpan}" aria-colspan={shownSpan} aria-label={tr('Stroj ukázal')}>{tr('stroj:')}</span>
                   {#each machine.lamps as l (l.id)}
-                    <span role="cell"><span class="dot" class:on={shown[l.id] === 1} class:wrong={l.id in stepItem.expect && (shown[l.id] ?? 0) !== stepItem.expect[l.id]} aria-label={shown[l.id] ? 'svítí' : 'mlčí'}></span></span>
+                    <span role="cell"><span class="dot" class:on={shown[l.id] === 1} class:wrong={l.id in stepItem.expect && (shown[l.id] ?? 0) !== stepItem.expect[l.id]} aria-label={shown[l.id] ? tr('svítí') : tr('mlčí')}></span></span>
                   {/each}
                 </div>
               {/if}
@@ -276,20 +277,20 @@
           </div>
         {:else if bigTable}
           <!-- Velký stroj: místo dlouhé tabulky pravidlo slovy a první řádek, kde se stroj spletl. -->
-          <p class="side-title carved">Brána žádá</p>
+          <p class="side-title carved">{tr('Brána žádá')}</p>
           <div class="rule stone">
             <p>{task.rule}</p>
-            <p class="small carved">Zkouška projde všech {rows.length} kombinací vstupů.</p>
+            <p class="small carved">{tr`Zkouška projde všech ${rows.length} kombinací vstupů.`}</p>
           </div>
           {#if view.failed && !view.failed.empty}
             <div class="example stone-inset" role="status">
-              <p class="small carved">Stroj se spletl:</p>
+              <p class="small carved">{tr('Stroj se spletl:')}</p>
               <p>{rowWords(machine, view.failed.at)}</p>
             </div>
           {/if}
         {:else}
-          <p class="side-title carved">Brána žádá</p>
-          <div class="tests stone" role="table" aria-label="Kdy mají lampy svítit">
+          <p class="side-title carved">{tr('Brána žádá')}</p>
+          <div class="tests stone" role="table" aria-label={tr('Kdy mají lampy svítit')}>
             <div class="trow head" role="row">
               {#each machine.inputs as inp (inp.id)}<span role="columnheader">{inp.label ?? inp.id}{#if weightOf[inp.id]}<sub>{weightOf[inp.id]}</sub>{/if}</span>{/each}
               {#each machine.lamps as l (l.id)}<span role="columnheader">{l.label}</span>{/each}
@@ -300,7 +301,7 @@
                   <span class="bit" class:one={inputOn(machine, r, inp.id) === 1} role="cell">{modern ? inputOn(machine, r, inp.id) : inputOn(machine, r, inp.id) ? '●' : '○'}</span>
                 {/each}
                 {#each machine.lamps as l (l.id)}
-                  <span role="cell"><span class="dot" class:on={task.target?.[l.id]?.[r] === 1} aria-label={task.target?.[l.id]?.[r] ? 'svítí' : 'mlčí'}></span></span>
+                  <span role="cell"><span class="dot" class:on={task.target?.[l.id]?.[r] === 1} aria-label={task.target?.[l.id]?.[r] ? tr('svítí') : tr('mlčí')}></span></span>
                 {/each}
               </div>
             {/each}
@@ -309,8 +310,8 @@
         {#if task.rule && !bigTable}<p class="rule-line carved">{task.rule}</p>{/if}
         {#if task.script && (game.phase === 'play' || game.free)}
           <!-- Od tmy: paměť začne jako při Zkoušce, kroky zkoušky jde projít ručně. Není to tah. -->
-          <button type="button" class="btn btn-ghost" onclick={() => game.resetMemory()} disabled={!touch} title="Zhasne vstupy i paměť, jako na začátku Zkoušky">
-            Od tmy
+          <button type="button" class="btn btn-ghost" onclick={() => game.resetMemory()} disabled={!touch} title={tr('Zhasne vstupy i paměť, jako na začátku Zkoušky')}>
+            {tr('Od tmy')}
           </button>
         {/if}
         {#if game.phase === 'play'}
@@ -318,9 +319,9 @@
             type="button"
             class="btn btn-primary btn-lg"
             class:hl={game.hintTest}
-            aria-label={game.hintTest ? 'Zkouška, ukázka kroku' : undefined}
+            aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
             onclick={() => game.test()}
-            disabled={!game.playing}>Zkouška</button
+            disabled={!game.playing}>{tr('Zkouška')}</button
           >
         {/if}
       </div>

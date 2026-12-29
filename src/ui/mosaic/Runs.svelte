@@ -11,6 +11,7 @@
   import { runWords } from '../../game/words/mosaicWords';
   import { plural } from '../../game/words/text';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board }: { game: MosaicGame; task: RunsTask; board: MosaicState } = $props();
 
@@ -25,10 +26,10 @@
 
 <div class="runs">
   <div class="rows">
-    <span class="side-title carved">Řada</span>
-    <Picture cells={task.cells} width={task.cells.length} size={task.cells.length * DOT} dots label="Řada: {task.cells.map((c) => (c ? 'světlo' : 'stín')).join(', ')}" />
-    <span class="side-title carved">Podle zápisu</span>
-    <Picture cells={written} width={written.length} size={written.length * DOT} dots label="Podle zápisu: {runWords(written)}" />
+    <span class="side-title carved">{tr('Řada')}</span>
+    <Picture cells={task.cells} width={task.cells.length} size={task.cells.length * DOT} dots label={tr`Řada: ${task.cells.map((c) => (c ? tr('světlo') : tr('stín'))).join(', ')}`} />
+    <span class="side-title carved">{tr('Podle zápisu')}</span>
+    <Picture cells={written} width={written.length} size={written.length * DOT} dots label={tr`Podle zápisu: ${runWords(written)}`} />
   </div>
   <div class="slots">
     {#each runs as run, k (k)}
@@ -37,17 +38,17 @@
           value={board.values[k]}
           min={1}
           max={MAX_RUN}
-          label="{k + 1}. úsek, {run.color ? 'světla' : 'stíny'}"
+          label={tr`${k + 1}. úsek, ${run.color ? tr('světla') : tr('stíny')}`}
           highlight={!!hint && 'index' in hint && hint.index === k}
           disabled={!active}
           onSet={(v) => game.set(k, v)}
         />
-        <span class="kind" class:on={run.color > 0}>{run.color ? 'světla' : 'stíny'}</span>
+        <span class="kind" class:on={run.color > 0}>{run.color ? tr('světla') : tr('stíny')}</span>
       </span>
     {/each}
   </div>
   <p class="sum">
-    Řada má {krystaly(task.cells.length)}. Krátký zápis má {runs.length} {plural(runs.length, 'glyf', 'glyfy', 'glyfů')}, tedy {krystaly(runs.length * 4)}.
+    {tr`Řada má ${krystaly(task.cells.length)}. Krátký zápis má ${runs.length} ${plural(runs.length, 'glyf', 'glyfy', 'glyfů')}, tedy ${krystaly(runs.length * 4)}.`}
   </p>
 </div>
 

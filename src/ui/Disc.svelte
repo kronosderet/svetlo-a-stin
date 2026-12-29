@@ -2,7 +2,7 @@
   Kamenné kolo s požadavkem komnaty („Požadovaná váha“, „Oltář žádá“): číslo, nápis nebo glyfy,
   které má hráč složit. S každou další úlohou se kolo pootočí a bronzová kolečka se točí proti němu,
   takže je vidět, že se požadavek změnil. Po poslední úloze ukáže ✓.
-  Props: value, turn, label, glyphs.
+  Props: value, turn, label, glyphs, letter (hodnota je znak z knihy).
   Použití: Altar, Inscription, Tide.
 -->
 <script lang="ts">
@@ -10,6 +10,7 @@
   import Glyph from './Glyph.svelte';
   import { settings } from '../game/settings.svelte.ts';
   import { glyphWords } from '../game/words/text';
+  import { tr } from '../i18n';
 
   interface Props {
     /** Požadované číslo (nebo nápis jako „÷ 8“); null = hotovo (✓). */
@@ -20,9 +21,11 @@
     label: string;
     /** Řeč glyfů: číslo se ukáže jako glyfy čtveřic (s šestnáctkovým zápisem pod nimi); čtečka slyší i svítící strany. */
     glyphs?: number[] | null;
+    /** Znak z knihy: strojové písmo, protože písmo nápisů kreslí malá písmena jako velká. */
+    letter?: boolean;
   }
 
-  let { value, turn = 0, label, glyphs = null }: Props = $props();
+  let { value, turn = 0, label, glyphs = null, letter = false }: Props = $props();
 
   // Násobitel délky animací: 0 při omezeném pohybu.
   const m = $derived(settings.reducedMotion ? 0 : 1);
@@ -74,8 +77,8 @@
     <span class="disc-face stone-inset">
       <!-- Nový požadavek se vyloupne až po pootočení kola (fade se zpožděním). -->
       {#key value}
-        <span class="value inlaid" class:long={value !== null && String(value).length >= 3} in:fade={{ duration: 300 * m, delay: 250 * m }}>
-          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label="hotovo" role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
+        <span class="value inlaid" class:long={value !== null && String(value).length >= 3} class:letter in:fade={{ duration: 300 * m, delay: 250 * m }}>
+          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label={tr('hotovo')} role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
               <span class="glyph-row">{#each glyphs as g, k (k)}<Glyph value={g} size={glyphs.length > 1 ? 30 : 40} />{/each}</span>
               <span class="glyph-text">{value}</span>
             </span>{:else}{value}{/if}
@@ -202,6 +205,9 @@
   .glyph-text {
     font-family: var(--font-mono);
     font-size: var(--fs-base);
+  }
+  .value.letter {
+    font-family: var(--font-mono);
   }
   .value.long {
     font-size: min(clamp(1.7rem, 4.4vw, 2.5rem), 4.2vh);

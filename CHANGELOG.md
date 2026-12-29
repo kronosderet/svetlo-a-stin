@@ -5,17 +5,15 @@ Co se měnilo ve verzích hry, nejnovější nahoře. Podrobnosti jsou v popisec
 [docs/PLAN-OPRAV.md](docs/PLAN-OPRAV.md). Verze hry je v `package.json`.
 
 Starší dokumenty a commity používají dřívější jména souborů. Jak se jmenují dnes, říká
-[docs/TESTY.md](docs/TESTY.md) (testy) a sekce Nevydáno níže.
+[docs/TESTY.md](docs/TESTY.md) (testy) a sekce 0.4.9 alpha níže.
 
-## Nevydáno
+## 0.5 beta (29. 12. 2026)
 
-- **Oprava v Přílivu:** po vyřešení komnaty zůstanou páky a kotouč s Přidej na desce, takže volná
-  hra jde i dotykem a myší (dřív zmizely a zbyla jen klávesnice). Potvrdit a kameny Osudu se ve
-  volné hře neukazují.
+Hra má páté patro, **Archiv Hlasů**: 16 komnat o tom, jak se do krystalů zapíše písmeno, barva, obraz
+i hlas, jak se zápis zkrátí a jak se ochrání před chybou. Celkem má teď 80 komnat, česky i anglicky.
+Finále zatím chybí. Postup hráčů zůstává, soubor s postupem z této verze ale starší verze nepřečte.
 
-- **Koncept patra V** (Archiv Hlasů) v [docs/PATRO-V.md](docs/PATRO-V.md), přehled v docs/PLAN.md, kap. 6.
-
-- **Patro V se staví** ve větvi `patro-v` (docs/PATRO-V.md, kap. 9), etapa 1:
+- **Patro V, začátek:**
   - V-0 Znak na dveřích: Oltář s glyfem. Dveře ukazují glyf a vedle něj svítí glyf, který kreslí
     krystaly, takže hráč dotykem objeví, která strana patří kterému krystalu.
   - V-1 Šestnáct znaků: glyf jako šestnáctková číslice (písmena A až F až po číslicích) a oktáva
@@ -26,7 +24,7 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
   - Strážce schodů do Archivu se ptá na poloviční sčítačku, výhybku a rozdělovač. Karta patra pro
     učitele: šestnáctkovou soustavu a bajt má od V-1 i základní cesta.
   - Úvodní obrazovka počítá patra a komnaty z dat, Kodex skloňuje počet nepřeložených stránek.
-- **Patro V, základní cesta celá** (etapy 2 až 5):
+- **Patro V, základní cesta:**
   - V-2 Kniha znaků: oktáva jako místo v tabulce ASCII. Hráč přečte slovo, zapíše slovo a číslici
     a jediným krystalem mění velikost písmen. Jméno Echa z I-0 teď přeloží i základní cesta.
   - Nový archetyp Mozaika: V-3 Barvy světla (tip barvy z kódu a míchání RGB), V-4 Obrazy ze světla
@@ -34,8 +32,7 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
     řídké měření) a V-6 Krátký zápis (délky úseků, co zahodit a co nikdy).
   - V-7 Poslední zpráva: brána o čtyřech částech (zpráva, obraz se čtyřmi barvami, hlas, uložení).
     Echo vysloví svá první slova z I-0 a záznam Zákony Archivu je přeloží.
-  - Závěrečná karta patří Archivu: Srdce čeká na píseň, dál spí Finále. Dokud Archiv nemá Hlubší
-    síně, karta ani deska je neslibují. IV-7 končí prvním úderem Srdce.
+  - Závěrečná karta patří Archivu: Srdce čeká na píseň, dál spí Finále. IV-7 končí prvním úderem Srdce.
   - Součet zákonů na závěrečné kartě počítá společný záznam Řeč glyfů jen jednou.
 - **Patro V, Hlubší síně** (V-8 až V-15):
   - Nový archetyp Léčitel: V-8 Hlídač (paritní bit), V-9 Kříž hlídačů (dvourozměrná parita) a V-10 Tři
@@ -51,6 +48,25 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
   (počítač ukládá bajty, šestnáctkově se jen píšou), Doplněk a Odčítací stroj (takhle odčítá prakticky
   každý procesor, ne každý), Tajná řeč (klíč musí být náhodný, tajný, aspoň tak dlouhý jako zpráva a jen
   na jedno použití) a Tep Srdce (naráz se mění obvody řízené hranou, ne všechna paměť).
+- **Angličtina:** celé patro V je přeložené. Slova, se kterými úlohy hrají (KLOS, kůň, KARTA), mají
+  v angličtině vlastní protějšky se stejnými pravidly. Opravené popisky kotoučů pro čtečku, které
+  zůstaly česky („jednotky“, „stovky“).
+
+## 0.4.9 alpha (29. 12. 2026)
+
+- **Anglická verze:** celá hra je i anglicky (Light & Shadow): komnaty, kvízy, Kodex, nápovědy, hlášení
+  pro čtečku, podklady pro učitele i pracovní listy. Přepínač je v rohu úvodní obrazovky, postup hráče
+  platí v obou jazycích. Nový hráč dostane jazyk podle prohlížeče (čeština a slovenština česky, ostatní
+  anglicky), kdo už hrál, má dál češtinu. Odkaz s `?lang=en` otevře rovnou angličtinu.
+  - Čeština zůstává zdrojem textů, angličtina je ve slovníku `src/i18n/en/`. Pravidla, slovníček pojmů
+    a postup jsou v [docs/PREKLAD.md](docs/PREKLAD.md), chybějící překlady vypíše `npm run i18n`.
+  - Nové testy: úplnost slovníku a celá hra odehraná anglicky.
+
+- **Oprava v Přílivu:** po vyřešení komnaty zůstanou páky a kotouč s Přidej na desce, takže volná
+  hra jde i dotykem a myší (dřív zmizely a zbyla jen klávesnice). Potvrdit a kameny Osudu se ve
+  volné hře neukazují.
+
+- **Koncept patra V** (Archiv Hlasů) v [docs/PATRO-V.md](docs/PATRO-V.md), přehled v docs/PLAN.md, kap. 6.
 
 Přestavba repozitáře pro přispěvatele. Hra se pro hráče ani učitele nemění.
 

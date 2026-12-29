@@ -27,6 +27,7 @@
   import * as sound from '../../audio/sound';
   import type { KodexEntry, LevelDef } from '../../content/types';
   import type { LevelResult } from '../../game/archetypes/baseGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   interface Props {
     level: LevelDef;
@@ -109,15 +110,15 @@
    */
   const unit = $derived(plural(result.moves, 'krok', 'kroky', 'kroků'));
   const movesText = $derived(
-    `${result.moves} ${unit} · ideál ${result.par}${result.quizMistakes ? ` · kvíz ${result.quizMistakes}× vedle` : ''}`,
+    tr`${result.moves} ${unit} · ideál ${result.par}${result.quizMistakes ? tr` · kvíz ${result.quizMistakes}× vedle` : ''}`,
   );
   /** Pečeť odvahy bere jen nápověda, která ukázala konkrétní krok; obecné náznaky ne. */
   const courageText = $derived(
     result.stepHints
-      ? `ukázka kroku ${result.stepHints}×`
+      ? tr`ukázka kroku ${result.stepHints}×`
       : result.hintsUsed
-        ? `jen ${plural(result.hintsUsed, 'náznak', 'náznaky', 'náznaků')}, bez ukázky`
-        : 'bez nápovědy',
+        ? tr`jen ${plural(result.hintsUsed, 'náznak', 'náznaky', 'náznaků')}, bez ukázky`
+        : tr('bez nápovědy'),
   );
 </script>
 
@@ -137,17 +138,17 @@
     in:fly={{ y: 40, duration: 500 * m, delay: 100 * m }}
   >
     <p class="eyebrow carved">{level.id} · {level.title}</p>
-    <h2 id="lc-title" class="inlaid">Komnata otevřena</h2>
+    <h2 id="lc-title" class="inlaid">{tr('Komnata otevřena')}</h2>
 
     <blockquote class="quote">
       {#each lines as l, k (k)}<p>{l}</p>{/each}
-      <cite>Echo</cite>
+      <cite>{tr('Echo')}</cite>
     </blockquote>
 
     <div class="seals">
-      <Seal earned={result.seals.solved} title="Pečeť brány" caption="komnata otevřena" icon="diamond" delay={STAMP_MS[0]} />
-      <Seal earned={result.seals.skill} title="Pečeť přesnosti" caption={movesText} icon="star" delay={STAMP_MS[1]} />
-      <Seal earned={result.seals.pure} title="Pečeť odvahy" caption={courageText} icon="drop" delay={STAMP_MS[2]} />
+      <Seal earned={result.seals.solved} title={tr('Pečeť brány')} caption={tr('komnata otevřena')} icon="diamond" delay={STAMP_MS[0]} />
+      <Seal earned={result.seals.skill} title={tr('Pečeť přesnosti')} caption={movesText} icon="star" delay={STAMP_MS[1]} />
+      <Seal earned={result.seals.pure} title={tr('Pečeť odvahy')} caption={courageText} icon="drop" delay={STAMP_MS[2]} />
     </div>
 
     {#if kodex}
@@ -155,41 +156,41 @@
       <div class="kodex parchment">
         <Glyph value={kodex.glyph} size={30} />
         <p>
-          <span class="small">Kodex přeložil</span>
-          <span class="names"><strong class="ancient"><Rich text={kodex.ancientName} /></strong> <Arrow label="se překládá jako" /> <strong><Rich text={kodex.modernName} /></strong></span>
+          <span class="small">{tr('Kodex přeložil')}</span>
+          <span class="names"><strong class="ancient"><Rich text={kodex.ancientName} /></strong> <Arrow label={tr('se překládá jako')} /> <strong><Rich text={kodex.modernName} /></strong></span>
         </p>
-        <button type="button" class="btn btn-ghost" onclick={() => openKodex(kodex.id)}>Otevřít Kodex</button>
+        <button type="button" class="btn btn-ghost" onclick={() => openKodex(kodex.id)}>{tr('Otevřít Kodex')}</button>
       </div>
     {/if}
 
     {#if branch}
       <!-- Po bráně patra: odbočka mimo řadu tlačítek, na místě Další komnaty zůstává Další patro. -->
-      <DeepBranch text="Otevřely se Hlubší síně patra {act.numeral}: nepovinné komnaty pro zvídavé." glyph={deepGlyph} onDeep={branch} />
+      <DeepBranch text={tr`Otevřely se Hlubší síně patra ${act.numeral}: nepovinné komnaty pro zvídavé.`} glyph={deepGlyph} onDeep={branch} />
     {/if}
 
     <div class="actions">
-      {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>Zpět do komnaty</button>{/if}
-      <button type="button" class="btn btn-ghost" onclick={onReplay}>Hrát znovu</button>
+      {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>{tr('Zpět do komnaty')}</button>{/if}
+      <button type="button" class="btn btn-ghost" onclick={onReplay}>{tr('Hrát znovu')}</button>
       {#if onEnd}
         <!-- Brány posledního patra: cesty dál (Hlubší síně, mapa) nabídne závěrečná karta. -->
-        <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>Dál</button>
+        <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>{tr('Dál')}</button>
       {:else if hasNext}
-        <button type="button" class="btn btn-ghost" onclick={onMap}>Mapa</button>
+        <button type="button" class="btn btn-ghost" onclick={onMap}>{tr('Mapa')}</button>
         <button type="button" class="btn btn-primary" onclick={onNext} use:autofocus>
-          {nextFloor ? 'Další patro' : 'Další komnata'}
+          {nextFloor ? tr('Další patro') : tr('Další komnata')}
         </button>
       {:else}
-        <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>Zpět na mapu</button>
+        <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>{tr('Zpět na mapu')}</button>
       {/if}
     </div>
 
     <!-- Připomínka: postup v prohlížeči školního počítače se po odhlášení ztratí. -->
     {#if fileLink.name}
-      <p class="save-note saved"><Icon name="check" size={16} /> Postup se průběžně ukládá do souboru {fileLink.name}.</p>
+      <p class="save-note saved"><Icon name="check" size={16} /> {tr`Postup se průběžně ukládá do souboru ${fileLink.name}.`}</p>
     {:else}
       <p class="save-note">
-        Postup je zatím jen v tomto prohlížeči.
-        <button type="button" class="link-btn" onclick={() => saveToFile()}><Icon name="save" size={16} /> Ulož si ho do souboru</button>
+        {tr('Postup je zatím jen v tomto prohlížeči.')}
+        <button type="button" class="link-btn" onclick={() => saveToFile()}><Icon name="save" size={16} /> {tr('Ulož si ho do souboru')}</button>
       </p>
     {/if}
     {#if fileLink.message && !fileLink.name}<p class="save-note" class:err={fileLink.error} role="status">{fileLink.message}</p>{/if}
@@ -197,22 +198,22 @@
     {#if floorDone && hasNext}
       <!-- Že se otevřely Hlubší síně, říká odbočka nad tlačítky; tady jen, když odbočka není. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}.{branch || !halls
+        {tr`Brána patra ${floorDone.numeral} je otevřená. Schody vedou dál: ${floorDone.next}.${branch || !halls
           ? ''
-          : ' Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.'}
+          : tr(' Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.')}`}
       </p>
     {:else if floorDone}
       <!-- Že prototyp končí a další patro spí, řekne u brány posledního patra závěrečná karta. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená{halls ? ' a s ní i Hlubší síně tohoto patra' : ''}.{onEnd
+        {tr`Brána patra ${floorDone.numeral} je otevřená${halls ? tr(' a s ní i Hlubší síně tohoto patra') : ''}.${onEnd
           ? ''
-          : ` Dál prototyp zatím nevede${floorDone.next ? `, ${floorDone.next} ještě spí` : ''}.`}
+          : tr` Dál prototyp zatím nevede${floorDone.next ? tr`, ${floorDone.next} ještě spí` : ''}.`}`}
       </p>
     {:else if deepDone}
       <p class="proto">
-        Všechny Hlubší síně patra {deepDone.numeral} jsou prozkoumané.{deepDone.next
-          ? ` Základní cesta pokračuje v patře ${deepDone.next.numeral}: ${deepDone.next.title}.`
-          : ''}
+        {tr`Všechny Hlubší síně patra ${deepDone.numeral} jsou prozkoumané.${deepDone.next
+          ? tr` Základní cesta pokračuje v patře ${deepDone.next.numeral}: ${deepDone.next.title}.`
+          : ''}`}
       </p>
     {/if}
   </div>

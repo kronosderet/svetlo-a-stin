@@ -9,6 +9,7 @@
   import { leafWords } from '../../game/words/mosaicWords';
   import { plural } from '../../game/words/text';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board, done }: { game: MosaicGame; task: DecodeTask | PlantTask; board: MosaicState; done: boolean } = $props();
 
@@ -43,13 +44,13 @@
 
 <div class="tree-task">
   {#if task.mode === 'decode'}
-    <p class="stream" aria-label="Zpráva: přečteno {read} z {stream.length} krystalů, dál {stream.slice(read) || 'nic'}">
+    <p class="stream" aria-label={tr`Zpráva: přečteno ${read} z ${stream.length} krystalů, dál ${stream.slice(read) || tr('nic')}`}>
       {#each [...stream] as c, k (k)}<span class="bit" class:on={c === '1'} class:read={k < read} class:next={k === read} aria-hidden="true">{c}</span>{/each}
     </p>
-    <p class="word" role="status"><span class="visually-hidden">Zatím přečteno: </span>{decoded(task, board.trail) || '·'}</p>
+    <p class="word" role="status"><span class="visually-hidden">{tr('Zatím přečteno:')} </span>{decoded(task, board.trail) || '·'}</p>
   {/if}
 
-  <div class="tree" style:width="{width}px" style:aspect-ratio="{width} / {height}" role="group" aria-label="Strom kódů">
+  <div class="tree" style:width="{width}px" style:aspect-ratio="{width} / {height}" role="group" aria-label={tr('Strom kódů')}>
     <svg viewBox="0 0 {width} {height}" aria-hidden="true">
       {#each [...nodes].filter(([p]) => p !== '') as [prefix, p] (prefix)}
         {@const up = nodes.get(prefix.slice(0, -1))!}
@@ -71,7 +72,7 @@
         style:left="{(p.x / width) * 100}%"
         style:top="{(p.y / height) * 100}%"
         disabled={task.mode === 'decode' ? !game.playing || board.tried.includes(k) : (!game.playing && !game.free) || k === 0}
-        aria-label="{task.mode === 'decode' ? `Písmeno ${task.codes[k].char}, kód ${code}` : `${leafWords(task, board.trail, k)}${k ? ', posunout blíž ke kořeni' : ''}`}{marked ? ', ukázka kroku' : ''}"
+        aria-label="{task.mode === 'decode' ? tr`Písmeno ${task.codes[k].char}, kód ${code}` : `${leafWords(task, board.trail, k)}${k ? tr(', posunout blíž ke kořeni') : ''}`}{marked ? tr(', ukázka kroku') : ''}"
         onclick={() => game.leaf(k)}
       >
         <span class="char">{letterAt(k)}</span>
@@ -81,7 +82,7 @@
   </div>
 
   {#if task.mode === 'plant'}
-    <p class="cost" role="status">Zpráva: {secret ? '?' : cost} {secret ? 'krystalů' : plural(cost, 'krystal', 'krystaly', 'krystalů')}. Dotek posune písmeno o místo blíž ke kořeni.</p>
+    <p class="cost" role="status">{tr`Zpráva: ${secret ? '?' : cost} ${secret ? tr('krystalů') : plural(cost, 'krystal', 'krystaly', 'krystalů')}. Dotek posune písmeno o místo blíž ke kořeni.`}</p>
   {/if}
 </div>
 

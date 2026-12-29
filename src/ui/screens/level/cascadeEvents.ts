@@ -10,6 +10,7 @@ import { sayComplete, type LevelCtx } from './context';
 import { cascadeRefusal, cascadeWhy } from '../../../game/words/cascadeWords';
 import { settings } from '../../../game/settings.svelte.ts';
 import { columnName, crystalName } from '../../../game/words/text';
+import { tr } from '../../../i18n';
 
 /** Váhy pod krystaly výsledku: natrvalo, v nastavení, nebo jen v prvních úlohách komnaty (fade.weights, Dvě dvojky). */
 export function cascadeWeights(level: CascadeLevel, step: number): boolean {
@@ -24,9 +25,9 @@ export function cascadeWeights(level: CascadeLevel, step: number): boolean {
  */
 export function cascadeCrystal(cfg: CascadeConfig, cell: CascadeCell, sub: boolean, weights: boolean): string {
   const { row, column } = cell;
-  if (row === 'result') return `Výsledek, ${crystalName(column, weights ? 2 ** column : null, cfg.width)}`;
-  if (row === 'far') return `Krystal přenosu o dvě místa ${columnName(column, 'nad')}`;
-  return sub ? `Krystal výpůjčky ${columnName(column, 'v')}` : `Krystal přenosu ${columnName(column, 'nad')}`;
+  if (row === 'result') return tr`Výsledek, ${crystalName(column, weights ? 2 ** column : null, cfg.width)}`;
+  if (row === 'far') return tr`Krystal přenosu o dvě místa ${columnName(column, 'nad')}`;
+  return sub ? tr`Krystal výpůjčky ${columnName(column, 'v')}` : tr`Krystal přenosu ${columnName(column, 'nad')}`;
 }
 
 /** Kaskáda: počítání pod sebou. */
@@ -40,8 +41,8 @@ export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState):
       if (row === 'result') sound.playBit(column, ev.on);
       else sound.playSpark(ev.on);
       let what: string;
-      if (row === 'copy') what = `Kopie krát ${2 ** column}`;
-      else if (row === 'carry' && column === cfg.width) what = 'Přepad';
+      if (row === 'copy') what = tr`Kopie krát ${2 ** column}`;
+      else if (row === 'carry' && column === cfg.width) what = tr('Přepad');
       else {
         // Po dokončení (volná hra) ukazuje deska poslední úlohu, stejně jako Cascade.svelte.
         const step = Math.min(state.step, cfg.tasks.length - 1);
@@ -49,15 +50,15 @@ export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState):
       }
       const n = ev.dropped?.length ?? 0;
       // Zachování světla: se zhasnutým zdrojem zhasnou i krystaly, do kterých z něj teklo světlo.
-      const lost = n === 0 ? '' : n === 1 ? ' Zhasl i krystal, do kterého odtud teklo světlo.' : ' Zhasly i krystaly, do kterých odtud teklo světlo.';
-      ctx.announce(`${what}: ${ev.on ? 'světlo' : 'stín'}.${lost}`);
+      const lost = n === 0 ? '' : n === 1 ? tr(' Zhasl i krystal, do kterého odtud teklo světlo.') : tr(' Zhasly i krystaly, do kterých odtud teklo světlo.');
+      ctx.announce(`${what}: ${ev.on ? tr('světlo') : tr('stín')}.${lost}`);
       break;
     }
     case 'refuse': {
       sound.playSoft();
       const why = cascadeRefusal(cfg, shownTask(cfg, state), state, ev.cell);
       ctx.echo.say([why]);
-      ctx.announce(`Krystal se nerozsvítil. ${why}`);
+      ctx.announce(tr`Krystal se nerozsvítil. ${why}`);
       break;
     }
     case 'wrong': {
@@ -65,7 +66,7 @@ export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState):
       ctx.wobble();
       const why = cascadeWhy(cfg, state, ev);
       ctx.echo.say([why]);
-      ctx.announce(`Výsledek nepřijat. ${why}`);
+      ctx.announce(tr`Výsledek nepřijat. ${why}`);
       break;
     }
     case 'step': {
@@ -75,7 +76,7 @@ export function onCascade(ctx: LevelCtx, ev: CascadeEvent, state: CascadeState):
       ctx.stepFx('.board');
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
-      ctx.announce(state.complete ? 'Správně.' : 'Správně. Ve stěně je další úloha.');
+      ctx.announce(state.complete ? tr('Správně.') : tr('Správně. Ve stěně je další úloha.'));
       break;
     }
     case 'complete':

@@ -9,6 +9,7 @@
   import type { LevelsTask, MosaicState } from '../../core/puzzles/mosaic';
   import { toHex } from '../../core/bits';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board }: { game: MosaicGame; task: LevelsTask; board: MosaicState } = $props();
 
@@ -53,7 +54,7 @@
 <div class="levels" style:--col="{COL}px" style:--h="{H}px">
   {#if !task.wave}
     <p class="glyphs">
-      <span class="visually-hidden">Zápis hlasu: {task.target.map((v) => toHex(v)).join(', ')}</span>
+      <span class="visually-hidden">{tr`Zápis hlasu: ${task.target.map((v) => toHex(v)).join(', ')}`}</span>
       {#each task.target as v, k (k)}<span class="g" aria-hidden="true"><Glyph value={v} size={24} />{toHex(v)}</span>{/each}
     </p>
   {/if}
@@ -68,7 +69,7 @@
         role="slider"
         tabindex={active ? 0 : -1}
         aria-orientation="vertical"
-        aria-label="{k + 1}. měření{task.wave ? `, vlna ve výšce ${task.target[k]}` : `, glyf ${toHex(task.target[k])}`}{marked ? ', ukázka kroku' : ''}"
+        aria-label={tr`${k + 1}. měření${task.wave ? tr`, vlna ve výšce ${task.target[k]}` : tr`, glyf ${toHex(task.target[k])}`}${marked ? tr(', ukázka kroku') : ''}`}
         aria-valuemin={0}
         aria-valuemax={task.levels - 1}
         aria-valuenow={v}

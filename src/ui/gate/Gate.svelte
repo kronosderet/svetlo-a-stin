@@ -20,6 +20,7 @@
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import type { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, pulse }: { game: GateGame; pulse: number } = $props();
 
@@ -45,7 +46,7 @@
   /** Co dělá lampa v řádku r s tím, co je teď na desce (deska objevů). */
   const lampAt = (r: number) => evaluate(circuit, view.runes, r, view.wires)[circuit.output] ?? 0;
   /** Kombinace vstupů slovy pro čtečku: „A světlo, B stín“. */
-  const label = (r: number) => circuit.inputs.map((name, i) => `${name} ${inputBit(r, i, n) ? 'světlo' : 'stín'}`).join(', ');
+  const label = (r: number) => circuit.inputs.map((name, i) => `${name} ${inputBit(r, i, n) ? tr('světlo') : tr('stín')}`).join(', ');
 
   /**
    * Kámen s mnoha runami (Méně je víc má šest): pod deskou je nabídka run jako na Desce zákona,
@@ -91,10 +92,10 @@
         {#if task.reference}
           <!-- Starý obvod Lumenitů: hráč ho nahradí kratším se stejnou deskou. -->
           <div class="reference">
-            <p class="side-title carved">Obvod Lumenitů · {task.reference.nodes.length} runy</p>
+            <p class="side-title carved">{tr`Obvod Lumenitů · ${task.reference.nodes.length} runy`}</p>
             <Board circuit={task.reference} inputs={0} runes={{}} canToggle={false} canPlace={false} {modern} staticInputs={true} />
           </div>
-          <span class="arrow"><Arrow label="nahraď obvodem" /></span>
+          <span class="arrow"><Arrow label={tr('nahraď obvodem')} /></span>
         {/if}
         <Board
           {circuit}
@@ -121,11 +122,11 @@
     {:else if explore}
       <!-- Deska objevů: každá vyzkoušená kombinace vstupů a co udělala lampa -->
       <div class="side">
-        <p class="side-title carved">Vyzkoušeno {view.tried.length} z {rows.length}</p>
-        <div class="registry stone" role="list" aria-label="Vyzkoušené kombinace">
+        <p class="side-title carved">{tr`Vyzkoušeno ${view.tried.length} z ${rows.length}`}</p>
+        <div class="registry stone" role="list" aria-label={tr('Vyzkoušené kombinace')}>
           {#each rows as r (r)}
             {@const seen = view.tried.includes(r)}
-            <div class="niche stone-inset" class:found={seen} class:current={r === view.inputs} role="listitem" aria-label={seen ? `${label(r)}: lampa ${lampAt(r) ? 'svítí' : 'mlčí'}` : 'Zatím nevyzkoušeno'}>
+            <div class="niche stone-inset" class:found={seen} class:current={r === view.inputs} role="listitem" aria-label={seen ? tr`${label(r)}: lampa ${lampAt(r) ? tr('svítí') : tr('mlčí')}` : tr('Zatím nevyzkoušeno')}>
               {#if seen}
                 <MiniPattern mask={r} bits={n} size="sm" digits={modern} />
                 <span class="dot" class:on={lampAt(r) === 1} aria-hidden="true"></span>
@@ -141,15 +142,15 @@
            a čtečka u nich slyší „nesedí“ (barva je jen pro oko). Pod závojem (Méně je víc) je
            místo lampy otazník, dokud hráč poprvé nespustí Zkoušku. -->
       <div class="side">
-        <p class="side-title carved">Brána žádá</p>
+        <p class="side-title carved">{tr('Brána žádá')}</p>
         <div
           class="tests stone"
           role="table"
-          aria-label={view.veiled ? 'Brána žádá: deska je pod závojem, ukáže se po první Zkoušce' : 'Brána žádá: kdy má lampa svítit'}
+          aria-label={view.veiled ? tr('Brána žádá: deska je pod závojem, ukáže se po první Zkoušce') : tr('Brána žádá: kdy má lampa svítit')}
         >
           <div class="trow head" role="row">
             {#each circuit.inputs as name (name)}<span role="columnheader">{name}</span>{/each}
-            <span role="columnheader">lampa</span>
+            <span role="columnheader">{tr('lampa')}</span>
           </div>
           {#each rows as r (r)}
             {@const failed = !!view.failed?.includes(r)}
@@ -158,24 +159,24 @@
                 <span class="bit" class:one={inputBit(r, i, n) === 1} role="cell">{modern ? inputBit(r, i, n) : inputBit(r, i, n) ? '●' : '○'}</span>
               {/each}
               <span role="cell"
-                >{#if view.veiled}<span class="veil carved" role="img" aria-label="pod závojem">?</span>{:else}<span
+                >{#if view.veiled}<span class="veil carved" role="img" aria-label={tr('pod závojem')}>?</span>{:else}<span
                     class="dot"
                     class:on={task.target?.[r] === 1}
                     role="img"
-                    aria-label="{task.target?.[r] ? 'svítí' : 'mlčí'}{failed ? ', nesedí' : ''}"
+                    aria-label="{task.target?.[r] ? tr('svítí') : tr('mlčí')}{failed ? tr(', nesedí') : ''}"
                   ></span>{/if}</span
               >
             </div>
           {/each}
         </div>
-        {#if view.veiled}<p class="veil-note" aria-hidden="true">Deska se ukáže po první Zkoušce.</p>{/if}
+        {#if view.veiled}<p class="veil-note" aria-hidden="true">{tr('Deska se ukáže po první Zkoušce.')}</p>{/if}
         <button
           type="button"
           class="btn btn-primary btn-lg"
           class:hl={game.hintTest}
-          aria-label={game.hintTest ? 'Zkouška, ukázka kroku' : undefined}
+          aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
           onclick={() => game.test()}
-          disabled={!game.playing}>Zkouška</button
+          disabled={!game.playing}>{tr('Zkouška')}</button
         >
       </div>
     {/if}
@@ -185,8 +186,8 @@
     <!-- Nabídka run pro kámen s mnoha runami: pod celou deskou, jako výběr run na Desce zákona. -->
     {@const no = menuSlots.length > 1 ? ` ${menuSlots.indexOf(pickSlot) + 1}` : ''}
     <div class="pick">
-      <p class="side-title carved">Runa do kamene{no}</p>
-      <div class="choices" role="group" aria-label="Runy do kamene{no}">
+      <p class="side-title carved">{tr`Runa do kamene${no}`}</p>
+      <div class="choices" role="group" aria-label={tr`Runy do kamene${no}`}>
         {#each pickSlot.choices ?? [] as rune (rune)}
           <button
             type="button"
@@ -194,7 +195,7 @@
             class:on={view.runes[pickSlot.id] === rune}
             class:hl={pickHint(rune)}
             aria-pressed={view.runes[pickSlot.id] === rune}
-            aria-label="{RUNE_NAME[rune]}{pickHint(rune) ? ', ukázka kroku' : ''}"
+            aria-label="{RUNE_NAME[rune]}{pickHint(rune) ? tr(', ukázka kroku') : ''}"
             disabled={!game.playing && !game.free}
             onclick={() => game.placeRune(pickSlot.id, rune)}
           >

@@ -5,6 +5,7 @@
  * testy dosazují seeded(), hra Math.random.
  */
 import type { QuizQuestion } from '../content/types';
+import { tr } from '../i18n';
 
 /** Zdroj náhody: vrací číslo z [0, 1) jako Math.random. */
 export type Rng = () => number;
@@ -43,7 +44,7 @@ export function until<T>(make: () => T, ok: (v: T) => boolean, tries = 5000): T 
     const v = make();
     if (ok(v)) return v;
   }
-  throw new Error('Generátor nenašel úlohu, která splní podmínky.');
+  throw new Error(tr('Generátor nenašel úlohu, která splní podmínky.'));
 }
 
 /**

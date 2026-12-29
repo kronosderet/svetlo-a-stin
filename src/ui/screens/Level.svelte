@@ -61,6 +61,7 @@
   import { onHealer } from './level/healerEvents';
   import { onMosaic } from './level/mosaicEvents';
   import { puzzleKey } from './level/keys';
+  import { tr } from '../../i18n';
 
   let { id }: { id: string } = $props();
 
@@ -122,7 +123,7 @@
   /** Po vyřešení se ještě chvíli dívá na hotovou hádanku (vlna světla, poslední úloha), pak přijde deska. */
   let resultTimer: ReturnType<typeof setTimeout> | undefined;
   /** Replika Echa po návratu z vítězné desky do otevřené komnaty. */
-  const READY_LINE = 'Komnata je vyřešená. Experimentuj tu, jak dlouho chceš, a pak pokračuj.';
+  const READY_LINE = tr('Komnata je vyřešená. Experimentuj tu, jak dlouho chceš, a pak pokračuj.');
   /** Závěrečné repliky Echa na vítězné desce (solved, s pečetí skill i replika skill). */
   let solvedLines: string[] = $state([]);
   /** Vrstva částicových efektů (jiskry, prach) nad celou obrazovkou. */
@@ -288,7 +289,7 @@
     }
     game.freeShow(target.k);
     sound.playTick();
-    announce(`Úloha ${at + 1} z ${browseList.length}${parts.length > 1 ? `: ${level.title}` : ''}.`);
+    announce(tr`Úloha ${at + 1} z ${browseList.length}${parts.length > 1 ? `: ${level.title}` : ''}.`);
   }
 
   // Kosočtverečky úloh nad hádankou podle tohohle ukážou šipky listování.
@@ -367,8 +368,8 @@
    */
   let knownBoard = false;
   const KNOWN = {
-    gate: { label: 'Desku znám', title: 'Přeskočit zkoumání a vyplnit desku zákona zpaměti', echo: 'Dobře. Desku napiš zpaměti, lampu zahalím.' },
-    inscription: { label: 'Glyfy znám', title: 'Přeskočit čtení jednoho glyfu a jít rovnou na oktávu', echo: 'Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.' },
+    gate: { label: tr('Desku znám'), title: tr('Přeskočit zkoumání a vyplnit desku zákona zpaměti'), echo: tr('Dobře. Desku napiš zpaměti, lampu zahalím.') },
+    inscription: { label: tr('Glyfy znám'), title: tr('Přeskočit čtení jednoho glyfu a jít rovnou na oktávu'), echo: tr('Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.') },
   } as const;
   /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí. */
   function knownFits(l: PuzzleLevel, nextPart: PuzzleLevel | undefined): boolean {
@@ -397,7 +398,7 @@
   /** Smíšená brána: po splněné části přijde další hádanka. */
   function nextPart() {
     const done = knownBoard && shortcut ? [shortcut.echo] : level.echo.solved;
-    announce(`Část ${partIndex + 1} z ${parts.length} splněna.`);
+    announce(tr`Část ${partIndex + 1} z ${parts.length} splněna.`);
     // Replika posledního kroku přišla v téže chvíli: nezmizí, závěr části se za ni jen přidá.
     const kept = echo.fresh;
     if (done.length) echo.follow(done);
@@ -416,7 +417,7 @@
         level = parts[partIndex];
         if (knownBoard && level.kind === 'table') {
           const pres = level.presentation;
-          level = { ...level, presentation: { ...pres, veilLamp: true, task: `${pres.task} Lampa je pod závojem: piš zpaměti.` } };
+          level = { ...level, presentation: { ...pres, veilLamp: true, task: tr`${pres.task} Lampa je pod závojem: piš zpaměti.` } };
         }
         knownBoard = false;
         bits = bitsOf(level);
@@ -432,7 +433,7 @@
           readOn(echo.serial, until, echo.serial === doneSerial ? Date.now() - said : 0);
         } else echo.say(level.echo.intro);
         // Zadání podle první úlohy části, jako nad deskou (Oktáva začíná zápisem, H-I-19).
-        announce(`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${presentedTask(level)}`);
+        announce(tr`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${presentedTask(level)}`);
       },
       settings.reducedMotion ? 400 : 1600,
     );
@@ -557,19 +558,19 @@
         // Třetí text mají jen komnaty, kde ukázka kroku nemusí mít vlastní větu. Kde chybí, ukázka
         // kroku jen zvýrazní a větu řekne, jakmile ji má (třeba po pauze se splněnou úlohou).
         const said = step ?? hints[e.level - 1];
-        const extra = e.extra ? 'Na konec pak přibude ještě jedna podobná zkouška, tu zkus bez ukázky.' : '';
+        const extra = e.extra ? tr('Na konec pak přibude ještě jedna podobná zkouška, tu zkus bez ukázky.') : '';
         recordHint(room.id, e.level >= 3);
         if (!said && !extra) break;
         const text = said && extra ? `${said} ${extra}` : said || extra;
         echo.say([text], 'hint');
-        announce(`Nápověda ${e.level}: ${plainText(text, known)}`);
+        announce(tr`Nápověda ${e.level}: ${plainText(text, known)}`);
         break;
       }
       case 'settled':
         // Deska sedí a ukázka kroku by nic neukázala: hra jen řekne, co zbývá, a nic nezapočítá.
         nudgeHint = false;
         echo.say([e.text], 'hint');
-        announce(`Nápověda: ${e.text}`);
+        announce(tr`Nápověda: ${e.text}`);
         break;
       case 'quiz': {
         const btn = document.activeElement instanceof HTMLElement ? document.activeElement.getBoundingClientRect() : null;
@@ -607,7 +608,7 @@
         // z desky se do ní hráč může vrátit a dál v ní zkoušet.
         finished[partIndex] = game;
         ready = true;
-        announce(`Komnata otevřena. ${solvedLines.map((t) => plainText(t, known)).join(' ')}`);
+        announce(tr`Komnata otevřena. ${solvedLines.map((t) => plainText(t, known)).join(' ')}`);
         resultTimer = setTimeout(autoResult, settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
         break;
       }
@@ -651,7 +652,7 @@
     if (returned) return;
     returned = true;
     echo.say([READY_LINE]);
-    announce('Zpátky v otevřené komnatě. Prvky si můžeš dál zkoušet, výsledek a pečetě ukáže tlačítko Pokračovat.');
+    announce(tr('Zpátky v otevřené komnatě. Prvky si můžeš dál zkoušet, výsledek a pečetě ukáže tlačítko Pokračovat.'));
   }
 
   /** Znovu: komnata se vytvoří od začátku (a u procvičování vylosuje nové úlohy). */
@@ -709,7 +710,7 @@
 
 <div class="level" class:mixed={parts.length > 1}>
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label="Zpět na mapu">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
     <div class="where">
@@ -721,25 +722,25 @@
         type="button"
         class="icon-btn hide-xs"
         onclick={toggleSound}
-        aria-label={settings.sound ? 'Vypnout zvuk' : 'Zapnout zvuk'}
-        title={settings.sound ? 'Vypnout zvuk' : 'Zapnout zvuk'}
+        aria-label={settings.sound ? tr('Vypnout zvuk') : tr('Zapnout zvuk')}
+        title={settings.sound ? tr('Vypnout zvuk') : tr('Zapnout zvuk')}
       >
         <Icon name={settings.sound ? 'sound-on' : 'sound-off'} />
       </button>
-      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label="Nastavení" title="Nastavení">
+      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label={tr('Nastavení')} title={tr('Nastavení')}>
         <Icon name="settings" />
       </button>
       <button type="button" class="btn btn-ghost kodex-btn" onclick={() => openKodex()}>
         <Icon name="book" />
-        <span class="hide-narrow">Kodex</span>
-        {#if unseenKodex().length > 0}<span class="new-dot" aria-label="nové záznamy"></span>{/if}
+        <span class="hide-narrow">{tr('Kodex')}</span>
+        {#if unseenKodex().length > 0}<span class="new-dot" aria-label={tr('nové záznamy')}></span>{/if}
       </button>
     </div>
   </header>
 
   {#if parts.length > 1}
     <!-- Smíšená brána: kolik zkoušek je za hráčem a kolik před ním -->
-    <ol class="trials" aria-label="Zkoušky brány">
+    <ol class="trials" aria-label={tr('Zkoušky brány')}>
       {#each parts as p, k (k)}
         <li class:done={ready || k < partIndex || (k === partIndex && game.phase === 'solved')} class:now={k === partIndex}>
           <span class="dot" aria-hidden="true"></span>
@@ -778,7 +779,7 @@
 
   {#if rotateTip}
     <button type="button" class="rotate-tip" onclick={() => (rotateTip = false)} transition:fade={{ duration: settings.reducedMotion ? 0 : 200 }}>
-      <span class="turn"><Icon name="rotate" size={20} /></span> Tahle hádanka se celá vejde na výšku. Otoč telefon.
+      <span class="turn"><Icon name="rotate" size={20} /></span> {tr('Tahle hádanka se celá vejde na výšku. Otoč telefon.')}
     </button>
   {/if}
 
@@ -787,11 +788,11 @@
   </div>
 
   <footer class="actionbar wood">
-    <button type="button" class="btn btn-ghost" onclick={() => game.undo()} disabled={!game.canUndo} title="Zpět (Ctrl+Z)">
-      <Icon name="undo" /> <span class="label-xs">Zpět</span>
+    <button type="button" class="btn btn-ghost" onclick={() => game.undo()} disabled={!game.canUndo} title={tr('Zpět (Ctrl+Z)')}>
+      <Icon name="undo" /> <span class="label-xs">{tr('Zpět')}</span>
     </button>
-    <button type="button" class="btn btn-ghost" onclick={restart} title="Začít komnatu znovu">
-      <Icon name="restart" /> <span class="label-xs">Znovu</span>
+    <button type="button" class="btn btn-ghost" onclick={restart} title={tr('Začít komnatu znovu')}>
+      <Icon name="restart" /> <span class="label-xs">{tr('Znovu')}</span>
     </button>
     <span class="spacer"></span>
     {#if canKnow && shortcut}
@@ -802,8 +803,8 @@
     {/if}
     {#if ready && returned}
       <!-- Hráč se z desky vrátil do vyřešené komnaty: k výsledku a pečetím pokračuje, až dozkoumá, co chce. -->
-      <button type="button" class="btn btn-primary continue" onclick={openResult} title="Výsledek, pečetě a cesta dál (Enter)">
-        Pokračovat <Icon name="check" />
+      <button type="button" class="btn btn-primary continue" onclick={openResult} title={tr('Výsledek, pečetě a cesta dál (Enter)')}>
+        {tr('Pokračovat')} <Icon name="check" />
       </button>
     {:else}
       <!-- Na 3/3 jen aria-disabled (useHint stupeň 3 sám ignoruje): fokus zůstane na tlačítku, i když
@@ -815,9 +816,9 @@
         onclick={() => game.useHint()}
         disabled={game.phase !== 'play'}
         aria-disabled={game.hintLevel >= 3 ? 'true' : undefined}
-        title="Nápověda (H)"
+        title={tr('Nápověda (H)')}
       >
-        <Icon name="hint" /> Nápověda <span class="count">{game.hintLevel}/3</span>
+        <Icon name="hint" /> {tr('Nápověda')} <span class="count">{game.hintLevel}/3</span>
       </button>
     {/if}
   </footer>

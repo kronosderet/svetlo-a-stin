@@ -3,6 +3,7 @@
  * První (C3, C4 nebo C5) je odkaz na další knihu, druhá je místo v ní, řádky 8 až B. Používá je jádro
  * Nápisu, deska s knihou (ui/inscription/Book.svelte), hlášky a generátory patra V.
  */
+import { tr } from '../i18n';
 
 /** Oktávy textu v UTF-8. */
 export const bytesOf = (text: string): number[] => [...new TextEncoder().encode(text)];
@@ -16,9 +17,9 @@ export const PAGE_ROWS = [8, 9, 10, 11] as const;
 export const charOnPage = (page: number, byte: number): string | null =>
   byte >>> 6 === 2 ? String.fromCodePoint(((page & 0x1f) << 6) | (byte & 0x3f)) : null;
 
-/** Česká písmena s háčkem a čárkou podle knih (rejstřík na desce). */
-const CZECH = 'ÁÉÍÓÚÝáéíóúýČĎĚčďěŇŘŠŤŮŽňřšťůž';
-export const INDEX: readonly { page: number; letters: string }[] = PAGES.map((page) => ({ page, letters: [...CZECH].filter((c) => bytesOf(c)[0] === page).join('') }));
+/** Písmena s háčkem a čárkou, která jazyk hry potřebuje, v pořadí knih (rejstřík na desce). */
+const LETTERS = tr('ÁÉÍÓÚÝáéíóúýČĎĚčďěŇŘŠŤŮŽňřšťůž');
+export const INDEX: readonly { page: number; letters: string }[] = PAGES.map((page) => ({ page, letters: [...LETTERS].filter((c) => bytesOf(c)[0] === page).join('') }));
 
 /** Znaky slov po jednom s oktávami, které je zapisují. */
 export const spell = (words: readonly string[]): { char: string; bytes: number[] }[] => words.flatMap((w) => [...w].map((char) => ({ char, bytes: bytesOf(char) })));

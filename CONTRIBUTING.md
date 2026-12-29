@@ -9,6 +9,7 @@ Podrobnosti jsou v dalších dokumentech:
 - [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md): vrstvy, cesta jednoho tahu, archetypy, nápovědy,
   postup, build, jak přidat komnatu a archetyp,
 - [docs/TESTY.md](docs/TESTY.md): co který test hlídá a jak spustit jeden soubor,
+- [docs/PREKLAD.md](docs/PREKLAD.md): anglická verze, pravidla překladu a slovníček pojmů,
 - [docs/README.md](docs/README.md): přehled všech dokumentů,
 - [CHANGELOG.md](CHANGELOG.md): co se měnilo ve verzích.
 
@@ -32,6 +33,7 @@ npm run dev           # vývojový server na http://localhost:5173
 | `npm test` | všechny testy (Vitest, bez prohlížeče) |
 | `npm run test:watch` | testy při každé změně |
 | `npm run check` | typová kontrola (svelte-check) |
+| `npm run i18n` | vypíše texty, které nemají anglický překlad |
 | `npm run build` | webová aplikace (PWA) do `dist/` |
 | `npm run preview` | vyzkoušet build na http://localhost:4173, i offline režim |
 | `npm run build:single` | jeden samostatný soubor `release/Svetlo-a-Stin.html` |
@@ -48,9 +50,10 @@ src/
   game/        stav hry v runách Svelte: archetypes/, words/, progress/, teacher/
   ui/          komponenty a obrazovky; ui/screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
+  i18n/        jazyk hry a anglický slovník
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výřez písma
+scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma
 ```
 
 Herní pojmy mají v kódu anglická jména:
@@ -115,6 +118,8 @@ repliky Echa, kvízy, Kodex, hlášky i popisky pro čtečku.
 - **Nečitelná slova:** `{{slovo|záznam}}` se v řeči Echa ukáže jako glyfy, dokud Kodex záznam
   nepřeloží.
 - **Krátce:** krátké věty, replika Echa nejvýš na dva řádky.
+- **Anglicky:** ke každému novému nebo změněnému textu patří překlad v `src/i18n/en/`. Text v kódu se
+  obaluje do `tr()`, v datech jen šablony s `${…}` a slova, která se do nich vkládají (docs/PREKLAD.md).
 
 Pravidla hlídá `src/content/textRules.ts` a společný test `src/tests/texts.test.ts`. Ten projde
 všechny texty v datech, odehraje každou komnatu, aby zazněly i hlášky, a přečte texty komponent
@@ -172,7 +177,8 @@ Stručně (podrobně v [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md), kap. 10):
 5. Nový záznam Kodexu do `src/content/kodex.ts`, karta pro učitele do `src/content/teacher.ts`.
 6. Když se mění čísla existujících komnat, přidejte převod postupu v `src/game/progress/migrate.ts`.
 7. Spusťte `npm test` a komnatu zahrajte v prohlížeči, i se čtečkou a na úzké obrazovce.
-8. Doplňte README (odstavec Stav, tabulka pater) a CHANGELOG (Nevydáno).
+8. Přeložte texty do `src/i18n/en/` podle slovníčku v docs/PREKLAD.md (co chybí, vypíše `npm run i18n`).
+9. Doplňte README (odstavec Stav, tabulka pater) a CHANGELOG (Nevydáno).
 
 ## Testy
 

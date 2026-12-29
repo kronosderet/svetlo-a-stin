@@ -13,6 +13,7 @@
   import { plural } from '../../game/words/text';
   import { playSamples } from '../../audio/sound';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board, done }: { game: MosaicGame; task: ShelfTask; board: MosaicState; done: boolean } = $props();
 
@@ -33,34 +34,34 @@
   <div class="views">
     <figure>
       {#if record.kind === 'picture'}
-        <Picture cells={picture(record.scene, 64, 8)} width={64} size={168} label="Předloha: {recordName(task)}" />
+        <Picture cells={picture(record.scene, 64, 8)} width={64} size={168} label={tr`Předloha: ${recordName(task)}`} />
       {:else}
-        <WaveView wave={record.wave} width={250} label="Předloha: {recordName(task)}" />
+        <WaveView wave={record.wave} width={250} label={tr`Předloha: ${recordName(task)}`} />
       {/if}
       <figcaption>
-        Předloha
+        {tr('Předloha')}
         {#if record.kind === 'sound'}
-          <button type="button" class="play" onclick={() => playSamples(measure(record.wave, 128, 256), 256)}><Icon name="sound-on" size={16} /> Přehrát</button>
+          <button type="button" class="play" onclick={() => playSamples(measure(record.wave, 128, 256), 256)}><Icon name="sound-on" size={16} /> {tr('Přehrát')}</button>
         {/if}
       </figcaption>
     </figure>
     <figure>
       {#if record.kind === 'picture'}
-        <Picture cells={picture(record.scene, size, depth)} width={size} size={168} label="Záznam: {sizeWords(task, size)}, {depthWords(task, depth)}" />
+        <Picture cells={picture(record.scene, size, depth)} width={size} size={168} label={tr`Záznam: ${sizeWords(task, size)}, ${depthWords(task, depth)}`} />
       {:else}
-        <WaveView {heights} levels={2 ** depth} width={250} label="Záznam: {sizeWords(task, size)}, {depthWords(task, depth)}" />
+        <WaveView {heights} levels={2 ** depth} width={250} label={tr`Záznam: ${sizeWords(task, size)}, ${depthWords(task, depth)}`} />
       {/if}
       <figcaption>
-        Záznam
+        {tr('Záznam')}
         {#if record.kind === 'sound'}
-          <button type="button" class="play" onclick={() => playSamples(heights, 2 ** depth)}><Icon name="sound-on" size={16} /> Přehrát</button>
+          <button type="button" class="play" onclick={() => playSamples(heights, 2 ** depth)}><Icon name="sound-on" size={16} /> {tr('Přehrát')}</button>
         {/if}
       </figcaption>
     </figure>
   </div>
 
   <div class="controls">
-    {#each [{ param: 'size' as const, title: record.kind === 'picture' ? 'Mřížka' : 'Kolik měření', list: task.sizes }, { param: 'depth' as const, title: record.kind === 'picture' ? 'Krystalů na bod' : 'Krystalů na měření', list: task.depths }] as group (group.param)}
+    {#each [{ param: 'size' as const, title: record.kind === 'picture' ? tr('Mřížka') : tr('Kolik měření'), list: task.sizes }, { param: 'depth' as const, title: record.kind === 'picture' ? tr('Krystalů na bod') : tr('Krystalů na měření'), list: task.depths }] as group (group.param)}
       <div class="choice" role="group" aria-label={group.title}>
         <span class="side-title carved">{group.title}</span>
         <span class="buttons">
@@ -71,7 +72,7 @@
               class:on={board[group.param] === k}
               class:highlight={marked(group.param, k)}
               aria-pressed={board[group.param] === k}
-              aria-label="{group.param === 'size' ? sizeWords(task, v) : depthWords(task, v)}{marked(group.param, k) ? ', ukázka kroku' : ''}"
+              aria-label="{group.param === 'size' ? sizeWords(task, v) : depthWords(task, v)}{marked(group.param, k) ? tr(', ukázka kroku') : ''}"
               disabled={!active}
               onclick={() => game.choose(group.param, k)}
             >{group.param === 'size' && record.kind === 'picture' ? `${v} × ${v}` : v}</button>
@@ -84,8 +85,8 @@
     <div class="shelf" class:over role="status">
       <span class="rail wood" aria-hidden="true"><i style:width="{secret ? 0 : Math.min(100, (octaves / task.capacity) * 100)}%"></i></span>
       <span class="load">
-        {#if secret}Záznam: ? oktáv. Police unese {task.capacity}.
-        {:else}Záznam: {load(octaves)}. Police unese {task.capacity}{over ? ', nevejde se' : ''}.{/if}
+        {#if secret}{tr`Záznam: ? oktáv. Police unese ${task.capacity}.`}
+        {:else}{tr`Záznam: ${load(octaves)}. Police unese ${task.capacity}${over ? tr(', nevejde se') : ''}.`}{/if}
       </span>
     </div>
   </div>

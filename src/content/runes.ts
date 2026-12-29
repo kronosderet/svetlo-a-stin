@@ -4,18 +4,19 @@
  * a vzhled pro ui/gate/, game/words/ a obsah patra III a IV.
  */
 import type { Rune } from '../core/logic';
+import { lang, tr } from '../i18n';
 
 /** Jména run, jak jim říkali Lumenité. */
 export const RUNE_NAME: Record<Rune, string> = {
-  id: 'Průchod',
-  not: 'Obraceč',
-  and: 'Pouto',
-  or: 'Rozcestí',
-  xor: 'Výluka',
-  nand: 'Zlomené pouto',
-  nor: 'Zavřené rozcestí',
-  xnor: 'Rovnost',
-  imp: 'Důsledek',
+  id: tr('Průchod'),
+  not: tr('Obraceč'),
+  and: tr('Pouto'),
+  or: tr('Rozcestí'),
+  xor: tr('Výluka'),
+  nand: tr('Zlomené pouto'),
+  nor: tr('Zavřené rozcestí'),
+  xnor: tr('Rovnost'),
+  imp: tr('Důsledek'),
 };
 
 /**
@@ -23,16 +24,19 @@ export const RUNE_NAME: Record<Rune, string> = {
  * U run se dvěma vstupy mluví o vstupech: „světlo“ znamená ve hře hodnotu 1, ne vstup.
  */
 export const RUNE_RULE: Record<Rune, string> = {
-  id: 'pustí světlo dál, jak přišlo',
-  not: 'obrátí světlo ve stín a stín ve světlo',
-  and: 'svítí, jen když svítí oba vstupy',
-  or: 'svítí, když svítí aspoň jeden vstup',
-  xor: 'svítí, když svítí právě jeden vstup',
-  nand: 'mlčí, jen když svítí oba vstupy',
-  nor: 'svítí, jen když oba vstupy mlčí',
-  xnor: 'svítí, když jsou oba vstupy stejné',
-  imp: 'mlčí, jen když A svítí a B ne',
+  id: tr('pustí světlo dál, jak přišlo'),
+  not: tr('obrátí světlo ve stín a stín ve světlo'),
+  and: tr('svítí, jen když svítí oba vstupy'),
+  or: tr('svítí, když svítí aspoň jeden vstup'),
+  xor: tr('svítí, když svítí právě jeden vstup'),
+  nand: tr('mlčí, jen když svítí oba vstupy'),
+  nor: tr('svítí, jen když oba vstupy mlčí'),
+  xnor: tr('svítí, když jsou oba vstupy stejné'),
+  imp: tr('mlčí, jen když A svítí a B ne'),
 };
+
+/** Jméno a zákon runy jako celá věta („Pouto svítí, jen když svítí oba vstupy.“); anglicky jméno potřebuje člen. */
+export const runeLaw = (rune: Rune): string => `${lang === 'en' ? 'The ' : ''}${RUNE_NAME[rune]} ${RUNE_RULE[rune]}.`;
 
 /** Moderní značka (ukáže se, až Kodex runy přeloží). */
 export const RUNE_MODERN: Record<Rune, string> = {

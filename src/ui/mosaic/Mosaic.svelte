@@ -21,6 +21,7 @@
   import Walk from './Walk.svelte';
   import { canConfirm, selfDone } from '../../core/puzzles/mosaic';
   import { confirmLabel } from '../../game/words/mosaicWords';
+  import { tr } from '../../i18n';
   import { settings } from '../../game/settings.svelte.ts';
   import { playSamples } from '../../audio/sound';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
@@ -76,13 +77,13 @@
   {:else if confirms && !game.free}
     <div class="actions">
       {#if task.mode === 'levels'}
-        <button type="button" class="btn btn-ghost" onclick={() => playSamples(board.values, task.levels)}><Icon name="sound-on" /> Poslechnout</button>
+        <button type="button" class="btn btn-ghost" onclick={() => playSamples(board.values, task.levels)}><Icon name="sound-on" /> {tr('Poslechnout')}</button>
       {/if}
       <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing || !canConfirm(task, board)}>{confirmLabel(task)}</button>
     </div>
   {:else if game.free && task.mode === 'levels'}
     <div class="actions">
-      <button type="button" class="btn btn-ghost" onclick={() => playSamples(board.values, task.levels)}><Icon name="sound-on" /> Poslechnout</button>
+      <button type="button" class="btn btn-ghost" onclick={() => playSamples(board.values, task.levels)}><Icon name="sound-on" /> {tr('Poslechnout')}</button>
     </div>
   {/if}
 </div>

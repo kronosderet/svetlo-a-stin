@@ -7,8 +7,9 @@ import { cellWords, healerWrong, messageWords, pickWrong, ringWords } from '../.
 import { upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+import { tr } from '../../../i18n';
 
-const lit = (on: boolean): string => (on ? 'svítí' : 'mlčí');
+const lit = (on: boolean): string => (on ? tr('svítí') : tr('mlčí'));
 
 export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): void {
   const level = ctx.level();
@@ -37,7 +38,7 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       ctx.failFx('.healer .bench');
       const why = healerWrong(task, state);
       ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong ? level.echo.wrong : why]);
-      ctx.announce(`Deska nepřijata. ${why}`);
+      ctx.announce(tr`Deska nepřijata. ${why}`);
       break;
     }
     case 'step': {
@@ -50,7 +51,7 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       if (line) ctx.echo.say([line]);
       const result = done.mode !== 'sort' && done.layout === 'circles' ? ` ${messageWords(done.good)}` : '';
       const next = state.complete ? null : cfg.tasks[state.step];
-      ctx.announce(next ? `Správně.${result} ${next.say}` : `Správně.${result}`);
+      ctx.announce(next ? tr`Správně.${result} ${next.say}` : tr`Správně.${result}`);
       break;
     }
     case 'complete':

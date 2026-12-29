@@ -3,6 +3,8 @@
  * Čtou ho ui/screens/Title.svelte a ui/SettingsPanel.svelte.
  */
 
+import { lang } from '../i18n';
+
 /** Autor hry. */
 export const AUTHOR = 'Jakub Kotyza';
 /** Kontakt na autora (odkaz v Nastavení). */
@@ -11,8 +13,8 @@ export const CONTACT = 'kotyza.jakub@centrum.cz';
 export const YEAR = 2026;
 /** Zkratka licence. */
 export const LICENSE_NAME = 'CC BY-NC-SA 4.0';
-/** Plné znění licence (česky). */
-export const LICENSE_URL = 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.cs';
+/** Plné znění licence v jazyce hry. */
+export const LICENSE_URL = `https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${lang}`;
 
 /** Verze hry pro lidi: 0.4.0-alpha → „0.4 alpha“ (verze se mění jen v package.json). */
 export function versionLabel(v: string): string {

@@ -545,7 +545,7 @@ function mosaicChecks(level: MosaicLevel) {
       }
       if (t.mode === 'estimate') {
         t.bases.forEach((b, k) => expect(b.why === '').toBe(k === t.base));
-        const values = t.values.map((v) => Number(v.replace(/\s/g, '')));
+        const values = t.values.map((v) => Number(v.replace(/[\s,]/g, '')));
         values.forEach((v, k) => expect(k === 0 || v / values[k - 1] >= 7).toBe(true));
         expect(values[0]).toBeGreaterThanOrEqual(1);
         expect(t.sum).toContain(t.values[t.value]);

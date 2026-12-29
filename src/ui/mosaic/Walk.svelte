@@ -9,6 +9,7 @@
   import { lettersOn, type MosaicState, type WalkTask } from '../../core/puzzles/mosaic';
   import { shelfWords } from '../../game/words/mosaicWords';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board }: { game: MosaicGame; task: WalkTask; board: MosaicState } = $props();
 
@@ -18,8 +19,8 @@
 </script>
 
 <div class="walk">
-  <p class="word" role="status"><span class="visually-hidden">Zatím přečteno: </span>{word || '·'}</p>
-  <div class="shelves" role="group" aria-label="Police Archivu">
+  <p class="word" role="status"><span class="visually-hidden">{tr('Zatím přečteno:')} </span>{word || '·'}</p>
+  <div class="shelves" role="group" aria-label={tr('Police Archivu')}>
     {#each task.shelves as s, k (s.at)}
       {@const marked = !!hint && 'shelf' in hint && hint.shelf === k}
       <button
@@ -30,7 +31,7 @@
         class:wrong={board.tried.includes(k)}
         class:highlight={marked}
         aria-current={s.at === here ? 'location' : undefined}
-        aria-label="Police {toHex(s.at, 2)}: {shelfWords(s)}{s.at === here ? ', tady stojíš' : ''}{marked ? ', ukázka kroku' : ''}"
+        aria-label="{tr`Police ${toHex(s.at, 2)}`}: {shelfWords(s)}{s.at === here ? tr(', tady stojíš') : ''}{marked ? tr(', ukázka kroku') : ''}"
         disabled={(!game.playing && !game.free) || board.tried.includes(k)}
         onclick={() => game.go(k)}
       >

@@ -22,11 +22,11 @@ každý telefon v jeho kapse.
 ### 1.1 Vzdělávací cíle (co hráč po dohrání umí)
 
 Cíle pokrývají tři vrstvy hry (kap. 6). **Základní cesta** (komnaty 0–7 Aktů I až IV) je povinná
-a projde ji celá třída. **Hlubší síně** (komnaty 8–15) jsou nepovinné. **Akt V a Finále** mají
-zatím jen osnovu, ve hře nejsou. Učitel tak vidí, s čím může počítat u hráče, který prošel jen
+a projde ji celá třída. **Hlubší síně** (komnaty 8–15) jsou nepovinné. **Akt V** je
+ve hře od verze 0.5 beta, **Finále** má zatím jen osnovu. Učitel tak vidí, s čím může počítat u hráče, který prošel jen
 základní cestu.
 
-| Oblast | Hráč dokáže… | Základní cesta | Hlubší síně | Akt V a Finále (zatím ve hře nejsou) |
+| Oblast | Hráč dokáže… | Základní cesta | Hlubší síně | Akt V a Finále (Finále zatím ve hře není) |
 |---|---|---|---|---|
 | Bit a stav | vysvětlit, co je bit, kolik stavů má *n* bitů (2ⁿ), co je bajt | bit a 2ⁿ kombinací (I-1 až I-3), bajt jen větou v Kodexu | oktáva a 2ⁿ − 1 (I-10, I-12) | oktáva jako dva glyfy (V-2) |
 | Soustavy | převádět mezi dvojkovou, desítkovou a šestnáctkovou soustavou | dvojková a desítková na čtyřech krystalech, oběma směry (I-4 až I-7) | šestnáctková (I-13, I-14), oktáva desítkově (I-12) | šestnáctková i pro hráče základní cesty (V-1) |
@@ -1128,3 +1128,4 @@ osnovy nejde naučit těmi stávajícími.
     Archivu nic z Hlubších síní nepotřebuje. Každá komnata patra V dostane záznam pro kartu patra
     v `src/content/teacher.ts` (nový pojem, formální zápis, co ověřuje kvíz, cíle z kap. 1.1) a patro
     odhad času. Chybějící záznam nebo kvíz, který nesedí, najde test `src/tests/teacher.test.ts`.
+    Hotovo 29. 12. 2026: všech 16 komnat, verze 0.5 beta (docs/PATRO-V.md, kap. 9). Zbývá Finále a playtest se třídou.

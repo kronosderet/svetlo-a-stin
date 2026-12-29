@@ -18,6 +18,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { maskCrystal, maskRows } from '../screens/level/maskEvents';
   import type { MaskGame } from '../../game/archetypes/maskGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, pulse }: { game: MaskGame; pulse: number } = $props();
 
@@ -75,12 +76,12 @@
         <MiniPattern mask={task.value} {bits} size="lg" digits={true} label="{topLabel} {toBinaryString(task.value, bits)}" />
       </div>
       <div class="mrow op">
-        <span class="mlabel carved">Runa</span>
+        <span class="mlabel carved">{tr('Runa')}</span>
         <span class="op-rune"><RuneIcon rune={task.op} size={26} /> {RUNE_NAME[task.op]} · <span class="modern">{RUNE_MODERN[task.op]}</span></span>
       </div>
       <!-- Maska váhy neukazuje: čtečka krystaly jmenuje pořadím zprava (maskCrystal). -->
       <div class="mrow mask-line">
-        <span class="mlabel carved">Maska</span>
+        <span class="mlabel carved">{tr('Maska')}</span>
         <div class="crystals">
           <CrystalRow
             {bits}
@@ -90,8 +91,8 @@
             highlight={game.hintTarget}
             disabled={!game.playing && !game.free}
             celebrate={game.phase === 'solved'}
-            label="Maska"
-            crystalLabel={(i) => `${maskCrystal(i, bits)}${game.hintTarget === i ? ', ukázka kroku' : ''}`}
+            label={tr('Maska')}
+            crystalLabel={(i) => `${maskCrystal(i, bits)}${game.hintTarget === i ? tr(', ukázka kroku') : ''}`}
             onToggle={(i) => game.toggle(i)}
           />
         </div>
@@ -110,23 +111,23 @@
     {:else}
       <div class="side">
         {#if task.key !== undefined}
-          <p class="side-title carved">Klíč</p>
+          <p class="side-title carved">{tr('Klíč')}</p>
           <div class="goal stone-inset">
-            <MiniPattern mask={task.key} {bits} size="md" digits={true} label="Klíč {toBinaryString(task.key, bits)}" />
+            <MiniPattern mask={task.key} {bits} size="md" digits={true} label={tr`Klíč ${toBinaryString(task.key, bits)}`} />
             <span class="hex">{toHex(task.key, Math.ceil(bits / 4))}</span>
           </div>
         {:else if task.target !== undefined}
-          <p class="side-title carved">{cipher ? 'Má vyjít' : 'Oltář žádá'}</p>
+          <p class="side-title carved">{cipher ? tr('Má vyjít') : tr('Oltář žádá')}</p>
           <div class="goal stone-inset">
-            <MiniPattern mask={task.target} {bits} size="md" digits={true} label="Cíl {toBinaryString(task.target, bits)}" />
+            <MiniPattern mask={task.target} {bits} size="md" digits={true} label={tr`Cíl ${toBinaryString(task.target, bits)}`} />
             {#if cipher}<span class="hex">{ascii(task.target)}</span>{/if}
           </div>
         {/if}
         {#each words as word, w (w)}
           <!-- Rozluštěné slovo roste s každým písmenem: E, EC, ECH… Druhá zpráva má vlastní řádek. -->
-          {@const title = w === 0 ? 'Rozšifrováno' : 'Druhá zpráva'}
+          {@const title = w === 0 ? tr('Rozšifrováno') : tr('Druhá zpráva')}
           <p class="side-title carved">{title}</p>
-          <p class="word" aria-label="{title}: {word.filter(Boolean).join('') || 'zatím nic'}">
+          <p class="word" aria-label="{title}: {word.filter(Boolean).join('') || tr('zatím nic')}">
             {#each word as ch, k (k)}
               {#if ch}<span class="letter" in:fly={{ y: 10, duration: 400 * m }}>{ch}</span>{:else}<span class="letter blank">·</span>{/if}
             {/each}

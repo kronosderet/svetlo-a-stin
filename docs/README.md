@@ -10,6 +10,7 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | spuštění, konvence, pravidla textů a přístupnosti, pravidlo ukázky kroku, jak poslat změnu, licence příspěvků |
 | [ARCHITEKTURA.md](ARCHITEKTURA.md) | vrstvy a složky, cesta jednoho tahu, archetypy, nápovědy, pečetě, postup, losování, build, jak přidat komnatu a archetyp |
 | [TESTY.md](TESTY.md) | co testy hlídají, jak spustit jeden soubor, tabulka všech testů i s dřívějšími jmény |
+| [PREKLAD.md](PREKLAD.md) | anglická verze: jak překlad funguje, pravidla anglických textů, slovníček pojmů a jména komnat |
 | [../CHANGELOG.md](../CHANGELOG.md) | změny po verzích, nejnovější nahoře |
 | [TYPOGRAFIE.md](TYPOGRAFIE.md) | pravidla sazby a písma, kontrola rozložení na šesti rozlišeních |
 
@@ -19,7 +20,7 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 |---|---|
 | [PLAN.md](PLAN.md) | herní design a plán vývoje: cíle, osnova pater a komnat, didaktický rámec, slovníček pojmů a značek (kap. 2.3), původní technický plán (kap. 11), historie vývoje (kap. 17) |
 | [PLAN-OPRAV.md](PLAN-OPRAV.md) | etapa oprav 0.4.4 až 0.4.8: balíky A až F a rozhodnutí autora R1 až R7 |
-| [PATRO-V.md](PATRO-V.md) | koncept patra V, Archiv Hlasů (29. 11. 2026): 16 komnat, co je na základní cestě a co v Hlubších síních, rozpočet police, archetypy, podklady pro učitele a otevřené otázky |
+| [PATRO-V.md](PATRO-V.md) | patro V, Archiv Hlasů: koncept z 29. 11. 2026 a rozhodnutí ze stavby (kap. 9): 16 komnat, co je na základní cestě a co v Hlubších síních, rozpočet police, archetypy, podklady pro učitele a otevřené otázky |
 
 ## Ověřování se hráči a odborníky
 
@@ -51,6 +52,6 @@ Tady je, odkud jsou a kde je najít.
 PLAN-OPRAV.md, RECENZE.md, složka recenze/ a PLAYTEST.md zachycují stav hry ve chvíli, kdy vznikly.
 Cesty k souborům a čísla řádků v nich platí pro tehdejší verzi. Od té doby se soubory přesunuly
 a přejmenovaly: testy podle verze mají nová jména (převod je v [TESTY.md](TESTY.md)), herní třídy,
-hlášky a postup jsou v podsložkách `src/game/` a generátory po patrech (sekce Nevydáno
+hlášky a postup jsou v podsložkách `src/game/` a generátory po patrech (sekce 0.4.9 alpha
 v [../CHANGELOG.md](../CHANGELOG.md)). Dokumenty v kořeni repozitáře (`PLAN.md`, `RECENZE.md`…)
 jsou teď ve složce `docs/`.

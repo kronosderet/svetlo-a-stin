@@ -8,13 +8,14 @@
   import Rich from '../Rich.svelte';
   import type { EstimateTask, MosaicState } from '../../core/puzzles/mosaic';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board, done }: { game: MosaicGame; task: EstimateTask; board: MosaicState; done: boolean } = $props();
 
   const hint = $derived(game.hintTarget);
   const groups = $derived([
-    { param: 'size' as const, title: 'Z čeho vycházíš', list: task.bases.map((b) => b.label) },
-    { param: 'depth' as const, title: 'Kolik to asi je', list: task.values.map((v) => `asi ${v}`) },
+    { param: 'size' as const, title: tr('Z čeho vycházíš'), list: task.bases.map((b) => b.label) },
+    { param: 'depth' as const, title: tr('Kolik to asi je'), list: task.values.map((v) => tr`asi ${v}`) },
   ]);
 </script>
 
@@ -33,12 +34,12 @@
             aria-pressed={board[g.param] === k}
             disabled={!game.playing && !game.free}
             onclick={() => game.choose(g.param, k)}
-          ><Rich text={label} />{#if marked}<span class="visually-hidden">, ukázka kroku</span>{/if}</button>
+          ><Rich text={label} />{#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}</button>
         {/each}
       </span>
     </div>
   {/each}
-  <p class="units">1 GB = 1000 MB · 1 MB = 1000 kB · 1 kB = 1000 oktáv</p>
+  <p class="units">{tr('1 GB = 1000 MB · 1 MB = 1000 kB · 1 kB = 1000 oktáv')}</p>
   <p class="sum" role="status">{done ? task.sum : ''}</p>
 </div>
 

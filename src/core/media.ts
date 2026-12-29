@@ -4,6 +4,7 @@
  * Mozaika (core/puzzles/mosaic.ts) náhledy, velikosti i to, který záznam je předloze nejvěrnější,
  * deska (ui/mosaic/) kreslí a audio/sound.ts přehrává. Čisté funkce, hodnoty 0 (stín) až 1 (světlo).
  */
+import { tr } from '../i18n';
 
 /** Úsečka v mřížce n × n: od buňky k buňce. */
 type Segment = readonly [number, number, number, number];
@@ -27,15 +28,15 @@ const glow = (x: number, y: number, cx: number, cy: number, r: number): number =
  * rozmažou. Měkké obrazy (soft) jsou samé přechody a potřebují odstíny.
  */
 export const SCENES = {
-  runa: { kind: 'sharp', fine: 16, name: 'kresba runy', at: drawing(16, [[2, 13, 8, 3], [8, 3, 13, 13], [2, 1, 13, 1], [5, 9, 10, 9]]) },
-  klic: { kind: 'sharp', fine: 16, name: 'kresba klíče', at: drawing(16, [[2, 5, 5, 2], [5, 2, 8, 5], [8, 5, 5, 8], [5, 8, 2, 5], [7, 7, 13, 13], [11, 11, 13, 9], [9, 9, 11, 7]]) },
-  hvezda: { kind: 'sharp', fine: 16, name: 'kresba hvězdy', at: drawing(16, [[8, 1, 8, 15], [1, 8, 15, 8], [3, 3, 13, 13], [13, 3, 3, 13]]) },
-  brana: { kind: 'sharp', fine: 32, name: 'kresba brány', at: drawing(32, [[4, 30, 4, 10], [27, 30, 27, 10], [4, 10, 15, 2], [15, 2, 27, 10], [9, 30, 9, 14], [22, 30, 22, 14], [9, 14, 22, 14], [15, 30, 15, 17], [2, 30, 29, 30], [12, 8, 18, 8]]) },
-  mapa: { kind: 'sharp', fine: 32, name: 'kresba mapy', at: drawing(32, [[1, 1, 30, 1], [30, 1, 30, 30], [30, 30, 1, 30], [1, 30, 1, 1], [5, 26, 12, 17], [12, 17, 9, 9], [9, 9, 20, 5], [20, 5, 26, 13], [26, 13, 19, 21], [19, 21, 25, 27], [14, 24, 17, 27]]) },
-  spirala: { kind: 'sharp', fine: 32, name: 'kresba bludiště', at: drawing(32, [[2, 2, 29, 2], [29, 2, 29, 29], [29, 29, 2, 29], [2, 29, 2, 7], [2, 7, 24, 7], [24, 7, 24, 24], [24, 24, 7, 24], [7, 24, 7, 12], [7, 12, 19, 12], [19, 12, 19, 19], [19, 19, 12, 19]]) },
-  mesic: { kind: 'soft', fine: 64, name: 'měsíc v mlze', at: (x: number, y: number) => clamp(1.15 * glow(x, y, 0.62, 0.36, 0.75)) },
-  usvit: { kind: 'soft', fine: 64, name: 'úsvit', at: (x: number, y: number) => clamp(0.1 + 0.85 * y * (0.75 + 0.25 * Math.cos(3 * (x - 0.4)))) },
-  hladina: { kind: 'soft', fine: 64, name: 'světlo na hladině', at: (x: number, y: number) => clamp(0.15 + 0.7 * glow(x, y, 0.3, 0.3, 0.6) + 0.6 * glow(x, y, 0.75, 0.75, 0.55)) },
+  runa: { kind: 'sharp', fine: 16, name: tr('kresba runy'), at: drawing(16, [[2, 13, 8, 3], [8, 3, 13, 13], [2, 1, 13, 1], [5, 9, 10, 9]]) },
+  klic: { kind: 'sharp', fine: 16, name: tr('kresba klíče'), at: drawing(16, [[2, 5, 5, 2], [5, 2, 8, 5], [8, 5, 5, 8], [5, 8, 2, 5], [7, 7, 13, 13], [11, 11, 13, 9], [9, 9, 11, 7]]) },
+  hvezda: { kind: 'sharp', fine: 16, name: tr('kresba hvězdy'), at: drawing(16, [[8, 1, 8, 15], [1, 8, 15, 8], [3, 3, 13, 13], [13, 3, 3, 13]]) },
+  brana: { kind: 'sharp', fine: 32, name: tr('kresba brány'), at: drawing(32, [[4, 30, 4, 10], [27, 30, 27, 10], [4, 10, 15, 2], [15, 2, 27, 10], [9, 30, 9, 14], [22, 30, 22, 14], [9, 14, 22, 14], [15, 30, 15, 17], [2, 30, 29, 30], [12, 8, 18, 8]]) },
+  mapa: { kind: 'sharp', fine: 32, name: tr('kresba mapy'), at: drawing(32, [[1, 1, 30, 1], [30, 1, 30, 30], [30, 30, 1, 30], [1, 30, 1, 1], [5, 26, 12, 17], [12, 17, 9, 9], [9, 9, 20, 5], [20, 5, 26, 13], [26, 13, 19, 21], [19, 21, 25, 27], [14, 24, 17, 27]]) },
+  spirala: { kind: 'sharp', fine: 32, name: tr('kresba bludiště'), at: drawing(32, [[2, 2, 29, 2], [29, 2, 29, 29], [29, 29, 2, 29], [2, 29, 2, 7], [2, 7, 24, 7], [24, 7, 24, 24], [24, 24, 7, 24], [7, 24, 7, 12], [7, 12, 19, 12], [19, 12, 19, 19], [19, 19, 12, 19]]) },
+  mesic: { kind: 'soft', fine: 64, name: tr('měsíc v mlze'), at: (x: number, y: number) => clamp(1.15 * glow(x, y, 0.62, 0.36, 0.75)) },
+  usvit: { kind: 'soft', fine: 64, name: tr('úsvit'), at: (x: number, y: number) => clamp(0.1 + 0.85 * y * (0.75 + 0.25 * Math.cos(3 * (x - 0.4)))) },
+  hladina: { kind: 'soft', fine: 64, name: tr('světlo na hladině'), at: (x: number, y: number) => clamp(0.15 + 0.7 * glow(x, y, 0.3, 0.3, 0.6) + 0.6 * glow(x, y, 0.75, 0.75, 0.55)) },
 } as const satisfies Record<string, { kind: 'sharp' | 'soft'; fine: number; name: string; at: (x: number, y: number) => number }>;
 
 export type SceneId = keyof typeof SCENES;
@@ -116,9 +117,9 @@ export function heardCycles(cycles: number, count: number): number {
 
 /** Kanály barvy v čísle RRGGBB: červená, zelená, modrá. */
 export const CHANNELS = [
-  { id: 'r', name: 'červená', genitive: 'červené', shift: 16 },
-  { id: 'g', name: 'zelená', genitive: 'zelené', shift: 8 },
-  { id: 'b', name: 'modrá', genitive: 'modré', shift: 0 },
+  { id: 'r', name: tr('červená'), genitive: tr('červené'), shift: 16 },
+  { id: 'g', name: tr('zelená'), genitive: tr('zelené'), shift: 8 },
+  { id: 'b', name: tr('modrá'), genitive: tr('modré'), shift: 0 },
 ] as const;
 
 /** Síla jednoho kanálu barvy, 0 až 255. */
@@ -128,10 +129,10 @@ export const withChannel = (color: number, k: number, value: number): number => 
 export const rgb = (r: number, g: number, b: number): number => ((r << 16) | (g << 8) | b) >>> 0;
 /** Čtyři barvy obrazu se dvěma krystaly na bod (Poslední zpráva): číslo barvy je pořadí v paletě. */
 export const PALETTE = [
-  { name: 'stín', adj: 'zhasnutý', css: '#191320' },
-  { name: 'modrá', adj: 'modrý', css: '#4c86d8' },
-  { name: 'oranžová', adj: 'oranžový', css: '#e08a34' },
-  { name: 'světlo', adj: 'rozsvícený', css: '#ffe6ad' },
+  { name: tr('stín'), adj: tr('zhasnutý'), css: '#191320' },
+  { name: tr('modrá'), adj: tr('modrý'), css: '#4c86d8' },
+  { name: tr('oranžová'), adj: tr('oranžový'), css: '#e08a34' },
+  { name: tr('světlo'), adj: tr('rozsvícený'), css: '#ffe6ad' },
 ] as const;
 
 /** Zápis #RRGGBB. */

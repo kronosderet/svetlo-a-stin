@@ -8,6 +8,7 @@
 import type { ActDef, LevelDef } from '../../content/types';
 import type { ProgressData } from '../progress/progress.svelte.ts';
 import { emptyStats, type RoomStats, type StairsResult } from '../progress/roomStats';
+import { tr } from '../../i18n';
 
 /** Jeden přetažený soubor s postupem. */
 export interface Student {
@@ -187,9 +188,9 @@ export function troubles(r: RoomSummary): Trouble[] {
 
 /** Krátké zdůvodnění zvýraznění pro tabulku komnat v přehledu třídy. */
 export function troubleNotes(r: RoomSummary): string[] {
-  const of = (n: number) => `${n} z ${r.reached}`;
+  const of = (n: number) => tr`${n} z ${r.reached}`;
   return troubles(r).map((t) =>
-    t === 'hints' ? `ukázka kroku: ${of(r.hinted)}` : t === 'stuck' ? `zaseklo se: ${of(r.stuck)}` : `${RETRIES} a více pokusů: ${of(r.retried)}`,
+    t === 'hints' ? tr`ukázka kroku: ${of(r.hinted)}` : t === 'stuck' ? tr`zaseklo se: ${of(r.stuck)}` : tr`${RETRIES} a více pokusů: ${of(r.retried)}`,
   );
 }
 

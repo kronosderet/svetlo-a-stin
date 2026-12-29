@@ -10,6 +10,7 @@
   import { hexColor, measure } from '../../core/media';
   import type { ChoiceTask, ChoiceView, MosaicState } from '../../core/puzzles/mosaic';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { game, task, board, done }: { game: MosaicGame; task: ChoiceTask; board: MosaicState; done: boolean } = $props();
 
@@ -49,8 +50,8 @@
         {#if o.view}<span aria-hidden="true">{@render view(o.view, false)}</span>{/if}
         <span class="label">{o.label}</span>
         {#if o.note}<span class="note">{o.note}</span>{/if}
-        {#if board.tried.includes(k)}<span class="visually-hidden">(nesprávně)</span>{/if}
-        {#if marked}<span class="visually-hidden">, ukázka kroku</span>{/if}
+        {#if board.tried.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
+        {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
       </button>
     {/each}
   </div>

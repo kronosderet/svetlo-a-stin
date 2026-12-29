@@ -10,6 +10,7 @@
 <script lang="ts">
   import Glyph from '../Glyph.svelte';
   import { autofocus } from '../actions';
+  import { tr } from '../../i18n';
 
   interface Props {
     /** Věta nad tlačítkem: co jsou Hlubší síně, nebo kam vedou. */
@@ -28,10 +29,10 @@
 <div class="deep" role="group" aria-labelledby="deep-branch-text">
   <span class="door" aria-hidden="true"><Glyph value={glyph} size={30} /></span>
   <p class="text">
-    <span class="label">Odbočka</span>
+    <span class="label">{tr('Odbočka')}</span>
     <span id="deep-branch-text">{text}</span>
   </p>
-  <button type="button" class="btn deep-btn" onclick={onDeep} use:autofocus={focus}>Do Hlubších síní</button>
+  <button type="button" class="btn deep-btn" onclick={onDeep} use:autofocus={focus}>{tr('Do Hlubších síní')}</button>
 </div>
 
 <style>

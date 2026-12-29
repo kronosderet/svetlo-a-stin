@@ -90,6 +90,7 @@ import {
 } from './generators5';
 import { qByteHex } from './quizzes';
 import { seeded } from '../core/random';
+import { tr } from '../i18n';
 import type { ActDef, LevelDef, Presentation, QuizQuestion } from './types';
 
 /** V-1: proč má glyfů být právě šestnáct. Každý distraktor má vlastní why (C7). */
@@ -599,7 +600,7 @@ const levels: LevelDef[] = [
         id: 'V-2',
         title: 'Zápis',
         kind: 'inscription',
-        config: bookWrite('TMA', '7'),
+        config: bookWrite(tr('TMA'), '7'),
         generate: genV2Write,
         presentation: {
           task: 'Najdi znak v knize a rozsviť jeho oktávu.',
@@ -624,7 +625,7 @@ const levels: LevelDef[] = [
         id: 'V-2',
         title: 'Velká a malá',
         kind: 'inscription',
-        config: bookFlip('ahoj', 'E'),
+        config: bookFlip(tr('ahoj'), 'E'),
         presentation: {
           task: 'Změň písmeno jediným dotekem.',
           writeTask: 'Ve stěně svítí jiná velikost téhož písmene. Změň ji na tu, kterou žádá nápis, jediným dotekem.',
@@ -925,7 +926,7 @@ const levels: LevelDef[] = [
         id: 'V-7',
         title: 'Zpráva',
         kind: 'inscription',
-        config: bookRead('Zpivej'),
+        config: bookRead(tr('Zpivej')),
         presentation: {
           task: 'Přečti poslední slovo Lumenitů. Každá oktáva je jeden znak z knihy.',
           showDigits: true,
@@ -1103,7 +1104,7 @@ const levels: LevelDef[] = [
         id: 'V-11',
         title: 'Čtení',
         kind: 'inscription',
-        config: utfRead('kůň'),
+        config: utfRead(tr('kůň')),
         generate: genV11Read,
         presentation: {
           task: 'Přečti slovo po oktávách. Glyfy C3, C4 a C5 nejsou znaky: posílají do další knihy.',
@@ -1130,7 +1131,7 @@ const levels: LevelDef[] = [
         id: 'V-11',
         title: 'Zápis',
         kind: 'inscription',
-        config: utfWrite('č', 'ř'),
+        config: utfWrite(tr('č'), tr('ř')),
         generate: genV11Write,
         presentation: {
           task: 'Najdi v rejstříku knihu, ve které písmeno stojí, a rozsviť odkaz. Pak rozsviť místo písmene v té knize.',
@@ -1177,8 +1178,8 @@ const levels: LevelDef[] = [
     kind: 'mosaic',
     config: {
       tasks: [
-        decodeWord('AKRT', 'KARTA', true),
-        decodeWord('AKLSO', 'SKALA'),
+        decodeWord(tr('AKRT'), tr('KARTA'), true),
+        decodeWord(tr('AKLSO'), tr('SKALA')),
         plantTree('EAKX', [9, 5, 3, 1], [3, 1, 2, 0]),
         plantTree('EATMF', [12, 7, 4, 2, 1], [4, 2, 1, 3, 0], true),
       ],
@@ -1228,7 +1229,7 @@ const levels: LevelDef[] = [
     id: 'V-14',
     title: 'Police Archivu',
     kind: 'mosaic',
-    config: { tasks: [walkShelves(seeded(14), 'SVIT'), walkShelves(seeded(41), 'RUNA', 2), insertTask(seeded(4), INSERTS[0], 0)] },
+    config: { tasks: [walkShelves(seeded(14), tr('SVIT')), walkShelves(seeded(41), tr('RUNA'), 2), insertTask(seeded(4), INSERTS[0], 0)] },
     generate: genV14,
     presentation: board('Jdi z police na polici podle čísel, která na nich leží.'),
     hints: [
@@ -1298,7 +1299,7 @@ const levels: LevelDef[] = [
         id: 'V-15',
         title: 'Jméno',
         kind: 'inscription',
-        config: utfWrite('Zář'),
+        config: utfWrite(tr('Zář')),
         presentation: {
           task: 'Na záznamu chybí jméno. Zapiš ho i s čárkou a háčkem.',
           writeTask: 'Na záznamu chybí jméno. Zapiš ho i s čárkou a háčkem.',
@@ -1321,7 +1322,7 @@ const levels: LevelDef[] = [
         id: 'V-15',
         title: 'Poslední slovo',
         kind: 'mosaic',
-        config: gateTree('EMSJ', plantTree('EAKPG', [11, 8, 5, 2, 1], [4, 1, 3, 0, 2], true)),
+        config: gateTree(tr('EMSJ'), plantTree('EAKPG', [11, 8, 5, 2, 1], [4, 1, 3, 0, 2], true)),
         generate: genV15Tree,
         presentation: board('Osaď strom, aby byl záznam krátký, a přečti jeho poslední slovo.'),
         hints: [

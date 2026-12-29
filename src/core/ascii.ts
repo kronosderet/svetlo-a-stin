@@ -2,6 +2,7 @@
  * Znaky a jejich čísla podle ASCII (Kniha znaků, V-2): řádek knihy je levý glyf oktávy, sloupec pravý.
  * Kniha ukazuje tisknutelné znaky, řádky 2 až 7. Používá ji jádro Nápisu, deska i hlášky.
  */
+import { tr } from '../i18n';
 
 /** Řádky knihy (levý glyf), ve kterých jsou tisknutelné znaky. */
 export const BOOK_ROWS = [2, 3, 4, 5, 6, 7] as const;
@@ -20,10 +21,10 @@ export const charName = (code: number): string => letterName(charOf(code));
 
 /** Jméno znaku, i s háčkem nebo čárkou. */
 export function letterName(c: string | null): string {
-  if (c === null) return 'žádný znak';
-  if (c === ' ') return 'mezera';
-  if (/\p{Lu}/u.test(c)) return `velké ${c}`;
-  if (/\p{Ll}/u.test(c)) return `malé ${c}`;
-  if (/\d/.test(c)) return `číslice ${c}`;
-  return `znak ${c}`;
+  if (c === null) return tr('žádný znak');
+  if (c === ' ') return tr('mezera');
+  if (/\p{Lu}/u.test(c)) return tr`velké ${c}`;
+  if (/\p{Ll}/u.test(c)) return tr`malé ${c}`;
+  if (/\d/.test(c)) return tr`číslice ${c}`;
+  return tr`znak ${c}`;
 }

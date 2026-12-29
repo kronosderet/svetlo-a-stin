@@ -20,9 +20,10 @@ import { settings } from '../../../game/settings.svelte.ts';
 import { crystalName, glyphWords, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+import { tr } from '../../../i18n';
 
 /** Repliky po dalších chybných čteních (první říká level.echo.wrong). */
-const WRONG_AGAIN = ['Ještě ne. Který krystal nesedí?', 'Porovnej obě kombinace krystal po krystalu.'];
+const WRONG_AGAIN = [tr('Ještě ne. Který krystal nesedí?'), tr('Porovnej obě kombinace krystal po krystalu.')];
 
 /**
  * Plynoucí nápis: poslední replika Echa byla „nezapadly“. Po další trefě by na obrazovce zůstala
@@ -30,13 +31,13 @@ const WRONG_AGAIN = ['Ještě ne. Který krystal nesedí?', 'Porovnej obě kombi
  */
 let streamMissed = false;
 /** Krátké potvrzení po trefě, která následuje po netrefě v plynoucím nápisu (exportuje se pro testy). */
-export const STREAM_BACK_ON_TRACK = 'Kotouče zapadly. S dalším krystalem znovu zdvoj a přičti.';
+export const STREAM_BACK_ON_TRACK = tr('Kotouče zapadly. S dalším krystalem znovu zdvoj a přičti.');
 
 /** Hodnota tak, jak ji ukazují kotouče: číslo, nebo u Řeči glyfů šestnáctkově. step = úloha (kvůli knize). */
 export function dialText(ctx: LevelCtx, v: number, step = 0): string {
   const level = ctx.level();
   if (level.kind === 'inscription' && level.config.book) return `${toHex(v, 2)}, ${bookName(level.config, step, v)}`;
-  return level.kind === 'inscription' && level.config.radix === 16 ? `${toHex(v, Math.ceil(ctx.bits() / 4))} šestnáctkově` : String(v);
+  return level.kind === 'inscription' && level.config.radix === 16 ? tr`${toHex(v, Math.ceil(ctx.bits() / 4))} šestnáctkově` : String(v);
 }
 
 /**
@@ -48,7 +49,7 @@ export function dialText(ctx: LevelCtx, v: number, step = 0): string {
 export function presentedTask(level: PuzzleLevel, step = 0): string {
   if (level.kind === 'altar' && level.config.goal.kind === 'class') {
     const groups = level.config.goal.targets;
-    return `${level.presentation.task} Oltář žádá ${groups[Math.min(step, groups.length - 1)].say.toLowerCase()}.`;
+    return tr`${level.presentation.task} Oltář žádá ${groups[Math.min(step, groups.length - 1)].say.toLowerCase()}.`;
   }
   if (level.kind !== 'inscription') return level.presentation.task;
   const tasks = level.config.tasks;
@@ -74,15 +75,15 @@ export const inscriptionWeightOf = (cfg: InscriptionConfig, i: number): number =
 export function inscriptionCrystal(cfg: InscriptionConfig, i: number, known: boolean): string {
   if (!known) return crystalName(i, null, cfg.bits);
   const name = crystalName(i, inscriptionWeightOf(cfg, i));
-  return cfg.radix === 16 && cfg.bits === 8 ? `${name} ${i >= 4 ? 'v levé' : 'v pravé'} čtveřici` : name;
+  return cfg.radix === 16 && cfg.bits === 8 ? tr`${name} ${i >= 4 ? tr('v levé') : tr('v pravé')} čtveřici` : name;
 }
 
 /** Co žádá další úloha zápisu; u glyfů i svítící strany, které vidící hráč vidí na kole (D-I-23). */
 export function writeDemandLine(level: InscriptionLevel, value: number, step = 0): string {
   const cfg = level.config;
-  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value)}${bookSpot(cfg, step)?.lead ? `, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
+  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value)}${bookSpot(cfg, step)?.lead ? tr`, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
   if (cfg.radix !== 16) return `${demandLabel(level.id)} ${value}.`;
-  return `${demandLabel(level.id)} ${toHex(value, Math.ceil(cfg.bits / 4))} šestnáctkově: ${glyphWords(nibbles(value, cfg.bits))}.`;
+  return tr`${demandLabel(level.id)} ${toHex(value, Math.ceil(cfg.bits / 4))} šestnáctkově: ${glyphWords(nibbles(value, cfg.bits))}.`;
 }
 
 /** Nápis: čtení na kotoučích a zápis krystaly. */
@@ -94,7 +95,7 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
   switch (ev.type) {
     case 'toggle':
       sound.playBit(ev.bit, ev.on);
-      ctx.announce(`${upFirst(inscriptionCrystal(cfg, ev.bit, inscriptionWeights(level, state.step)))} ${ev.on ? 'rozsvícen' : 'zhasnut'}.`);
+      ctx.announce(`${upFirst(inscriptionCrystal(cfg, ev.bit, inscriptionWeights(level, state.step)))} ${ev.on ? tr('rozsvícen') : tr('zhasnut')}.`);
       break;
     case 'wrong': {
       ctx.failFx('.dial', '.wall');
@@ -104,19 +105,20 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
         const on = streamOn(task.value, state.passed);
         ctx.echo.say([streamWrongLine(streamSlip(task.value, state.passed, ev.guess), on)]);
         streamMissed = true;
-        const back = state.passed ? `Vrátily se na ${state.dial}, na váhu, která zapadla naposledy.` : 'Vrátily se na nulu.';
-        ctx.announce(`Kotouče ukazovaly ${ev.guess} a nezapadly. ${back}`);
+        const back = state.passed ? tr`Vrátily se na ${state.dial}, na váhu, která zapadla naposledy.` : tr('Vrátily se na nulu.');
+        ctx.announce(tr`Kotouče ukazovaly ${ev.guess} a nezapadly. ${back}`);
         break;
       }
       const n = ++ctx.said.wrongCount;
       const slip = readSlip(cfg, ev.guess, ev.target);
       if (cfg.book) ctx.echo.say([bookReadLine(ev.guess, ev.target)]);
-      else if (ev.guess > maxValue(bits)) ctx.echo.say([`Tolik se do ${bits} krystalů nevejde. Nejvíc je ${maxValue(bits)}.`]);
+      else if (ev.guess > maxValue(bits)) ctx.echo.say([tr`Tolik se do ${bits} krystalů nevejde. Nejvíc je ${maxValue(bits)}.`]);
       else if (slip) ctx.echo.say([readSlipLine(cfg, slip, ev.guess, ev.target)]);
       else if (n === 1 && level.echo.wrong) ctx.echo.say([level.echo.wrong]);
       else ctx.echo.say([WRONG_AGAIN[n % WRONG_AGAIN.length]]);
       const one = dialWheels(cfg.bits, cfg.radix ?? 10) === 1;
-      ctx.announce(`${one ? 'Kotouč ukazuje' : 'Kotouče ukazují'} ${dialText(ctx, ev.guess, state.step)}. ${cfg.book ? 'Nápis je jiný znak' : 'Nápis váží jinak'}.`);
+      const reads = `${one ? tr('Kotouč ukazuje') : tr('Kotouče ukazují')} ${dialText(ctx, ev.guess, state.step)}.`;
+      ctx.announce(cfg.book ? tr`${reads} Nápis je jiný znak.` : tr`${reads} Nápis váží jinak.`);
       break;
     }
     case 'slip': {
@@ -148,13 +150,13 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       // Kniha znaků: znak, který hráč právě přečetl nebo zapsal, čtečka jinak neuslyší.
-      if (cfg.book) ctx.announce(`${bookSpot(cfg, ev.index)?.lead ? 'Je to' : 'Znak:'} ${bookName(cfg, ev.index, ev.task.value)}.`);
+      if (cfg.book) ctx.announce(`${bookSpot(cfg, ev.index)?.lead ? tr('Je to') : tr('Znak:')} ${bookName(cfg, ev.index, ev.task.value)}.`);
       const upcoming = cfg.tasks[state.step];
       // Po plynoucím nápisu se rozsvítí celý: čtečka ho uslyší stejně jako vidící hráč.
-      if (!upcoming) ctx.announce(ev.task.dir === 'stream' ? `Správně. Celý nápis: ${ctx.words(ev.task.value)}.` : 'Správně.');
-      else if (upcoming.dir === 'read') ctx.announce(`Správně. Další nápis: ${ctx.words(upcoming.value)}.`);
-      else if (upcoming.dir === 'stream') ctx.announce(`Správně. Další nápis plyne zleva. První krystal: ${streamOn(upcoming.value, 0) ? 'světlo' : 'stín'}.`);
-      else ctx.announce(`Správně. ${writeDemandLine(level, upcoming.value, state.step)}`);
+      if (!upcoming) ctx.announce(ev.task.dir === 'stream' ? tr`Správně. Celý nápis: ${ctx.words(ev.task.value)}.` : tr('Správně.'));
+      else if (upcoming.dir === 'read') ctx.announce(tr`Správně. Další nápis: ${ctx.words(upcoming.value)}.`);
+      else if (upcoming.dir === 'stream') ctx.announce(tr`Správně. Další nápis plyne zleva. První krystal: ${streamOn(upcoming.value, 0) ? tr('světlo') : tr('stín')}.`);
+      else ctx.announce(tr`Správně. ${writeDemandLine(level, upcoming.value, state.step)}`);
       break;
     }
     case 'complete':

@@ -35,6 +35,8 @@
   import type { CascadeGame } from '../../game/archetypes/cascadeGame.svelte.ts';
   import { aidOn } from '../../content/types';
   import { cascadeCrystal, cascadeWeights } from '../screens/level/cascadeEvents';
+  import { plural } from '../../game/words/text';
+  import { TIMES, tr } from '../../i18n';
 
   /**
    * game: herní stav Kaskády. pulse roste s každým přijatým výsledkem, wobble s každým chybným
@@ -130,7 +132,7 @@
   function lineValue(j: number): string {
     if (task.op !== 'mul') return String(lines[j]);
     // Desítkově školně (R7); vyrytý znak mezi činiteli zůstává lumenitský ×.
-    return `${task.operands[0]} · ${2 ** shifts[j]}`;
+    return `${task.operands[0]} ${TIMES} ${2 ** shifts[j]}`;
   }
 
   /**
@@ -302,7 +304,7 @@
   // Popisky krystalů pro čtečku: výsledek, přenosy a výpůjčky skládá cascadeCrystal stejně jako hlášení
   // po doteku (screens/level/cascadeEvents.ts). Přepad a vypínače kopií mají vlastní text.
   function sparkLabel(i: number): string {
-    if (i === width) return 'Přepad: světlo, které vyteklo z nádoby';
+    if (i === width) return tr('Přepad: světlo, které vyteklo z nádoby');
     return cascadeCrystal(cfg, { row: 'carry', column: i }, sub, weights);
   }
 
@@ -311,7 +313,7 @@
   }
 
   function copyLabel(j: number): string {
-    return `Kopie prvního činitele posunutá o ${j} ${j === 1 ? 'místo' : j >= 2 && j <= 4 ? 'místa' : 'míst'}, tedy krát ${2 ** j}`;
+    return tr`Kopie prvního činitele posunutá o ${j} ${plural(j, 'místo', 'místa', 'míst')}, tedy krát ${2 ** j}`;
   }
 
   function resultLabel(i: number): string {
@@ -323,9 +325,9 @@
     const parts = lines.map((l, j) => (j === 0 ? '' : `${SAY[task.op]} `) + toBinaryString(l, task.op === 'mul' ? width : bits));
     const head =
       task.op === 'mul'
-        ? `Násobení ${task.operands[0].toString(2)} krát ${task.operands[1].toString(2)}, ${pick ? 'nabízené kopie, rozsviť ty, které patří k jedničkám' : 'kopie'}: `
+        ? tr`Násobení ${task.operands[0].toString(2)} krát ${task.operands[1].toString(2)}, ${pick ? tr('nabízené kopie, rozsviť ty, které patří k jedničkám') : tr('kopie')}: `
         : '';
-    return `Ve stěně: ${head}${parts.join(' ')}.`;
+    return tr`Ve stěně: ${head}${parts.join(' ')}.`;
   });
 </script>
 
@@ -350,7 +352,7 @@
           <MiniPattern mask={a} {bits} size="md" {digits} />
           <span class="times carved">×</span>
           <MiniPattern mask={b} bits={b.toString(2).length} size="md" {digits} />
-          {#if values}<span class="factors-dec">{a} · {b}</span>{/if}
+          {#if values}<span class="factors-dec">{a} {TIMES} {b}</span>{/if}
         </div>
       {/key}
     {/if}
@@ -401,7 +403,7 @@
             style:grid-column="2"
             style:grid-row="{firstLine} / {rResult + 1}"
           >
-            <span class="chute-label carved">přepad</span>
+            <span class="chute-label carved">{tr('přepad')}</span>
           </div>
         {/if}
 
@@ -413,7 +415,7 @@
               class="cell loan"
               style:grid-column={colOf(j)}
               style:grid-row={rLoan}
-              title="půjčené světlo: tady váží dvě"
+              title={tr('půjčené světlo: tady váží dvě')}
               out:fade={{ duration: 200 * m }}
             >
               {#each [0, 1] as k (k)}
@@ -445,7 +447,7 @@
           </div>
         {/each}
         {#if farTop}
-          <span class="sign carved far-mark" style:grid-column="1" style:grid-row={rFar} title="přenos o dvě místa">2</span>
+          <span class="sign carved far-mark" style:grid-column="1" style:grid-row={rFar} title={tr('přenos o dvě místa')}>2</span>
         {/if}
 
         <!-- Krystaly přenosu nad sloupci, u odčítání výpůjčky pod spodní řadou (rCarry). Bit width je přepad. -->
@@ -515,7 +517,7 @@
               {@const n = liveInflow(task, view.carries, i, { cfg, far: view.far, copies: view.copies })}
               <!-- Bez krystalů přenosu počet nevidí světlo, které přiteklo zprava: nula by svítila pod rozsvíceným krystalem. -->
               {#if cfg.carries !== 'none' || n > 0}
-                <span class="count" class:zero={n === 0} style:grid-column={colOf(i)} style:grid-row={rCounts} title="světel ve sloupci">
+                <span class="count" class:zero={n === 0} style:grid-column={colOf(i)} style:grid-row={rCounts} title={tr('světel ve sloupci')}>
                   {n}
                 </span>
               {/if}
@@ -555,7 +557,7 @@
     </div>
 
     {#if spout && game.phase === 'play'}
-      <p class="vessel-note">Nádoba unese nejvýš {2 ** width - 1}. Co je víc, vyteče do přepadu.</p>
+      <p class="vessel-note">{tr`Nádoba unese nejvýš ${2 ** width - 1}. Co je víc, vyteče do přepadu.`}</p>
     {/if}
 
     <!-- Po poslední úloze místo tlačítka kvíz komnaty; po vyřešení (volná hra) ani jedno. -->
@@ -565,9 +567,9 @@
       {/key}
     {:else if game.phase === 'play'}
       <div class="actions">
-        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>Potvrdit</button>
+        <button type="button" class="btn btn-primary btn-lg" onclick={() => game.confirm()} disabled={!game.playing}>{tr('Potvrdit')}</button>
       </div>
-      <p class="visually-hidden">Na desce se mezi krystaly pohybuješ šipkami a přepínáš je mezerníkem nebo klávesou Enter.</p>
+      <p class="visually-hidden">{tr('Na desce se mezi krystaly pohybuješ šipkami a přepínáš je mezerníkem nebo klávesou Enter.')}</p>
       <!-- Legenda k malému krystalu jen tam, kde hráč přenosy zapisuje sám; text podle varianty desky. -->
       {#if cfg.carries === 'manual'}
         <p class="legend">
@@ -575,13 +577,13 @@
             <polygon points="10,1.5 18.5,9 18.5,23 10,30.5 1.5,23 1.5,9" />
           </svg>
           {#if sub}
-            Krystal pod spodní řadou: výpůjčka. Tady se odečte a sousedovi vpravo přidá dva krystaly.
+            {tr('Krystal pod spodní řadou: výpůjčka. Tady se odečte a sousedovi vpravo přidá dva krystaly.')}
           {:else if farTop}
-            Krystal nad sloupcem: světlo ze sloupce vpravo. Horní řada (2): přenos o dvě místa, když se ve sloupci slijí čtyři světla a víc.
+            {tr('Krystal nad sloupcem: světlo ze sloupce vpravo. Horní řada (2): přenos o dvě místa, když se ve sloupci slijí čtyři světla a víc.')}
           {:else if pick}
-            Krystal u řady: tahle kopie se sčítá. Rozsviť kopie podle jedniček druhého činitele.
+            {tr('Krystal u řady: tahle kopie se sčítá. Rozsviť kopie podle jedniček druhého činitele.')}
           {:else}
-            Krystal nad sloupcem: světlo, které do něj přeteklo ze sloupce vpravo.
+            {tr('Krystal nad sloupcem: světlo, které do něj přeteklo ze sloupce vpravo.')}
           {/if}
         </p>
       {/if}

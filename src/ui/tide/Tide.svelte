@@ -23,6 +23,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { crystalName, plural, upFirst } from '../../game/words/text';
   import type { TideGame } from '../../game/archetypes/tideGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   /** game: herní stav Přílivu. pulse roste s každou splněnou zkouškou (čítač drží Level.svelte). */
   let { game, pulse }: { game: TideGame; pulse: number } = $props();
@@ -49,11 +50,11 @@
    * Samotné klávesy obsluhuje screens/level/keys.ts.
    */
   const LEVER: Record<TideOp, { math: string; shift: string; caption: string; key: string; name: string }> = {
-    shl: { math: '×2', shift: '←', caption: 'posun vlevo', key: '←', name: 'Posun vlevo' },
-    shr: { math: '÷2', shift: '→', caption: 'posun vpravo', key: '→', name: 'Posun vpravo' },
-    inc: { math: '+1', shift: '+1', caption: 'přidej jednu', key: '+', name: 'Přidej jednu' },
-    dec: { math: '−1', shift: '−1', caption: 'uber jednu', key: '−', name: 'Uber jednu' },
-    not: { math: '¬', shift: '¬', caption: 'převrať', key: 'N', name: 'Převrať všechna světla' },
+    shl: { math: '×2', shift: '←', caption: tr('posun vlevo'), key: '←', name: tr('Posun vlevo') },
+    shr: { math: '÷2', shift: '→', caption: tr('posun vpravo'), key: '→', name: tr('Posun vpravo') },
+    inc: { math: '+1', shift: '+1', caption: tr('přidej jednu'), key: '+', name: tr('Přidej jednu') },
+    dec: { math: '−1', shift: '−1', caption: tr('uber jednu'), key: '−', name: tr('Uber jednu') },
+    not: { math: '¬', shift: '¬', caption: tr('převrať'), key: 'N', name: tr('Převrať všechna světla') },
   };
 
   let registerEl: HTMLElement | undefined = $state();
@@ -88,7 +89,7 @@
   /** Zprava jako na ostatních deskách; váhu jen s nastavením „váhy vždy“, jinak ji Příliv neukazuje. */
   function crystalLabel(i: number): string {
     const name = crystalName(i, weightState() === 'known' ? 2 ** i : null, cfg.bits);
-    return `${upFirst(name)}: ${isBitSet(value, i) ? 'světlo' : 'stín'}`;
+    return `${upFirst(name)}: ${isBitSet(value, i) ? tr('světlo') : tr('stín')}`;
   }
 
   /** Jméno páky pro čtečku; posuny s popisky math řeknou i ×2 a ÷2. */
@@ -116,7 +117,7 @@
         {#if pres.scale}
           <Scale target={game.demand} {value} />
         {:else}
-          <Disc value={game.demandShown} turn={game.state.step * 60} label={[GATE, GREAT_GATE].includes(roomNumber(game.level.id)) ? 'Brána žádá' : 'Oltář žádá'} />
+          <Disc value={game.demandShown} turn={game.state.step * 60} label={[GATE, GREAT_GATE].includes(roomNumber(game.level.id)) ? tr('Brána žádá') : tr('Oltář žádá')} />
         {/if}
       </div>
       <Pips total={cfg.tasks.length} done={game.state.step} />
@@ -134,7 +135,7 @@
         {digits}
         disabled={true}
         celebrate={game.phase === 'solved'}
-        label="Světla: {value}"
+        label={tr`Světla: ${value}`}
         {crystalLabel}
         onToggle={() => {}}
       />
@@ -177,20 +178,20 @@
       <div class="readouts">
       {#if pres.showSum}
         <div class="sum stone-inset">
-          <span>Světlo váží</span>
+          <span>{tr('Světlo váží')}</span>
           <strong class="sum-value">{value}</strong>
         </div>
       {/if}
       {#if pres.remainder}
         {@const rem = game.remainder}
         <!-- Co spadne přes pravý okraj, chytí miska: to je zbytek po dělení. -->
-        <div class="remainder stone-inset" role="status" aria-label="Miska zbytku: {rem.bits ? `${toBinaryString(rem.value, rem.bits)}, tedy ${rem.value}` : 'prázdná'}">
-          <span class="rem-label carved">Zbytek</span>
+        <div class="remainder stone-inset" role="status" aria-label={tr`Miska zbytku: ${rem.bits ? tr`${toBinaryString(rem.value, rem.bits)}, tedy ${rem.value}` : tr('prázdná')}`}>
+          <span class="rem-label carved">{tr('Zbytek')}</span>
           {#if rem.bits}
             <MiniPattern mask={rem.value} bits={rem.bits} size="sm" {digits} />
             <strong class="rem-value">{rem.value}</strong>
           {:else}
-            <span class="rem-empty">miska je zatím prázdná</span>
+            <span class="rem-empty">{tr('miska je zatím prázdná')}</span>
           {/if}
         </div>
       {/if}
@@ -200,12 +201,12 @@
         <!-- Prázdná nádoba (II-13): nejdřív tip na kotouči, pak jediný tah Přidej. Šipky, číslice a Enter jako u Nápisu. -->
         <div class="controls tip">
           <div class="tip-dial">
-            <span class="tip-label carved">Kolik jedniček?</span>
+            <span class="tip-label carved">{tr('Kolik jedniček?')}</span>
             <div class="dial-wrap" class:hl={hlDial}>
               <Dial
                 value={game.tip}
                 wheels={1}
-                span={{ min: tip.min, max: tip.max, name: 'počet jedniček' }}
+                span={{ min: tip.min, max: tip.max, name: tr('počet jedniček') }}
                 disabled={!game.playing && !game.free}
                 onNudge={(_, delta) => game.nudgeTip(delta)}
               />
@@ -215,16 +216,16 @@
             type="button"
             class="btn btn-primary btn-lg pour"
             class:hl={hlPour}
-            aria-label="Přidej {game.tip} {plural(game.tip, 'jedničku', 'jedničky', 'jedniček')}{hlPour ? ', ukázka kroku' : ''}"
+            aria-label={tr`Přidej ${game.tip} ${plural(game.tip, 'jedničku', 'jedničky', 'jedniček')}${hlPour ? tr(', ukázka kroku') : ''}`}
             onclick={() => game.pour()}
-            disabled={!game.playing && !game.free}>Přidej</button
+            disabled={!game.playing && !game.free}>{tr('Přidej')}</button
           >
         </div>
-        <p class="keys hide-narrow">Počet můžeš i napsat na klávesnici a přidat klávesou Enter.</p>
+        <p class="keys hide-narrow">{tr('Počet můžeš i napsat na klávesnici a přidat klávesou Enter.')}</p>
       {:else}
       <div class="controls">
         <!-- Páky v pořadí cfg.ops (v něm je zkouší i nápověda); počet pák dává sloupce na úzkém displeji. -->
-        <div class="levers" role="group" aria-label="Páky" style:--n={cfg.ops.length}>
+        <div class="levers" role="group" aria-label={tr('Páky')} style:--n={cfg.ops.length}>
           {#each cfg.ops as op (op)}
             <Lever
               symbol={levers === 'math' ? LEVER[op].math : LEVER[op].shift}
@@ -245,9 +246,9 @@
             type="button"
             class="btn btn-primary btn-lg confirm"
             class:hl={game.hintConfirm}
-            aria-label={game.hintConfirm ? 'Potvrdit, ukázka kroku' : undefined}
+            aria-label={game.hintConfirm ? tr('Potvrdit, ukázka kroku') : undefined}
             onclick={() => game.confirm()}
-            disabled={!game.playing}>Potvrdit</button
+            disabled={!game.playing}>{tr('Potvrdit')}</button
           >
         {/if}
       </div>
@@ -256,14 +257,14 @@
       <!-- Váhy Osudu: kolik tahů zkouška ještě dovolí (kameny ubývají); po přečerpání začíná znovu. -->
       {#if game.phase === 'play' && game.limit !== null && game.movesLeft !== null}
         <div class="fate" role="status">
-          <span>Osud dovolí ještě</span>
+          <span>{tr('Osud dovolí ještě')}</span>
           <span class="stones" aria-hidden="true">
             {#each Array.from({ length: game.limit }, (_, k) => k) as k (k)}
               <span class="stone-pip" class:spent={k >= game.movesLeft}></span>
             {/each}
           </span>
           <strong>{game.movesLeft}</strong>
-          <span>{game.movesLeft === 1 ? 'tah' : game.movesLeft >= 2 && game.movesLeft <= 4 ? 'tahy' : 'tahů'}</span>
+          <span>{plural(game.movesLeft, 'tah', 'tahy', 'tahů')}</span>
         </div>
       {/if}
     {/if}

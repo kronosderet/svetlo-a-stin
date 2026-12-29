@@ -1,0 +1,327 @@
+/**
+ * Hráč pro testy: odehraje kteroukoli část komnaty jen podle ukázky kroku, na začátku každé úlohy udělá
+ * jednu chybu a zapíše všechno, co Echo řekne a co slyší čtečka. Hraje skutečnou hru (src/game/archetypes/)
+ * přes obsluhu komnaty (src/ui/screens/level/) s náhradním rozhraním bez efektů.
+ * Používá ho společný test textů (texts.test.ts) a test anglické verze (english.test.ts).
+ */
+import { vi } from 'vitest';
+import { toBinaryString } from '../core/bits';
+import { bestTip } from '../core/puzzles/tide';
+import { AltarGame } from '../game/archetypes/altarGame.svelte.ts';
+import type { GameEvent } from '../game/archetypes/baseGame.svelte.ts';
+import { CascadeGame } from '../game/archetypes/cascadeGame.svelte.ts';
+import { Echo } from '../game/echo.svelte.ts';
+import { GateGame } from '../game/archetypes/gateGame.svelte.ts';
+import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
+import { HealerGame } from '../game/archetypes/healerGame.svelte.ts';
+import { MosaicGame } from '../game/archetypes/mosaicGame.svelte.ts';
+import { hintAction, shelfAt } from '../core/puzzles/mosaic';
+import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
+import { MaskGame } from '../game/archetypes/maskGame.svelte.ts';
+import { TableGame } from '../game/archetypes/tableGame.svelte.ts';
+import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
+import { onAltar } from '../ui/screens/level/altarEvents';
+import { onCascade } from '../ui/screens/level/cascadeEvents';
+import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
+import { onGate, onTable } from '../ui/screens/level/gateEvents';
+import { onInscription } from '../ui/screens/level/inscriptionEvents';
+import { onMachine } from '../ui/screens/level/machineEvents';
+import { onHealer } from '../ui/screens/level/healerEvents';
+import { onMosaic } from '../ui/screens/level/mosaicEvents';
+import { onMask } from '../ui/screens/level/maskEvents';
+import { onTide } from '../ui/screens/level/tideEvents';
+import { seeded } from '../core/random';
+import type { PuzzleLevel } from '../content/types';
+
+/** Pauza po splněné úloze (BaseGame.hold) je nejvýš 1,1 s. */
+const HOLD_MS = 1500;
+
+export type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
+
+function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
+  switch (level.kind) {
+    case 'altar':
+      return new AltarGame(level, emit);
+    case 'inscription':
+      return new InscriptionGame(level, emit);
+    case 'cascade':
+      return new CascadeGame(level, emit);
+    case 'tide':
+      return new TideGame(level, emit);
+    case 'gate':
+      return new GateGame(level, emit);
+    case 'table':
+      return new TableGame(level, emit);
+    case 'mask':
+      return new MaskGame(level, emit);
+    case 'machine':
+      return new MachineGame(level, emit);
+    case 'mosaic':
+      return new MosaicGame(level, emit);
+    case 'healer':
+      return new HealerGame(level, emit);
+  }
+}
+
+/** Počet krystalů hádanky, jak ho počítá obrazovka komnaty (Level.svelte). */
+function bitsOf(l: PuzzleLevel): number {
+  if (l.kind === 'cascade') return l.config.width;
+  if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
+  if (l.kind === 'mask') return l.config.bits;
+  if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
+  if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
+  return l.config.bits;
+}
+
+/** Náhradní rozhraní komnaty: efekty nic nedělají, repliky Echa a hlášení čtečce se zapíšou do out. */
+function recorder(level: () => PuzzleLevel, out: string[]): LevelCtx {
+  const echo = new Echo();
+  const say = echo.say.bind(echo);
+  const add = echo.add.bind(echo);
+  echo.say = (lines, tone) => {
+    out.push(...lines);
+    say(lines, tone);
+  };
+  echo.add = (lines) => {
+    out.push(...lines);
+    add(lines);
+  };
+  return {
+    level,
+    bits: () => bitsOf(level()),
+    echo,
+    readOn: () => {},
+    announce: (text) => out.push(text),
+    words: (mask) => toBinaryString(mask, bitsOf(level())),
+    failFx: () => {},
+    stepFx: () => {},
+    puff: () => {},
+    centerOf: () => ({ x: 0, y: 0 }),
+    stage: () => undefined,
+    pulse: () => {},
+    wobble: () => {},
+    said: freshFlags(),
+  };
+}
+
+function handle(ctx: LevelCtx, e: GameEvent, out: string[]) {
+  switch (e.kind) {
+    case 'altar':
+      return onAltar(ctx, e.event, e.state);
+    case 'inscription':
+      return onInscription(ctx, e.event, e.state);
+    case 'cascade':
+      return onCascade(ctx, e.event, e.state);
+    case 'tide':
+      return onTide(ctx, e.event, e.state);
+    case 'gate':
+      return onGate(ctx, e.event, e.state);
+    case 'table':
+      return onTable(ctx, e.event, e.state);
+    case 'mask':
+      return onMask(ctx, e.event, e.state);
+    case 'machine':
+      return onMachine(ctx, e.event, e.state);
+    case 'mosaic':
+      return onMosaic(ctx, e.event, e.state);
+    case 'healer':
+      return onHealer(ctx, e.event, e.state);
+    case 'settled':
+      out.push(e.text);
+      return;
+  }
+}
+
+/** Úloha, ve které hra je (u cílů Dílny i s pořadím cíle, u plynoucího nápisu s krystalem). */
+const taskKey = (g: Game): string => `${g.step}:${g.kind === 'machine' ? g.state.goal : g.kind === 'inscription' ? g.state.passed : 0}`;
+
+/** Čtení nápisu: kotouče nastaví číslicemi z klávesnice. */
+function setDial(g: InscriptionGame, value: number) {
+  for (const d of value.toString(g.radix).padStart(g.wheels, '0')) g.typeDigit(parseInt(d, g.radix));
+}
+
+/** Jedna chyba na začátku úlohy: prázdná deska potvrzená, Zkouška bez kamenů, jiný krystal nebo páka. */
+function spoil(g: Game) {
+  switch (g.kind) {
+    case 'cascade':
+    case 'table':
+      if (g.kind === 'table' && g.view.task.mode === 'identify') {
+        const task = g.view.task;
+        return g.pick(task.choices.find((r) => r !== task.answer)!);
+      }
+      return g.confirm();
+    case 'inscription':
+      return g.reading ? g.confirm() : g.toggle(0);
+    case 'gate':
+      return g.view.task.mode === 'explore' ? g.toggleInput(0) : g.test();
+    case 'machine':
+      return g.view.task.mode === 'build' ? g.test() : g.toggleInput(0);
+    case 'tide':
+      // Tip na kotouči (II-13): jedna jednička navíc a jedna méně, ať zazní obě hlášky po netrefě.
+      if (g.level.config.tip) {
+        const n = (bestTip(g.level.config, g.state) ?? 2) - 1;
+        g.setTip(n);
+        g.pour();
+        // Přitékání, netrefa a návrat nádoby na start.
+        vi.advanceTimersByTime(5000);
+        g.setTip(n + 2);
+        return g.pour();
+      }
+      // Dělení posunem (F2): i předčasné Potvrdit, ať hláška po chybném potvrzení projde pravidly.
+      if (g.level.config.confirm) g.confirm();
+      return g.pull(g.level.config.ops[0]);
+    case 'altar':
+    case 'mask':
+      return g.toggle(0);
+    case 'healer': {
+      const task = g.view.task;
+      if (task.mode === 'find') return g.touch((task.flaw + 1) % task.good.length);
+      if (g.settledHint) g.touch(0);
+      return g.confirm();
+    }
+    case 'mosaic': {
+      const task = g.view.task;
+      if (task.mode === 'choice') return g.pick((task.correct + 1) % task.options.length);
+      if (task.mode === 'decode') return g.leaf(task.codes.findIndex((x) => x.char !== task.text[0]));
+      if (task.mode === 'estimate') {
+        // Špatný základ, pak správný základ se špatným výsledkem: zazní oba důvody.
+        g.choose('size', (task.base + 1) % task.bases.length);
+        g.choose('depth', (task.value + 1) % task.values.length);
+        g.confirm();
+        g.choose('size', task.base);
+        return g.confirm();
+      }
+      if (task.mode === 'walk') return g.go(task.shelves.findIndex((x) => x.at !== task.start && x.at !== shelfAt(task, task.start).next));
+      if (task.mode === 'draw') return g.paint(task.target.length - 1);
+      return g.confirm();
+    }
+  }
+}
+
+/** Hráč se dotkne prvku, který ukázka kroku zvýraznila. */
+function act(g: Game) {
+  switch (g.kind) {
+    case 'altar':
+      return g.toggle(g.hintTarget!);
+    case 'inscription':
+      if (!g.reading) return g.toggle(g.hintTarget!);
+      // U plynoucího nápisu váha všeho, co zatím prošlo, ne celý nápis.
+      setDial(g, g.dialTarget!);
+      return g.confirm();
+    case 'cascade':
+      return g.toggle(g.hintCell!);
+    case 'tide': {
+      const op = g.hintOp;
+      if (op) return g.pull(op);
+      if (g.hintTip !== null) {
+        g.setTip(g.hintTip);
+        return g.pour();
+      }
+      if (/(Zpět|Undo)\.$/.test(g.stepHint ?? '')) return g.undo();
+      return g.pull(g.level.config.ops[0]);
+    }
+    case 'gate': {
+      const h = g.hintTarget;
+      if (!h) return g.test();
+      if ('input' in h) return g.toggleInput(h.input);
+      if ('node' in h) return g.cycleRune(h.node);
+      return g.cycleWire(h.socket);
+    }
+    case 'table': {
+      const h = g.hintTarget!;
+      return 'rune' in h ? g.pick(h.rune) : g.toggleCell(h.row);
+    }
+    case 'mask':
+      return g.toggle(g.hintTarget!);
+    case 'healer': {
+      const h = g.hintTarget!;
+      return g.touch('cell' in h ? h.cell : h.board);
+    }
+    case 'mosaic': {
+      const a = hintAction(g.state, g.hintTarget!);
+      if (a.do === 'paint') return g.paint(a.cell);
+      if (a.do === 'set') return g.set(a.index, a.value);
+      if (a.do === 'choose') return g.choose(a.param, a.index);
+      if (a.do === 'color') return g.setColor(a.value);
+      if (a.do === 'pick') return g.pick(a.option);
+      if (a.do === 'go') return g.go(a.shelf);
+      if (a.do === 'leaf') return g.leaf(a.leaf);
+      return g.confirm();
+    }
+    case 'machine': {
+      const h = g.hintTarget;
+      if (!h) return g.test();
+      if ('input' in h) return g.toggleInput(h.input);
+      if ('pulse' in h) return g.pulse();
+      if ('node' in h) return g.cycleRune(h.node);
+      return g.cycleWire(h.socket);
+    }
+  }
+}
+
+/** Deska sedí a ukázka kroku řekla, co zbývá: potvrdit, nebo spustit Zkoušku. */
+function finish(g: Game, where: string) {
+  switch (g.kind) {
+    case 'cascade':
+    case 'table':
+    case 'inscription':
+    case 'tide':
+    case 'mosaic':
+    case 'healer':
+      return g.confirm();
+    case 'gate':
+    case 'machine':
+      return g.test();
+    default:
+      throw new Error(`${where}: ${g.kind} nemá co potvrdit`);
+  }
+}
+
+/**
+ * Odehraje část podle ukázky kroku a vrátí všechno, co Echo řeklo a co slyšela čtečka. Potřebuje falešné
+ * hodiny (vi.useFakeTimers). look dostane hru na začátku každé úlohy, po chybě a v kvízu (třeba k vykreslení desky).
+ */
+export function play(part: PuzzleLevel, seed: number, where: string, look: (g: Game) => void = () => {}): string[] {
+  const out: string[] = [];
+  const random = vi.spyOn(Math, 'random').mockImplementation(seeded(9100 + seed));
+  try {
+    let current: Game | null = null;
+    const ctx = recorder(() => current?.level ?? part, out);
+    const g = createGame(part, (e) => handle(ctx, e, out));
+    current = g;
+    let spoiled = '';
+    for (let guard = 0; g.phase === 'play'; guard++) {
+      if (guard > 5000) throw new Error(`${where}: hra podle ukázky kroku nedošla do konce`);
+      if (g.holding) {
+        vi.advanceTimersByTime(HOLD_MS);
+        continue;
+      }
+      if (taskKey(g) !== spoiled) {
+        spoiled = taskKey(g);
+        look(g);
+        spoil(g);
+        look(g);
+        continue;
+      }
+      if (g.hintLevel < 3) {
+        const before = g.hintLevel;
+        g.useHint();
+        if (g.hintLevel === before) finish(g, where);
+        continue;
+      }
+      if (g.stepHint) out.push(g.stepHint);
+      look(g);
+      act(g);
+      if (g.stepHint) out.push(g.stepHint);
+    }
+    while (g.phase === 'quiz') {
+      look(g);
+      g.answer(g.question!.correct);
+      g.continueQuiz();
+    }
+    look(g);
+    return out;
+  } finally {
+    random.mockRestore();
+  }
+}

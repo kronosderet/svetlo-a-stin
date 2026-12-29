@@ -1,11 +1,13 @@
 <!--
   Titulní obrazovka: znak se dvěma krystaly, název hry, pochodně a jediné hlavní tlačítko. Nový hráč
   jde rovnou do první komnaty, rozehraný na mapu. Pod tlačítkem je nahrání souboru s postupem
-  (pokračování na jiném počítači), v patičce Nastavení, verze, instalace hry a licence.
+  (pokračování na jiném počítači), v rohu přepínač jazyka, v patičce Nastavení, verze, instalace hry
+  a licence.
   Otevírá ji App.svelte jako výchozí obrazovku (nav.screen = title), bez props.
 -->
 <script lang="ts">
   import Icon from '../Icon.svelte';
+  import LangSwitch from '../LangSwitch.svelte';
   import ProgressFile from '../ProgressFile.svelte';
   import { go, ui } from '../../game/nav.svelte.ts';
   import { hasStarted } from '../../game/progress/progress.svelte.ts';
@@ -14,6 +16,7 @@
   import { ACTS, BASIC_PATH, LEVELS } from '../../content/levels';
   import { plural } from '../../game/words/text';
   import { playDoor, unlock } from '../../audio/sound';
+  import { tr } from '../../i18n';
 
   /** Hráč už něco rozehrál (podle uloženého postupu): mění popisek i cíl hlavního tlačítka. */
   const started = $derived(hasStarted());
@@ -59,6 +62,8 @@
   {@render torch('left')}
   {@render torch('right')}
 
+  <div class="lang"><LangSwitch /></div>
+
   <div class="emblem stone" aria-hidden="true">
     <svg viewBox="-120 -120 240 240">
       <circle r="108" class="groove" />
@@ -78,19 +83,19 @@
     </svg>
   </div>
 
-  <p class="eyebrow carved">Kodex zapomenuté říše</p>
+  <p class="eyebrow carved">{tr('Kodex zapomenuté říše')}</p>
   <h1 class="logo">
-    <span class="light">Světlo</span>
+    <span class="light">{tr('Světlo')}</span>
     <span class="amp">&amp;</span>
-    <span class="shade">Stín</span>
+    <span class="shade">{tr('Stín')}</span>
   </h1>
   <p class="tagline carved">
-    Lumenité znali jen dva stavy: světlo a stín. Postavili z nich celou svou vědu. Pak záhadně zmizeli.
+    {tr('Lumenité znali jen dva stavy: světlo a stín. Postavili z nich celou svou vědu. Pak záhadně zmizeli.')}
   </p>
 
   <div class="cta">
     <button type="button" class="btn btn-primary btn-lg" onclick={enter}>
-      {started ? 'Pokračovat' : 'Vstoupit do observatoře'}
+      {started ? tr('Pokračovat') : tr('Vstoupit do observatoře')}
     </button>
     <!-- Na jiném počítači: pokračovat tam, kde hráč skončil (soubor třeba ze školního OneDrive). -->
     <ProgressFile compact />
@@ -98,17 +103,17 @@
 
   <footer class="foot">
     <div class="foot-row">
-      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label="Nastavení" title="Nastavení">
+      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label={tr('Nastavení')} title={tr('Nastavení')}>
         <Icon name="settings" />
       </button>
-      <span class="carved">Verze {VERSION} · Patra I až {ACTS[ACTS.length - 1].numeral}, {LEVELS.length} {plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}</span>
+      <span class="carved">{tr`Verze ${VERSION} · Patra I až ${ACTS[ACTS.length - 1].numeral}, ${LEVELS.length} ${plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}`}</span>
       {#if pwa.canInstall && !pwa.installed}
         <button type="button" class="btn btn-ghost install" onclick={install}>
-          <Icon name="install" size={18} /> Nainstalovat hru
+          <Icon name="install" size={18} /> {tr('Nainstalovat hru')}
         </button>
       {/if}
     </div>
-    <p class="credit carved">© {YEAR} {AUTHOR} ve spolupráci s Claude · {LICENSE_NAME}</p>
+    <p class="credit carved">{tr`© ${YEAR} ${AUTHOR} ve spolupráci s Claude · ${LICENSE_NAME}`}</p>
   </footer>
 </div>
 
@@ -123,6 +128,18 @@
     gap: 14px;
     padding: 32px 16px 112px;
     text-align: center;
+  }
+  /* Přepínač jazyka v rohu: na úzké obrazovce mu znak uvolní místo nahoře. */
+  .lang {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+  }
+  @media (max-width: 700px) {
+    .title-screen {
+      padding-top: 76px;
+    }
   }
   /* Patička se na telefonu zalomí do dvou řádků (s tlačítkem instalace). */
   @media (max-width: 520px) {

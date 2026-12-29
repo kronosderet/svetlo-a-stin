@@ -10,6 +10,7 @@
   import { applyUpdate, pwa } from '../game/pwa.svelte.ts';
   import { fileLink } from '../game/progress/progressLink.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { tr } from '../i18n';
 
   const m = $derived(settings.reducedMotion ? 0 : 1);
   // Uprostřed komnaty hráče nevyrušuje: nabídka počká na mapu nebo titulní obrazovku.
@@ -22,13 +23,13 @@
   <div class="dock" class:top>
     <div class="toast panel" role="status" transition:fly={{ y: top ? -24 : 24, duration: 260 * m }}>
       <p>
-        <strong>Je tu nová verze hry.</strong>
-        Postup zůstane uložený.{#if fileLink.name}
-          Soubor s postupem pak bude potřeba znovu propojit.{/if}
+        <strong>{tr('Je tu nová verze hry.')}</strong>
+        {tr('Postup zůstane uložený.')}{#if fileLink.name}
+          {tr('Soubor s postupem pak bude potřeba znovu propojit.')}{/if}
       </p>
       <div class="actions">
-        <button type="button" class="btn btn-primary" onclick={applyUpdate}>Načíst</button>
-        <button type="button" class="btn btn-ghost" onclick={() => (pwa.later = true)}>Později</button>
+        <button type="button" class="btn btn-primary" onclick={applyUpdate}>{tr('Načíst')}</button>
+        <button type="button" class="btn btn-ghost" onclick={() => (pwa.later = true)}>{tr('Později')}</button>
       </div>
     </div>
   </div>

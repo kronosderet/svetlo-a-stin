@@ -9,11 +9,12 @@ import { ACT_III } from './act3';
 import { ACT_IV } from './act4';
 import { ACT_V } from './act5';
 import { kodexById } from './kodex';
+import { localize, tr } from '../i18n';
 import type { Rng } from '../core/random';
 import type { ActDef, LevelDef, PuzzleLevel } from './types';
 
-/** Patra observatoře, která prototyp obsahuje. */
-export const ACTS: ActDef[] = [ACT_I, ACT_II, ACT_III, ACT_IV, ACT_V];
+/** Patra observatoře, která prototyp obsahuje, v jazyce hry (i to, co vylosují generátory a kvízy). */
+export const ACTS: ActDef[] = localize([ACT_I, ACT_II, ACT_III, ACT_IV, ACT_V]);
 
 /** Všechny komnaty: po patrech, v každém patře podle čísla. */
 export const LEVELS: LevelDef[] = ACTS.flatMap((a) => a.levels);
@@ -65,7 +66,7 @@ export function advancedRooms(act: ActDef): LevelDef[] {
 }
 
 /** Jméno patra ve větě: „Patro IV“, závěr hry má číslo F a jmenuje se „Finále“. */
-export const floorName = (act: { numeral: string }): string => (act.numeral === 'F' ? 'Finále' : `Patro ${act.numeral}`);
+export const floorName = (act: { numeral: string }): string => (act.numeral === 'F' ? tr('Finále') : tr`Patro ${act.numeral}`);
 
 /**
  * Má patro celou základní cestu 0–7 i s bránou? Patro V se staví po etapách (docs/PATRO-V.md,
