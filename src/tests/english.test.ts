@@ -59,15 +59,13 @@ const ENGLISH = new Set(Object.values(EN).flatMap((t) => words(t.replace(/(\{\{[
 /** Začátky anglických slov, která hráč skládá po písmenech (STO → STONE), jsou náhodou i česká slova. */
 const PARTS = new Set(['sto']);
 const CZECH_WORDS = new Set(Object.keys(EN).flatMap(words).filter((w) => !ENGLISH.has(w) && !PARTS.has(w)));
-/**
- * Vlastní jméno autora, přepínač jazyka a znaky v knize UTF-8 smí být česky vždycky. Značka nechá mezeru: bez ní
- * by se konec otázky spojil s písmenem odpovědi („…lamp“ a „a“) v české slovo, podle losu pracovního listu.
- */
+/** Vlastní jméno autora, přepínač jazyka a znaky v knize UTF-8 smí být česky vždycky. */
 const visible = (html: string): string =>
   html
     .replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<table[^>]*translate="no"[\s\S]*?<\/table>/g, '')
     .replace(/Čeština|Jazyk \/ Language/g, '')
     .replace(/<[^>]*?((?:\s(?:aria-label|title|placeholder|aria-valuetext)="[^"]*")*)[^>]*>/g, (tag) =>
+      // Mezera místo značky: „lamp</li><li>A distributor“ by se jinak slilo na „lampA“, a to vypadá česky.
       [...tag.matchAll(/\s(?:aria-label|title|placeholder|aria-valuetext)="([^"]*)"/g)].map((m) => ` | ${m[1]} | `).join('') || ' ',
     );
 

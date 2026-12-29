@@ -121,7 +121,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/floor4Review.test.ts` | opravy patra IV z recenze: generátory, hlášky Dílny, texty Hlubiny | `src/content/recenzeIV.test.ts` (0.4.3) |
 | `src/tests/floor4GreatGate.test.ts` | velká brána Hlubiny (IV-15): los mění stavbu počítadla a voliče, každá podoba jde dohrát podle ukázky | `src/content/v048hlubina.test.ts` (0.4.8) |
 | `src/tests/floor5Content.test.ts` | patro V, Archiv Hlasů: znak patra na glyfu, rozvržení 6, Strážce schodů do Archivu, V-0 Oltář s glyfem, V-1 Šestnáct znaků (společný záznam Kodexu, losovaná oktáva), V-2 Kniha znaků (tabulka ASCII, velikost písmen jediným krystalem, jméno Echa), podmínky generátorů V-3 až V-6, brána V-7 (zpráva, obrazy se čtyřmi barvami, co smí být ztrátové, první slova Echa), podmínky generátorů hlídačů V-8 až V-10, UTF-8 (V-11), strom, odhad a adresy (V-12 až V-14), velká brána V-15 (adresa z kruhů, cesta, jméno) | |
-| `src/tests/finaleContent.test.ts` | Finále: krátké patro s bránou F-3, zadání podle návrhu, podmínky losů, kdy hráč uvidí rozkazy Ticho a Znovu, věty po chybě a k typickým omylům, délka odpovědí v kvízech, volba u delší písně, zpěv v čase, klávesnice, volná hra | |
+| `src/tests/finaleContent.test.ts` | Finále: krátké patro s bránou F-3, zadání podle návrhu, kdy hráč uvidí rozkazy Ticho a Znovu, věty po chybě, zpěv písně v čase, klávesnice, volná hra | |
 
 Společného hráče pro testy (odehraje část podle ukázky kroku a zapíše všechny hlášky) mají
 `src/tests/texts.test.ts` a `src/tests/english.test.ts` v `src/tests/playRoom.ts`.
