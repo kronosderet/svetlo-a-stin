@@ -52,17 +52,17 @@ neběží.
 
 | Průchod | Co hlídá |
 |---|---|
-| komnaty | česky i anglicky, na počítači 1366 × 768 i telefonu 360 × 740: titul, mapa všech pater a vstup do každé komnaty; žádná chyba ani varování v konzoli, nic nepřetéká do strany, Echo je vidět |
+| komnaty | česky i anglicky, na počítači 1366 × 650 (displej 1366 × 768 s lištami prohlížeče) i telefonu 360 × 740: titul, mapa všech pater a vstup do každé komnaty; žádná chyba ani varování v konzoli, nic nepřetéká do strany, Echo je vidět |
 | mapa | šířky 360, 430, 568, 768, 1024 a 1366 px, nový i dohraný postup: každá záložka patra je na obraze i na pergamenu a dotek v jejím středu patří jí |
 | okna | Kodex, Nastavení a epilog (i Kodex nad epilogem): fokus je po otevření uvnitř, Tab ani Shift+Tab neuteče, Escape okno zavře a vrátí fokus na tlačítko, které ho otevřelo |
-| odchod uprostřed děje | odchod uprostřed písně, přitékání, pauzy, před hláškou o chybě a před vítěznou deskou: na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
+| odchod uprostřed děje | odchod uprostřed úvodu, který Echo čte, uprostřed písně, přitékání, pauzy, před hláškou o chybě a před vítěznou deskou: na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
 | hra | jedna komnata z každého archetypu (`ARCHETYPES`) dohraná podle ukázky kroku až k vítězné desce na počítači, I-7 dotyky na telefonu; v I-1 i cesta z desky zpátky do komnaty a dveřmi do další |
 | hra F-3 | na telefonu 375 × 667 začíná každá úloha zadáním na obraze, i po kvízu uprostřed komnaty |
 
-Skript skončí kódem 0, nebo 1 s výpisem, co neprošlo a kde. Losování má pevné semínko (`SEED`), takže stejná
-chyba přijde při každém spuštění. Polovina komnat se projde ve vývojovém sestavení, protože varování Svelte píše
-do konzole jen ono. Prohlížeč na neobvyklém místě mu ukáže proměnná `BROWSER_PATH`. Prohlížeč, server i dočasnou
-složku po sobě skript uklidí i po chybě a po Ctrl+C.
+Skript skončí kódem 0, nebo 1 s výpisem, co neprošlo a kde. Losování má pevné semínko (`SEED`), takže úlohy jsou
+při každém spuštění stejné. Každá komnata se otevře ve vydaném i ve vývojovém sestavení, protože většinu varování
+Svelte píše do konzole jen vývojové. Prohlížeč na neobvyklém místě mu ukáže proměnná `BROWSER_PATH`. Prohlížeč,
+server i dočasnou složku po sobě skript uklidí i po chybě a po Ctrl+C.
 
 **Co nehlídá:** vzhled (obrázky neporovnává), Firefox a Safari, čtečku obrazovky, tisk, schody, Shrnutí patra
 a obrazovky učitele, hru bez internetu a nabídku nové verze, telefon na šířku uvnitř komnat a plynulost na pomalém

@@ -23,8 +23,8 @@ const LIMIT_MS = 6 * 60_000;
 /** Losované úlohy jsou při každém spuštění stejné, ať jde chyba zopakovat. */
 const SEED = 20;
 
-/** Školní počítač s oknem přes celou obrazovku a běžný telefon. */
-const DESKTOP = { width: 1366, height: 768 };
+/** Školní počítač (displej 1366 × 768, kus výšky vezmou lišty prohlížeče a systému) a běžný telefon. */
+const DESKTOP = { width: 1366, height: 650 };
 const PHONE = { width: 360, height: 740, touch: true };
 const LANG_NAME = { cs: 'česky', en: 'anglicky' };
 
@@ -375,6 +375,8 @@ const leaving = {
       await page.until('v komnatě se nic nezačalo dít', (n) => walk.now().sounds >= n && walk.look().at === 'wait', [from + sounds]);
     };
     const moments = [
+      // Echo listuje úvodem samo: další větu by po odchodu řeklo mapě.
+      ['I-7', 'uprostřed úvodu, který Echo čte', 500, async () => {}],
       ['F-3', 'uprostřed znějící písně', 2000, async () => {
         await page.click('.stage .btn-primary');
         await busy(2);

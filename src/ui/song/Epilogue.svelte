@@ -88,13 +88,16 @@
   const values = $derived(Array.from({ length: 200 }, (_, k) => beatAt(tune, k)).flatMap((b) => (b?.rings ? [b.heart] : [])));
   const still = $derived(settings.reducedMotion && beat >= SOUNDING);
   const value = $derived(still ? Math.max(0, ...values) : (values[beat % 48] ?? values.at(-1) ?? 0));
+  let timer: ReturnType<typeof setInterval> | undefined;
+  /** Epilog se zavírá a ještě chvíli mizí: Srdce už neudeří. */
+  const hush = () => clearInterval(timer);
   $effect(() => {
     if (page !== 'heart' || tune.end !== 'loop' || still) return;
-    const timer = setInterval(() => {
+    timer = setInterval(() => {
       beat += 1;
       if (beat < SOUNDING) sound.playHeart(value);
     }, BEAT_MS);
-    return () => clearInterval(timer);
+    return hush;
   });
 
   /** Jedna cesta patra: celá základní cesta je hotová věc, ne zlomek. */
@@ -120,7 +123,7 @@
 
 <svelte:window onkeydowncapture={onKey} />
 
-<div class="wrap" transition:fade={{ duration: 200 * m }}>
+<div class="wrap" transition:fade={{ duration: 200 * m }} onoutrostart={hush}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
 

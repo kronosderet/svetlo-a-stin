@@ -210,6 +210,8 @@ export class Page {
     await Promise.all(['Page', 'Runtime', 'Log'].map((domain) => page.#send(`${domain}.enable`)));
     // Víc stránek naráz: každá si myslí, že má fokus, jinak by se na pozadí choval jinak.
     await page.#send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    // Animace zapnuté na každém počítači, i když je má systém vypnuté: s nimi se ukážou i chyby, které bez nich vidět nejsou.
+    await page.#send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     if (touch) await page.#send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await page.resize(width, height);
     await page.#send('Page.addScriptToEvaluateOnNewDocument', { source: `(${install})(${JSON.stringify({ storage, seed })})` });

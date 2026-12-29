@@ -13,14 +13,31 @@ export function install({ storage, seed }) {
   }
 
   // Losování se semínkem: stejné úlohy při každém spuštění, takže chyba jde zopakovat.
-  let state = seed >>> 0;
-  Math.random = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  const seeded = (from) => {
+    let state = from >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   };
+  const draw = seeded(seed);
+  // Prach v pozadí losuje i při kreslení a snímků je pokaždé jiný počet: má svou řadu, ať neposune úlohy.
+  const dust = seeded(seed + 1);
+  let drawing = false;
+  Math.random = () => (drawing ? dust() : draw());
+  const nextFrame = window.requestAnimationFrame;
+  window.requestAnimationFrame = (fn) =>
+    nextFrame.call(window, (time) => {
+      drawing = true;
+      try {
+        fn(time);
+      } finally {
+        drawing = false;
+      }
+    });
 
   /* ───────────── tóny a časovače (odchod z komnaty) ───────────── */
 
@@ -92,13 +109,23 @@ export function install({ storage, seed }) {
   /** Horní hrana toho, co drží dole přes obsah: trám a Echo nad ním (totéž počítá src/ui/reveal.ts). */
   const dockTop = () => Math.min(innerHeight, ...[...document.querySelectorAll('[data-dock]')].map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top));
 
+  /**
+   * Veze prvek nějaká animace (přílet okna nebo desky)? Počítá se i její zpožděný začátek: prvek se zatím nehýbe,
+   * ale klik zamířený před rozjezdem by ho minul. Nekonečné animace (pulz zvýrazněného prvku) nevadí.
+   */
+  const carried = (el) =>
+    document.getAnimations().some(({ effect, playState }) => {
+      if (playState !== 'running' || effect?.pseudoElement || !effect?.target?.contains(el)) return false;
+      return effect.getComputedTiming().endTime !== Infinity && effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k);
+    });
+
   /** Počká, až se prvek přestane hýbat (přílet desky, plynulý posun stránky). */
   async function still(el) {
     let last = '';
     for (let k = 0, same = 0; k < 150 && same < 3; k++) {
       const r = el.getBoundingClientRect();
       const now = [r.left, r.top, r.width, r.height].map(Math.round).join();
-      same = now === last ? same + 1 : 0;
+      same = now === last && !carried(el) ? same + 1 : 0;
       last = now;
       await frame();
     }
@@ -130,7 +157,9 @@ export function install({ storage, seed }) {
           const r = el.getBoundingClientRect();
           return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
         };
-        const free = ({ x, y }) => x >= 0 && x <= innerWidth && y >= 0 && y < (inDock ? innerHeight : dockTop());
+        // S rezervou: prvek napůl za dolním okrajem má střed těsně na hraně a klik by tam už nic nezasáhl.
+        const EDGE = 8;
+        const free = ({ x, y }) => x >= EDGE && x <= innerWidth - EDGE && y >= EDGE && y <= (inDock ? innerHeight : dockTop()) - EDGE;
         if (!free(middle())) {
           el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           await still(el);
