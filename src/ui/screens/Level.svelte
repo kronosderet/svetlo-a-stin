@@ -53,7 +53,7 @@
   import { saveSettings, settings } from '../../game/settings.svelte.ts';
   import { plainText } from '../../game/words/text';
   import * as sound from '../../audio/sound';
-  import { freshFlags, mergeSpeech, type LevelCtx } from './level/context';
+  import { freshFlags, mergeSpeech, tidyEcho, type LevelCtx } from './level/context';
   import { onAltar } from './level/altarEvents';
   import { onInscription, presentedTask } from './level/inscriptionEvents';
   import { onCascade } from './level/cascadeEvents';
@@ -689,6 +689,7 @@
         break;
       }
     }
+    if ('event' in e) tidyEcho(echo, e.event.type);
   }
 
   /** Pootočení kotouče Nápisu o delta (šipky nahoru a dolů, ovládání kotouče v Dial.svelte). */
@@ -763,7 +764,8 @@
   function onKey(ev: KeyboardEvent) {
     if (ui.kodexOpen || ui.settingsOpen || showComplete) return;
     // Podržený Enter by potvrzoval pořád dokola (a z vítězné desky by přeskočil do nové komnaty).
-    if (ev.repeat && ev.key === 'Enter') return;
+    // Ani tlačítko pod fokusem: nápověda by dala všechny tři stupně a odpověď v kvízu by přeskočila vysvětlení.
+    if (ev.repeat && ev.key === 'Enter') return ev.preventDefault();
     if (puzzleKey(game, ev)) {
       ev.preventDefault();
       folds += 1;
@@ -1058,7 +1060,8 @@
     pointer-events: auto;
   }
   .echo-row.strip {
-    min-height: 0;
+    /* Místo zůstane, i když Echo mlčí: stránka by se zkrátila a deska pod prstem uskočila. */
+    min-height: calc(var(--echo-h, 48px) + 8px);
     margin: 0 -10px;
     padding: 4px 0;
   }

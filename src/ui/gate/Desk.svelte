@@ -310,8 +310,9 @@
   .drow.head .rowno {
     font-family: var(--font-mono);
   }
-  /* Vybraný řádek má světlejší podklad, na něm by tlumené číslo zaniklo (KS-21). */
-  .drow.now .rowno {
+  /* Vybraný řádek má světlejší podklad, na něm by tlumené číslo i nula zanikly (KS-21). */
+  .drow.now .rowno,
+  .drow.now .bit:not(.one) {
     color: var(--text);
   }
   .drow.head {
@@ -350,7 +351,7 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);

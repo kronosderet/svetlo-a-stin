@@ -25,7 +25,7 @@ export const isTopModal = (node: HTMLElement | undefined): boolean => !!node && 
  */
 export function modal(node: HTMLElement): { destroy: () => void } {
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  /** Vrstva okna: vedle nÄ›j v nĂ­ leĹľĂ­ i tlaÄŤĂ­tko pozadĂ­, kterĂ© okno zavĂ­rĂˇ a zmizĂ­ s nĂ­m. */
+  /** Vrstva okna: vedle něj v ní leží i tlačítko pozadí, které okno zavírá a zmizí s ním. */
   const layer = node.parentElement ?? node;
   openModals.push(node);
   const onKey = (e: KeyboardEvent) => {

@@ -94,7 +94,8 @@ Příklad: hráč v Přílivu (II-6) sklopí páku posunu vlevo.
 6. **Obsluha archetypu:** zahraje zvuk (`src/audio/sound.ts`), spustí efekty (prach, vlna světla),
    nechá Echo říct repliku z dat komnaty (`echo.step`, `echo.spill`…) a pošle hlášení čtečce
    (`ctx.announce`). Co obsluha od obrazovky potřebuje, popisuje `LevelCtx` v
-   `src/ui/screens/level/context.ts`.
+   `src/ui/screens/level/context.ts`. Výtka a nápověda patří jen k rozdělané úloze: jakmile je
+   splněná, `tidyEcho()` je z bubliny uklidí, i když úloha vlastní repliku nemá.
 7. **Hlášení:** `announce()` v `Level.svelte` sebere všechna hlášení z jedné chvíle, `mergeSpeech()`
    z nich udělá jeden text bez opakování a ten jde do živé oblasti `aria-live="polite"`. Každá
    replika, která se objeví v bublině Echa, jde čtečce také. Dalšími větami úvodu listuje `EchoReader`

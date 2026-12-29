@@ -11,13 +11,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import appCss from '../app.css?raw';
 import echoBubbleSrc from '../ui/EchoBubble.svelte?raw';
 import settingsSrc from '../ui/SettingsPanel.svelte?raw';
+import levelSrc from '../ui/screens/Level.svelte?raw';
+import deskSrc from '../ui/gate/Desk.svelte?raw';
+import gateSrc from '../ui/gate/Gate.svelte?raw';
+import boardSrc from '../ui/machine/MachineBoard.svelte?raw';
+import workshopSrc from '../ui/machine/Workshop.svelte?raw';
 import stairsSrc from '../ui/screens/StairsScreen.svelte?raw';
 import { ACTS, getLevel, instantiate, partsOf } from '../content/levels';
-import type { InscriptionLevel, MachineLevel, MaskLevel, PuzzleLevel, SongLevel, TideLevel } from '../content/types';
+import type { CascadeLevel, InscriptionLevel, MachineLevel, MaskLevel, PuzzleLevel, SongLevel, TideLevel } from '../content/types';
+import { firstWrong } from '../core/puzzles/cascade';
 import { writeSlip } from '../core/puzzles/inscription';
 import { bestTip } from '../core/puzzles/tide';
 import type { GameEvent } from '../game/archetypes/baseGame.svelte.ts';
 import { AltarGame } from '../game/archetypes/altarGame.svelte.ts';
+import { CascadeGame } from '../game/archetypes/cascadeGame.svelte.ts';
 import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
 import { MaskGame } from '../game/archetypes/maskGame.svelte.ts';
@@ -31,7 +38,8 @@ import Quiz from '../ui/altar/Quiz.svelte';
 import EchoBubble from '../ui/EchoBubble.svelte';
 import KodexPanel from '../ui/KodexPanel.svelte';
 import { scrollNeeded } from '../ui/reveal';
-import { freshFlags, sayComplete, type LevelCtx } from '../ui/screens/level/context';
+import { onCascade } from '../ui/screens/level/cascadeEvents';
+import { freshFlags, sayComplete, tidyEcho, type LevelCtx } from '../ui/screens/level/context';
 import { commonKey, digitKey, puzzleKey } from '../ui/screens/level/keys';
 
 const parts = ACTS.flatMap((a) => a.levels.flatMap((l) => partsOf(instantiate(l)).map((p) => ({ id: l.id, p }))));
@@ -124,6 +132,50 @@ describe('po splnění nesvítí stará chyba ani ukázka kroku (HD-06)', () => 
     }
     expect(silent).toBeGreaterThan(0);
   });
+
+  it('chyba ani nápověda z minulé úlohy nesvítí nad další, i když splněná úloha svou repliku nemá', async () => {
+    // Součet beze slov po splnění: takových úloh uprostřed komnaty je ve hře asi třetina.
+    const base = partOf<CascadeLevel>('II-3', (p) => p.kind === 'cascade');
+    const p: CascadeLevel = { ...base, echo: { ...base.echo, step: {} } };
+    const nothing = () => {};
+    const play = (before: (g: CascadeGame, echo: Echo) => void): Promise<Echo> => {
+      const echo = new Echo();
+      const ctx = { level: () => p, bits: () => p.config.width, echo, announce: nothing, failFx: nothing, stepFx: nothing, pulse: nothing, wobble: nothing, words: String, said: freshFlags() } as unknown as LevelCtx;
+      const g = new CascadeGame(p, (e) => {
+        if (e.kind === 'hint') echo.say(['Nápověda.'], 'hint');
+        if (e.kind !== 'cascade') return;
+        onCascade(ctx, e.event, e.state);
+        tidyEcho(echo, e.event.type);
+      });
+      echo.say(p.echo.intro);
+      return Promise.resolve().then(async () => {
+        before(g, echo);
+        for (let k = 0; k < 40; k++) {
+          const cell = firstWrong(g.level.config, g.state);
+          if (!cell) break;
+          g.toggle(cell);
+        }
+        await Promise.resolve();
+        g.confirm();
+        expect(g.step).toBe(1);
+        return echo;
+      });
+    };
+    const scolded = await play((g, echo) => {
+      g.confirm();
+      expect(echo.current).not.toBe(p.echo.intro[0]);
+    });
+    expect(scolded.current).toBeNull();
+    const hinted = await play((g, echo) => {
+      g.useHint();
+      expect(echo.tone).toBe('hint');
+    });
+    expect(hinted.current).toBeNull();
+    // Úvod o zákonu komnaty zůstane, dokud Echo neřekne něco nového.
+    expect((await play(nothing)).current).toBe(p.echo.intro[0]);
+    // Pojistka platí, jen když ji komnata po každém tahu opravdu volá.
+    expect(levelSrc).toContain("if ('event' in e) tidyEcho(echo, e.event.type);");
+  });
 });
 
 describe('úsporné Echo na trámu a v proužku (HD-01)', () => {
@@ -174,6 +226,12 @@ describe('posun stránky ke kvízu (HD-02)', () => {
     // Ani nejmenší výřez se nevejde: ukáže se jeho začátek.
     expect(scrollNeeded([panel], view)).toBe(92);
     expect(scrollNeeded([], view)).toBe(0);
+  });
+
+  it('Dílna na telefonu na šířku: deska vedle kvízu má pevný díl, šířka nezávisí na radě pod ní (jinak by obraz blikal)', () => {
+    expect(workshopSrc).toContain("class:asked={game.phase === 'quiz'}");
+    const phone = workshopSrc.slice(workshopSrc.indexOf('@media (max-height: 500px) and (orientation: landscape)'));
+    expect(/\.bench\.asked \{\s*flex: 1 0 \d+%;/.test(phone)).toBe(true);
   });
 });
 
@@ -234,6 +292,10 @@ describe('podržená klávesa (KS-07)', () => {
     expect(commonKey(press('h', { ctrlKey: true }))).toBeNull();
     expect(commonKey(press('z', { ctrlKey: true }))).toBe('undo');
     expect(commonKey(press('z'))).toBeNull();
+  });
+
+  it('podržený Enter neprojde ani k tlačítku pod fokusem (nápověda, odpověď v kvízu)', () => {
+    expect(levelSrc).toContain("if (ev.repeat && ev.key === 'Enter') return ev.preventDefault();");
   });
 
   it('páka Přílivu a tep Srdce: jeden stisk je jeden počítaný tah', () => {
@@ -456,6 +518,9 @@ describe('Nastavení a Kodex', () => {
     const input = /<input\s+id="player-name"[\s\S]*?\/>/.exec(settingsSrc)![0];
     expect(input).toContain('oninput={(e) => setName(e.currentTarget.value)}');
     expect(input).not.toContain('onchange');
+    // Uložené jméno je oříznuté. Pole navázané na něj by při opravě sebralo mezeru („Jan N“ → „JanK“).
+    expect(input).toContain('bind:value={nameDraft}');
+    expect(input).not.toContain('value={progress.name}');
   });
 
   it('počet nepřeložených stránek se skloňuje (KS-19)', () => {
@@ -477,7 +542,8 @@ describe('kontrast tlumeného textu (KS-21)', () => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  const muted = /--text-muted: (#[0-9a-f]{6});/.exec(appCss)![1];
+  const token = (name: string) => new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(appCss)![1];
+  const muted = token('text-muted');
 
   /**
    * Barvy pod písmem změřené v prohlížeči (1366 × 768, všech 84 komnat, 1 308 textů, 29. 12. 2026), i se
@@ -489,5 +555,16 @@ describe('kontrast tlumeného textu (KS-21)', () => {
     ['okno Nastavení', '#544839'],
   ])('%s: aspoň 4,5 : 1', (_, ground) => {
     expect(contrast(muted, ground)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('vytesané popisky na desce a zhasnuté znaky v tmavém výklenku: aspoň 4,5 : 1', () => {
+    // Podklad změřený stejně: štítek stěny a počítadla, výklenek s „?“ a lampa s nulou.
+    expect(contrast(token('stone-200'), '#625343')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('stone-400'), '#352c23')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('nuly v tabulkách mají tlumený text, ne barvu kamene, a váhy u vstupů Dílny nejsou průhledné', () => {
+    for (const src of [deskSrc, gateSrc, workshopSrc]) expect(/\n  \.bit \{([^}]*)\}/.exec(src)![1]).toContain('color: var(--text-muted)');
+    for (const rule of [/\.name sub \{([^}]*)\}/, /\.under\.weight \{([^}]*)\}/]) expect(rule.exec(boardSrc)![1]).not.toContain('opacity');
   });
 });

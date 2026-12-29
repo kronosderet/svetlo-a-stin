@@ -25,6 +25,8 @@ export class Echo {
    * Co přijde v téže chvíli, se za repliku jen přidá (follow), ať nezmizí dřív, než jde přečíst.
    */
   fresh = false;
+  /** Replika platí jen pro rozdělanou úlohu (vytýkaná chyba, nápověda, ukázka kroku): nad další úlohou by mátla. */
+  #ofTask = false;
   /** Replika se objevila v bublině (nová nebo další v pořadí): komnata ji pošle čtečce obrazovky. */
   onLine: ((line: string) => void) | null = null;
 
@@ -47,6 +49,7 @@ export class Echo {
     this.open = true;
     this.serial++;
     this.topic++;
+    this.#ofTask = tone === 'hint';
     this.#spoke();
     this.onLine?.(lines[0]);
   }
@@ -76,6 +79,16 @@ export class Echo {
     this.tone = 'speak';
     this.serial++;
     this.topic++;
+  }
+
+  /** Co Echo řeklo právě teď, vytýká chybu: platí jen do splnění úlohy. */
+  faulted(): void {
+    if (this.fresh) this.#ofTask = true;
+  }
+
+  /** Úloha je splněná: chyba a nápověda k ní zmizí. Příběh a zákony zůstanou, dokud Echo neřekne něco nového. */
+  taskDone(): void {
+    if (this.#ofTask) this.hush();
   }
 
   /** Další replika ve frontě (tlačítko dál nebo klik na bublinu). */

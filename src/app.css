@@ -18,8 +18,9 @@
   --stone-800: #29221b;
   --stone-700: #3a3027;
   --stone-600: #4d4134;
-  --stone-400: #7d6d5a;
-  --stone-200: #b9a88d;
+  /* Zhasnuté znaky v tmavých výklencích (0 u lampy, neznámé „?“) a popisky vytesané do desky: také 4,5 : 1. */
+  --stone-400: #a5947d;
+  --stone-200: #d8caae;
 
   /* Dřevo */
   --wood-900: #22140a;

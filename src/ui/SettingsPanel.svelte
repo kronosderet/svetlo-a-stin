@@ -6,6 +6,7 @@
   Použití: App.svelte (nad všemi obrazovkami).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import ProgressFile from './ProgressFile.svelte';
@@ -27,6 +28,18 @@
   let pinWrong = $state(false);
   /** Okno samo (kvůli Escapu: zavírá se jen to, které leží nahoře). */
   let panel: HTMLElement | undefined = $state();
+  /**
+   * Jméno, jak ho hráč píše. Postup ukládá oříznuté: pole navázané přímo na něj by při opravě („Jan N“,
+   * smazat N) sebralo i mezeru a z dalšího písmena by bylo „JanK“.
+   */
+  let nameDraft = $state(progress.name);
+  // Jméno se změnilo jinde (smazaný nebo načtený postup): pole ho převezme.
+  $effect(() => {
+    const saved = progress.name;
+    untrack(() => {
+      if (nameDraft.trim() !== saved) nameDraft = saved;
+    });
+  });
 
   /** Zapne učitelský režim, když PIN sedí (ověření otiskem v game/teacher/pin.ts). */
   function teacherOn(e: SubmitEvent) {
@@ -149,7 +162,7 @@
           type="text"
           maxlength="40"
           autocomplete="off"
-          value={progress.name}
+          bind:value={nameDraft}
           oninput={(e) => setName(e.currentTarget.value)}
         />
       </div>

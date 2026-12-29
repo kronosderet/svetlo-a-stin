@@ -74,6 +74,18 @@ export function sayComplete(ctx: LevelCtx): void {
   if (kept) ctx.readOn();
 }
 
+/** Události, na které Echo odpovídá výtkou nebo důvodem, proč to nejde (u pick, leaf a go jen po špatné volbě). */
+const FAULTS: readonly string[] = ['wrong', 'slip', 'refuse', 'repeat', 'miss', 'reset', 'pick', 'leaf', 'go'];
+
+/**
+ * Po každém tahu: výtku si Echo zapamatuje jako repliku jen k téhle úloze a po splněné úloze ji i s nápovědou
+ * uklidí. Třetina úloh nemá po splnění vlastní repliku a stará chyba by svítila nad úlohou, které se netýká.
+ */
+export function tidyEcho(echo: Echo, type: string): void {
+  if (type === 'step') echo.taskDone();
+  else if (FAULTS.includes(type)) echo.faulted();
+}
+
 /**
  * Hlášení čtečce z jedné chvíle (tah, replika Echa, nápověda) v jednom textu. Co zazní celé
  * v jiném hlášení („Výsledek nepřijat. …“ a táž replika Echa), se neopakuje.
