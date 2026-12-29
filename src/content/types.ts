@@ -154,6 +154,8 @@ interface LevelBase {
     solved: string[];
     /** Přidá se po vyřešení v ideálním počtu tahů. */
     skill?: string;
+    /** Přidá se po vyřešení delší cestou, než jaká stačila (místo skill). */
+    longer?: string;
   };
   /** Závěrečný kvíz; otázky s čísly jsou generátory, které čísla při každém vstupu vylosují. */
   quiz?: QuizItem[];
@@ -161,6 +163,8 @@ interface LevelBase {
   kodex?: string;
   /** Nadpis kvízu ve smíšené komnatě: jméno celé komnaty (doplní ho instantiate). */
   quizTitle?: string;
+  /** Část smíšené komnaty, za kterou přijde další (doplní ho instantiate): kvíz pak neslibuje otevření komnaty. */
+  more?: boolean;
 }
 
 /**
@@ -264,6 +268,7 @@ export interface MixedLevel {
     /** Závěr zve k poslechu („Poslouchej: jeden úder“): na vítězné desce jednou udeří Srdce (IV-7). */
     beat?: true;
     skill?: string;
+    longer?: string;
   };
   kodex?: string;
 }

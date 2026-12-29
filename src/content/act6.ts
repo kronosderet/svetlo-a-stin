@@ -1,8 +1,9 @@
 /**
  * Obsah Finále, Srdce Observatoře (program): Srdce drží číslo, řádek písně je rozkaz o jedné oktávě
  * a píseň je program. Krátké patro o čtyřech komnatách F-0 až F-3, bránou je F-3 a Hlubší síně nemá. Všechny
- * komnaty stojí na archetypu Zpěv (core/puzzles/song.ts), zadání skládá generators6.ts, po F-3 přijde
- * epilog (ui/song/Epilogue.svelte). Návrh a důvody: docs/FINALE.md. Do seznamu komnat patro skládá levels.ts.
+ * komnaty stojí na archetypu Zpěv (core/puzzles/song.ts), zadání skládá generators6.ts. F-3 má dvě části, ať
+ * je vlastní píseň úplně poslední tah hry: po ní přijde rovnou epilog (ui/song/Epilogue.svelte). Návrh
+ * a důvody: docs/FINALE.md. Do seznamu komnat patro skládá levels.ts.
  */
 import type { Op } from '../core/puzzles/song';
 import { add, double, flip, fixTask, genF1, genF2, halve, orderPair, ownTask, qAfterSong, returnTask, selectTask, set, shortTask, tipTask, writeTask } from './generators6';
@@ -15,7 +16,7 @@ const board = (task: string): Presentation => ({ task, showDigits: true, showSum
 /** F-1: stejná oktáva pro Srdce a pro Archiv. */
 const qTwoReaders: QuizQuestion = {
   question: 'Na polici leží oktáva 0011 0001. Přečte ji Archiv podle knihy znaků i Srdce podle knihy rozkazů. Co z ní vyjde?',
-  options: ['Archivu znak 1, Srdci rozkaz Zdvoj.', 'Oběma číslo 49.', 'Oběma znak 1.', 'Archivu nic, rozkazy číst neumí.'],
+  options: ['Archivu znak 1, Srdci rozkaz Zdvoj.', 'Oběma číslo 49, protože krystaly jsou stejné.', 'Oběma znak 1.', 'Archivu nic, rozkazy číst neumí.'],
   correct: 0,
   hint: 'Oktáva je 31. Najdi ji v knize znaků a pak v knize rozkazů.',
   why: [
@@ -39,15 +40,15 @@ const qTwoGlyphs: QuizQuestion = {
     'Číslo řádku v oktávě vůbec není. Řádky jdou prostě po sobě.',
     'To záleží i na čísle, které Srdce drží před úderem.',
   ],
-  explain: 'Levý glyf vybírá stroj, 2 je Přičti. Pravý mu dává číslo, tady 5.',
+  explain: 'Levý glyf vybírá stroj, 2 je Přičti. Dnes se mu říká operační kód. Pravý mu dává číslo, tady 5.',
 };
 
 /** F-2: proč záleží na pořadí. */
 const qWhyOrder: QuizQuestion = {
   question: 'Proč u písně záleží na pořadí řádků?',
   options: [
-    'Každý řádek pracuje s číslem, které po sobě nechal ten předchozí.',
-    'Srdce bere nejdřív řádky s menším levým glyfem.',
+    'Každý řádek pracuje s tím, co zbylo po předchozím.',
+    'Srdce bere nejdřív řádky s menším levým glyfem, až pak ostatní.',
     'Každý řádek začíná znovu od nuly.',
     'Řádek výš v písni má větší váhu.',
   ],
@@ -67,7 +68,7 @@ const qFullCircle: QuizQuestion = {
   question: 'Píseň má dva řádky: Přičti 3 a Znovu od řádku 1. Co udělá?',
   options: [
     'Projde všech šestnáct čísel a pak začne znovu.',
-    'Skončí, jakmile se číslo do krystalů nevejde.',
+    'Skončí, jakmile se další číslo do čtyř krystalů nevejde.',
     'Zní v ní pořád jen 3.',
     'Zní v ní jen násobky tří do patnácti.',
   ],
@@ -79,15 +80,15 @@ const qFullCircle: QuizQuestion = {
     'Srdce mezi údery číslo drží. Přičítá se pokaždé k tomu, na kterém skončilo.',
     'Po patnáctce přijde 2, 5, 8 a dál. Postupně se dostane na každé číslo.',
   ],
-  explain: '3, 6, 9, 12, 15, 2, 5, 8, 11, 14, 1, 4, 7, 10, 13, 0 a zase 3. Každé číslo jednou a pak znovu.',
+  explain: '3, 6, 9, 12, 15, 2, 5, 8, 11, 14, 1, 4, 7, 10, 13, 0 a zase 3. Takovému kolu bez konce se dnes říká smyčka.',
 };
 
-/** F-3: co je program. */
+/** F-3: co je program. Vysvětlení nesmí jmenovat 5F 61, vlastní píseň hráč teprve napíše. */
 const qProgram: QuizQuestion = {
   question: 'Co je program?',
   options: [
     'Řada čísel, která stroj čte jako rozkazy.',
-    'Rada, podle které se stroj může rozhodnout, co udělá.',
+    'Rada, podle které se stroj může rozhodnout, co má udělat.',
     'Zvláštní krystaly uvnitř stroje.',
     'Věty, kterým stroj rozumí jako člověk.',
   ],
@@ -99,7 +100,7 @@ const qProgram: QuizQuestion = {
     'Krystaly jsou stejné jako všude jinde. Rozdíl je jen v tom, podle které dohody se čtou.',
     'Stroj slovům nerozumí. Zná jen dohodu, která oktáva je který rozkaz.',
   ],
-  explain: '5F a 61 jsou jen dvě oktávy. Rozkazy z nich dělá až ten, kdo je čte podle knihy rozkazů.',
+  explain: '31 je jen oktáva. Rozkaz z ní dělá až ten, kdo ji čte podle knihy rozkazů. A řada rozkazů je program.',
 };
 
 /** Kniha rozkazů, jak ji hráč postupně poznává: Ticho a Znovu přibudou až ve F-3. */
@@ -116,7 +117,8 @@ const levels: LevelDef[] = [
       tasks: [
         { mode: 'beat', lines: [add(3)], start: 0, goal: 3, say: 'Srdce má jediný řádek. Udeř a sleduj, co bude držet.' },
         { mode: 'beat', lines: [add(3)], start: 3, goal: 9, say: 'Tentýž řádek. Ať Srdce drží 9.' },
-        { mode: 'beat', lines: [add(3), double(1)], start: 4, goal: 14, say: 'Teď jsou řádky dva. Srdce drží 4, má držet 14.' },
+        // Past na pořadí: kdo nejdřív půlí, má 3 a k cíli ještě čtyři údery. Uvíznout se nedá.
+        { mode: 'beat', lines: [add(3), halve(1)], start: 7, goal: 5, say: 'Teď jsou řádky dva. Srdce drží 7, má držet 5.' },
       ],
     },
     presentation: board('Udeř řádky písně tak, aby Srdce drželo číslo ze zadání.'),
@@ -127,22 +129,23 @@ const levels: LevelDef[] = [
         0: 'Tři. A drží je dál, i když je ticho.',
         1: 'Řádek byl pořád stejný. Srdce ale začíná tam, kde skončilo.',
       },
-      solved: ['Srdce si pamatuje, co drží.', 'Proto má smysl, co zazní první a co potom.'],
+      solved: ['Srdce si pamatuje, co drží. Dnes se takové paměti říká registr.', 'Proto má smysl, co zazní první a co potom.'],
       skill: 'Ani jeden úder navíc.',
+      longer: 'Pět. Jde to i dvěma údery. Který měl zaznít první?',
     },
   },
   {
     id: 'F-1',
     title: 'Rozkaz',
     kind: 'song',
-    config: { book: MACHINES, tasks: [tipTask(6, add(5)), tipTask(3, double(1)), tipTask(14, halve(1)), tipTask(9, flip(15)), writeTask(5, 10)] },
+    config: { book: MACHINES, tasks: [tipTask(6, add(5)), tipTask(10, halve(1)), tipTask(12, flip(6)), tipTask(9, double(1)), writeTask(5, 10)] },
     generate: (rng) => ({ ...genF1(rng), book: MACHINES }),
     presentation: board('Přečti rozkaz a pak ho zapiš.'),
     hints: ['Levý glyf říká, co udělat. Pravý s jakým číslem.', 'Najdi levý glyf v knize rozkazů a spočítej, co rozkaz udělá s číslem, které Srdce drží.'],
     echo: {
-      intro: ['Řádek písně není věta. Je to jediná oktáva.', 'Levý glyf říká, co má Srdce udělat, pravý s jakým číslem. Stroje znáš: sčítačku, posun i Výluku.'],
+      intro: ['Řádek písně není věta. Je to jediná oktáva (bajt).', 'Levý glyf říká, co má Srdce udělat, pravý s jakým číslem. Stroje znáš: sčítačku, posun i Výluku (XOR).'],
       step: {
-        0: 'Levý glyf vybral stroj, pravý mu dal číslo. Tak krátká je řeč Srdce.',
+        0: 'Levý glyf vybral stroj, pravý mu dal číslo. To je celý rozkaz (instrukce).',
         3: 'Číst už umíš. Teď piš.',
       },
       found: {
@@ -165,7 +168,7 @@ const levels: LevelDef[] = [
     presentation: board('Slož píseň, oprav ji a zkrať.'),
     hints: ['Po každém řádku si řekni, co Srdce drží.', 'Začni od cíle: který rozkaz na něj vede a z jakého čísla?'],
     echo: {
-      intro: ['Píseň. Řádky leží pod sebou a Srdce je bere shora dolů.', 'Začíná ze samého stínu, tedy od nuly.'],
+      intro: ['Jeden rozkaz je jeden úder. Rozkazy pod sebou jsou píseň.', 'Srdce je bere shora dolů a začíná ze samého stínu, tedy od nuly.'],
       step: {
         0: 'Teď tytéž karty, ale jiný konec.',
         1: 'Stejné řádky, jiné pořadí, jiné číslo.',
@@ -173,51 +176,75 @@ const levels: LevelDef[] = [
         3: 'Jediný krystal, a falešně znělo všechno za ním. Opravit přitom stačilo jeden řádek.',
       },
       complete: 'Kratší píseň, stejný konec. I tomu se říká umění.',
-      solved: ['Píseň jsou rozkazy za sebou. Kdo změní pořadí, napíše jinou.', 'A když zní falešně, hledej první řádek, který nesedí.'],
+      solved: ['Píseň jsou rozkazy za sebou. Dnes se tomu říká program.', 'A když zní falešně, hledej první řádek, který nesedí. Tak se programy ladí.'],
       skill: 'Každá píseň na první zazpívání.',
     },
     quiz: [qAfterSong, qWhyOrder],
     kodex: 'pisen',
   },
+  // Dvě části: záhada a návrat s kvízem, pak vlastní píseň. Otázky tak nestojí mezi posledním tahem a koncem hry.
   {
     id: 'F-3',
     title: 'Zpěv Srdce',
-    kind: 'song',
-    config: {
-      book: ['silence', ...MACHINES, 'again'],
-      tasks: [
-        {
-          mode: 'why',
-          book: MACHINES,
-          lines: [set(1), double(1), double(1), double(1), 0],
-          say: 'Zazpívej poslední píseň Lumenitů a urči, proč po ní Srdce utichlo.',
-          options: [
-            { label: 'Číslo 8 je na čtyři krystaly moc.', why: 'Osmička se vejde, ve čtyřech krystalech je místo až do 15.' },
-            { label: 'Došlo na polici 00. Je na ní samý stín a žádný další rozkaz.', why: '' },
-            { label: 'Řádky jsou ve špatném pořadí.', why: 'Každý řádek zdvojil, co mu ten předchozí nechal. 1, 2, 4, 8 znělo přesně, jak je psáno.' },
-            { label: 'V Srdci praskl krystal.', why: 'Všechny čtyři krystaly se rozsvítily, každý jednou. Žádný prasklý není.' },
-          ],
-          correct: 1,
-          because: 'Čtyři řádky zazněly, jak měly. Na pátém je 00, samý stín: žádný rozkaz, a tedy ani další úder.',
-          hints: ['Poslouchej píseň až do konce a podívej se, u kterého řádku Srdce přestalo.', 'Co stojí na posledním řádku? Najdeš jeho levý glyf v knize rozkazů?'],
-        },
-        returnTask(),
-        ownTask(),
-      ],
-    },
-    presentation: board('Zjisti, proč Srdce utichlo, a napiš mu píseň, která neskončí.'),
-    hints: ['Sleduj, co Srdce drží na konci písně a na který řádek se má vrátit.', 'Rozkaz s levým glyfem 6 píseň vrátí. Pravý glyf je číslo řádku.'],
+    kind: 'mixed',
     echo: {
-      intro: ['V nejhlubší polici leží píseň, kterou Lumenité nechali Srdci jako poslední.', 'Pusť ji a poslouchej až do konce.'],
-      step: {
-        0: 'Prázdná police. V řeči Srdce to znamená Ticho. Nikdo mu neporučil přestat, jen už nebylo co zpívat.',
-        1: 'Zní to znovu. A znovu. Tohle Lumenitům chybělo.',
-      },
-      complete: 'Světlo, stín, světlo, stín. A žádné Ticho na konci.',
+      intro: ['V nejhlubší polici leží píseň, kterou Lumenité nechali Srdci jako poslední.'],
       solved: ['Srdce tluče. Píseň, kterou zpívá, je tvoje.', 'Nic víc v ní není: jen světlo, stín a dohoda, jak je číst.'],
       skill: 'Dva řádky. Kratší píseň, která střídá světlo a stín, neexistuje.',
     },
-    quiz: [qFullCircle, qProgram],
+    parts: [
+      {
+        id: 'F-3',
+        title: 'Poslední píseň',
+        kind: 'song',
+        config: {
+          book: ['silence', ...MACHINES, 'again'],
+          tasks: [
+            {
+              // Pointa: 00 je také rozkaz. Nikdo ho nenapsal, prázdná police je samý stín, a Srdce ho poslechlo.
+              mode: 'why',
+              book: MACHINES,
+              lines: [set(1), double(1), double(1), double(1), 0],
+              say: 'Zazpívej poslední píseň Lumenitů a urči, proč po ní Srdce utichlo.',
+              options: [
+                { label: 'Číslo 8 je na čtyři krystaly moc.', why: 'Osmička se vejde, ve čtyřech krystalech je místo až do 15.' },
+                { label: 'Přečetlo 00. I samý stín je pro ně rozkaz.', why: '' },
+                { label: 'Na páté polici nic není, a tak nemělo co číst.', why: 'Něco tam je: 00, samý stín. Srdce přečte každou polici, i tuhle.' },
+                { label: 'Řádky jsou ve špatném pořadí.', why: 'Každý řádek zdvojil, co mu ten předchozí nechal. 1, 2, 4, 8 znělo přesně, jak je psáno.' },
+              ],
+              correct: 1,
+              because: 'Čtyři řádky zazněly, jak měly. Na pátém je 00, samý stín. Srdce ho přečetlo jako rozkaz a utichlo.',
+              hints: ['Poslouchej píseň až do konce a podívej se, u kterého řádku Srdce přestalo.', 'Co leží na páté polici? A co dělá Srdce s každou oktávou, kterou přečte?'],
+            },
+            returnTask(),
+          ],
+        },
+        presentation: board('Zjisti, proč Srdce utichlo, a vrať jeho píseň na začátek.'),
+        hints: ['Sleduj, co Srdce drží na konci písně a na který řádek se má vrátit.', 'Rozkaz s levým glyfem 6 píseň vrátí. Pravý glyf je číslo řádku.'],
+        echo: {
+          intro: ['Pusť ji a poslouchej až do konce.'],
+          step: {
+            0: 'Prázdná police. Samý stín, a ten v řeči Srdce znamená Ticho. Nikdo ho tam nenapsal, a přesto ho Srdce poslechlo.',
+            1: 'Zní to znovu. A znovu. V knize ten rozkaz celou dobu byl. Do písně ho nikdo nenapsal.',
+          },
+          solved: ['Rozkazu, který píseň vrátí, se dnes říká skok.'],
+        },
+        quiz: [qFullCircle, qProgram],
+      },
+      {
+        id: 'F-3',
+        title: 'Tvoje píseň',
+        kind: 'song',
+        config: { book: ['silence', ...MACHINES, 'again'], tasks: [ownTask()] },
+        presentation: board('Napiš Srdci píseň, která neskončí.'),
+        hints: ['Sleduj, co Srdce drží na konci písně a na který řádek se má vrátit.', 'Rozkaz s levým glyfem 6 píseň vrátí. Pravý glyf je číslo řádku.'],
+        echo: {
+          intro: ['Tohle byla jejich píseň. Srdce teď čeká na tvoji.'],
+          step: { 0: 'Světlo, stín, světlo, stín. A žádné Ticho na konci.' },
+          solved: [],
+        },
+      },
+    ],
     kodex: 'srdce',
   },
 ];
@@ -232,6 +259,6 @@ export const ACT_F: ActDef = {
   levels,
   lore: 'Srdce stojí uprostřed Observatoře a mlčí. Co je k písni potřeba, to všechno už umíš.',
   preview: 'Srdce, které drží číslo, rozkazy o dvou glyfech, píseň, kterou jde složit i opravit, a nakonec jedna tvoje.',
-  // Strážce schodů: na čem Finále stojí. Oktáva jako dva glyfy, posun a Výluka.
-  review: [qByteHex, qShiftLeft, qRuneByRule],
+  // Strážce schodů: na čem Finále stojí. Oktáva jako dva glyfy, posun a vždycky Výluka (jinou runu Srdce nemá).
+  review: [qByteHex, qShiftLeft, (rng) => qRuneByRule(rng, 'xor')],
 };

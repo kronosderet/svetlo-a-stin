@@ -125,6 +125,9 @@ Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české sl
 | Vlož, Přičti, Zdvoj, Rozpul, Výluka | Load, Add, Double, Halve, Exclusion |
 | Znovu od řádku n, Ticho (rozkazy) | Again from line n, Silence |
 | zní falešně, předpis | is out of tune, score |
+| rozkaz (instrukce), operační kód | command (instruction), opcode |
+| skok, smyčka, ladit (program) | jump, loop, debug |
+| Zář (poslední archivářka) | Zoë |
 
 ### Patra a komnaty
 

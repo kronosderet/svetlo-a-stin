@@ -209,9 +209,17 @@ describe('anglická verze', () => {
       if (k) show(`schody ${act.numeral}`, StairsScreen, { act: k });
     });
     const result = { moves: 5, par: 4, hintsUsed: 2, stepHints: 1, quizMistakes: 1, seals: { solved: true, skill: false, pure: false } };
-    for (const id of ['I-3', 'I-7', 'IV-7', 'IV-15', 'V-7', 'V-15', 'F-3'])
-      show(`vítězná deska ${id}`, LevelComplete, { level: getLevel(id)!, result, nextFloor: true, onNext: noop, onMap: noop, onReplay: noop, onBack: noop, onDeep: noop, onEnd: noop });
-    show('epilog', Epilogue, { song: [0x5f, 0x61], onMap: noop, onBack: noop });
+    for (const id of ['I-3', 'I-7', 'IV-7', 'IV-15', 'V-7', 'V-15'])
+      show(`vítězná deska ${id}`, LevelComplete, { level: getLevel(id)!, result, nextFloor: true, onNext: noop, onMap: noop, onReplay: noop, onBack: noop, onDeep: noop });
+    // Epilog po obrazovkách, i s větami pro toho, kdo má Hlubší síně, a mapa s písní a zlatem.
+    progress.levels = Object.fromEntries(LEVELS.map((l) => [l.id, { seals: { solved: true, skill: true, pure: true } }]));
+    for (const start of [0, 1, 2, 3]) show(`epilog ${start}`, Epilogue, { song: [0x5f, 0x61], onMap: noop, onBack: noop, start });
+    progress.song = [0x5f, 0x61];
+    ui.mapAct = ACTS.length - 1;
+    show('mapa po dohrání', MapScreen);
+    show('titul po dohrání', Title);
+    progress.levels = {};
+    progress.song = undefined;
     settings.teacher = false;
     expect([...found]).toEqual([]);
     expect([...missing]).toEqual([]);

@@ -66,6 +66,8 @@ export interface Run {
   /** silence = Ticho nebo prázdná police za písní, loop = nikdy neskončí, unknown = rozkaz, který Srdce nezná. */
   end: 'silence' | 'loop' | 'unknown';
   back: number | null;
+  /** Řádek, na kterém Srdce přestalo (od nuly, i za koncem písně); u smyčky null. */
+  stop: number | null;
 }
 
 /**
@@ -81,10 +83,9 @@ export function run(lines: readonly number[], start = 0): Run {
   for (;;) {
     const code = lines[line] ?? 0;
     const op = opOf(code);
-    if (op === 'silence') return { beats, end: 'silence', back: null };
-    if (op === null) return { beats, end: 'unknown', back: null };
+    if (op === 'silence' || op === null) return { beats, end: op ?? 'unknown', back: null, stop: line };
     const back = seen.get(line * 16 + heart);
-    if (back !== undefined) return { beats, end: 'loop', back };
+    if (back !== undefined) return { beats, end: 'loop', back, stop: null };
     seen.set(line * 16 + heart, beats.length);
     heart = strike(code, heart);
     beats.push({ line, code, heart, rings: op !== 'again' });
@@ -144,6 +145,8 @@ interface TaskBase {
   hints?: [string, string];
   /** Rozkazy v knize u téhle úlohy, když jich hráč ještě nezná tolik jako ve zbytku komnaty. */
   book?: Op[];
+  /** Co Echo řekne po splnění: u losovaných úloh patří věta k rozkazu, ne k pořadí úlohy (echo.step). */
+  after?: string;
 }
 
 /** Údery řádků (F-0): dotek řádku je jeho úder. */
@@ -235,6 +238,10 @@ export interface SongState {
   shown: number;
   /** why: možnosti, které hráč už zkusil špatně. */
   tried: number[];
+  /**
+   * own: píseň sedí, jde ale i kratší. open = hráč se rozhoduje, jestli ji nechá, shorter = hledá kratší.
+   */
+  offer: 'open' | 'shorter' | null;
   moves: number;
   mistakes: number;
   /** beat: údery, které hráče k cíli nepřiblížily. */
@@ -257,6 +264,9 @@ export type SongAction =
   | { do: 'add' }
   | { do: 'drop' }
   | { do: 'pick'; option: number }
+  /** Delší vlastní píseň, kterou Srdce přijalo: hledat kratší, nebo ji nechat. */
+  | { do: 'shorter' }
+  | { do: 'keep' }
   /** Úder, porovnání nebo zpěv celé písně: vyhodnotí desku. */
   | { do: 'sing' };
 
@@ -277,6 +287,9 @@ export type SongEvent =
   | { type: 'heard' }
   | { type: 'pick'; option: number; correct: boolean }
   | { type: 'wrong' }
+  /** own: píseň o count řádcích sedí, jde ale i kratší. Hráč si vybere, co dál. */
+  | { type: 'offer'; count: number }
+  | { type: 'shorter' }
   /** lines: píseň, která úlohu splnila (null u úloh s jediným rozkazem). */
   | { type: 'step'; index: number; lines: readonly number[] | null }
   | { type: 'complete' };
@@ -294,6 +307,7 @@ export type SongHint =
   | { add: true }
   | { drop: true }
   | { play: true }
+  | { shorter: true }
   | { option: number };
 
 /** Nejvíc řádků vlastní písně: ve hře, a ve volné hře. */
@@ -379,10 +393,10 @@ export function nearestCommand(task: WriteTask, st: SongState): number {
 export const shortSolution = (task: Pick<ShortTask, 'lines'>): number =>
   Array.from({ length: 256 }, (_, code) => code).find((code) => opOf(code) !== 'again' && code !== 0 && differsAt(task.lines, code) === null) ?? 0;
 
-type Blank = Pick<SongState, 'heart' | 'lines' | 'at' | 'picks' | 'found' | 'tip' | 'shown' | 'tried' | 'strays'>;
+type Blank = Pick<SongState, 'heart' | 'lines' | 'at' | 'picks' | 'found' | 'tip' | 'shown' | 'tried' | 'strays' | 'offer'>;
 /** Prázdná deska úlohy. */
 function blank(task: SongTask | undefined): Blank {
-  const base: Blank = { heart: 0, lines: [], at: -1, picks: [], found: [], tip: 0, shown: 0, tried: [], strays: 0 };
+  const base: Blank = { heart: 0, lines: [], at: -1, picks: [], found: [], tip: 0, shown: 0, tried: [], strays: 0, offer: null };
   switch (task?.mode) {
     case 'beat':
     case 'tip':
@@ -458,8 +472,8 @@ export function isRight(task: SongTask, st: SongState): boolean {
   }
 }
 
-/** Jde desku vyhodnotit? Skládaná píseň chce napřed všechny řádky. */
-export const canSing = (task: SongTask, st: SongState): boolean => task.mode !== 'beat' && !(task.mode === 'order' && st.picks.length < task.slots);
+/** Jde desku vyhodnotit? Skládaná píseň chce napřed všechny řádky, přijatá delší píseň rozhodnutí hráče. */
+export const canSing = (task: SongTask, st: SongState): boolean => task.mode !== 'beat' && !(task.mode === 'order' && st.picks.length < task.slots) && st.offer !== 'open';
 /** Jde na desce posouvat píseň po jednom úderu, aniž by to byl tah? */
 export const canStep = (task: SongTask): boolean => task.mode === 'fix';
 /** Smí hráč změnit řádek? Při opravě a vlastní písni kterýkoli, při návratu jen poslední. */
@@ -533,7 +547,9 @@ function advance(cfg: SongConfig, st: SongState, events: SongEvent[]): Result {
 
 /**
  * Tah hráče. V beat je tah každý úder, jinde vyhodnocení (Udeř, Zpívej) nebo zkoušená možnost. Skládání písně,
- * krystaly oktávy ani poslech se nepočítají. Vlastní píseň delší než ta nejkratší stojí za každý řádek krok navíc.
+ * krystaly oktávy ani poslech se nepočítají. Vlastní píseň delší než ta nejkratší Srdce přijme, ale hráč si
+ * vybere, jestli ji nechá (pak stojí za každý řádek navíc krok), nebo zkusí kratší: to nestojí nic, pečeť
+ * přesnosti patří dvěma řádkům, i když přišly až po třech.
  */
 export function act(cfg: SongConfig, st: SongState, a: SongAction): Result {
   const task = currentTask(cfg, st);
@@ -546,9 +562,15 @@ export function act(cfg: SongConfig, st: SongState, a: SongAction): Result {
     return { state: { ...st, moves: st.moves + 1, mistakes: st.mistakes + 1, tried: [...st.tried, a.option] }, events };
   }
   if (a.do === 'sing') return sing(cfg, st, task);
+  if (a.do === 'shorter' || a.do === 'keep') {
+    if (task.mode !== 'own' || st.offer !== 'open') return { state: st, events: [] };
+    if (a.do === 'shorter') return { state: { ...st, offer: 'shorter' }, events: [{ type: 'shorter' }] };
+    return advance(cfg, { ...st, offer: null, moves: st.moves + 1 + st.lines.length - task.best.length }, []);
+  }
   const done = edit(task, st, a);
   if (!done) return { state: st, events: [] };
-  if (task.mode !== 'beat') return { state: done.state, events: [done.event] };
+  // Kdo přijatou píseň začne měnit, hledá kratší i bez tlačítka.
+  if (task.mode !== 'beat') return { state: { ...done.state, offer: st.offer && 'shorter' }, events: [done.event] };
   const before = distance(task.lines, st.heart, task.goal);
   const strays = st.strays + (distance(task.lines, done.state.heart, task.goal) < before ? 0 : 1);
   const events: SongEvent[] = [done.event];
@@ -568,10 +590,12 @@ function sing(cfg: SongConfig, st: SongState, task: SongTask): Result {
   if (task.mode === 'write' && st.found.some((f) => f >> 4 === code >> 4) && commandsFor(task.start, task.goal).includes(code)) {
     return { state: st, events: [{ type: 'repeat', code }] };
   }
-  const extra = task.mode === 'own' && isRight(task, st) ? Math.max(0, st.lines.length - task.best.length) : 0;
+  if (task.mode === 'own' && isRight(task, st) && st.lines.length > task.best.length) {
+    return { state: { ...st, shown, offer: 'open' }, events: [{ type: 'offer', count: st.lines.length }] };
+  }
   // Přijatý rozkaz Srdce provede: na desce po poslední úloze zůstane výsledek.
   const heart = isRight(task, st) && (task.mode === 'tip' || task.mode === 'write') ? strike(task.mode === 'tip' ? task.code : code, task.start) : st.heart;
-  const next = { ...st, heart, shown, moves: st.moves + 1 + extra };
+  const next = { ...st, heart, shown, moves: st.moves + 1 };
   if (!isRight(task, st)) return { state: { ...next, mistakes: st.mistakes + 1 }, events: [{ type: 'wrong' }] };
   if (task.mode !== 'write') return advance(cfg, next, []);
   const found = [...st.found, code];
@@ -617,7 +641,8 @@ export function hint(cfg: SongConfig, st: SongState): SongHint | null {
     const far = task.lines.map((c) => distance(task.lines, strike(c, st.heart), task.goal));
     return { beat: far.indexOf(Math.min(...far)) };
   }
-  if (isRight(task, st)) return null;
+  if (st.offer === 'open') return { shorter: true };
+  if (isRight(task, st) && !(task.mode === 'own' && st.offer === 'shorter' && st.lines.length > task.best.length)) return null;
   switch (task.mode) {
     case 'tip':
       return { tip: strike(task.code, task.start) };
@@ -652,6 +677,7 @@ export function hintAction(h: SongHint): SongAction {
   if ('slot' in h) return { do: 'back', slot: h.slot };
   if ('add' in h) return { do: 'add' };
   if ('drop' in h) return { do: 'drop' };
+  if ('shorter' in h) return { do: 'shorter' };
   if ('option' in h) return { do: 'pick', option: h.option };
   return { do: 'sing' };
 }

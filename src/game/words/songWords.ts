@@ -32,6 +32,7 @@ import {
   type SongHint,
   type SongState,
   type SongTask,
+  type TipTask,
 } from '../../core/puzzles/song';
 import { patternWords, toBinaryString, toHex } from '../../core/bits';
 import { plural } from './text';
@@ -77,7 +78,7 @@ export function commandName(code: number, known?: readonly Op[]): string {
   }
 }
 
-/** Co úder udělá, výpočtem: „6 + 5 = 11“, „13 + 5 = 18, vejde se jen 2“, „5 a výluka F jsou A, tedy 10“. */
+/** Co úder udělá, výpočtem: „6 + 5 = 11“, „13 + 5 = 18, vejde se jen 2“, „1101 ⊻ 1010 = 0111, tedy 7“. */
 export function sum(code: number, from: number): string {
   const n = numberOf(code);
   const to = strike(code, from);
@@ -93,7 +94,7 @@ export function sum(code: number, from: number): string {
     case 'halve':
       return from % 2 ** n ? tr`${from} : ${2 ** n} = ${to}, zbytek vypadne` : tr`${from} : ${2 ** n} = ${to}`;
     case 'flip':
-      return tr`${toBinaryString(from, 4)}, převrácené podle ${toBinaryString(n, 4)}, je ${toBinaryString(to, 4)}, tedy ${to}`;
+      return tr`${toBinaryString(from, 4)} ⊻ ${toBinaryString(n, 4)} = ${toBinaryString(to, 4)}, tedy ${to}`;
     default:
       return tr`Srdce drží dál ${to}`;
   }
@@ -179,6 +180,7 @@ export function songStep(task: SongTask, st: SongState, h: SongHint): string | n
   }
   if ('add' in h) return tr('Jeden řádek nestačí: první krystaly převrátí, druhý píseň vrátí na začátek. Přidej řádek.');
   if ('drop' in h) return tr('Stačí dva řádky: první krystaly převrátí, druhý píseň vrátí na začátek. Uber řádek.');
+  if ('shorter' in h) return tr('Píseň sedí, jde to ale i na dva řádky. Dotkni se Zkusit kratší.');
   if ('play' in h) return tr('Nejdřív píseň poslouchej až do konce. Dotkni se Zpívej.');
   if ('option' in h && task.mode === 'why') return tr`${task.because} Dotkni se zvýrazněné možnosti.`;
   return null;
@@ -206,6 +208,27 @@ function deadCommand(code: number): string | null {
   return null;
 }
 
+/**
+ * Špatně přečtený rozkaz. Typický omyl dostane vlastní větu: „Zdvoj 2krát“ čtené jako krát 2 a Výluka
+ * počítaná jako sčítání; u přetečení věta řekne, kde se hodnota ztratila. Ostatním se zopakuje, co stojí v knize.
+ */
+function tipWrong(task: TipTask, tip: number): string {
+  const { code, start } = task;
+  const n = numberOf(code);
+  const op = opOf(code)!;
+  if ((op === 'double' || op === 'halve') && n === 2) {
+    const steps = [0, 1, 2].map((k) => (op === 'double' ? start * 2 ** k : start >> k));
+    const spill = steps[2] > HEART_MAX ? ` ${tr('Co se nevejde, přeteče.')}` : '';
+    return tr`${commandName(code)} znamená dvakrát po sobě: ${steps[0]}, ${steps[1]}, ${steps[2]}.` + spill;
+  }
+  if (op === 'flip' && (tip === start + n || tip === ((start + n) & HEART_MAX))) {
+    return tr`Výluka nesčítá, převrací krystaly: ${toBinaryString(start, 4)} podle ${toBinaryString(n, 4)}. Se světlem se krystal převrátí, se stínem zůstane.`;
+  }
+  const whole = op === 'add' ? start + n : op === 'double' ? start * 2 ** n : 0;
+  if (whole > HEART_MAX) return tr`${commandName(code)}: vyjde ${whole}, a to se do čtyř krystalů nevejde. Co přeteče, je pryč.`;
+  return tr`Levý glyf ${toHex(code >> 4)} je ${BOOK[op].name}, pravý ${glyphNumber(code)}. Srdce drží ${start} a ${tip} z toho nevyjde.`;
+}
+
 /** Zápis rozkazu: co by udělal ten rozsvícený. */
 function writeWrong(start: number, goal: number, code: number): string {
   return deadCommand(code) ?? tr`${commandName(code)}: ${sum(code, start)}. Srdce má ale držet ${goal}.`;
@@ -219,10 +242,21 @@ export function shortWrong(task: ShortTask, code: number): string {
   return tr`Když Srdce začne na ${s}, dlouhá píseň skončí na ${finalOf(run(task.lines, s), s)}, tvůj řádek na ${strike(code, s)}. Musí to vyjít stejně od každého čísla.`;
 }
 
-/** Rozkaz, který Srdce v písni nezná: na kterém řádku stojí. */
-function unknownLine(lines: readonly number[], r: Run): string {
-  const at = r.beats.length ? r.beats[r.beats.length - 1].line + 1 : 0;
-  return tr`Na řádku ${at + 1} je ${toHex(lines[at] ?? 0, 2)} a levý glyf ${toHex((lines[at] ?? 0) >> 4)} v knize nestojí. Srdce tam přestane.`;
+/**
+ * Rozkaz, který Srdce v písni nezná: řádek, na kterém opravdu přestalo (i po skoku). Kdo už má v knize Ticho
+ * (F-3), najde tam levý glyf 0, proto má 01 až 0F vlastní větu.
+ */
+function unknownLine(lines: readonly number[], r: Run, knowsSilence = false): string {
+  const at = r.stop ?? 0;
+  const code = lines[at] ?? 0;
+  if (knowsSilence && code >> 4 === 0) return tr`Na řádku ${at + 1} je ${toHex(code, 2)}. Ticho je jen 00, tenhle rozkaz Srdce nezná a přestane tam.`;
+  return tr`Na řádku ${at + 1} je ${toHex(code, 2)} a levý glyf ${toHex(code >> 4)} v knize nestojí. Srdce tam přestane.`;
+}
+
+/** Píseň skočila na řádek, který nemá: číslo řádku, jinak null. */
+function pastEnd(lines: readonly number[], r: Run): number | null {
+  const last = r.beats[r.beats.length - 1];
+  return r.end === 'silence' && last && !last.rings && lines[r.stop ?? 0] === undefined ? numberOf(last.code) : null;
 }
 
 function fixWrong(task: FixTask, st: SongState): string {
@@ -237,7 +271,7 @@ function fixWrong(task: FixTask, st: SongState): string {
 function returnWrong(task: ReturnTask, st: SongState): string {
   const r = run(st.lines);
   const last = st.lines[st.lines.length - 1];
-  if (r.end === 'unknown') return unknownLine(st.lines, r);
+  if (r.end === 'unknown') return unknownLine(st.lines, r, true);
   if (last === 0) return tr('Na posledním řádku je pořád Ticho. Místo něj má stát rozkaz, který píseň vrátí.');
   if (opOf(last) !== 'again') return tr`Za posledním řádkem je prázdná police a na ní Ticho. Píseň musí na posledním řádku skočit zpátky, tedy Znovu.`;
   const to = numberOf(last);
@@ -248,9 +282,11 @@ function returnWrong(task: ReturnTask, st: SongState): string {
 
 function ownWrong(_task: OwnTask, st: SongState): string {
   const r = run(st.lines);
-  if (r.end === 'unknown') return unknownLine(st.lines, r);
+  if (r.end === 'unknown') return unknownLine(st.lines, r, true);
   const tune = tuneWords(r);
   if (r.beats.length === 0) return tr('Hned první řádek je Ticho, takže nic nezazní.');
+  const gone = pastEnd(st.lines, r);
+  if (gone !== null) return tr`Řádek ${gone} píseň nemá. Je tam prázdná police, a tedy Ticho.`;
   if (r.end === 'silence') return tr`Zní ${tune} a pak je Ticho. Aby píseň neskončila, některý řádek ji musí vrátit.`;
   if (cycleOf(r).length === 0) return tr('Píseň se točí na místě a nic nezní. Mezi návraty musí být rozkaz, který něco změní.');
   return tr`Zní ${tune}. Střídat se má samé světlo a samý stín, tedy ${HEART_MAX} a 0.`;
@@ -260,7 +296,7 @@ function ownWrong(_task: OwnTask, st: SongState): string {
 export function songWrong(task: SongTask, st: SongState): string {
   switch (task.mode) {
     case 'tip':
-      return tr`Levý glyf ${toHex(task.code >> 4)} je ${BOOK[opOf(task.code)!].name}, pravý ${glyphNumber(task.code)}. Srdce drží ${task.start} a ${st.tip} z toho nevyjde.`;
+      return tipWrong(task, st.tip);
     case 'write':
       return writeWrong(task.start, task.goal, st.lines[0]);
     case 'short':
@@ -276,6 +312,12 @@ export function songWrong(task: SongTask, st: SongState): string {
     default:
       return '';
   }
+}
+
+/** Vlastní píseň sedí, ale jde kratší: Echo pochválí a naznačí, že se dá hledat dál. */
+export function songOffer(count: number): string {
+  const length = count === 3 ? tr('Tři řádky.') : count === 4 ? tr('Čtyři řádky.') : tr('Pět řádků.');
+  return tr`Srdce zpívá. ${length} Lumenité by hledali dál.`;
 }
 
 /** Čím splněná úloha skončila, pro čtečku; lines = píseň, která zazněla. */

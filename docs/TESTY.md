@@ -72,7 +72,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | Soubor | Co hlídá | Původ |
 |---|---|---|
 | `src/content/generators.test.ts` | losované úlohy drží podmínky, o kterých mluví repliky Echa (I-5 až I-8, II-2 až II-9 a další) | |
-| `src/core/puzzles/song.test.ts` | Zpěv: co dělají rozkazy, běh písně a rozpoznání smyčky, jediné dvouřádkové řešení `5F 61`, zkrácení písně, co je tah a co chyba, volná hra | |
+| `src/core/puzzles/song.test.ts` | Zpěv: co dělají rozkazy, běh písně a rozpoznání smyčky, řádek, na kterém skončila, jediné dvouřádkové řešení `5F 61`, zkrácení písně, volba u delší vlastní písně, co je tah a co chyba, volná hra | |
 | `src/content/levels.test.ts` | všechny komnaty a části: platná data, řešení podle nápověd v ideálním počtu tahů (losované přes 150 variant), třetí nápověda jen tam, kde ukázka kroku nemá větu; jedinečná id, jeden záznam Kodexu na komnatu, glyfy, základní cesta a Hlubší síně, zachování světla v Kaskádě | |
 | `src/content/quizzes.test.ts` | správné odpovědi losovaných kvízů opravdu sedí | |
 
@@ -106,7 +106,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/english.test.ts` | anglická verze: data, kvízy, celá hra podle ukázky kroku, desky a obrazovky bez českého slova, id a postup stejné v obou jazycích | |
 | `src/tests/englishRooms.test.ts` | komnaty s anglickými slovy: znovu celá kontrola dat a řešitelnosti (`levels.test.ts`) v angličtině, podmínky slov patra V a délka odpovědí | |
 | `src/i18n/dictionary.test.ts` | anglický slovník: každý text ze zdrojů má překlad, nic navíc, v kódu není text mimo `tr()`, místa šablon sedí | |
-| `src/tests/gameFlow.test.ts` | tok hry: vítězná deska po velké bráně, epilog po poslední komnatě, glyf záznamu Kodexu = glyf komnaty (D1, D2) | `src/content/v046tok.test.ts` (0.4.6) |
+| `src/tests/gameFlow.test.ts` | tok hry: vítězná deska po velké bráně, epilog po obrazovkách a z mapy, titul po dohrání, zlaté patro, glyf záznamu Kodexu = glyf komnaty (D1, D2) | `src/content/v046tok.test.ts` (0.4.6) |
 | `src/tests/teacher.test.ts` | učitel a postup: Strážce schodů v postupu, přehled třídy, pracovní list, karta patra pro učitele u každé komnaty (D3 až D6) | `src/game/v046ucitel.test.ts` (0.4.6) |
 | `src/tests/screenReaderFloors12.test.ts` | čtečka v patrech I a II: číslování krystalů zprava, vzory slovy, strany glyfů, zadání při přechodu části (E1, E2) | `src/game/v046ctecka12.test.ts` (0.4.6) |
 | `src/tests/screenReaderFloors34.test.ts` | čtečka a dotyk v patrech III a IV: popisky, pořadí tabulátoru, živé oblasti (E3 až E6) | `src/content/v046ctecka34.test.ts` (0.4.6) |

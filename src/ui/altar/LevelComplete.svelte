@@ -2,11 +2,11 @@
   Vítězná deska po vyřešení komnaty: repliky Echa, tři pečetě, přeložený zákon Kodexu a cesta dál.
   Deska se ukáže sama, pak se na ni jedna po druhé otisknou získané pečetě (s ťuknutím kamene).
   Dveře do další komnaty se otevřou až po kliknutí na Další komnatu (enterThroughDoors v Level.svelte).
-  Po bráně patra nabízí odbočku do Hlubších síní (DeepBranch), po poslední komnatě hry vede jen Dál
-  na epilog (song/Epilogue.svelte). Escape vrací do otevřené komnaty. Pod tlačítky připomínka uložení.
+  Po bráně patra nabízí odbočku do Hlubších síní (DeepBranch). Po poslední komnatě hry se neukáže, místo
+  ní přijde epilog (song/Epilogue.svelte). Escape vrací do otevřené komnaty. Pod tlačítky připomínka uložení.
   Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
   Props: level, result (pečetě a počty), lines (repliky Echa), kodex, stav patra (floorDone, deepDone,
-  nextFloor) a tlačítka (onNext, onMap, onReplay, onBack, onDeep, onEnd).
+  nextFloor) a tlačítka (onNext, onMap, onReplay, onBack, onDeep).
   Použití: screens/Level.svelte.
 -->
 <script lang="ts">
@@ -52,8 +52,6 @@
     onDeep?: () => void;
     /** Hlubší síň, kam odbočka vede (glyf na dveřích). */
     deepId?: string | null;
-    /** Poslední komnata hry: místo cesty dál vede tlačítko Dál na epilog. */
-    onEnd?: () => void;
     /** Další komnata dveřmi, do nulté komnaty dalšího patra po schodech (řeší Level.svelte). */
     onNext: () => void;
     onMap: () => void;
@@ -63,7 +61,7 @@
     onBack?: () => void;
   }
 
-  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, deepId, onEnd, onNext, onMap, onReplay, onBack }: Props = $props();
+  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, deepId, onNext, onMap, onReplay, onBack }: Props = $props();
 
   /** Odbočka do Hlubších síní. */
   const branch = $derived(onDeep ?? null);
@@ -180,10 +178,7 @@
     <div class="actions">
       {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>{tr('Zpět do komnaty')}</button>{/if}
       <button type="button" class="btn btn-ghost" onclick={onReplay}>{tr('Hrát znovu')}</button>
-      {#if onEnd}
-        <!-- Poslední komnata hry: na mapu vede až epilog. -->
-        <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>{tr('Dál')}</button>
-      {:else if hasNext}
+      {#if hasNext}
         <button type="button" class="btn btn-ghost" onclick={onMap}>{tr('Mapa')}</button>
         <button type="button" class="btn btn-primary" onclick={onNext} use:autofocus>
           {nextFloor ? tr('Další patro') : tr('Další komnata')}

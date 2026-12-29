@@ -49,7 +49,7 @@
   import { FX, fxState } from '../../game/fx.svelte.ts';
   import { DOOR_OPEN_MS, doors, enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
-  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, unseenKodex } from '../../game/progress/progress.svelte.ts';
+  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, recordSong, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { saveSettings, settings } from '../../game/settings.svelte.ts';
   import { plainText } from '../../game/words/text';
   import * as sound from '../../audio/sound';
@@ -80,7 +80,7 @@
   /** Záznam Kodexu, který komnata přeloží (vítězná deska ho ukáže). */
   const kodex = room.kodex ? (kodexById(room.kodex) ?? null) : null;
   const act = actOf(room.id);
-  /** Poslední komnata hry: z desky se jde na epilog. */
+  /** Poslední komnata hry: místo vítězné desky přijde rovnou epilog, pečetě ukáže on. */
   const ending = endsGame(room.id);
   /** Brána patra (komnata 7): po ní deska nabídne Další patro a Hlubší síně. */
   const isGate = room.id === gateOf(act) && !ending;
@@ -108,8 +108,6 @@
   const deepId = $derived(isGate && result ? (advancedRooms(act).find((l) => !isCompleted(l.id) && isUnlocked(l.id))?.id ?? null) : null);
   /** Po velké bráně: všechny Hlubší síně patra jsou hotové. */
   const deepDone = $derived(roomNumber(room.id) === GREAT_GATE && !!result && advancedRooms(act).every((l) => isCompleted(l.id)));
-  /** Místo vítězné desky je otevřený epilog (z desky tlačítkem Dál, zpátky Escapem). */
-  let endOpen = $state(false);
   /** Píseň, kterou hráč v poslední komnatě napsal: v epilogu ji zpívá Srdce. */
   let ownSong: readonly number[] = $state.raw([]);
 
@@ -680,13 +678,18 @@
           nextPart();
           break;
         }
-        if (game.kind === 'song') ownSong = game.state.lines;
+        if (ending && game.kind === 'song') {
+          ownSong = game.state.lines;
+          recordSong(ownSong);
+        }
         const total = combineResults(partResults);
         result = total;
         const lines = room.echo;
         sound.playSolved(bits);
         recordResult(room.id, total, room.kodex);
-        solvedLines = [...lines.solved, ...(total.seals.skill && lines.skill ? [lines.skill] : [])];
+        // S pečetí přesnosti věta navíc, po delší cestě náznak, že to šlo kratší.
+        const extra = total.seals.skill ? lines.skill : total.moves > total.par ? lines.longer : undefined;
+        solvedLines = extra ? [...lines.solved, extra] : [...lines.solved];
         pulse += 1;
         fxState.wins += 1;
         sound.playRumble();
@@ -698,8 +701,9 @@
         // z desky se do ní hráč může vrátit a dál v ní zkoušet.
         finished[partIndex] = game;
         ready = true;
-        announce(tr`Komnata otevřena. ${solvedLines.map((t) => plainText(t, known)).join(' ')}`);
-        resultTimer = setTimeout(autoResult, settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
+        // Závěr hry řekne i čtečce až epilog, tady by zazněl podruhé a jen jí.
+        announce(tr`Komnata otevřena. ${ending ? '' : solvedLines.map((t) => plainText(t, known)).join(' ')}`);
+        resultTimer = setTimeout(autoResult, ending ? END_DELAY_MS : settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
         break;
       }
     }
@@ -719,6 +723,8 @@
    */
   const RESULT_DELAY_MS = 1300;
   const RESULT_DELAY_CALM_MS = 450;
+  /** Po posledním tahu hry: Srdce celé zezlátne a Echo má poslední větu, ať se dá přečíst, než přijde epilog. */
+  const END_DELAY_MS = 3200;
 
   /**
    * Vítězná deska (výsledek, pečetě, cesta dál): po vyřešení sama, po návratu do komnaty tlačítkem
@@ -727,6 +733,8 @@
   function openResult() {
     clearTimeout(resultTimer);
     if (!result || showComplete) return;
+    // Píseň puštěná ve volné hře by zněla dál pod epilogem, který zpívá svou.
+    if (game.kind === 'song') game.stop();
     showComplete = true;
     sound.playReveal();
   }
@@ -934,8 +942,8 @@
 </div>
 
 <!-- Epilog zůstává pod showComplete: dokud je otevřený, komnata se chová jako pod deskou. -->
-{#if showComplete && result && endOpen}
-  <Epilogue song={ownSong} onMap={() => go({ name: 'map' })} onBack={() => (endOpen = false)} />
+{#if showComplete && ending}
+  <Epilogue song={ownSong} onMap={() => go({ name: 'map' })} onBack={backToRoom} />
 {:else if showComplete && result}
   <LevelComplete
     level={room}
@@ -948,7 +956,6 @@
     nextFloor={next !== null && isLaterFloor(room.id, next)}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
     {deepId}
-    onEnd={ending ? () => (endOpen = true) : undefined}
     onNext={() => next && enterThroughDoors(entersByStairs(next) ? { name: 'stairs', act: ACTS.indexOf(actOf(next)) } : { name: 'level', id: next })}
     onMap={() => go({ name: 'map' })}
     onReplay={restart}

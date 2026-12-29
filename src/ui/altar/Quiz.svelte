@@ -65,7 +65,7 @@
     {#if game.quizAnswered}
       <p class="ok"><Rich text={q.explain} /></p>
       <button type="button" class="btn btn-primary" onclick={() => game.continueQuiz()} use:autofocus>
-        {game.quizIndex + 1 < total ? tr('Další otázka') : tr('Otevřít komnatu')}
+        {game.quizIndex + 1 < total ? tr('Další otázka') : game.level.more ? tr('Pokračovat') : tr('Otevřít komnatu')}
       </button>
     {:else if game.quizWrong.length > 0}
       <!-- Typická chyba má vlastní vysvětlení, jinak společná nápověda. -->

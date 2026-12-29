@@ -164,7 +164,7 @@ export function instantiate(level: LevelDef, rng: Rng = Math.random): LevelDef {
   if (level.kind === 'mixed') {
     // Kvíz části nese jméno celé komnaty (záznam Kodexu), ne obecnou „Zkoušku“.
     const quizTitle = (level.kodex && kodexById(level.kodex)?.ancientName) || level.title;
-    return { ...level, parts: level.parts.map((p) => ({ ...instantiatePuzzle(p, rng), quizTitle: p.quizTitle ?? quizTitle })) };
+    return { ...level, parts: level.parts.map((p, k) => ({ ...instantiatePuzzle(p, rng), quizTitle: p.quizTitle ?? quizTitle, more: k + 1 < level.parts.length })) };
   }
   return instantiatePuzzle(level, rng);
 }

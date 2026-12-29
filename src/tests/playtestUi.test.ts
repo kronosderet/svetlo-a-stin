@@ -20,6 +20,7 @@ import { forbiddenIn } from '../content/textRules';
 import DeepBranch from '../ui/altar/DeepBranch.svelte';
 import LevelComplete from '../ui/altar/LevelComplete.svelte';
 import levelCompleteSrc from '../ui/altar/LevelComplete.svelte?raw';
+import levelSrc from '../ui/screens/Level.svelte?raw';
 import type { LevelResult } from '../game/archetypes/baseGame.svelte.ts';
 import { RETRIES, isTroublesome, roomSummaries, troubleNotes, troubles, type RoomSummary, type Student } from '../game/teacher/classOverview';
 import { LAYOUT } from '../game/progress/migrate';
@@ -137,12 +138,14 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
     expect(lit(gateBoard(0, 'I-9'))).toBe(2);
   });
 
-  it('poslední komnata hry: na desce jen Dál, dál vede epilog', () => {
-    const html = render(LevelComplete, {
-      props: { level: getLevel(gateOf(LAST))!, result, lines: [], kodex: null, hasNext: false, floorDone: null, onEnd: noop, onNext: noop, onMap: noop, onReplay: noop, onBack: noop },
-    }).body;
-    expect(branchOf(html)).toBe('');
-    expect(buttons(actionsOf(html)).filter((b) => b.cls.includes('btn-primary')).map((b) => b.text)).toEqual(['Dál']);
+  it('poslední komnata hry: místo vítězné desky přijde rovnou epilog, z něj zpátky do komnaty (HD-08)', () => {
+    // Obrazovka komnaty se na serveru nedohraje: hledá se ve zdroji, co se po vyřešení ukáže.
+    const shown = levelSrc.slice(levelSrc.indexOf('{#if showComplete'));
+    expect(shown).toMatch(/^\{#if showComplete && ending\}\s*<Epilogue song=\{ownSong\}[^\n]*onBack=\{backToRoom\} \/>\s*\{:else if showComplete && result\}\s*<LevelComplete/);
+    // Píseň puštěná ve volné hře nesmí znít dál pod epilogem a závěr hry neslyší čtečka dvakrát.
+    const open = levelSrc.slice(levelSrc.indexOf('function openResult()'));
+    expect(open.slice(0, open.indexOf('showComplete = true'))).toContain("if (game.kind === 'song') game.stop();");
+    expect(levelSrc).toContain("Komnata otevřena. ${ending ? '' : solvedLines");
   });
 
   it('odbočka sama: skupina pojmenovaná větou, tlačítko s textem', () => {

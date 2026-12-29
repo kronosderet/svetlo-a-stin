@@ -27,7 +27,6 @@ import {
 } from '../../core/puzzles/song';
 import type { SongLevel } from '../../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
-import { settings } from '../settings.svelte.ts';
 import { songStep } from '../words/songWords';
 
 /** Co deska právě ukazuje: během pauzy splněná úloha, jinak rozpracovaná. */
@@ -186,9 +185,25 @@ export class SongGame extends BaseGame<SongLevel> {
     this.do({ do: 'pick', option });
   }
 
+  /** Delší vlastní píseň Srdce přijalo a hráč se rozhoduje, jestli zkusí kratší. */
+  get offered(): boolean {
+    return this.playing && this.state.offer === 'open';
+  }
+
+  /** Zkusit kratší: píseň zůstane na desce a hráč ji mění dál. */
+  shorter(): void {
+    this.do({ do: 'shorter' });
+  }
+
+  /** Nechat takhle: delší píseň platí. */
+  keep(): void {
+    this.do({ do: 'keep' });
+  }
+
   /**
    * Zpívej: píseň zazní úder po úderu a teprve potom se vyhodnotí, takže výsledek nepředběhne tóny. Úloha
-   * s jediným rozkazem (Udeř, Porovnej) se vyhodnotí hned.
+   * s jediným rozkazem (Udeř, Porovnej) se vyhodnotí hned. Se zklidněným pohybem zní stejně rychle: poslech
+   * není animace, vypne se jen stah Srdce (CSS).
    */
   sing(): void {
     if (!this.ready || this.playback) return;
@@ -197,7 +212,7 @@ export class SongGame extends BaseGame<SongLevel> {
     if (!lines) return this.do({ do: 'sing' });
     const r = run(lines);
     const total = songLength(r);
-    const gap = settings.reducedMotion ? 90 : Math.max(200, Math.min(430, 3000 / Math.max(1, total)));
+    const gap = Math.max(200, Math.min(430, 3000 / Math.max(1, total)));
     this.holding = true;
     // Držená deska z minulé úlohy by zakryla tu, která právě zní.
     this.held = null;
@@ -232,6 +247,12 @@ export class SongGame extends BaseGame<SongLevel> {
     this.holding = false;
   }
 
+  /** Odchod z komnaty: kromě pauzy po splněné úloze zruší i znějící píseň. */
+  dispose(): void {
+    super.dispose();
+    this.stop();
+  }
+
   /** Provede tah, který ukazuje ukázka kroku (používají ho testy). */
   follow(h: SongHint): void {
     const a = hintAction(h);
@@ -262,8 +283,8 @@ export class SongGame extends BaseGame<SongLevel> {
       this.held = { task, board: { ...before, ...solvedBoard(task), ...kept(task, before) }, done: true };
       this.hold();
     } else {
-      // Poslech a vyhodnocení se nevrací, vrátit jde každá změna desky.
-      if (action.do !== 'sing' && action.do !== 'next' && action.do !== 'pick') this.history = [...this.history, before];
+      // Poslech, vyhodnocení a rozhodnutí o délce se nevrací, vrátit jde každá změna desky.
+      if (!KEPT.includes(action.do)) this.history = [...this.history, before];
       // Jeden krok na stisk (R2): až zvýrazněný prvek ukazuje, co ukázka chtěla, další krok chce další stisk.
       if (shown && same(hintAction(shown), action)) this.hintLevel = 2;
       // Nalezený rozkaz je splněný díl úlohy: na další se nápověda ptá od začátku.
@@ -277,6 +298,9 @@ export class SongGame extends BaseGame<SongLevel> {
     if (r.state.complete) this.solve();
   }
 }
+
+/** Tahy, které desku nemění: Zpět je přeskočí. */
+const KEPT: readonly SongAction['do'][] = ['sing', 'next', 'pick', 'shorter', 'keep'];
 
 /** Je to tah, který ukázka kroku chtěla? */
 const same = (a: SongAction, b: SongAction): boolean => JSON.stringify(a) === JSON.stringify(b);

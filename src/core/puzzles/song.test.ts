@@ -1,6 +1,6 @@
 /** Jádro Zpěvu: rozkazy, běh písně se smyčkou, porovnání písní a tahy (docs/FINALE.md, kap. 2 a 3). */
 import { describe, expect, it } from 'vitest';
-import { act, alternates, beatAt, canSing, commandsFor, cycleOf, differsAt, edit, finalOf, hint, initSong, opOf, repeats, run, shortSolution, songLength, strike, type SongConfig, type SongState } from './song';
+import { act, alternates, beatAt, canSing, commandsFor, cycleOf, differsAt, edit, finalOf, hint, hintAction, initSong, opOf, par, repeats, run, shortSolution, songLength, strike, type SongConfig, type SongState } from './song';
 
 const values = (lines: number[], n = 12) => Array.from({ length: n }, (_, k) => beatAt(run(lines), k)).flatMap((b) => (b?.rings ? [b.heart] : []));
 const task = (t: SongConfig['tasks'][number]): SongConfig => ({ tasks: [t] });
@@ -37,6 +37,16 @@ describe('běh písně', () => {
     const r = run([0x13, 0x90, 0x31]);
     expect(r.end).toBe('unknown');
     expect(r.beats).toHaveLength(1);
+  });
+
+  it('píseň ví, na kterém řádku přestala, i po skoku (KS-12)', () => {
+    expect(run([0x13, 0x90, 0x31]).stop).toBe(1);
+    expect(run([0x63, 0x5f, 0x70])).toMatchObject({ end: 'unknown', stop: 2 });
+    expect(run([0x11, 0x31, 0])).toMatchObject({ end: 'silence', stop: 2 });
+    // Za posledním řádkem a na řádku, který píseň nemá, je prázdná police.
+    expect(run([0x11]).stop).toBe(1);
+    expect(run([0x11, 0x69]).stop).toBe(8);
+    expect(run([0x5f, 0x61]).stop).toBeNull();
   });
 
   it('návrat na řádek 1 začne znovu, jinam Srdce nese osmičku a zbude nula', () => {
@@ -148,14 +158,60 @@ describe('tahy', () => {
     expect(act(cfg, heard.state, { do: 'pick', option: 0 }).state.complete).toBe(true);
   });
 
-  it('návrat: změnit jde jen poslední řádek; vlastní píseň delší než dva řádky stojí krok navíc', () => {
+  it('návrat: změnit jde jen poslední řádek', () => {
     const back = task({ mode: 'return', say: '', lines: [0x11, 0x31, 0x31, 0x31, 0], want: [1, 2, 4, 8], answer: 0x61 });
     expect(act(back, initSong(back), { do: 'line', line: 0 }).events).toEqual([]);
+  });
+
+  describe('vlastní píseň, která jde zkrátit (HD-07)', () => {
     const own = task({ mode: 'own', say: '', best: [0x5f, 0x61] });
-    const sing = (lines: number[]) => act(own, { ...initSong(own), lines }, { do: 'sing' }).state;
-    expect(sing([0x5f, 0x61])).toMatchObject({ complete: true, moves: 1 });
-    expect(sing([0x10, 0x5f, 0x62])).toMatchObject({ complete: true, moves: 2 });
-    expect(sing([0x5f])).toMatchObject({ complete: false, moves: 1, mistakes: 1 });
+    const sing = (lines: number[]) => act(own, { ...initSong(own), lines }, { do: 'sing' });
+    const three = sing([0x1f, 0x10, 0x61]);
+
+    it('dva řádky jsou konec, špatná píseň stojí krok i chybu', () => {
+      expect(sing([0x5f, 0x61]).state).toMatchObject({ complete: true, moves: 1 });
+      expect(sing([0x5f]).state).toMatchObject({ complete: false, moves: 1, mistakes: 1, offer: null });
+    });
+
+    it('tři řádky Srdce přijme, ale čeká na rozhodnutí a nic nepočítá', () => {
+      expect(three.events).toEqual([{ type: 'offer', count: 3 }]);
+      expect(three.state).toMatchObject({ complete: false, moves: 0, mistakes: 0, offer: 'open', lines: [0x1f, 0x10, 0x61] });
+      expect(three.state.shown).toBeGreaterThan(0);
+      expect(canSing(own.tasks[0], three.state)).toBe(false);
+      expect(act(own, three.state, { do: 'sing' }).events).toEqual([]);
+    });
+
+    it('Nechat takhle: píseň platí, každý řádek navíc stojí krok a pečeť přesnosti nezbude', () => {
+      expect(act(own, three.state, { do: 'keep' }).state).toMatchObject({ complete: true, moves: 2, lines: [0x1f, 0x10, 0x61] });
+      expect(par(own)).toBe(1);
+      // Bez přijaté písně není co nechat.
+      expect(act(own, initSong(own), { do: 'keep' }).events).toEqual([]);
+      expect(act(own, initSong(own), { do: 'shorter' }).events).toEqual([]);
+    });
+
+    it('Zkusit kratší nic nestojí: kdo pak najde dva řádky, má ideální počet kroků', () => {
+      const on = play(own, three.state, { do: 'shorter' });
+      expect(on).toMatchObject({ offer: 'shorter', moves: 0, lines: [0x1f, 0x10, 0x61] });
+      // Stejná píseň podruhé znovu nabídne volbu, neskončí sama.
+      expect(act(own, on, { do: 'sing' }).events).toEqual([{ type: 'offer', count: 3 }]);
+      expect(act(own, { ...on, lines: [0x5f, 0x61] }, { do: 'sing' }).state).toMatchObject({ complete: true, moves: 1 });
+    });
+
+    it('úprava desky je totéž co Zkusit kratší', () => {
+      expect(play(own, three.state, { do: 'drop' })).toMatchObject({ offer: 'shorter', lines: [0x1f, 0x10] });
+    });
+
+    it('ukázka kroku dovede od přijaté delší písně ke dvěma řádkům', () => {
+      let st = three.state;
+      const seen: string[] = [];
+      for (let k = 0; k < 60 && !st.complete; k++) {
+        const h = hint(own, st);
+        seen.push(h ? Object.keys(h)[0] : 'sing');
+        st = act(own, st, h ? hintAction(h) : { do: 'sing' }).state;
+      }
+      expect(seen.slice(0, 2)).toEqual(['shorter', 'drop']);
+      expect(st).toMatchObject({ complete: true, lines: [0x5f, 0x61], moves: 1, mistakes: 0 });
+    });
   });
 
   it('volná hra: rozkaz pracuje s číslem, které Srdce drží, a vlastní píseň smí být delší', () => {

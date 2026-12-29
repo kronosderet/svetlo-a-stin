@@ -50,21 +50,21 @@
     gap: 10px;
   }
   .quad {
-    --heal: 48px;
+    --heal: 44px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 10px 12px 8px;
+    gap: 4px;
+    padding: 8px 10px 6px;
     border-radius: 12px;
   }
   .cells {
     display: flex;
-    gap: 5px;
+    gap: 4px;
   }
   .cells.still {
     --gem-w: 24px;
-    gap: 14px;
+    gap: 12px;
     padding: 2px 8px;
   }
   .sign {

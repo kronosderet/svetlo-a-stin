@@ -1,8 +1,9 @@
 # Finále: Srdce Observatoře
 
 **Stav:** návrh i rozhodnutí v kap. 6 schválil autor 29. 12. 2026 a tentýž den je Finále postavené, česky
-i anglicky, ve větvi `finale`. Vydané zatím není. Kapitoly 1 až 6 jsou původní návrh, co se při stavbě
-upřesnilo, je v kap. 7. Rozvíjí osnovu z docs/PLAN.md (kap. 6, Finále).
+i anglicky, ve větvi `finale`. Pak prošlo recenzí celé hry a vychází v 0.6 beta. Kapitoly 1 až 6 jsou
+původní návrh. Co se upřesnilo při stavbě a co se změnilo po recenzi, je v kap. 7 a platí před návrhem.
+Rozvíjí osnovu z docs/PLAN.md (kap. 6, Finále).
 
 ## 1. O co jde
 
@@ -13,10 +14,13 @@ oktáva. Hráč si má odnést tři věci:
 - **Rozkaz je jen další dohoda.** Tatáž oktáva je podle dohody číslo, znak, nebo pokyn, co má stroj udělat.
 - **Program je posloupnost rozkazů a záleží na pořadí.** Stroj mezi nimi drží hodnotu, a tak může začít
   tam, kde skončil.
-- **Program, který se umí vrátit, nemusí nikdy skončit.** To Lumenitům chybělo.
+- **Program, který se umí vrátit, nemusí nikdy skončit.** Rozkaz Znovu Lumenité měli v knize, jen ho do poslední
+  písně nikdo nenapsal.
 
-**Proč se Srdce zastavilo:** došlo na prázdnou polici. Prázdná police je oktáva 00, samý stín, a ta v řeči
-Srdce znamená Ticho. Navazuje to na první slova Echa („Ticho. Věky ticha.“).
+**Proč se Srdce zastavilo:** došlo na prázdnou polici a přečetlo ji jako každou jinou. Prázdná police je oktáva 00,
+samý stín, a ta je v řeči Srdce rozkaz Ticho. Nikdo ho nenapsal, a přesto ho Srdce poslechlo. Procesor totiž
+vždycky něco přečte, „nic“ v paměti není. Navazuje to na I-1 („I ticho je zpráva“) i na první slova Echa („Ticho.
+Věky ticha.“).
 
 **Závěrečná pointa:** nejkratší píseň, která nikdy neskončí a střídá samé světlo a samý stín, má dva řádky:
 `5F 61`. Výpočtem ověřeno, že je mezi dvouřádkovými jediná. Hra o světle a stínu tak končí dvěma
@@ -163,16 +167,53 @@ Etapy: 1) archetyp a F-0, 2) F-1 a F-2, 3) F-3 a epilog, 4) kontrola, dokumentac
 - **Všechny čtyři komnaty stojí na Zpěvu.** Nápis v F-1 nebylo potřeba půjčovat: čtení rozkazu má
   vlastní úlohu s kotoučem 0 až 15 a zápis osm krystalů ve dvou čtveřicích („co udělat“, „s jakým číslem“).
 - **Kniha rozkazů** leží vedle desky a neprozradí víc, než hráč zná. Do F-3 v ní chybí Ticho a Znovu
-  a prázdná oktáva se jmenuje jen „samý stín“, ať si pointu F-3 najde hráč sám.
+  a prázdná oktáva se jmenuje jen „samý stín“, ať si pointu F-3 najde hráč sám. Na začátku F-3 kniha přizná, že
+  má poslední list slepený, a po první úloze se list otevře.
 - **Návrat nezní.** Řádek `6n` je úder bez tónu, v melodii je to šipka. Proto `5F 61` opravdu střídá 15 a 0.
   `65` na pátém řádku je smyčka, ve které nic nezní: hra ji pozná a řekne, proč to nestačí.
 - **Píseň zní v čase** a výsledek přijde, až dozní. Smyčka zahraje jedno kolo navíc, ať je návrat slyšet.
 - **Oprava písně (F-2) je jediný převrácený krystal**, navazuje na V-7. Projde ale každý rozkaz, který dá
   předepsaný tón.
-- **Délka vlastní písně:** každý řádek nad dva stojí krok navíc, takže delší píseň projde bez pečeti přesnosti.
-  Nejvíc má pět řádků, ve volné hře osm.
+- **Délka vlastní písně:** každý řádek nad dva stojí krok navíc, takže delší píseň projde bez pečeti přesnosti
+  (jak se k ní hráč rozhodne, viz níž). Nejvíc má pět řádků, ve volné hře osm.
 - **Losuje F-1 a F-2.** F-0 a F-3 jsou pevné, protože jejich čísla nese příběh.
 - **Epilog** (`ui/song/Epilogue.svelte`) zpívá píseň, kterou hráč v F-3 opravdu napsal, a nahradil závěrečnou
   kartu prototypu. Čip je vlastní kresba.
-- **Neověřeno:** Finále nehrála třída, délka 25 až 35 minut je pořád odhad a tóny nikdo neposlouchal
-  na školních počítačích.
+
+### Co se změnilo po recenzi
+
+Kódy DD, HD a KS jsou nálezy z [RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md).
+
+- **Pointa F-3 je jedna** (DD-04, HD-14, HD-23): 00 je rozkaz Ticho, který nikdo nenapsal. Říká to Echo, možnost,
+  ukázka kroku i Kodex. Mezi možnostmi je omyl „na páté polici nic není“, takže se opravdu vybírá, a pátý řádek je
+  do prvního zpěvu pod prachem. Když píseň dozní, svítí řádek, na kterém Srdce přestalo.
+- **F-3 má dvě části** (HD-08): 1. proč Srdce utichlo a návrat, s kvízem, 2. vlastní píseň bez kvízu. Vlastní píseň
+  je tak poslední tah hry a kvíz neprozradí `5F 61`. Vítězná deska po F-3 není, přijde rovnou epilog.
+- **Delší píseň je první krok, ne konec** (HD-07): Srdce ji přijme, Echo naznačí, že jde kratší, a hráč si vybere
+  Zkusit kratší, nebo Nechat takhle. Hledání nic nestojí: kdo skončí u dvou řádků, má pečeť přesnosti, i když
+  začal u tří. Kdo tři nechá, zaplatí krok za řádek navíc jako dřív.
+- **Epilog jsou tři krátké obrazovky** (HD-09, HD-13, HD-24): Srdce s věží o šesti patrech, slova Lumenitů a dnešní
+  jména, poslední věta Echa s pečetěmi a připomínkou uložení. Souhrn pater s tiskem je za odkazem a základní cestu
+  ukazuje jako celou, Hlubší síně zvlášť. Kdo dohrál III-13, dostane větu o EXILu, po V-15 větu o Záři.
+- **Cesta zpátky** (HD-11): píseň se ukládá do postupu (`progress.song`), na mapě Finále za ní vede uzel „Srdce
+  zpívá“ a titul po dohrání říká jinou větu. Patro se všemi pečetěmi má na mapě zlatý rám a větu Echa (HD-29).
+- **Srdce je kruhový stroj** (HD-10): osm čelistí kolem čtyř krystalů se s úderem sevře a s každou dohranou komnatou
+  Finále se dvě rozsvítí. Velikost řídí proměnná `--heart` podle výšky okna.
+- **Rozložení** (HD-03, HD-20): na počítači tři sloupce, čtveřice vedle sebe, kotouč s tlačítkem mezi oktávou
+  a knihou. Na telefonu na výšku je v F-1 naráz číslo Srdce, rozkaz, kotouč i Udeř. Co se po dozpívání objeví pod
+  trámem (možnosti v F-3, volba u delší písně), k tomu se stránka posune sama.
+- **F-0, třetí úloha** (HD-15) je teď Přičti 3 a Rozpul ze 7 na 5. Se Zdvoj vedla ze špatného pořadí krátká oklika
+  vždycky: 2 · (s + a) je totéž co 2 · s + a + a. S Rozpul stojí špatný začátek ještě čtyři údery, uvíznout nejde a po
+  delší cestě Echo řekne, že stačí dva.
+- **F-1** (DD-06, DD-07, DD-16): poslední čtení, Zdvoj, vždycky přeteče a kniha má řádek „Co se nevejde, přeteče.“
+  Po Výluce Echo řekne, že jde krystal po krystalu, a los hlídá, aby nevyšla stejně jako součet. „Zdvoj 2krát“
+  čtené jako krát 2 a Výluka počítaná jako sčítání mají vlastní hlášku. Strážce schodů se ptá vždycky na Výluku.
+- **F-2** (HD-16, DD-14): prasklý rozkaz vypadá rozumně (posun 1 až 3, číslo aspoň 1), dřív se ve čtyřech losech
+  z deseti prozradil sám. Půlení má vlastní nápovědu s čísly, ze kterých něco zbude.
+- **Hlášky a tempo** (KS-12, KS-17): hláška ukáže na řádek, na kterém píseň opravdu skončila, i po skoku, a `01` až
+  `0F` má ve F-3 vlastní větu. Se zklidněným pohybem zní píseň stejně rychle, vypne se jen stah Srdce.
+- **Moderní jména** (DD-02) zazní i mimo Kodex: rozkaz (instrukce), operační kód, píseň jako program, registr,
+  ladění, skok a smyčka. V kvízech není správná odpověď nejdelší v žádné z pěti slovních otázek (DD-03).
+
+**Neověřeno:** Finále nehrála třída, délka 25 až 35 minut je pořád odhad, tóny nikdo neposlouchal na školních
+počítačích a rozložení je změřené jen v bezhlavém prohlížeči, ne na skutečném telefonu.
