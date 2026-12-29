@@ -147,9 +147,17 @@ export const hexColor = (color: number): string => `#${color.toString(16).toUppe
 
 /** Bodů na stranu barevné předlohy. */
 export const PHOTO_SIZE = 16;
+/** Barva mezi a a b, t = 0 až 1. */
+const blend = (a: number, b: number, t: number): number => {
+  const part = (k: number) => Math.round(channelOf(a, k) + (channelOf(b, k) - channelOf(a, k)) * t);
+  return rgb(part(0), part(1), part(2));
+};
+/** Večerní nebe: nahoře modré, kolem slunce růžové, u obzoru meruňkové (y = 0 nahoře, 1 dole). */
+const duskSky = (y: number): number => (y < 0.2 ? blend(0x687ac4, 0xd0a8a4, y / 0.2) : blend(0xd0a8a4, 0xe0b296, Math.min(1, (y - 0.2) / 0.5)));
 /**
- * Barevná předloha ztrátového zápisu (V-6), krajina s věží a sluncem: barvy RRGGBB po řádcích. Slunce a okna jsou
- * bledá: jas drží jejich hrany a společná barva bloku 2 × 2 je na nich poznat jen málo, jako na fotce.
+ * Barevná předloha ztrátového zápisu (V-6), krajina s věží při západu slunce: barvy RRGGBB po řádcích. Přes hrany
+ * se mění hlavně jas, barva je po obou stranách blízká (slunce i nebe za ním jsou teplé). Společná barva bloku 2 × 2
+ * se tak skoro nepozná, i když jsou body velké, společný jas ano: na tom stojí závěr části.
  */
 export const PHOTO: readonly number[] = Array.from({ length: PHOTO_SIZE * PHOTO_SIZE }, (_, k) => {
   const x = ((k % PHOTO_SIZE) + 0.5) / PHOTO_SIZE;
@@ -158,11 +166,11 @@ export const PHOTO: readonly number[] = Array.from({ length: PHOTO_SIZE * PHOTO_
   const hill = y > 0.62 + 0.12 * Math.sin(x * 7);
   const tower = x > 0.18 && x < 0.32 && y > 0.3 && y < 0.8;
   const window = tower && Math.abs(x - 0.25) < 0.035 && (Math.abs(y - 0.42) < 0.035 || Math.abs(y - 0.56) < 0.035);
-  if (window) return rgb(250, 222, 160);
-  if (tower) return rgb(74, 58, 82);
-  if (hill) return rgb(46 + Math.round(40 * x), 120 - Math.round(50 * y), 52);
-  if (sun) return rgb(255, 238, 190);
-  return rgb(Math.round(90 + 150 * y), Math.round(110 + 60 * y), Math.round(210 - 90 * y));
+  if (window) return rgb(250, 218, 184);
+  if (tower) return rgb(92, 68, 66);
+  if (hill) return rgb(68 + Math.round(30 * x), 108 - Math.round(36 * y), 58);
+  if (sun) return rgb(255, 234, 214);
+  return duskSky(y);
 });
 
 /** Jas barvy, jak ho vnímá oko (zelená váží nejvíc). */

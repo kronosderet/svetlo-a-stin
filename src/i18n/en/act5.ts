@@ -270,7 +270,7 @@ export const ACT5: Record<string, string> = {
   'Rozděl osm krystalů (bitů) na dvě čtveřice. Každá je jeden glyf.': 'Split the eight crystals (bits) into two quartets. Each is one glyph.',
   'Levý glyf patří levé čtveřici krystalů (bitů), pravý pravé.': 'The left glyph belongs to the left quartet of crystals (bits), the right one to the right.',
   'Čti glyf po stranách: horní 8, pravá 4, dolní 2, levá 1. Krystaly čtveřice mají zleva tytéž váhy.':
-    'Read a glyph side by side: top 8, right 4, bottom 2, left 1. The crystals of a quartet have the same weights from the left.',
+    'Read a glyph by its sides: top 8, right 4, bottom 2, left 1. The crystals of a quartet have the same weights from the left.',
   'Osm krystalů je oktáva (bajt). Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.':
     'Eight crystals are an octave (byte). The Lumenites wrote it as two glyphs: the left quartet, the right quartet.',
   'Osm krystalů, a stačily na ně dva glyfy. Krystalům je to jedno, oku ne.': 'Eight crystals, and two glyphs were enough. The crystals do not mind, but the eye does.',
@@ -727,8 +727,8 @@ export const ACT5: Record<string, string> = {
     'Text must come back exactly, character by character. You may shorten only the notation, not the content.',
   'U každé možnosti si představ, že zprávu někdo otevře. Přečte si totéž, co v ní stálo?':
     'For each option, imagine that someone opens the message. Will they read the same thing it said before?',
-  'Barevný obraz má na každý z 256 bodů tři oktávy (bajty): jednu pro jas a dvě pro barvu. Police unese {0}. Co zapsat hruběji, aby to bylo poznat co nejmíň?':
-    'The colour picture has three octaves (bytes) for each of its 256 dots: one for brightness and two for colour. The shelf holds {0}. What can you record more coarsely so that it is noticed the least?',
+  'Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese {0}. Co zapsat hruběji, aby to bylo poznat co nejmíň?':
+    'Instead of three lights, each of the 256 dots has one octave (byte) for brightness and two for colour. The shelf holds {0}. What can you make coarser so that it shows the least?',
   'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?':
     'Try blocks for brightness and for colour, and compare the record with the original. What does the eye notice first, broken edges or coarser colour?',
   'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?':

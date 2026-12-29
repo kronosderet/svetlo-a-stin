@@ -431,7 +431,9 @@ Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HR
   Los mění jen velikost police (384, 400, 448 nebo 512). Od 384 do 575 oktáv vyjde pokaždé 256 + 128, ať se jas proti
   barvě váží jakkoli: jemnější v jasu ani v barvě se nic nevejde. Větší police by unesla i hrubý jas s jemnou barvou
   (64 + 512 = 576) a o věrnosti by rozhodla jen váha v hodnocení, proto ji hra nedá. Odchylka váží jas a dvě čísla
-  barvy 6 : 1 : 1. Slunce a okna v předloze jsou bledší než dřív, aby platilo, že hrubší barvu oko sotva pozná.
+  barvy 6 : 1 : 1. Předloha je krajina při západu slunce: přes hrany se mění hlavně jas a barva je po obou stranách
+  blízká, aby i na velkých bodech platilo, že hrubší barvu oko sotva pozná. Zadání říká „místo tří světel“, protože
+  ve V-3 měl bod červenou, zelenou a modrou.
 - **Nápověda radí k úloze na obrazovce.** Kde část skládá různé druhy úloh, má každá úloha vlastní dvojici (`hints`
   u úloh Mozaiky a Léčitele), nebo nápovědy části patří jedinému druhu, který vlastní nemá. Ve V-1 má vlastní dvojici
   zápis oktávy (`writeHints`) a ve V-11 a V-15 znak z první knihy a místo v další knize (`bookHints`).

@@ -160,7 +160,8 @@ describe('police s barevným obrazem (V-6, HD-18)', () => {
 
   it('oko pozná jas dřív: hrubý jas je horší než hrubá barva, i když ušetří méně', () => {
     expect(octavesOf(colored.record, 2, 1)).toBeGreaterThan(octavesOf(colored.record, 1, 2));
-    expect(errorOf(colored.record, 2, 1)).toBeGreaterThan(3 * errorOf(colored.record, 1, 2));
+    // Velký odstup hlídá předlohu: s ostrými rozdíly barev přes hrany by „oko to sotva pozná“ neplatilo.
+    expect(errorOf(colored.record, 2, 1)).toBeGreaterThan(9 * errorOf(colored.record, 1, 2));
   });
 
   it('na začátku se nic nezahodilo: záznam je předloha sama a na polici se nevejde', () => {

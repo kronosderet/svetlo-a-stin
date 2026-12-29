@@ -382,7 +382,7 @@ export const COLOR_CAPACITIES = [384, 400, 448, 512] as const;
  */
 export const colorShelf = (capacity: number = 400): ShelfTask => ({
   mode: 'shelf',
-  say: tr`Barevný obraz má na každý z 256 bodů tři oktávy (bajty): jednu pro jas a dvě pro barvu. Police unese ${capacity}. Co zapsat hruběji, aby to bylo poznat co nejmíň?`,
+  say: tr`Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese ${capacity}. Co zapsat hruběji, aby to bylo poznat co nejmíň?`,
   record: { kind: 'color' },
   capacity,
   sizes: [1, 2],
