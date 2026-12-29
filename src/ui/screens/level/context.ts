@@ -60,11 +60,15 @@ export const freshFlags = (): SaidFlags => ({ firstReveal: false, repeat: false,
 /**
  * Po splnění hádanky s kvízem ohlásí Echo závěrečnou repliku (bez kvízu ji řekne výsledek komnaty).
  * Replika posledního kroku přichází v téže chvíli a často nese vysvětlení: nezmizí, závěr se za ni
- * přidá a Echo na něj přejde samo. Bez ní závěr nahradí, co Echo říkalo předtím.
+ * přidá a Echo na něj přejde samo. Bez ní závěr nahradí, co Echo říkalo předtím. Kde závěrečná replika
+ * není, Echo zmlkne: vytýkat chybu nebo radit další krok nad hotovou úlohou by byla lež.
  */
 export function sayComplete(ctx: LevelCtx): void {
   const level = ctx.level();
-  if (!level.quiz?.length || !level.echo.complete) return;
+  if (!level.quiz?.length || !level.echo.complete) {
+    ctx.echo.hush();
+    return;
+  }
   const kept = ctx.echo.fresh;
   ctx.echo.follow([level.echo.complete]);
   if (kept) ctx.readOn();

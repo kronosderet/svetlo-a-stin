@@ -351,6 +351,12 @@ export class TideGame extends BaseGame<TideLevel> {
     if (this.pouring) this.#endPour();
   }
 
+  /** Odchod z komnaty uprostřed přitékání: další jednička už nepřiteče a netrefa se neohlásí. */
+  dispose(): void {
+    this.stopPour();
+    super.dispose();
+  }
+
   /** Přeskočená část („Desku znám“) během přitékání: jedničky už nedotečou. */
   skip(): void {
     this.stopPour();

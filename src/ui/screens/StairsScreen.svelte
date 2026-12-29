@@ -6,12 +6,13 @@
   nebo bez otázek act.review se Strážce neukáže, zbude jen karta a Vstoupit.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { fly } from 'svelte/transition';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
   import { autofocus } from '../actions';
+  import { revealQuiz } from '../reveal';
   import { ACTS, basicRooms, floorName, isFinale } from '../../content/levels';
   import { shuffleOptions } from '../../core/random';
   import type { QuizQuestion } from '../../content/types';
@@ -56,6 +57,15 @@
   let clean = $state(0);
 
   const q = $derived(questions[at]);
+
+  let quizEl: HTMLElement | undefined = $state();
+  // Strážce stojí až pod kartou patra: otázka i vysvětlení s tlačítkem se posunou do obrazu samy.
+  $effect(() => {
+    void quizEl;
+    void answered;
+    void wrong.length;
+    tick().then(() => quizEl?.isConnected && revealQuiz(quizEl, settings.reducedMotion));
+  });
 
   /** Volba možnosti k: správná otázku uzavře, špatná se jen vypne a ukáže radu (why, nebo hint). */
   function answer(k: number) {
@@ -119,7 +129,7 @@
           </div>
         {:else if phase === 'ask'}
           {#key at}
-            <div class="quiz" in:fly={{ y: 12, duration: 300 * m }}>
+            <div class="quiz" bind:this={quizEl} in:fly={{ y: 12, duration: 300 * m }}>
               <p class="count carved">{tr`Otázka ${at + 1} z ${questions.length}`}</p>
               <p class="question"><Rich text={q.question} /></p>
               <div class="options" class:long={q.options.some((o) => o.length > 8)}>
@@ -129,7 +139,7 @@
                     class="opt"
                     class:wrong={wrong.includes(k)}
                     class:right={answered && k === q.correct}
-                    disabled={answered || wrong.includes(k)}
+                    aria-disabled={answered || wrong.includes(k) ? 'true' : undefined}
                     onclick={() => answer(k)}
                     use:autofocus={k === 0}
                   >
@@ -293,7 +303,7 @@
     color: var(--text);
     cursor: pointer;
   }
-  .opt:disabled {
+  .opt[aria-disabled='true'] {
     cursor: default;
   }
   .opt.wrong {

@@ -65,6 +65,19 @@ export class Echo {
     else this.say(lines);
   }
 
+  /**
+   * Echo zmlkne a bublina zmizí: stará hláška už neplatí a nová nepřichází (úloha je splněná a komnata
+   * závěrečnou repliku nemá). Co zaznělo v téže chvíli (replika posledního kroku), zůstane.
+   */
+  hush(): void {
+    if (this.fresh || this.lines.length === 0) return;
+    this.lines = [];
+    this.index = 0;
+    this.tone = 'speak';
+    this.serial++;
+    this.topic++;
+  }
+
   /** Další replika ve frontě (tlačítko dál nebo klik na bublinu). */
   next(): void {
     if (!this.hasMore) return;
