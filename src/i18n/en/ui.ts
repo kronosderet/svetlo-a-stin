@@ -11,6 +11,8 @@ export const UI: Record<string, string> = {
   'komnata': 'chamber',
   'komnat': 'chambers',
   'Do souboru se už nedaří ukládat. Ulož postup znovu.': 'Saving to the file no longer works. Save your progress again.',
+  'Postup v jiné kartě někdo smazal nebo načetl ze souboru. Do souboru {0} se už neukládá.':
+    'In another tab, the progress was deleted or loaded from a file. It is no longer saved to the file {0}.',
   'Uloženo do souboru {0}. Po každé komnatě se postup do souboru doplní sám.':
     'Saved to the file {0}. Your progress will be added to it after every chamber.',
   'Soubor se nepodařilo uložit.': 'The file could not be saved.',

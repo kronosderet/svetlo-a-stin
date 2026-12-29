@@ -31,11 +31,14 @@ const LEGACY_FORMAT = 'svetlo-a-stin-postup';
 export function serializeProgress(p: ProgressData, now = new Date()): string {
   // Volitelná pole se zapíšou, jen když něco nesou: soubor bez nich je stejný jako ze starší verze.
   const stairs = p.stairs && Object.keys(p.stairs).length ? { stairs: p.stairs } : {};
+  const song = p.song?.length ? { song: p.song } : {};
+  // Postup z novější verze (jiná karta už běží na ní) si číslo rozvržení nechá: tahle verze by ho označila špatně.
+  const layout = Math.max(p.layout, LAYOUT);
   const file = {
     format: FORMAT,
     verze: 3,
     ulozeno: now.toISOString(),
-    postup: { version: 1, layout: LAYOUT, name: p.name, levels: p.levels, stats: p.stats, ...stairs, kodex: p.kodex, seen: p.seen },
+    postup: { version: 1, layout, name: p.name, levels: p.levels, stats: p.stats, ...stairs, ...song, kodex: p.kodex, seen: p.seen },
   };
   return JSON.stringify(file, null, 2);
 }

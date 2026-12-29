@@ -2,13 +2,14 @@
  * Spojení se souborem s postupem. V Edge a Chrome si hráč soubor vybere sám (třeba ve školním
  * OneDrive) a hra do něj po každé komnatě postup doplní. Jinde se soubor stáhne a načte ručně.
  * Spojení platí jen do zavření stránky: na sdíleném počítači se další hráč nezapíše do cizího souboru.
+ * Ze stejného důvodu se soubor odpojí, když postup v jiné kartě někdo smaže nebo nahradí.
  * Formát a kontrolu souboru řeší progressFile.ts; ovládání je v ui/ProgressFile.svelte, stav
  * spojení čtou i mapa, vítězná deska a Nastavení.
  */
 import { KODEX } from '../../content/kodex';
 import { LEVELS } from '../../content/levels';
 import { covers, fileNameFor, parseProgress, roomCount, serializeProgress } from './progressFile';
-import { onProgressSaved, progress, progressSnapshot, replaceProgress, type ProgressData } from './progress.svelte.ts';
+import { onProgressReplaced, onProgressSaved, progress, progressSnapshot, replaceProgress, type ProgressData } from './progress.svelte.ts';
 import { plural } from '../words/text';
 import { tr } from '../../i18n';
 
@@ -66,9 +67,10 @@ const rooms = (p: ProgressData): string => {
   return `${n} ${plural(n, 'komnata', 'komnaty', 'komnat')}`;
 };
 
-async function writeTo(h: FileHandle): Promise<void> {
+/** Zapíše do souboru text postupu z téhle chvíle: než se pomalý disk otevře, může postup patřit někomu jinému. */
+async function writeTo(h: FileHandle, text = serializeProgress(progressSnapshot())): Promise<void> {
   const w = await h.createWritable();
-  await w.write(serializeProgress(progressSnapshot()));
+  await w.write(text);
   await w.close();
 }
 
@@ -84,12 +86,21 @@ function link(h: FileHandle): void {
 onProgressSaved(() => {
   const h = handle;
   if (!h) return;
+  const text = serializeProgress(progressSnapshot());
   queue = queue
-    .then(() => writeTo(h))
+    .then(() => writeTo(h, text))
     .catch(() => {
       if (handle === h) unlinkFile();
       say(tr('Do souboru se už nedaří ukládat. Ulož postup znovu.'), true);
     });
+});
+
+// Postup teď patří jinému hráči: do souboru toho předchozího se nesmí dostat.
+onProgressReplaced(() => {
+  const name = handle?.name;
+  if (!name && !pending) return;
+  unlinkFile();
+  if (name) say(tr`Postup v jiné kartě někdo smazal nebo načetl ze souboru. Do souboru ${name} se už neukládá.`, true);
 });
 
 /** Uloží postup: v Edge a Chrome do zvoleného souboru (a dál průběžně), jinde stažením. */
