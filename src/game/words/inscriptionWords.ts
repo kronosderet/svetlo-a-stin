@@ -8,6 +8,7 @@
 import { isGateRoom } from '../../content/levels';
 import { decimalOnDials, dialWheels, mirroredNibbles, type InscriptionConfig, type ReadSlip, type StreamSlip } from '../../core/puzzles/inscription';
 import { plural } from './text';
+import { tr } from '../../i18n';
 
 /** Dvojznak: oktáva po dvou glyfech. */
 const isPair = (cfg: InscriptionConfig): boolean => cfg.radix === 16 && cfg.bits === 8;
@@ -16,12 +17,12 @@ const oneGlyph = (cfg: InscriptionConfig): boolean => cfg.radix === 16 && dialWh
 
 /** Krystal dvojznaku: ve kterém glyfu leží a kolik váží uvnitř své čtveřice (64 → levý, 4). */
 function inGlyph(weight: number): { glyph: string; weight: number } {
-  return weight >= 16 ? { glyph: 'levém', weight: weight >>> 4 } : { glyph: 'pravém', weight };
+  return weight >= 16 ? { glyph: tr('levém'), weight: weight >>> 4 } : { glyph: tr('pravém'), weight };
 }
 
 /** Kdo při zápisu žádá číslo: v bráně patra brána, jinde nápis (Velký nápis, Řeč glyfů, Dvojznak). */
 export function demandLabel(roomId: string): string {
-  return isGateRoom(roomId) ? 'Brána žádá' : 'Nápis žádá';
+  return isGateRoom(roomId) ? tr('Brána žádá') : tr('Nápis žádá');
 }
 
 /** Proč kotouče nezapadly: věta k typické chybě čtení (guess = číslo na kotoučích). */
@@ -30,31 +31,31 @@ export function readSlipLine(cfg: InscriptionConfig, slip: ReadSlip, guess: numb
     case 'swap':
       // 3C a C3: prohozené glyfy, nebo zrcadlo v každé čtveřici? Věta platí pro obojí.
       return guess === mirroredNibbles(value)
-        ? 'Glyfy vyšly obráceně. Levá čtveřice patří na levý kotouč a v každé čtveřici stojí nejtěžší krystal vlevo.'
-        : 'Glyfy jsou prohozené. Levá čtveřice patří na levý kotouč.';
+        ? tr('Glyfy vyšly obráceně. Levá čtveřice patří na levý kotouč a v každé čtveřici stojí nejtěžší krystal vlevo.')
+        : tr('Glyfy jsou prohozené. Levá čtveřice patří na levý kotouč.');
     case 'nibbles':
-      return 'Každou čtveřici čteš zrcadlově. I v ní stojí nejtěžší krystal vlevo.';
+      return tr('Každou čtveřici čteš zrcadlově. I v ní stojí nejtěžší krystal vlevo.');
     case 'mirror':
-      return 'Čteš zrcadlově. Nejtěžší krystal stojí vlevo.';
+      return tr('Čteš zrcadlově. Nejtěžší krystal stojí vlevo.');
     case 'count':
       // C (12 → 2) a D (13 → 3): kotouč ukazuje počet světel i konec desítkového zápisu. Věta pokryje obojí.
       if (decimalOnDials(cfg, guess, value))
-        return `Tolik světel svítí a tak končí i desítkový zápis. Každé světlo ale váží jinak a ${oneGlyph(cfg) ? 'kotouč chce jediný glyf' : 'každá čtveřice je jeden glyf'}.`;
-      return `${guess === 1 ? 'Jedno světlo' : 'Tolik světel'} svítí, to sedí. Každé ale váží jinak.`;
+        return tr`Tolik světel svítí a tak končí i desítkový zápis. Každé světlo ale váží jinak a ${oneGlyph(cfg) ? tr('kotouč chce jediný glyf') : tr('každá čtveřice je jeden glyf')}.`;
+      return tr`${guess === 1 ? tr('Jedno světlo') : tr('Tolik světel')} svítí, to sedí. Každé ale váží jinak.`;
     case 'decimal':
       // Jeden kotouč: žádné další čtveřice nejsou a poslední číslice může být i špatně přečtený glyf.
-      return oneGlyph(cfg) ? 'Vypadá to na desítkový zápis. Kotouč chce jediný glyf: čtyři strany jako čtyři krystaly.' : 'Tohle je desítkový zápis. Každá čtveřice je jeden glyf.';
+      return oneGlyph(cfg) ? tr('Vypadá to na desítkový zápis. Kotouč chce jediný glyf: čtyři strany jako čtyři krystaly.') : tr('Tohle je desítkový zápis. Každá čtveřice je jeden glyf.');
     case 'one': {
-      if (!isPair(cfg)) return `Skoro. Liší se jediný krystal: ten s váhou ${slip.weight}.`;
+      if (!isPair(cfg)) return tr`Skoro. Liší se jediný krystal: ten s váhou ${slip.weight}.`;
       // Dvojznak se čte po čtveřicích 8, 4, 2, 1: váhu krystalu říct uvnitř jeho glyfu.
       const at = inGlyph(slip.weight);
-      return `Skoro. V ${at.glyph} glyfu se liší jediný krystal: ten s váhou ${at.weight}.`;
+      return tr`Skoro. V ${at.glyph} glyfu se liší jediný krystal: ten s váhou ${at.weight}.`;
     }
   }
 }
 
 /** Plynoucí nápis: chyba bez jména. Učí postup, číslo neprozradí. */
-export const STREAM_WRONG = 'Kotouče nezapadly. Nový krystal zdvojnásobí váhu všeho vlevo od něj: zdvoj, co je na kotoučích, a přičti nový krystal.';
+export const STREAM_WRONG = tr('Kotouče nezapadly. Nový krystal zdvojnásobí váhu všeho vlevo od něj: zdvoj, co je na kotoučích, a přičti nový krystal.');
 
 /**
  * Plynoucí nápis: proč kotouče nezapadly (on = nový krystal svítí). Kotouče se po chybě vrátí na
@@ -64,32 +65,32 @@ export function streamWrongLine(slip: StreamSlip | null, on: boolean): string {
   switch (slip) {
     case 'double':
       return on
-        ? 'Kotouče nezapadly. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Zdvoj, co je na kotoučích, a pak přičti nový krystal.'
-        : 'Kotouče nezapadly. Nový krystal je stín a nic nepřidá, starší krystaly se ale posunuly o místo doleva. Zdvoj, co je na kotoučích.';
+        ? tr('Kotouče nezapadly. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Zdvoj, co je na kotoučích, a pak přičti nový krystal.')
+        : tr('Kotouče nezapadly. Nový krystal je stín a nic nepřidá, starší krystaly se ale posunuly o místo doleva. Zdvoj, co je na kotoučích.');
     case 'add':
-      return 'Skoro. Zdvojit bylo správně, jen nový krystal svítí: přičti i jeho jedničku.';
+      return tr('Skoro. Zdvojit bylo správně, jen nový krystal svítí: přičti i jeho jedničku.');
     case 'mirror':
-      return 'Čteš zrcadlově. Nový krystal stojí vpravo, nejtěžší je ten, který přišel první.';
+      return tr('Čteš zrcadlově. Nový krystal stojí vpravo, nejtěžší je ten, který přišel první.');
     case 'ahead':
-      return 'Kolik krystalů ještě přijde, nevíš. Nastav váhu všeho, co už prošlo, jako by nápis končil teď: nejnovější krystal je nejpravější.';
+      return tr('Kolik krystalů ještě přijde, nevíš. Nastav váhu všeho, co už prošlo, jako by nápis končil teď: nejnovější krystal je nejpravější.');
     default:
       return STREAM_WRONG;
   }
 }
 
 /** Plynoucí nápis po prvním zhasnutí: kotouče jsou teď jediná paměť nápisu. */
-export const STREAM_FIRST_DARK = 'První krystal zhasl. Co vážil, drží teď kotouče.';
+export const STREAM_FIRST_DARK = tr('První krystal zhasl. Co vážil, drží teď kotouče.');
 
 /** Plynoucí nápis pro čtečku: kolik krystalů zhaslo a co ukazuje nejnovější. */
 export function streamRowWords(passed: number, on: boolean): string {
-  const light = on ? 'světlo' : 'stín';
-  if (passed === 0) return `Plynoucí nápis, zatím jediný krystal: ${light}`;
-  return `Plynoucí nápis, ${passed} ${plural(passed, 'zhaslý krystal', 'zhaslé krystaly', 'zhaslých krystalů')} a nový krystal: ${light}`;
+  const light = on ? tr('světlo') : tr('stín');
+  if (passed === 0) return tr`Plynoucí nápis, zatím jediný krystal: ${light}`;
+  return tr`Plynoucí nápis, ${passed} ${plural(passed, 'zhaslý krystal', 'zhaslé krystaly', 'zhaslých krystalů')} a nový krystal: ${light}`;
 }
 
 /** Plynoucí nápis: hlášení čtečce, když kotouče zapadly a přišel další krystal (index od nuly). */
 export function streamArriveWords(index: number, on: boolean): string {
-  return `Kotouče zapadly. ${index === 1 ? 'První krystal zhasl' : 'Starší krystaly zhasly'}. Nový krystal: ${on ? 'světlo' : 'stín'}.`;
+  return tr`Kotouče zapadly. ${index === 1 ? tr('První krystal zhasl') : tr('Starší krystaly zhasly')}. Nový krystal: ${on ? tr('světlo') : tr('stín')}.`;
 }
 
 /**
@@ -100,19 +101,19 @@ export function writeSlipLine(cfg: InscriptionConfig, slip: ReadSlip, mask: numb
   switch (slip.kind) {
     case 'swap':
       return mask === mirroredNibbles(value)
-        ? 'Glyfy vyšly obráceně. Levý glyf patří do levé čtveřice a v každé čtveřici stojí nejtěžší krystal vlevo.'
-        : 'Glyfy jsou prohozené. Levý glyf patří do levé čtveřice.';
+        ? tr('Glyfy vyšly obráceně. Levý glyf patří do levé čtveřice a v každé čtveřici stojí nejtěžší krystal vlevo.')
+        : tr('Glyfy jsou prohozené. Levý glyf patří do levé čtveřice.');
     case 'nibbles':
-      return 'Každou čtveřici zapisuješ zrcadlově. I v ní stojí nejtěžší krystal vlevo.';
+      return tr('Každou čtveřici zapisuješ zrcadlově. I v ní stojí nejtěžší krystal vlevo.');
     case 'mirror':
-      return 'Zapisuješ zrcadlově. Nejtěžší krystal stojí vlevo.';
+      return tr('Zapisuješ zrcadlově. Nejtěžší krystal stojí vlevo.');
     case 'one':
-      if (isPair(cfg)) return `Skoro. V ${inGlyph(slip.weight).glyph} glyfu se liší jediný krystal.`;
-      if (cfg.radix === 16) return 'Skoro. Liší se jediný krystal. Projdi strany glyfu jednu po druhé.';
-      return `Skoro. Světlo váží ${mask}, ne ${value}. Liší se jediný krystal.`;
+      if (isPair(cfg)) return tr`Skoro. V ${inGlyph(slip.weight).glyph} glyfu se liší jediný krystal.`;
+      if (cfg.radix === 16) return tr('Skoro. Liší se jediný krystal. Projdi strany glyfu jednu po druhé.');
+      return tr`Skoro. Světlo váží ${mask}, ne ${value}. Liší se jediný krystal.`;
     case 'count':
     case 'decimal':
       // Při zápisu počet světel ani kotouče nic neznamenají (writeSlip je nevrací).
-      return `Světlo váží ${mask}, ne ${value}.`;
+      return tr`Světlo váží ${mask}, ne ${value}.`;
   }
 }

@@ -34,6 +34,7 @@
   import { partWords } from '../screens/level/machineEvents';
   import { G, PART_ABBR, PIN, frameOf, partSize, sharedLetter, sourceMark, weightsOf } from './layout';
   import { fromWords, seatWords } from '../../game/words/machineWords';
+  import { tr } from '../../i18n';
 
   interface Props {
     machine: Machine;
@@ -264,13 +265,17 @@
 
   /** Celá jména součástek na desce (zkratky pro malou desku a legendu má layout.ts). */
   const PART_NAME: Record<string, string> = {
-    half: 'Poloviční sčítačka',
-    full: 'Úplná sčítačka',
-    mux: 'Výhybka',
-    dec: 'Rozdělovač',
-    latch: 'Ozvěna',
-    flip: 'Ozvěna s tepem',
+    half: tr('Poloviční sčítačka'),
+    full: tr('Úplná sčítačka'),
+    mux: tr('Výhybka'),
+    dec: tr('Rozdělovač'),
+    latch: tr('Ozvěna'),
+    flip: tr('Ozvěna s tepem'),
   };
+  /** Má jméno součástky slovo, které se vedle ikony na součástku nevejde? */
+  const longName = (name: string): boolean => name.split(' ').some((w) => w.length > 8);
+  /** Dvě krátká slova (anglicky Full adder): na jednom řádku by se dotkla kolíků po stranách. */
+  const shortPair = (name: string): boolean => name.includes(' ') && name.length <= 12;
 
   /** Popisky kolíků součástky (uvnitř kamene u jeho okraje). */
   function pinLabels(g: MachineNode): { text: string; at: P; on: boolean }[] {
@@ -287,32 +292,32 @@
   function nodeLabel(g: MachineNode): string {
     if (g.part) {
       const outs = outputsOf(g)
-        .map((key, j) => `${PARTS[g.part!].outs[j]} ${values[key] === 1 ? 'světlo' : 'stín'}`)
+        .map((key, j) => `${PARTS[g.part!].outs[j]} ${values[key] === 1 ? tr('světlo') : tr('stín')}`)
         .join(', ');
-      return `Součástka ${nodeNo(g.id)}: ${partWords(g.part)}. ${outs}.`;
+      return tr`Součástka ${nodeNo(g.id)}: ${partWords(g.part)}. ${outs}.`;
     }
     const r = runeOf(g);
     if (!g.rune) {
       const step = stepMark(!!highlight && 'node' in highlight && highlight.node === g.id);
       return r
-        ? `Kámen ${nodeNo(g.id)} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.`
-        : `Prázdný kámen ${nodeNo(g.id)}${step}. Dotykem vlož runu.`;
+        ? tr`Kámen ${nodeNo(g.id)} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.`
+        : tr`Prázdný kámen ${nodeNo(g.id)}${step}. Dotykem vlož runu.`;
     }
-    return `Runa ${RUNE_NAME[r!]}${g.note ? `, ${g.note}` : ''}`;
+    return tr`Runa ${RUNE_NAME[r!]}${g.note ? `, ${g.note}` : ''}`;
   }
 
   function inputLabel(inp: MachineInput, i: number): string {
     const step = stepMark(!!highlight && 'input' in highlight && highlight.input === i);
-    return `Vstup ${inp.label ?? inp.id}${weightOf[inp.id] ? ` s váhou ${weightOf[inp.id]}` : ''}: ${inputOn(i) ? 'světlo' : 'stín'}${step}`;
+    return tr`Vstup ${inp.label ?? inp.id}${weightOf[inp.id] ? tr` s váhou ${weightOf[inp.id]}` : ''}: ${inputOn(i) ? tr('světlo') : tr('stín')}${step}`;
   }
 
   function seatLabel(s: Seat): string {
     const step = stepMark(!!highlight && 'socket' in highlight && highlight.socket === s.key);
-    return `Točitý kámen ${seatWords(machine, s.key)}: ${s.src ? `světlo teče ${fromWords(machine, s.src)}` : 'nenastavený'}${step}. Dotykem pootočíš.`;
+    return tr`Točitý kámen ${seatWords(machine, s.key)}: ${s.src ? tr`světlo teče ${fromWords(machine, s.src)}` : tr('nenastavený')}${step}. Dotykem pootočíš.`;
   }
 
   /** Zvýrazněný prvek řekne čtečce, že na něj ukazuje ukázka kroku (zvýraznění je jen pro oko, H-IV-14). */
-  const stepMark = (on: boolean) => (on ? ', ukázka kroku' : '');
+  const stepMark = (on: boolean) => (on ? tr(', ukázka kroku') : '');
 
   /** Klávesnice na kameni: šipky listují runami oběma směry (Enter a mezerník dál jen dopředu). */
   function slotKey(e: KeyboardEvent, id: string) {
@@ -409,7 +414,7 @@
           role="img"
           aria-label={nodeLabel(g)}
         >
-          <span class="part-name" class:short={tiny}>
+          <span class="part-name" class:short={tiny} class:long={!tiny && longName(PART_NAME[g.part])} class:pair={!tiny && shortPair(PART_NAME[g.part])}>
             {#if g.part === 'flip'}<Icon name="heart" size={14} />{/if}
             {tiny ? PART_ABBR[g.part] : PART_NAME[g.part]}
           </span>
@@ -449,7 +454,7 @@
     {@const p = at(l.x, l.y)}
     <div class="slot-pos" style:left={pct(p.x, W)} style:top={pct(p.y, H)}>
       <span class="lamp-label carved" class:below={l.from === 'top'}>{l.label}</span>
-      <span class="lamp" class:on={lampOn(l)} role="img" aria-label="Lampa {l.label}: {lampOn(l) ? 'svítí' : 'mlčí'}">
+      <span class="lamp" class:on={lampOn(l)} role="img" aria-label={tr`Lampa ${l.label}: ${lampOn(l) ? tr('svítí') : tr('mlčí')}`}>
         {#if modern}<span class="lamp-bit" aria-hidden="true">{lampOn(l) ? 1 : 0}</span>{/if}
       </span>
     </div>
@@ -710,6 +715,15 @@
   }
   .part.column .part-name {
     max-width: 84px;
+  }
+  /* Dlouhé slovo (anglicky Resonator) by vedle srdce tepu zakrylo kolík: srdce jde nad jméno. */
+  .part-name.long {
+    flex-direction: column;
+    gap: 1px;
+    letter-spacing: 0;
+  }
+  .part .part-name.pair {
+    max-width: 58px;
   }
   /* Zkratka na malé desce: větší písmo, aby po zmenšení zůstalo kolem 12 px. */
   .part-name.short {

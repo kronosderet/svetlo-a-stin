@@ -5,9 +5,17 @@ Co se měnilo ve verzích hry, nejnovější nahoře. Podrobnosti jsou v popisec
 [docs/PLAN-OPRAV.md](docs/PLAN-OPRAV.md). Verze hry je v `package.json`.
 
 Starší dokumenty a commity používají dřívější jména souborů. Jak se jmenují dnes, říká
-[docs/TESTY.md](docs/TESTY.md) (testy) a sekce Nevydáno níže.
+[docs/TESTY.md](docs/TESTY.md) (testy) a sekce 0.4.9 alpha níže.
 
-## Nevydáno
+## 0.4.9 alpha (29. 12. 2026)
+
+- **Anglická verze:** celá hra je i anglicky (Light & Shadow): komnaty, kvízy, Kodex, nápovědy, hlášení
+  pro čtečku, podklady pro učitele i pracovní listy. Přepínač je v rohu úvodní obrazovky, postup hráče
+  platí v obou jazycích. Nový hráč dostane jazyk podle prohlížeče (čeština a slovenština česky, ostatní
+  anglicky), kdo už hrál, má dál češtinu. Odkaz s `?lang=en` otevře rovnou angličtinu.
+  - Čeština zůstává zdrojem textů, angličtina je ve slovníku `src/i18n/en/`. Pravidla, slovníček pojmů
+    a postup jsou v [docs/PREKLAD.md](docs/PREKLAD.md), chybějící překlady vypíše `npm run i18n`.
+  - Nové testy: úplnost slovníku a celá hra odehraná anglicky.
 
 - **Oprava v Přílivu:** po vyřešení komnaty zůstanou páky a kotouč s Přidej na desce, takže volná
   hra jde i dotykem a myší (dřív zmizely a zbyla jen klávesnice). Potvrdit a kameny Osudu se ve

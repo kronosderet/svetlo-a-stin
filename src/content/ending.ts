@@ -5,30 +5,31 @@
  */
 import { GREAT_GATE, roomNumber } from './levels';
 import type { ActDef } from './types';
+import { tr } from '../i18n';
 
 /** Nadpis karty a replika Echa: po bráně patra se Srdce poprvé pohne, po velké bráně odpovídá. */
 export function endEcho(id: string): { title: string; lines: string[] } {
   if (roomNumber(id) === GREAT_GATE) {
     return {
-      title: 'Srdce tluče',
-      lines: ['Srdce Observatoře odpovídá. Tluče slabě, ale pravidelně.', 'Něco mu ještě chybí. Lumenité tomu říkali hlas.'],
+      title: tr('Srdce tluče'),
+      lines: [tr('Srdce Observatoře odpovídá. Tluče slabě, ale pravidelně.'), tr('Něco mu ještě chybí. Lumenité tomu říkali hlas.')],
     };
   }
   return {
-    title: 'Srdce se pohnulo',
-    lines: ['Slyšíš to? V nitru Observatoře se poprvé pohnulo Srdce.', 'Jeden úder, pak ticho. Na další tep zatím nemá sílu.'],
+    title: tr('Srdce se pohnulo'),
+    lines: [tr('Slyšíš to? V nitru Observatoře se poprvé pohnulo Srdce.'), tr('Jeden úder, pak ticho. Na další tep zatím nemá sílu.')],
   };
 }
 
 /** Pod replikou, dokud v posledním patře zbývá Hlubší síň: kudy dál. */
 export function deepLine(act: ActDef): string {
-  return `Blíž k Srdci vedou Hlubší síně patra ${act.numeral}.`;
+  return tr`Blíž k Srdci vedou Hlubší síně patra ${act.numeral}.`;
 }
 
 /** Další patro v prototypu ještě není: spí (Archiv Hlasů). */
 export function sleepLine(act: ActDef): string {
   const next = act.nextAct;
-  return next ? `Patro ${next.numeral}, ${next.title}, zatím spí. Tady prototyp končí.` : 'Tady prototyp končí.';
+  return next ? tr`Patro ${next.numeral}, ${next.title}, zatím spí. Tady prototyp končí.` : tr('Tady prototyp končí.');
 }
 
 /** Co hráč v patře má: hotové komnaty, pečetě a zákony, které Kodex přeložil. */

@@ -23,6 +23,7 @@
   import { boardLabel, sumShown } from '../../game/words/altarWords';
   import type { AltarGame } from '../../game/archetypes/altarGame.svelte.ts';
   import { altarCrystal, altarWeightKnown } from '../screens/level/altarEvents';
+  import { tr } from '../../i18n';
 
   /** pulse: počítadlo úspěchů z Level.svelte (přijatý cíl, vyřešení); každá změna přehraje záři. */
   let { game, pulse }: { game: AltarGame; pulse: number } = $props();
@@ -78,7 +79,7 @@
   }
 
   function patternLabel(mask: number): string {
-    return digits ? `Kombinace ${toBinaryString(mask, bits)}` : `Kombinace: ${patternWords(mask, bits)}`;
+    return digits ? tr`Kombinace ${toBinaryString(mask, bits)}` : tr`Kombinace: ${patternWords(mask, bits)}`;
   }
 
   /**
@@ -131,7 +132,7 @@
         <Tally count={counted} pending={!st.complete} />
       {:else if cfg.goal.kind === 'pattern'}
         <div class="tablet stone">
-          <span class="tablet-label carved">Stěna</span>
+          <span class="tablet-label carved">{tr('Stěna')}</span>
           <span class="tablet-recess stone-inset">
             {#key shownPattern}
               <span class="tablet-pattern" in:fly={{ y: -18, duration: 420 * m }}>
@@ -143,14 +144,14 @@
       {:else if group}
         <!-- Oltář žádá kterékoli číslo ze skupiny: slovy, ne číslem. -->
         <div class="tablet stone">
-          <span class="tablet-label carved">Oltář žádá</span>
+          <span class="tablet-label carved">{tr('Oltář žádá')}</span>
           {#key group}
             <span class="claim" in:fly={{ y: -12, duration: 360 * m }}>{group.say}</span>
           {/key}
         </div>
       {:else if cfg.goal.kind === 'value'}
         <!-- Kamenné kolo oltáře se s každou přijatou váhou pootočí. -->
-        <Disc value={target} turn={st.step * 60} label="Požadovaná váha" />
+        <Disc value={target} turn={st.step * 60} label={tr('Požadovaná váha')} />
       {:else}
         <div
           class="registry stone"
@@ -164,7 +165,7 @@
             {#if split && p % (slots.length / 2) === 0}
               <!-- Plná deska: horní polovina má levý krystal ve stínu, dolní ve světle. -->
               <p class="half-cap carved" in:fly={{ y: -6, duration: 300 * m }}>
-                Levý krystal {p ? 've světle' : 've stínu'}: {slots.length / 2} kombinace ostatních
+                {tr`Levý krystal ${p ? tr('ve světle') : tr('ve stínu')}: ${slots.length / 2} kombinace ostatních`}
               </p>
             {/if}
             <!-- Nový výklenek přiletí jen na rostoucí desce: jinak jsou výklenky na desce od začátku. -->
@@ -172,7 +173,7 @@
               {#if st.found.includes(p)}
                 <span in:fly={{ y: -10, duration: 320 * m }}><MiniPattern mask={p} {bits} size={slots.length > 8 ? 'sm' : 'md'} {digits} label={patternLabel(p)} /></span>
               {:else}
-                <span class="niche-empty carved" aria-label="Nenalezeno">?</span>
+                <span class="niche-empty carved" aria-label={tr('Nenalezeno')}>?</span>
               {/if}
             </div>
           {/each}
@@ -193,12 +194,12 @@
       highlight={game.hintTarget}
       disabled={game.phase !== 'play' && !game.free}
       celebrate={game.phase === 'solved'}
-      label="Krystaly"
+      label={tr('Krystaly')}
       {crystalLabel}
       onToggle={(i) => game.toggle(i)}
     />
     {#if unknownWeights && game.phase === 'play'}
-      <p class="weight-note">? = váha zatím neznámá. Rozsviť krystal samotný, nebo ji dopočítej ze součtu.</p>
+      <p class="weight-note">{tr('? = váha zatím neznámá. Rozsviť krystal samotný, nebo ji dopočítej ze součtu.')}</p>
     {/if}
 
     {#if game.phase === 'quiz' && game.question}
@@ -208,13 +209,13 @@
       {/key}
     {:else if showSum}
       <div class="sum stone-inset">
-        <span>Tvé světlo váží</span>
+        <span>{tr('Tvé světlo váží')}</span>
         <strong class="sum-value">{st.mask}</strong>
         {#if target !== null && st.mask !== target}
           {#if st.mask > target}
-            <span class="delta over">o {st.mask - target} víc</span>
+            <span class="delta over">{tr`o ${st.mask - target} víc`}</span>
           {:else}
-            <span class="delta under">chybí {target - st.mask}</span>
+            <span class="delta under">{tr`chybí ${target - st.mask}`}</span>
           {/if}
         {/if}
       </div>
@@ -227,7 +228,7 @@
       {bits}
       mode={counter ? 'flips' : 'sum'}
       start={cfg.initial ?? 0}
-      empty={counter ? 'Zatím prázdný. Každého poutníka si sem zapíšeš.' : 'Zatím prázdný. Každou přijatou váhu si sem zapíšeš.'}
+      empty={counter ? tr('Zatím prázdný. Každého poutníka si sem zapíšeš.') : tr('Zatím prázdný. Každou přijatou váhu si sem zapíšeš.')}
     />
   {/if}
 </div>

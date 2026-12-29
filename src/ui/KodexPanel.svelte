@@ -18,6 +18,7 @@
   import { ui } from '../game/nav.svelte.ts';
   import { markKodexSeen, progress, unseenKodex } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { lang, tr } from '../i18n';
 
   let drawer: HTMLElement | undefined = $state();
   /** Záznamy, které při tomto otevření hráč vidí poprvé (štítek „nové“). */
@@ -62,7 +63,7 @@
 
 {#if ui.kodexOpen}
   <div class="layer">
-    <button type="button" class="backdrop" tabindex="-1" aria-label="Zavřít Kodex" onclick={close} transition:fade={{ duration: 180 * m }}></button>
+    <button type="button" class="backdrop" tabindex="-1" aria-label={tr('Zavřít Kodex')} onclick={close} transition:fade={{ duration: 180 * m }}></button>
     <div
       class="drawer"
       bind:this={drawer}
@@ -74,10 +75,10 @@
       <div class="pages parchment">
       <header>
         <div>
-          <h2 id="kodex-title">Kodex</h2>
-          <p class="sub">Překlad vědy Lumenitů · {translated} z {KODEX.length}</p>
+          <h2 id="kodex-title">{tr('Kodex')}</h2>
+          <p class="sub">{tr`Překlad vědy Lumenitů · ${translated} z ${KODEX.length}`}</p>
         </div>
-        <button type="button" class="icon-btn close" onclick={close} aria-label="Zavřít Kodex">
+        <button type="button" class="icon-btn close" onclick={close} aria-label={tr('Zavřít Kodex')}>
           <Icon name="close" />
         </button>
       </header>
@@ -85,9 +86,9 @@
       <div class="entries">
         <!-- Kapitola, ve které hráč ještě nic nepřeložil, se sbalí do jednoho řádku s počtem stránek. -->
         {#each chapters as ch (ch.numeral)}
-          <h3 class="chapter">Kapitola {ch.numeral} · {ch.title}</h3>
+          <h3 class="chapter">{tr`Kapitola ${ch.numeral} · ${ch.title}`}</h3>
           {#if !ch.entries.some((e) => progress.kodex.includes(e.id))}
-            <p class="chapter-locked">{ch.entries.length} nepřeložených stránek. Otevřou se v komnatách tohoto patra.</p>
+            <p class="chapter-locked">{tr`${ch.entries.length} nepřeložených stránek. Otevřou se v komnatách tohoto patra.`}</p>
           {:else}
         {#each ch.entries as entry (entry.id)}
           {#if progress.kodex.includes(entry.id)}
@@ -96,21 +97,21 @@
                 <span class="glyph-box"><Glyph value={entry.glyph} size={30} /></span>
                 <h3>
                   <span class="ancient"><Rich text={entry.ancientName} /></span>
-                  <span class="arrow"><Arrow label="se překládá jako" /></span>
+                  <span class="arrow"><Arrow label={tr('se překládá jako')} /></span>
                   <span class="modern"><Rich text={entry.modernName} /></span>
                 </h3>
-                {#if fresh.includes(entry.id)}<span class="badge">nové</span>{/if}
+                {#if fresh.includes(entry.id)}<span class="badge">{tr('nové')}</span>{/if}
               </div>
-              <p class="quote">„<Rich text={entry.ancient} />“</p>
+              <p class="quote">{lang === 'cs' ? '„' : '“'}<Rich text={entry.ancient} />{lang === 'cs' ? '“' : '”'}</p>
               <p><Rich text={entry.modern} /></p>
               {#if entry.formula}<p class="formula"><Rich text={entry.formula} /></p>{/if}
-              <p class="today"><strong>Dnes:</strong> <Rich text={entry.today} /></p>
+              <p class="today"><strong>{tr('Dnes:')}</strong> <Rich text={entry.today} /></p>
             </article>
           {:else}
             <article class="entry locked">
               <div class="entry-head">
                 <span class="glyph-box"><Glyph value={entry.glyph} size={30} /></span>
-                <h3 class="unknown">Nepřeloženo</h3>
+                <h3 class="unknown">{tr('Nepřeloženo')}</h3>
               </div>
             </article>
           {/if}

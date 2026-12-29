@@ -21,20 +21,21 @@ import {
 } from '../../core/puzzles/cascade';
 import { isBitSet, toBinaryString } from '../../core/bits';
 import { plural } from './text';
+import { TIMES, tr } from '../../i18n';
 
 /** Sloupce Kaskády: v … sloupci, nad … sloupcem, do … sloupce. */
 /** „v prvním“, „ve druhém“… (sloupce zprava). */
-const LOC = ['v prvním', 've druhém', 've třetím', 've čtvrtém', 'v pátém', 'v šestém', 'v sedmém', 'v osmém'];
+const LOC = [tr('v prvním'), tr('ve druhém'), tr('ve třetím'), tr('ve čtvrtém'), tr('v pátém'), tr('v šestém'), tr('v sedmém'), tr('v osmém')];
 const LOC_UP = LOC.map((w) => w[0].toUpperCase() + w.slice(1));
-const INS = ['prvním', 'druhým', 'třetím', 'čtvrtým', 'pátým', 'šestým', 'sedmým', 'osmým'];
-const GEN = ['prvního', 'druhého', 'třetího', 'čtvrtého', 'pátého', 'šestého', 'sedmého', 'osmého'];
-const FLOW = ['žádné světlo', 'jedno světlo', 'dvě světla', 'tři světla', 'čtyři světla', 'pět světel'];
+const INS = [tr('prvním'), tr('druhým'), tr('třetím'), tr('čtvrtým'), tr('pátým'), tr('šestým'), tr('sedmým'), tr('osmým')];
+const GEN = [tr('prvního'), tr('druhého'), tr('třetího'), tr('čtvrtého'), tr('pátého'), tr('šestého'), tr('sedmého'), tr('osmého')];
+const FLOW = [tr('žádné světlo'), tr('jedno světlo'), tr('dvě světla'), tr('tři světla'), tr('čtyři světla'), tr('pět světel')];
 /** Sloveso se shoduje s počtem: „se slila dvě světla“, ale „se slilo pět světel“. */
 const poured = (n: number) => `${plural(n, 'slilo', 'slila', 'slilo')} ${FLOW[n]}`;
 const pouring = (n: number) => `${plural(n, 'slévá', 'slévají', 'slévá')} ${FLOW[n]}`;
 const places = (n: number) => plural(n, 'místo', 'místa', 'míst');
 /** Kopie při násobení: „Neposunutá kopie (·1)“, „Kopie posunutá o 2 místa (·4)“. Násobení školně (R7). */
-const copyName = (c: number) => (c === 0 ? 'Neposunutá kopie (·1)' : `Kopie posunutá o ${c} ${places(c)} (·${2 ** c})`);
+const copyName = (c: number) => (c === 0 ? tr('Neposunutá kopie (·1)') : tr`Kopie posunutá o ${c} ${places(c)} (·${2 ** c})`);
 
 type Wrong = Extract<CascadeEvent, { type: 'wrong' }>;
 
@@ -51,61 +52,61 @@ export function cascadeWhy(cfg: CascadeConfig, state: CascadeState, ev: Wrong, e
   const concrete = explicit || !!ev.again;
   if (ev.cell.row === 'copy') {
     return ev.expected
-      ? `Druhý činitel má na místě s váhou ${2 ** c} jedničku. ${copyName(c)} do součtu patří.`
-      : `Druhý činitel má na místě s váhou ${2 ** c} nulu. ${copyName(c)} se nesčítá.`;
+      ? tr`Druhý činitel má na místě s váhou ${2 ** c} jedničku. ${copyName(c)} do součtu patří.`
+      : tr`Druhý činitel má na místě s váhou ${2 ** c} nulu. ${copyName(c)} se nesčítá.`;
   }
   if (ev.cell.row === 'far') {
-    if (ev.expected && !concrete) return `O dvě místa vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Do jednoho krystalu se nevejdou: kam putuje čtveřice?`;
+    if (ev.expected && !concrete) return tr`O dvě místa vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Do jednoho krystalu se nevejdou: kam putuje čtveřice?`;
     return ev.expected
-      ? `O dvě místa vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Jedno světlo putuje o dvě místa: rozsviť horní krystal nad ${INS[c]} sloupcem zprava.`
-      : `Do ${GEN[c]} sloupce zprava nic o dvě místa nepřiteklo. Sloupec o dvě místa vpravo neměl čtyři světla.`;
+      ? tr`O dvě místa vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Jedno světlo putuje o dvě místa: rozsviť horní krystal nad ${INS[c]} sloupcem zprava.`
+      : tr`Do ${GEN[c]} sloupce zprava nic o dvě místa nepřiteklo. Sloupec o dvě místa vpravo neměl čtyři světla.`;
   }
   if (ev.cell.row === 'carry' && !ev.expected && ev.inflow >= 4) {
-    return `Ve sloupci vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Do sousedního sloupce nepřetéká nic, světlo jde o dvě místa dál.`;
+    return tr`Ve sloupci vpravo se ${poured(ev.inflow)}, to je ${ev.inflow.toString(2)}. Do sousedního sloupce nepřetéká nic, světlo jde o dvě místa dál.`;
   }
   if (ev.cell.row === 'carry') {
     if (c === cfg.width) {
-      return ev.expected ? 'Nejlevější sloupec přetekl. To světlo patří do přepadu.' : 'Nic nepřeteklo. Přepad má zůstat suchý.';
+      return ev.expected ? tr('Nejlevější sloupec přetekl. To světlo patří do přepadu.') : tr('Nic nepřeteklo. Přepad má zůstat suchý.');
     }
     if (sub) {
-      if (ev.expected && !concrete) return 'Sloupec vpravo neměl z čeho brát. Od koho si může půjčit?';
+      if (ev.expected && !concrete) return tr('Sloupec vpravo neměl z čeho brát. Od koho si může půjčit?');
       return ev.expected
-        ? `Ve sloupci vpravo nebylo z čeho brát. Výpůjčku zapiš krystalem pod spodní řadu ${LOC[c]} sloupci zprava.`
-        : `Sloupec vpravo si nepůjčoval. ${LOC_UP[c]} sloupci zprava výpůjčka být nemá.`;
+        ? tr`Ve sloupci vpravo nebylo z čeho brát. Výpůjčku zapiš krystalem pod spodní řadu ${LOC[c]} sloupci zprava.`
+        : tr`Sloupec vpravo si nepůjčoval. ${LOC_UP[c]} sloupci zprava výpůjčka být nemá.`;
     }
-    if (ev.expected && !concrete) return `Ve sloupci vpravo se ${poured(ev.inflow)}. Do jednoho krystalu se nevejdou: kam přeteče dvojice?`;
+    if (ev.expected && !concrete) return tr`Ve sloupci vpravo se ${poured(ev.inflow)}. Do jednoho krystalu se nevejdou: kam přeteče dvojice?`;
     return ev.expected
-      ? `Ve sloupci vpravo se ${poured(ev.inflow)} a dvojice přetekla jako jedno světlo. Nad ${INS[c]} sloupcem zprava chybí krystal přenosu.`
-      : `Nad ${INS[c]} sloupcem zprava svítí krystal přenosu, ale sloupec vpravo nepřetekl.`;
+      ? tr`Ve sloupci vpravo se ${poured(ev.inflow)} a dvojice přetekla jako jedno světlo. Nad ${INS[c]} sloupcem zprava chybí krystal přenosu.`
+      : tr`Nad ${INS[c]} sloupcem zprava svítí krystal přenosu, ale sloupec vpravo nepřetekl.`;
   }
   if (sub) {
     if (ev.inflow < 0) {
-      return `${LOC_UP[c]} sloupci zprava nemáš z čeho brát. Půjčené světlo tu váží dvě: ${ev.inflow === -1 ? '10 − 1 = 1' : '10 − 1 − 1 = 0'}.`;
+      return tr`${LOC_UP[c]} sloupci zprava nemáš z čeho brát. Půjčené světlo tu váží dvě: ${ev.inflow === -1 ? '10 − 1 = 1' : '10 − 1 − 1 = 0'}.`;
     }
-    return `${LOC_UP[c]} sloupci zprava ${ev.inflow === 1 ? 'zbude jedno světlo' : 'nezbude nic'}.`;
+    return tr`${LOC_UP[c]} sloupci zprava ${ev.inflow === 1 ? tr('zbude jedno světlo') : tr('nezbude nic')}.`;
   }
   // Bez krystalů přenosu: světlo, které do sloupce přiteklo zprava, ve stěně nesvítí (own = vlastní světla sloupce).
   const own = rows(task).filter((r) => isBitSet(r, c)).length;
   if (cfg.carries === 'none' && ev.expected && ev.inflow > own) {
-    if (!concrete) return 'Ve sloupci vpravo se slila dvě světla. Kolik dohromady váží a který krystal váží stejně?';
-    return `Ve sloupci vpravo se slila dvě světla. Dohromady váží ${2 ** c}, tolik jako krystal ${LOC[c]} sloupci zprava. Rozsviť tento krystal.`;
+    if (!concrete) return tr('Ve sloupci vpravo se slila dvě světla. Kolik dohromady váží a který krystal váží stejně?');
+    return tr`Ve sloupci vpravo se slila dvě světla. Dohromady váží ${2 ** c}, tolik jako krystal ${LOC[c]} sloupci zprava. Rozsviť tento krystal.`;
   }
   if (ev.inflow >= 2) {
-    const below = ev.inflow & 1 ? 'světlo' : 'stín';
+    const below = ev.inflow & 1 ? tr('světlo') : tr('stín');
     // Čtyři a pět světel (100, 101) nepošlou do sousedního sloupce nic, jedno světlo jde o dvě místa.
     // Dvojice přeteče jako jedno světlo (K-II-19): „jedno přeteče“ by svádělo k 1 + 1 = dole 1, přenos 1.
-    const onward = ev.inflow >= 4 ? ', do sousedního sloupce nic a jedno světlo putuje o dvě místa' : ' a dvojice přeteče do sloupce vlevo jako jedno světlo';
-    if (explicit) return `${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}, to je ${ev.inflow.toString(2)}. Dole zůstane ${below}${onward}.`;
-    return `${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}. Do jednoho krystalu se nevejdou: co zůstane dole a co přeteče?`;
+    const onward = ev.inflow >= 4 ? tr(', do sousedního sloupce nic a jedno světlo putuje o dvě místa') : tr(' a dvojice přeteče do sloupce vlevo jako jedno světlo');
+    if (explicit) return tr`${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}, to je ${ev.inflow.toString(2)}. Dole zůstane ${below}${onward}.`;
+    return tr`${LOC_UP[c]} sloupci zprava se ${pouring(ev.inflow)}. Do jednoho krystalu se nevejdou: co zůstane dole a co přeteče?`;
   }
   return ev.inflow === 1
-    ? `${LOC_UP[c]} sloupci zprava je jedno světlo. Nikam nepřetéká, zůstane dole.`
-    : `${LOC_UP[c]} sloupci zprava není žádné světlo. Krystal dole má zůstat zhasnutý.`;
+    ? tr`${LOC_UP[c]} sloupci zprava je jedno světlo. Nikam nepřetéká, zůstane dole.`
+    : tr`${LOC_UP[c]} sloupci zprava není žádné světlo. Krystal dole má zůstat zhasnutý.`;
 }
 
 
 /** „žádné světlo není“, „je jen jedno světlo“, „jsou jen tři světla“ (kolik světel ve sloupci je). */
-const HOW_MANY = ['žádné světlo není', 'je jen jedno světlo', 'jsou jen dvě světla', 'jsou jen tři světla'];
+const HOW_MANY = [tr('žádné světlo není'), tr('je jen jedno světlo'), tr('jsou jen dvě světla'), tr('jsou jen tři světla')];
 
 /**
  * Zachování světla: proč se krystal nerozsvítil (marks = co na desce svítí teď, před dotekem).
@@ -114,9 +115,9 @@ const HOW_MANY = ['žádné světlo není', 'je jen jedno světlo', 'jsou jen dv
  */
 export function cascadeRefusal(cfg: CascadeConfig, task: CascadeTask, marks: FlowMarks, cell: CascadeCell): string {
   const c = cell.column;
-  const where = (i: number) => `${LOC_UP[i]} sloupci zprava`;
+  const where = (i: number) => tr`${LOC_UP[i]} sloupci zprava`;
   const lit = (mask: number, i: number) => isBitSet(mask, i);
-  const empty = `${where(c)} žádné světlo není. Krystal výsledku nemá z čeho svítit.`;
+  const empty = tr`${where(c)} žádné světlo není. Krystal výsledku nemá z čeho svítit.`;
 
   if (task.op === 'sub') {
     const [a, b] = wallRows(cfg, task);
@@ -125,15 +126,15 @@ export function cascadeRefusal(cfg: CascadeConfig, task: CascadeTask, marks: Flo
     // Menšitel vyruší jedno světlo sloupce, pokud tam nějaké je.
     const left = pool - (lit(b, c) && pool > 0 ? 1 : 0);
     if (cell.row === 'result') {
-      if (pool === 0) return lit(b, c) ? `${where(c)} není od čeho odečítat. Bez výpůjčky ze sloupce vlevo tu žádné světlo nebude.` : empty;
-      if (left === 0) return `${where(c)} spodní řada odečte jediné světlo. Na výsledek nezbylo nic.`;
-      return `Jediné volné světlo ${GEN[c]} sloupce zprava už je půjčené sousedovi vpravo.`;
+      if (pool === 0) return lit(b, c) ? tr`${where(c)} není od čeho odečítat. Bez výpůjčky ze sloupce vlevo tu žádné světlo nebude.` : empty;
+      if (left === 0) return tr`${where(c)} spodní řada odečte jediné světlo. Na výsledek nezbylo nic.`;
+      return tr`Jediné volné světlo ${GEN[c]} sloupce zprava už je půjčené sousedovi vpravo.`;
     }
     // Řetěz výpůjček: sloupec, který sám nemá co půjčit, si podle výsledku nejdřív půjčí od souseda vlevo.
-    const chain = isBitSet(answer(cfg, task).carries, c + 1) ? ' Sloupec si nejdřív musí půjčit od souseda vlevo.' : '';
-    if (pool === 0) return `${where(c)} není co půjčit.${chain}`;
-    if (left === 0) return `${where(c)} spodní řada odečte jediné světlo. Půjčit už není co.${chain}`;
-    return `Jediné volné světlo ${GEN[c]} sloupce zprava už sjelo do krystalu výsledku. Půjčit už není co.`;
+    const chain = isBitSet(answer(cfg, task).carries, c + 1) ? tr(' Sloupec si nejdřív musí půjčit od souseda vlevo.') : '';
+    if (pool === 0) return tr`${where(c)} není co půjčit.${chain}`;
+    if (left === 0) return tr`${where(c)} spodní řada odečte jediné světlo. Půjčit už není co.${chain}`;
+    return tr`Jediné volné světlo ${GEN[c]} sloupce zprava už sjelo do krystalu výsledku. Půjčit už není co.`;
   }
 
   // Sčítání a násobení: kolik světel ve sloupci je (řádky ve stěně i přenosy, které do něj přitekly).
@@ -141,36 +142,36 @@ export function cascadeRefusal(cfg: CascadeConfig, task: CascadeTask, marks: Flo
   if (cell.row === 'carry') {
     const s = c - 1;
     const n = pool(s);
-    const head = c === cfg.width ? 'Do přepadu přetéká jen dvojice světel z nejlevějšího sloupce.' : 'Do krystalu přenosu přetéká dvojice světel ze sloupce vpravo.';
+    const head = c === cfg.width ? tr('Do přepadu přetéká jen dvojice světel z nejlevějšího sloupce.') : tr('Do krystalu přenosu přetéká dvojice světel ze sloupce vpravo.');
     if (n < 2) return `${head} ${where(s)} ${HOW_MANY[n]}.`;
     // Přenos o dvě místa si ze sloupce bere čtyři světla dřív než přenos a výsledek (lightFlow).
     const toFar = farColumns(cfg).includes(s + 2) && lit(marks.far, s + 2) ? 4 : 0;
-    if (n - toFar < 2) return `${head} ${where(s)} už ale čtyři světla odtekla o dvě místa dál a na dvojici nezbývá.`;
-    if (lit(marks.result, s)) return `${head} ${where(s)} už ale jedno světlo sjelo dolů do krystalu výsledku a na dvojici nezbývá.`;
-    return `${head} ${where(s)} už dvě volná světla nezbyla.`;
+    if (n - toFar < 2) return tr`${head} ${where(s)} už ale čtyři světla odtekla o dvě místa dál a na dvojici nezbývá.`;
+    if (lit(marks.result, s)) return tr`${head} ${where(s)} už ale jedno světlo sjelo dolů do krystalu výsledku a na dvojici nezbývá.`;
+    return tr`${head} ${where(s)} už dvě volná světla nezbyla.`;
   }
   if (cell.row === 'far') {
     const s = c - 2;
     const n = pool(s);
-    const head = 'Přenos o dvě místa dostane čtyři světla ze sloupce o dvě místa vpravo.';
-    return n < 4 ? `${head} ${where(s)} ${HOW_MANY[n]}.` : `${head} ${where(s)} už čtyři volná světla nezbyla.`;
+    const head = tr('Přenos o dvě místa dostane čtyři světla ze sloupce o dvě místa vpravo.');
+    return n < 4 ? `${head} ${where(s)} ${HOW_MANY[n]}.` : tr`${head} ${where(s)} už čtyři volná světla nezbyla.`;
   }
   if (cfg.carries !== 'none') {
-    if (pool(c) > 0) return `${where(c)} už všechna světla odtekla nahoru do přenosu. Dolů nezbylo nic.`;
+    if (pool(c) > 0) return tr`${where(c)} už všechna světla odtekla nahoru do přenosu. Dolů nezbylo nic.`;
     // Sloupec bez vlastních světel, do kterého podle výsledku patří přenos: výsledek je napřed, chybí přenos.
     // (Při násobení jen tehdy, když světlo nemá přinést ani nerozsvícená kopie.)
     if (rows(task).some((r) => isBitSet(r, c))) return empty;
     const ans = answer(cfg, task);
-    const head = `Do ${GEN[c]} sloupce zprava zatím nic nepřiteklo.`;
-    if (isBitSet(ans.carries, c)) return `${head} Světlo sem přinese přenos ze sloupce vpravo: nejdřív rozsviť krystal přenosu nad tímto sloupcem.`;
-    if (isBitSet(ans.far, c)) return `${head} Světlo sem přinese přenos o dvě místa: nejdřív rozsviť horní krystal přenosu nad tímto sloupcem.`;
+    const head = tr`Do ${GEN[c]} sloupce zprava zatím nic nepřiteklo.`;
+    if (isBitSet(ans.carries, c)) return tr`${head} Světlo sem přinese přenos ze sloupce vpravo: nejdřív rozsviť krystal přenosu nad tímto sloupcem.`;
+    if (isBitSet(ans.far, c)) return tr`${head} Světlo sem přinese přenos o dvě místa: nejdřív rozsviť horní krystal přenosu nad tímto sloupcem.`;
     return empty;
   }
   // Bez krystalů přenosu: do prázdného sloupce přiteče dvojice ze sloupce vpravo rovnou do výsledku.
-  if (pool(c) > 0) return `Obě světla ${GEN[c]} sloupce zprava už přetekla do sloupce vlevo. Dolů nezbylo nic.`;
+  if (pool(c) > 0) return tr`Obě světla ${GEN[c]} sloupce zprava už přetekla do sloupce vlevo. Dolů nezbylo nic.`;
   if (c === 0) return empty;
-  if (pool(c - 1) < 2) return `${where(c)} žádné světlo není. Přitéct sem může jen dvojice světel ze sloupce vpravo, a ta tam není.`;
-  return `${where(c)} žádné světlo není. Přitéct sem může jen celá dvojice ze sloupce vpravo, a tam už jedno světlo sjelo dolů do krystalu výsledku.`;
+  if (pool(c - 1) < 2) return tr`${where(c)} žádné světlo není. Přitéct sem může jen dvojice světel ze sloupce vpravo, a ta tam není.`;
+  return tr`${where(c)} žádné světlo není. Přitéct sem může jen celá dvojice ze sloupce vpravo, a tam už jedno světlo sjelo dolů do krystalu výsledku.`;
 }
 
 /** Buňka a co v ní má být: stejné údaje, jaké nese chybné potvrzení (u přenosu světlo sloupce, odkud teče). */
@@ -194,7 +195,7 @@ export function cascadeStep(cfg: CascadeConfig, st: CascadeState): string | null
 /** Řádek zápisníku: znaménko, dvojkový zápis, desítkově; spilled = přenos, který vytekl z nádoby. */
 export type LedgerLine = { sign: string; bin: string; dec: string; spilled?: string };
 
-const LEDGER_SIGN = { add: '+', sub: '−', mul: '·' } as const;
+const LEDGER_SIGN = { add: '+', sub: '−', mul: TIMES } as const;
 /** Nezlomitelná mezera uvnitř výrazu v zápisníku. */
 const NBSP = String.fromCharCode(0xa0);
 /** Desítkově s pravým minus: −3. */

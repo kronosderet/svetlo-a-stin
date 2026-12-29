@@ -5,6 +5,7 @@
   Použití: LevelComplete (pečeti brány, přesnosti a odvahy).
 -->
 <script lang="ts">
+  import { tr } from '../i18n';
   type SealIcon = 'diamond' | 'star' | 'drop';
 
   /** delay: za kolik ms po zobrazení se získaná pečeť otiskne (na vítězné desce jedna po druhé). */
@@ -37,7 +38,7 @@
   </svg>
   <span class="t">{title}</span>
   <span class="c">{caption}</span>
-  <span class="visually-hidden">{earned ? 'získána' : 'nezískána'}</span>
+  <span class="visually-hidden">{earned ? tr('získána') : tr('nezískána')}</span>
 </div>
 
 <style>

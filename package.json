@@ -1,7 +1,7 @@
 {
   "name": "svetlo-a-stin",
   "private": true,
-  "version": "0.4.8-alpha",
+  "version": "0.4.9-alpha",
   "description": "Didaktická hra o binární matematice a logice pro střední školy.",
   "author": "Jakub Kotyza <kotyza.jakub@centrum.cz>",
   "contributors": [
@@ -27,7 +27,8 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "i18n": "node scripts/i18n.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

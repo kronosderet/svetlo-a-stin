@@ -4,12 +4,13 @@ Didaktická hra o binární matematice, logice a výpočtech v atmosféře zapom
 Cílová skupina: sexta gymnázia (16–17 let). Hraje se v prohlížeči na počítači, tabletu
 i telefonu, bez účtů a bez serveru.
 
-**Hrát online:** <https://kronosderet.github.io/svetlo-a-stin/>
+**Hrát online:** <https://kronosderet.github.io/svetlo-a-stin/> · **in English:**
+<https://kronosderet.github.io/svetlo-a-stin/?lang=en>
 
 [Pro učitele](#pro-učitele) · [Pro vývojáře](#pro-vývojáře) · [Autoři a licence](#autoři-a-licence)
 · [About (English)](#about-english)
 
-**Stav:** verze 0.4.8 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
+**Stav:** verze 0.4.9 alpha, Akty I až IV, 64 komnat. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma
@@ -31,6 +32,9 @@ Maska (bitové operace s oktávou) a Dílna (stroje z run a součástek s pamět
 smíšené komnaty. Komnaty na procvičování a zkoušky losují úlohy při každém vstupu
 (`src/content/generators1.ts` až `generators4.ts`, jeden soubor na patro).
 
+Hra je česky a anglicky. Jazyk se přepíná na úvodní obrazovce, nový hráč ho dostane podle prohlížeče
+a odkaz s `?lang=en` otevře rovnou angličtinu. Jak překlad funguje, říká [docs/PREKLAD.md](docs/PREKLAD.md).
+
 Herní design a plán vývoje jsou v [docs/PLAN.md](docs/PLAN.md), přehled všech dokumentů
 v [docs/README.md](docs/README.md) a změny po verzích v [CHANGELOG.md](CHANGELOG.md).
 
@@ -46,7 +50,7 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 - Jde nainstalovat jako aplikace s vlastní ikonou, která se spouští v celém okně: v Chrome a Edge
   tlačítkem Nainstalovat hru (na úvodní obrazovce nebo v Nastavení), na Androidu i z nabídky
   prohlížeče, na iPhonu a iPadu v Safari přes Sdílet → Přidat na plochu.
-- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 1 MB).
+- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 1,4 MB).
 - Novou verzi nabídne sama. Načte se, až ji hráč potvrdí, a nikdy ne uprostřed komnaty.
 - Postup zůstává jen v zařízení. Hra nemá server ani účty a nic neodesílá.
 - Safari na iPhonu a iPadu maže data webů, které nikdo delší dobu neotevřel. Hry přidané
@@ -55,7 +59,7 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 ### Samostatný soubor (bez serveru a bez internetu)
 
 Příkaz `npm run build:single` (viz Pro vývojáře) sestaví jediný soubor `release/Svetlo-a-Stin.html`
-(asi 1 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
+(asi 1,4 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
 a otevřít dvojklikem v prohlížeči (Edge, Chrome). Nepotřebuje server ani připojení k internetu.
 Hodí se pro počítače bez internetu. Instalaci ani automatické aktualizace nemá a na telefonu
 se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor vytvořte znovu.
@@ -147,7 +151,7 @@ src/
   audio/       procedurální zvuk (Web Audio, pentatonika)
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výřez písma pro logické znaky
+scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma pro logické znaky
 public/        ikony aplikace
 ```
 
@@ -198,12 +202,13 @@ pod komerční licencí.
 ## About (English)
 
 Světlo & Stín (Light & Shadow) is an educational browser game that teaches binary numbers, Boolean
-logic and digital circuits to Czech upper-secondary students aged 16–17. Players wake up a
+logic and digital circuits to upper-secondary students aged 16–17. Players wake up a
 forgotten observatory: crystals are bits, runes are logic gates, and a Codex translates each
-discovery into modern notation. The game and its documentation are in Czech.
+discovery into modern notation. The game is in English and Czech, its documentation is in Czech.
 
-Play online at <https://kronosderet.github.io/svetlo-a-stin/>. After the first visit it also runs
-offline and can be installed as an app.
+Play online at <https://kronosderet.github.io/svetlo-a-stin/?lang=en>. The switch in the corner of the
+title screen changes the language, your progress stays. After the first visit the game also runs offline
+and can be installed as an app.
 
 To run it locally you need Node.js 24 or newer: `npm install`, then `npm run dev`
 (http://localhost:5173), `npm test` and `npm run build`. Contributor guides (in Czech) are in

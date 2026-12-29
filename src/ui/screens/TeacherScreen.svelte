@@ -27,6 +27,7 @@
   import type { StairsResult } from '../../game/progress/roomStats';
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/words/text';
+  import { lang, tr } from '../../i18n';
 
   /** Načtení studenti, seřazení podle jména; jen v paměti, po odchodu z obrazovky zmizí. */
   let students: Student[] = $state([]);
@@ -40,7 +41,7 @@
   /** Souhrn každé komnaty přes všechny studenty (tabulka Komnaty). */
   const rooms = $derived(roomSummaries(students, LEVELS));
   /** Číslo s jedním desetinným místem česky, nula jako pomlčka. */
-  const fmt = (n: number) => (n ? n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : '–');
+  const fmt = (n: number) => (n ? n.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB', { maximumFractionDigits: 1 }) : '–');
   /** Patra se Strážcem schodů (do prvního patra schody nevedou). */
   const guarded = ACTS.filter((a, i) => i > 0 && (a.review?.length ?? 0) > 0);
   /** Strážce u studenta: napoprvé z kolika, v závorce průchody, když jich bylo víc. */
@@ -52,7 +53,7 @@
       .filter(({ sum }) => sum.students > 0)
       .map(
         ({ numeral, sum }) =>
-          `do ${numeral} ${Math.round((100 * sum.clean) / sum.total)} % napoprvé (${sum.students} ${plural(sum.students, 'student', 'studenti', 'studentů')})`,
+          tr`do ${numeral} ${Math.round((100 * sum.clean) / sum.total)} % napoprvé (${sum.students} ${plural(sum.students, 'student', 'studenti', 'studentů')})`,
       )
       .join(' · '),
   );
@@ -79,7 +80,7 @@
     }
     // Stejný soubor nahraný podruhé nahradí ten předchozí.
     const files_ = new Set(fresh.map((s) => s.file));
-    students = [...students.filter((s) => !files_.has(s.file)), ...fresh].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+    students = [...students.filter((s) => !files_.has(s.file)), ...fresh].sort((a, b) => a.name.localeCompare(b.name, lang));
     problems = errors;
   }
 
@@ -92,30 +93,29 @@
 
 <div class="teacher-screen">
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label="Zpět na mapu">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">Přehled třídy</span>
-    <button type="button" class="icon-btn" onclick={() => window.print()} aria-label="Tisknout přehled" title="Tisknout">
+    <span class="place carved">{tr('Přehled třídy')}</span>
+    <button type="button" class="icon-btn" onclick={() => window.print()} aria-label={tr('Tisknout přehled')} title={tr('Tisknout')}>
       <Icon name="print" />
     </button>
   </header>
 
   <div class="sheet parchment">
     {#if !settings.teacher}
-      <p class="note">Přehled třídy je součástí učitelského režimu. Zapni ho v Nastavení.</p>
+      <p class="note">{tr('Přehled třídy je součástí učitelského režimu. Zapni ho v Nastavení.')}</p>
     {:else}
-      <h1>Přehled třídy</h1>
+      <h1>{tr('Přehled třídy')}</h1>
       <p class="lead">
-        Přetáhni sem soubory s postupem od studentů (třeba celou složku ze sdíleného OneDrive), nebo je vyber tlačítkem.
-        Soubory zůstanou jen v tomto okně: nic se neukládá ani neodesílá.
+        {tr('Přetáhni sem soubory s postupem od studentů (třeba celou složku ze sdíleného OneDrive), nebo je vyber tlačítkem. Soubory zůstanou jen v tomto okně: nic se neukládá ani neodesílá.')}
       </p>
 
       <div
         class="drop"
         class:dragging
         role="region"
-        aria-label="Místo pro soubory s postupem"
+        aria-label={tr('Místo pro soubory s postupem')}
         ondragover={(e) => {
           e.preventDefault();
           dragging = true;
@@ -123,8 +123,8 @@
         ondragleave={() => (dragging = false)}
         ondrop={onDrop}
       >
-        <button type="button" class="btn btn-primary" onclick={() => picker?.click()}>Vybrat soubory</button>
-        <span>nebo je sem přetáhni</span>
+        <button type="button" class="btn btn-primary" onclick={() => picker?.click()}>{tr('Vybrat soubory')}</button>
+        <span>{tr('nebo je sem přetáhni')}</span>
         <input
           bind:this={picker}
           class="visually-hidden"
@@ -135,26 +135,26 @@
           onchange={(e) => e.currentTarget.files && addFiles(e.currentTarget.files)}
         />
         {#if students.length}
-          <button type="button" class="btn btn-ghost" onclick={() => (students = [])}>Vymazat seznam</button>
+          <button type="button" class="btn btn-ghost" onclick={() => (students = [])}>{tr('Vymazat seznam')}</button>
         {/if}
       </div>
       {#each problems as p (p)}<p class="problem" role="status">{p}</p>{/each}
 
       {#if students.length}
-        <h2>Studenti <span class="count">({students.length})</span></h2>
+        <h2>{tr('Studenti')} <span class="count">({students.length})</span></h2>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">Jméno</th>
+                <th scope="col">{tr('Jméno')}</th>
                 {#each ACTS as a (a.numeral)}
-                  <th scope="col">Patro {a.numeral}<span class="sub">základ · hlubší</span></th>
+                  <th scope="col">{tr`Patro ${a.numeral}`}<span class="sub">{tr('základ · hlubší')}</span></th>
                 {/each}
-                <th scope="col">Pečetě</th>
-                <th scope="col">Další na základní cestě</th>
-                <th scope="col">Ukázky kroku</th>
+                <th scope="col">{tr('Pečetě')}</th>
+                <th scope="col">{tr('Další na základní cestě')}</th>
+                <th scope="col">{tr('Ukázky kroku')}</th>
                 {#if guarded.length}
-                  <th scope="col">Strážce schodů<span class="sub">do {guarded.map((a) => a.numeral).join(' · ')}</span></th>
+                  <th scope="col">{tr('Strážce schodů')}<span class="sub">{tr`do ${guarded.map((a) => a.numeral).join(' · ')}`}</span></th>
                 {/if}
               </tr>
             </thead>
@@ -168,7 +168,7 @@
                     <td class:full={f.basic === f.basicTotal}>{f.basic}/{f.basicTotal} · {f.deep}/{f.deepTotal}</td>
                   {/each}
                   <td>{sealTotal(s)}</td>
-                  <td>{here ? `${here.id} ${here.title}` : 'základ hotov'}</td>
+                  <td>{here ? `${here.id} ${here.title}` : tr('základ hotov')}</td>
                   <td>{Object.values(s.data.stats).reduce((n, st) => n + st.stepHints, 0) || '–'}</td>
                   {#if guarded.length}
                     <td>{guarded.map((a) => fmtStairs(stairsOf(s, a.numeral))).join(' · ')}</td>
@@ -179,35 +179,28 @@
           </table>
         </div>
         <p class="lead small">
-          Strážce schodů: otázky trefené napoprvé při prvním průchodu schody do patra (ukáže, co vydrželo přes přestávku).
-          V závorce je počet průchodů, když jich bylo víc. Pomlčka: na schodech zatím žádné odpovědi, nebo přeskočené otázky.
-          {#if stairsLine}<br />Třída: {stairsLine}.{/if}
+          {tr('Strážce schodů: otázky trefené napoprvé při prvním průchodu schody do patra (ukáže, co vydrželo přes přestávku). V závorce je počet průchodů, když jich bylo víc. Pomlčka: na schodech zatím žádné odpovědi, nebo přeskočené otázky.')}
+          {#if stairsLine}<br />{tr`Třída: ${stairsLine}.`}{/if}
         </p>
 
-        <h2>Komnaty</h2>
+        <h2>{tr('Komnaty')}</h2>
         <p class="lead">
-          Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je
-          každý vstup do komnaty i nový začátek tlačítkem Znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl
-          studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí,
-          aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl {RETRIES} a více pokusů bez
-          dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.
+          {tr`Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je každý vstup do komnaty i nový začátek tlačítkem Znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí, aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl ${RETRIES} a více pokusů bez dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.`}
         </p>
         <p class="lead small">
-          Ukázky kroku: průměr na studenta, který do komnaty vstoupil, a pod ním kolik studentů ukázku chtělo. Kroky nad
-          ideál: průměr na jedno dokončení a kolik studentů z těch, kdo komnatu dokončili, šlo nad ideál. Chyby v kvízu:
-          průměr na jedno dokončení.
+          {tr('Ukázky kroku: průměr na studenta, který do komnaty vstoupil, a pod ním kolik studentů ukázku chtělo. Kroky nad ideál: průměr na jedno dokončení a kolik studentů z těch, kdo komnatu dokončili, šlo nad ideál. Chyby v kvízu: průměr na jedno dokončení.')}
         </p>
         <div class="scroll">
           <table class="rooms">
             <thead>
               <tr>
-                <th scope="col">Komnata</th>
-                <th scope="col">Prošlo</th>
-                <th scope="col">Nedokončili</th>
-                <th scope="col">Opakované pokusy<span class="sub">{RETRIES} a více bez dokončení</span></th>
-                <th scope="col">Ukázky kroku<span class="sub">průměr · studentů</span></th>
-                <th scope="col">Kroky nad ideál<span class="sub">průměr · studentů</span></th>
-                <th scope="col">Ø chyb v kvízu</th>
+                <th scope="col">{tr('Komnata')}</th>
+                <th scope="col">{tr('Prošlo')}</th>
+                <th scope="col">{tr('Nedokončili')}</th>
+                <th scope="col">{tr('Opakované pokusy')}<span class="sub">{tr`${RETRIES} a více bez dokončení`}</span></th>
+                <th scope="col">{tr('Ukázky kroku')}<span class="sub">{tr('průměr · studentů')}</span></th>
+                <th scope="col">{tr('Kroky nad ideál')}<span class="sub">{tr('průměr · studentů')}</span></th>
+                <th scope="col">{tr('Ø chyb v kvízu')}</th>
               </tr>
             </thead>
             <tbody>
@@ -217,16 +210,16 @@
                   <tr class:trouble={why.length > 0}>
                     <th scope="row">
                       <span class="room"><Glyph value={actOf(r.level.id).glyphBase + roomNumber(r.level.id)} size={18} /> {r.level.id} {r.level.title}</span>
-                      {#if why.length}<span class="why">Potíže: {why.join('; ')}</span>{/if}
+                      {#if why.length}<span class="why">{tr`Potíže: ${why.join('; ')}`}</span>{/if}
                     </th>
                     <td>{r.solved} / {students.length}</td>
                     <td>{r.unfinished || '–'}</td>
-                    <td>{r.retried ? `${r.retried} z ${r.reached}` : '–'}</td>
+                    <td>{r.retried ? tr`${r.retried} z ${r.reached}` : '–'}</td>
                     <td>
-                      {fmt(r.stepHints)}{#if r.hinted}<span class="share">{r.hinted} z {r.reached}</span>{/if}
+                      {fmt(r.stepHints)}{#if r.hinted}<span class="share">{tr`${r.hinted} z ${r.reached}`}</span>{/if}
                     </td>
                     <td>
-                      {fmt(r.extra)}{#if r.overPar}<span class="share">{r.overPar} z {r.finishers}</span>{/if}
+                      {fmt(r.extra)}{#if r.overPar}<span class="share">{tr`${r.overPar} z ${r.finishers}`}</span>{/if}
                     </td>
                     <td>{fmt(r.quizMistakes)}</td>
                   </tr>
@@ -236,9 +229,7 @@
           </table>
         </div>
         <p class="lead small">
-          Do komnat, které tu chybí, zatím nikdo nevstoupil. Statistiky se sbírají od verze s přehledem třídy, výsledky Strážce
-          schodů od verze 0.4.6; starší soubory ukážou jen hotové komnaty ({plural(students.length, 'soubor', 'soubory', 'souborů')}:
-          {students.length}).
+          {tr`Do komnat, které tu chybí, zatím nikdo nevstoupil. Statistiky se sbírají od verze s přehledem třídy, výsledky Strážce schodů od verze 0.4.6; starší soubory ukážou jen hotové komnaty (${plural(students.length, 'soubor', 'soubory', 'souborů')}: ${students.length}).`}
         </p>
       {/if}
     {/if}

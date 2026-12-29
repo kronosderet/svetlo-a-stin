@@ -129,7 +129,7 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
   it('fokus má na desce Další patro, odbočka ho nedostane', () => {
     // Akce use:autofocus se na serveru nespustí: hledá se ve zdroji, na kterém tlačítku je.
     const focused = focusedButtons(levelCompleteSrc);
-    expect(focused).toContain("{nextFloor ? 'Další patro' : 'Další komnata'}");
+    expect(focused).toContain("{nextFloor ? tr('Další patro') : tr('Další komnata')}");
     expect(focused.some((b) => b.includes('Hlubších'))).toBe(false);
     const tags = branchTags(levelCompleteSrc);
     expect(tags).toHaveLength(1);

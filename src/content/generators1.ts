@@ -8,6 +8,7 @@ import { popcount } from '../core/bits';
 import type { AltarClass, AltarConfig } from '../core/puzzles/altar';
 import type { InscriptionConfig, InscriptionTask } from '../core/puzzles/inscription';
 import { int, pick, sequence, until, type Rng } from '../core/random';
+import { tr } from '../i18n';
 
 const read = (value: number): InscriptionTask => ({ dir: 'read', value });
 const write = (value: number): InscriptionTask => ({ dir: 'write', value });
@@ -135,10 +136,10 @@ const topKind = (span: Span, say: string, test: (v: number) => boolean, hint: st
 });
 
 // Stavební kameny vysvětlení skupin (AltarClass.hint): lichost podle pravého krystalu, velikost podle levých.
-const ODD = 'Liché číslo má rozsvícený pravý krystal.';
-const HIGH = 'Větší než 127 má rozsvícený levý krystal s váhou 128: sedm krystalů vpravo od něj dá dohromady nejvýš 127.';
-const MID = 'Od 64 do 127 má levý krystal ve stínu a svítí krystal s váhou 64: krystaly vpravo od něj přidají nejvýš 63.';
-const LOW = 'Od 32 do 63 jsou dva levé krystaly ve stínu a svítí krystal s váhou 32: krystaly vpravo od něj přidají nejvýš 31.';
+const ODD = tr('Liché číslo má rozsvícený pravý krystal.');
+const HIGH = tr('Větší než 127 má rozsvícený levý krystal s váhou 128: sedm krystalů vpravo od něj dá dohromady nejvýš 127.');
+const MID = tr('Od 64 do 127 má levý krystal ve stínu a svítí krystal s váhou 64: krystaly vpravo od něj přidají nejvýš 63.');
+const LOW = tr('Od 32 do 63 jsou dva levé krystaly ve stínu a svítí krystal s váhou 32: krystaly vpravo od něj přidají nejvýš 31.');
 
 /** Lichá čísla podle velikosti. */
 const ODD_KINDS: NumberKind[] = [
@@ -149,15 +150,15 @@ const ODD_KINDS: NumberKind[] = [
     'small',
     'Liché číslo menší než 32',
     (v) => v % 2 === 1 && v < 32,
-    `${ODD} Menší než 32 má tři levé krystaly ve stínu: pět krystalů vpravo dá dohromady nejvýš 31.`,
+    tr`${ODD} Menší než 32 má tři levé krystaly ve stínu: pět krystalů vpravo dá dohromady nejvýš 31.`,
   ),
 ];
 /** Sudá čísla podle dělitelnosti a velikosti. Malá ne: mezi nimi je nula. */
 const EVEN_KINDS: NumberKind[] = [
-  numberKind('high', 'Číslo dělitelné osmi, větší než 127', (v) => v % 8 === 0 && v > 127, `Dělitelné osmi má tři pravé krystaly ve stínu. ${HIGH}`),
-  numberKind('high', 'Číslo dělitelné šestnácti, větší než 127', (v) => v % 16 === 0 && v > 127, `Dělitelné šestnácti má čtyři pravé krystaly ve stínu. ${HIGH}`),
-  numberKind('mid', 'Číslo dělitelné čtyřmi, od 64 do 127', (v) => v % 4 === 0 && v >= 64 && v <= 127, `Dělitelné čtyřmi má dva pravé krystaly ve stínu. ${MID}`),
-  numberKind('low', 'Sudé číslo od 32 do 63', (v) => v % 2 === 0 && v >= 32 && v <= 63, `Sudé číslo má pravý krystal ve stínu. ${LOW}`),
+  numberKind('high', 'Číslo dělitelné osmi, větší než 127', (v) => v % 8 === 0 && v > 127, tr`Dělitelné osmi má tři pravé krystaly ve stínu. ${HIGH}`),
+  numberKind('high', 'Číslo dělitelné šestnácti, větší než 127', (v) => v % 16 === 0 && v > 127, tr`Dělitelné šestnácti má čtyři pravé krystaly ve stínu. ${HIGH}`),
+  numberKind('mid', 'Číslo dělitelné čtyřmi, od 64 do 127', (v) => v % 4 === 0 && v >= 64 && v <= 127, tr`Dělitelné čtyřmi má dva pravé krystaly ve stínu. ${MID}`),
+  numberKind('low', 'Sudé číslo od 32 do 63', (v) => v % 2 === 0 && v >= 32 && v <= 63, tr`Sudé číslo má pravý krystal ve stínu. ${LOW}`),
 ];
 /** Největší sudá čísla (Nejvyšší světlo: samá světla dají o jedna méně než další váha). */
 const TOP_KINDS: NumberKind[] = [

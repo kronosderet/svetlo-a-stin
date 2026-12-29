@@ -10,8 +10,9 @@ import { applyOp, distance, type TideOp } from '../core/puzzles/tide';
 import type { Rune } from '../core/logic';
 import { inNum, plural, withNum } from '../game/words/text';
 import { int, pick, shuffled, type Rng } from '../core/random';
-import { RUNE_NAME, RUNE_RULE } from './runes';
+import { RUNE_NAME, RUNE_RULE, runeLaw } from './runes';
 import type { QuizQuestion } from './types';
+import { TIMES, tr } from '../i18n';
 
 const bin = (v: number, bits: number): string => v.toString(2).padStart(bits, '0');
 /** Oktáva po čtveřicích: 0111 1111. */
@@ -60,16 +61,16 @@ export function qCombosNext(rng: Rng): QuizQuestion {
   const n = int(rng, 3, 5);
   const c = 2 ** n;
   return make(
-    `Řada ${n} krystalů má ${c} kombinací. Kolik kombinací má řada ${n + 1} krystalů?`,
+    tr`Řada ${n} krystalů má ${c} kombinací. Kolik kombinací má řada ${n + 1} krystalů?`,
     c * 2,
     [
-      [c, `${c} má řada ${n} krystalů. Nový krystal přidá ke každé kombinaci dvě možnosti.`],
+      [c, tr`${c} má řada ${n} krystalů. Nový krystal přidá ke každé kombinaci dvě možnosti.`],
       [c + 4, 'Kombinací nepřibývá pořád stejně. Každý krystal jejich počet zdvojí.'],
       [c * 4, 'Čtyřikrát víc by bylo se dvěma krystaly navíc. Jeden krystal počet jen zdvojí.'],
       [(n + 1) ** 2, 'Počet kombinací není počet krystalů na druhou. Každý krystal ho zdvojí.'],
     ],
-    `Přidej v duchu další krystal. Každá z ${c} kombinací ho teď může mít zhasnutý, nebo rozsvícený.`,
-    `Každý nový krystal zdvojí počet kombinací: ${c} · 2 = ${c * 2}.`,
+    tr`Přidej v duchu další krystal. Každá z ${c} kombinací ho teď může mít zhasnutý, nebo rozsvícený.`,
+    tr`Každý nový krystal zdvojí počet kombinací: ${c} · 2 = ${c * 2}.`,
   );
 }
 
@@ -78,15 +79,15 @@ export function qCombosOf(rng: Rng): QuizQuestion {
   const n = int(rng, 6, 10);
   return make(
     // Bez „oktávy“: tu zavede až I-10 v Hlubších síních (H-I-26).
-    `Kolik kombinací má řada ${n} krystalů?`,
+    tr`Kolik kombinací má řada ${n} krystalů?`,
     2 ** n,
     [
-      [2 ** (n - 1), `To je o jeden krystal míň. Jeden krystal má 2 kombinace a každý z dalších ${n - 1} krystalů jejich počet zdvojí.`],
+      [2 ** (n - 1), tr`To je o jeden krystal míň. Jeden krystal má 2 kombinace a každý z dalších ${n - 1} krystalů jejich počet zdvojí.`],
       [2 ** (n + 1), 'To je o jeden krystal víc. První krystal dá rovnou 2 kombinace, zdvojují až ty další.'],
       [2 * n, 'Kombinace se nesčítají po dvou, s každým krystalem se násobí dvěma.'],
     ],
     'Začni u jednoho krystalu (2 kombinace) a s každým dalším zdvojnásob.',
-    `2 · 2 · … · 2 (${n}krát) = 2${sup(n)} = ${2 ** n}. Obecně: n krystalů má 2ⁿ kombinací.`,
+    tr`2 · 2 · … · 2 (${n}krát) = 2${sup(n)} = ${2 ** n}. Obecně: n krystalů má 2ⁿ kombinací.`,
   );
 }
 
@@ -105,11 +106,11 @@ export function qNextCount(rng: Rng): QuizQuestion {
   ];
   const wrong = candidates.filter(([w]) => w >= 0 && w <= 15 && w !== v + 1).map(([w, why]) => [bin(w, 4), why] as const);
   return make(
-    `Jaká kombinace následuje po ${bin(v, 4)}?`,
+    tr`Jaká kombinace následuje po ${bin(v, 4)}?`,
     bin(v + 1, 4),
     wrong,
     'Zprava: svítící krystaly zhasni, první zhasnutý rozsviť.',
-    `${bin(v, 4)} + 1 = ${bin(v + 1, 4)}. Jedničky vpravo zhasly a přenos rozsvítil první zhasnutý krystal: ${v} + 1 = ${v + 1}.`,
+    tr`${bin(v, 4)} + 1 = ${bin(v + 1, 4)}. Jedničky vpravo zhasly a přenos rozsvítil první zhasnutý krystal: ${v} + 1 = ${v + 1}.`,
   );
 }
 
@@ -122,17 +123,17 @@ export function qFlips(rng: Rng): QuizQuestion {
   const ones = `${k} ${plural(k, 'jednička', 'jedničky', 'jedniček')}`;
   const goOut = plural(k, 'zhasne', 'zhasnou', 'zhasne');
   return make(
-    `Kolik krystalů se změní, když k ${oct(v)} přičteš jedničku?`,
+    tr`Kolik krystalů se změní, když k ${oct(v)} přičteš jedničku?`,
     k + 1,
     [
       [1, 'Přičtení jedničky nemusí změnit jen jeden krystal. Předání běží přes všechny jedničky vpravo.'],
-      [k, `${plural(k, 'Zhasne', 'Zhasnou', 'Zhasne')} ${ones}, ale rozsvítí se ještě nula za nimi.`],
+      [k, tr`${plural(k, 'Zhasne', 'Zhasnou', 'Zhasne')} ${ones}, ale rozsvítí se ještě nula za nimi.`],
       k + 2 > 8
-        ? [k - 1, `Předání zhasne všechny jedničky vpravo, ne o jednu méně. Změní se ${krystaly(k + 1)}.`]
-        : [k + 2, `Předání se zastaví na první nule. Krystaly dál vlevo se nezmění, změní se ${krystaly(k + 1)}.`],
+        ? [k - 1, tr`Předání zhasne všechny jedničky vpravo, ne o jednu méně. Změní se ${krystaly(k + 1)}.`]
+        : [k + 2, tr`Předání se zastaví na první nule. Krystaly dál vlevo se nezmění, změní se ${krystaly(k + 1)}.`],
     ],
     'Předání běží zprava přes všechny jedničky, dokud nenarazí na nulu.',
-    `${ones} vpravo ${goOut} a nula za nimi se rozsvítí: ${oct(v)} + 1 = ${oct(v + 1)}. Změní se ${krystaly(k + 1)}.`,
+    tr`${ones} vpravo ${goOut} a nula za nimi se rozsvítí: ${oct(v)} + 1 = ${oct(v + 1)}. Změní se ${krystaly(k + 1)}.`,
   );
 }
 
@@ -140,15 +141,15 @@ export function qFlips(rng: Rng): QuizQuestion {
 export function qMaxValue(rng: Rng): QuizQuestion {
   const n = pick(rng, [5, 6, 7, 9]);
   return make(
-    `Jaké je největší číslo, které zapíšeš ${n} krystaly?`,
+    tr`Jaké je největší číslo, které zapíšeš ${n} krystaly?`,
     2 ** n - 1,
     [
-      [2 ** n, `${2 ** n} je počet kombinací. Jedna z nich je ale tma, nula, a tak největší číslo je o jedna menší.`],
-      [2 ** (n - 1), `${2 ** (n - 1)} je váha nejtěžšího krystalu. K ní přidej i všechny lehčí.`],
+      [2 ** n, tr`${2 ** n} je počet kombinací. Jedna z nich je ale tma, nula, a tak největší číslo je o jedna menší.`],
+      [2 ** (n - 1), tr`${2 ** (n - 1)} je váha nejtěžšího krystalu. K ní přidej i všechny lehčí.`],
       [n * n, 'Krystaly se nenásobí. Sečti váhy všech, když svítí.'],
     ],
-    `Rozsviť v duchu všech ${n}: ${terms(2 ** n - 1)}.`,
-    `${'1'.repeat(n)}${sub(2)} = 2${sup(n)} − 1 = ${2 ** n - 1}. Na číslo ${2 ** n} už je potřeba další krystal.`,
+    tr`Rozsviť v duchu všech ${n}: ${terms(2 ** n - 1)}.`,
+    tr`${'1'.repeat(n)}${sub(2)} = 2${sup(n)} − 1 = ${2 ** n - 1}. Na číslo ${2 ** n} už je potřeba další krystal.`,
   );
 }
 
@@ -157,15 +158,15 @@ export function qBitsFor(rng: Rng): QuizQuestion {
   const x = pick(rng, [100, 200, 300, 500, 700, 1000, 2000, 3000]);
   const n = bitLength(x);
   return make(
-    `Kolik krystalů je potřeba na zápis čísla ${x}?`,
+    tr`Kolik krystalů je potřeba na zápis čísla ${x}?`,
     n,
     [
-      [n - 1, `${krystaly(n - 1)} unese nejvýš ${2 ** (n - 1) - 1}, na ${x} to nestačí.`],
-      [n + 1, `I ${krystaly(n)} unese až ${2 ** n - 1}, ${x} se vejde. Hledá se nejmenší počet.`],
-      [n + 2, `${krystaly(n + 2)} unese až ${2 ** (n + 2) - 1}, to je zbytečně moc. Na ${x} stačí ${krystaly(n)}.`],
+      [n - 1, tr`${krystaly(n - 1)} unese nejvýš ${2 ** (n - 1) - 1}, na ${x} to nestačí.`],
+      [n + 1, tr`I ${krystaly(n)} unese až ${2 ** n - 1}, ${x} se vejde. Hledá se nejmenší počet.`],
+      [n + 2, tr`${krystaly(n + 2)} unese až ${2 ** (n + 2) - 1}, to je zbytečně moc. Na ${x} stačí ${krystaly(n)}.`],
     ],
-    `Hledej nejmenší počet krystalů, který unese aspoň ${x}. Pomůže řada 128, 256, 512, 1024, 2048, 4096.`,
-    `${krystaly(n - 1)} unese nejvýš 2${sup(n - 1)} − 1 = ${2 ** (n - 1) - 1}, ${n} už ${2 ** n - 1}. Na ${x} je tedy potřeba ${krystaly(n)}.`,
+    tr`Hledej nejmenší počet krystalů, který unese aspoň ${x}. Pomůže řada 128, 256, 512, 1024, 2048, 4096.`,
+    tr`${krystaly(n - 1)} unese nejvýš 2${sup(n - 1)} − 1 = ${2 ** (n - 1) - 1}, ${n} už ${2 ** n - 1}. Na ${x} je tedy potřeba ${krystaly(n)}.`,
   );
 }
 
@@ -174,7 +175,7 @@ export function qGrayMoves(rng: Rng): QuizQuestion {
   const n = int(rng, 3, 5);
   const all = 2 ** n;
   return make(
-    `Kolik doteků nejméně stačí na všech ${all} kombinací řady ${n} krystalů?`,
+    tr`Kolik doteků nejméně stačí na všech ${all} kombinací řady ${n} krystalů?`,
     all - 1,
     [
       [all, 'První kombinaci, tmu, už máš bez doteku. Doteků je o jeden míň než kombinací.'],
@@ -182,12 +183,12 @@ export function qGrayMoves(rng: Rng): QuizQuestion {
       [all * 2, 'Doteků není dvakrát víc než kombinací. Každý dotek přidá jednu novou kombinaci.'],
     ],
     'První kombinaci (tmu) už máš. Každý dotek přidá nejvýš jednu novou.',
-    `Tma je první kombinace a každý dotek přidá jednu novou: ${all} − 1 = ${all - 1} doteků.`,
+    tr`Tma je první kombinace a každý dotek přidá jednu novou: ${all} − 1 = ${all - 1} doteků.`,
   );
 }
 
 /** Ve dvou, třech, čtyřech krystalech (rozdíl dvojic v qGrayPair). */
-const VE_KOLIKA: Record<number, string> = { 2: 'dvou', 3: 'třech', 4: 'čtyřech' };
+const VE_KOLIKA: Record<number, string> = { 2: tr('dvou'), 3: tr('třech'), 4: tr('čtyřech') };
 
 /**
  * I-11: sousedé při tichém kroku se liší v jediném krystalu. Kvíz přichází před vyřešením, kdy Echo
@@ -199,16 +200,16 @@ export function qGrayPair(rng: Rng): QuizQuestion {
   const masks = shuffled(rng, [0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100, 0b0111, 0b1111]).slice(0, 3);
   return make(
     'Které dvě kombinace můžou při tichém kroku stát hned za sebou?',
-    `${bin(v, 4)} a ${bin(near, 4)}`,
+    tr`${bin(v, 4)} a ${bin(near, 4)}`,
     masks.map(
       (m) =>
         [
-          `${bin(v, 4)} a ${bin(v ^ m, 4)}`,
-          `Tyhle dvě se liší ve ${VE_KOLIKA[popcount(m)]} krystalech. Tichý krok mění jediný krystal.`,
+          tr`${bin(v, 4)} a ${bin(v ^ m, 4)}`,
+          tr`Tyhle dvě se liší ve ${VE_KOLIKA[popcount(m)]} krystalech. Tichý krok mění jediný krystal.`,
         ] as const,
     ),
     'Sousedé se smí lišit jen v jednom krystalu.',
-    `${bin(v, 4)} a ${bin(near, 4)} se liší jen v jednom krystalu. Ostatní dvojice se liší ve dvou krystalech nebo víc.`,
+    tr`${bin(v, 4)} a ${bin(near, 4)} se liší jen v jednom krystalu. Ostatní dvojice se liší ve dvou krystalech nebo víc.`,
   );
 }
 
@@ -222,23 +223,23 @@ export function qStreamNext(rng: Rng): QuizQuestion {
   const next = 2 * v + (on ? 1 : 0);
   const decimal = 'Tak se připisuje číslice v desítkové soustavě. V nápisu má každé místo dvojnásobnou váhu, ne desetinásobnou.';
   return make(
-    `Plynoucí nápis: na kotoučích zapadlo ${v} a přijde nový krystal, ${on ? 'světlo' : 'stín'}. Jaké číslo nastavíš teď?`,
+    tr`Plynoucí nápis: na kotoučích zapadlo ${v} a přijde nový krystal, ${on ? tr('světlo') : tr('stín')}. Jaké číslo nastavíš teď?`,
     next,
     on
       ? [
-          [v + 1, `Nový krystal přibude vpravo a starší se posunou o místo doleva, tím se jejich váha zdvojí. Zdvoj ${v}, pak přičti 1.`],
+          [v + 1, tr`Nový krystal přibude vpravo a starší se posunou o místo doleva, tím se jejich váha zdvojí. Zdvoj ${v}, pak přičti 1.`],
           [2 * v, 'Zdvojit bylo správně, nový krystal ale svítí. Přičti i jeho jedničku.'],
           [10 * v + 1, decimal],
         ]
       : [
           [v, 'Stín nic nepřidá, starší krystaly se ale posunuly o místo doleva a jejich váha se zdvojila.'],
-          [2 * v + 1, `Nový krystal je stín a neváží nic. Zdvoj ${v} a nic nepřičítej.`],
+          [2 * v + 1, tr`Nový krystal je stín a neváží nic. Zdvoj ${v} a nic nepřičítej.`],
           [10 * v, decimal],
         ],
     'Nový krystal přibude vpravo a starší se posunou o místo doleva. Co to udělá s jejich váhou?',
     on
-      ? `${v} · 2 + 1 = ${next}. Starší krystaly se posunuly o místo doleva, jejich váha se zdvojila a nový krystal vpravo váží 1.`
-      : `${v} · 2 + 0 = ${next}. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Stín nic nepřidá.`,
+      ? tr`${v} · 2 + 1 = ${next}. Starší krystaly se posunuly o místo doleva, jejich váha se zdvojila a nový krystal vpravo váží 1.`
+      : tr`${v} · 2 + 0 = ${next}. Starší krystaly se posunuly o místo doleva a jejich váha se zdvojila. Stín nic nepřidá.`,
   );
 }
 
@@ -264,10 +265,10 @@ export function qStreamTrail(rng: Rng): QuizQuestion {
   };
   const steps = digits.map((d, k) => {
     const prev = t >> (n - k);
-    return `${prev} · 2 + ${d} = ${prev * 2 + d}`;
+    return `${prev} ${TIMES} 2 + ${d} = ${prev * 2 + d}`;
   });
   return make(
-    `Nápis ${bin(t, n)} plyne zleva po jednom krystalu. Která čísla budou postupně na kotoučích?`,
+    tr`Nápis ${bin(t, n)} plyne zleva po jednom krystalu. Která čísla budou postupně na kotoučích?`,
     trail((acc, d) => acc * 2 + d),
     [
       [
@@ -276,12 +277,12 @@ export function qStreamTrail(rng: Rng): QuizQuestion {
       ],
       [
         trail((acc, d, k) => acc + d * 2 ** (n - 1 - k)),
-        `Tady váží první krystal hned ${2 ** (n - 1)}, jako by bylo dopředu jasné, kolik krystalů přijde. Po každém krystalu se nápis čte, jako by končil.`,
+        tr`Tady váží první krystal hned ${2 ** (n - 1)}, jako by bylo dopředu jasné, kolik krystalů přijde. Po každém krystalu se nápis čte, jako by končil.`,
       ],
       [trail((acc, d) => acc + d), 'To je počet světel. Každý nový krystal ale zdvojí váhu starších.'],
     ],
     'Začni nulou. Po každém krystalu zdvoj, co je na kotoučích, a přičti nový krystal: světlo 1, stín 0.',
-    `${steps.join(', ')}. Zdvoj a přičti: tak se čte zleva i bez znalosti vah (Hornerovo schéma).`,
+    tr`${steps.join(', ')}. Zdvoj a přičti: tak se čte zleva i bez znalosti vah (Hornerovo schéma).`,
   );
 }
 
@@ -293,21 +294,21 @@ export function qGlyphOf(rng: Rng): QuizQuestion {
     .filter((n) => n >= 10 && n <= 15)
     .map((n) => [hex(n), 'O jedno písmeno vedle. A je 10, B 11 a tak dál.'] as const);
   return make(
-    `Jaký glyf patří čtveřici ${bin(v, 4)}?`,
+    tr`Jaký glyf patří čtveřici ${bin(v, 4)}?`,
     hex(v),
     [
-      [String(v), `${v} je desítkový zápis, dva znaky. Glyf je jediný znak, pro 10 až 15 písmeno.`],
+      [String(v), tr`${v} je desítkový zápis, dva znaky. Glyf je jediný znak, pro 10 až 15 písmeno.`],
       [hex(mirror4(v)), 'Čtveřice je přečtená zrcadlově. Nejtěžší krystal, osmička, stojí vlevo.'],
       ...nextTo,
-      ...shuffled(rng, letters).map((l) => [l, `${l} je ${parseInt(l, 16)}. Čtveřice ${bin(v, 4)} váží ${terms(v)} = ${v}.`] as const),
+      ...shuffled(rng, letters).map((l) => [l, tr`${l} je ${parseInt(l, 16)}. Čtveřice ${bin(v, 4)} váží ${terms(v)} = ${v}.`] as const),
     ],
-    `Sečti váhy: ${terms(v)}.`,
-    `${bin(v, 4)}${sub(2)} = ${terms(v)} = ${v} = ${hex(v)}${sub(16)}. Pro 10 až 15 má šestnáctková soustava písmena A až F.`,
+    tr`Sečti váhy: ${terms(v)}.`,
+    tr`${bin(v, 4)}${sub(2)} = ${terms(v)} = ${v} = ${hex(v)}${sub(16)}. Pro 10 až 15 má šestnáctková soustava písmena A až F.`,
   );
 }
 
 /** Strany glyfu v pořadí čtení (po směru hodinových ručiček od horní): váhy 8, 4, 2, 1. */
-const GLYPH_SIDES = ['horní', 'pravá', 'dolní', 'levá'] as const;
+const GLYPH_SIDES = [tr('horní'), tr('pravá'), tr('dolní'), tr('levá')] as const;
 
 /** Svítí strana glyfu? side: 0 horní (bit 3), 1 pravá, 2 dolní, 3 levá (bit 0). */
 const sideLit = (v: number, side: number): boolean => ((v >> (3 - side)) & 1) === 1;
@@ -338,7 +339,7 @@ const GLYPHS_TO_READ = Array.from({ length: 16 }, (_, v) => v).filter(
 
 /** Výčet „horní a levá“, „horní, pravá a dolní“ (stejně jako glyf v ukázce kroku, stepWords.ts). */
 const listCz = (items: string[]): string =>
-  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} a ${items[items.length - 1]}`;
+  items.length < 2 ? items.join('') : tr`${items.slice(0, -1).join(', ')} a ${items[items.length - 1]}`;
 
 /**
  * I-13: čtení glyfu po stranách, jádro komnaty (D-I-21). Otázka popíše rozsvícené strany slovy
@@ -348,11 +349,11 @@ export function qGlyphSides(rng: Rng): QuizQuestion {
   const v = pick(rng, GLYPHS_TO_READ);
   const lit = [0, 1, 2, 3].filter((side) => sideLit(v, side));
   return make(
-    `Na glyfu svítí ${listCz(lit.map((side) => GLYPH_SIDES[side]))} strana. Kterou čtveřici krystalů ten glyf zapisuje?`,
+    tr`Na glyfu svítí ${listCz(lit.map((side) => GLYPH_SIDES[side]))} strana. Kterou čtveřici krystalů ten glyf zapisuje?`,
     bin(v, 4),
     GLYPH_SLIPS.map(([order, why]) => [bin(readGlyph(v, order), 4), why] as const),
     'Glyf se čte po směru hodinových ručiček od horní strany: horní váží 8, pravá 4, dolní 2, levá 1. Krystaly zleva také 8, 4, 2, 1.',
-    `Svítí ${listCz(lit.map((side) => `${GLYPH_SIDES[side]} (${8 >> side})`))} strana: ${terms(v)} = ${v} = ${bin(v, 4)}${sub(2)}.`,
+    tr`Svítí ${listCz(lit.map((side) => `${GLYPH_SIDES[side]} (${8 >> side})`))} strana: ${terms(v)} = ${v} = ${bin(v, 4)}${sub(2)}.`,
   );
 }
 
@@ -366,22 +367,22 @@ export function qByteHex(rng: Rng): QuizQuestion {
   } while (a === b || (a < 10 && b < 10));
   const v = (a << 4) | b;
   return make(
-    `Jak se oktáva ${oct(v)} zapíše dvěma glyfy?`,
+    tr`Jak se oktáva ${oct(v)} zapíše dvěma glyfy?`,
     hex(v, 2),
     [
       [hex(b) + hex(a), 'Glyfy jsou prohozené. Levá čtveřice dá levý glyf.'],
       [String(v), 'Tohle je desítkový zápis. Glyfy jsou dva, jeden na každou čtveřici.'],
-      [hex(a) + hex(b ^ 1), `Pravá čtveřice ${bin(b, 4)} je ${hex(b)}, ne ${hex(b ^ 1)}. Zkontroluj nejlehčí krystal.`],
+      [hex(a) + hex(b ^ 1), tr`Pravá čtveřice ${bin(b, 4)} je ${hex(b)}, ne ${hex(b ^ 1)}. Zkontroluj nejlehčí krystal.`],
     ],
-    `Levá čtveřice je ${bin(a, 4)}, pravá ${bin(b, 4)}. Každá je jeden glyf.`,
-    `${bin(a, 4)}${sub(2)} = ${hex(a)} a ${bin(b, 4)}${sub(2)} = ${hex(b)}, tedy ${hex(v, 2)}${sub(16)}. Desítkově ${a} · 16 + ${b} = ${v}.`,
+    tr`Levá čtveřice je ${bin(a, 4)}, pravá ${bin(b, 4)}. Každá je jeden glyf.`,
+    tr`${bin(a, 4)}${sub(2)} = ${hex(a)} a ${bin(b, 4)}${sub(2)} = ${hex(b)}, tedy ${hex(v, 2)}${sub(16)}. Desítkově ${a} · 16 + ${b} = ${v}.`,
   );
 }
 
 // --- Akt II ---
 
 /** Přídavné jméno k počtu míst do otázky („dvou pětimístných čísel“). */
-const MISTNYCH: Record<number, string> = { 4: 'čtyřmístných', 5: 'pětimístných', 6: 'šestimístných', 8: 'osmimístných' };
+const MISTNYCH: Record<number, string> = { 4: tr('čtyřmístných'), 5: tr('pětimístných'), 6: tr('šestimístných'), 8: tr('osmimístných') };
 
 /** Jediná dvojice ve sloupci s váhou 2 nebo 4, vlevo od ní volno, aspoň jedno samotné světlo, součet do 15. */
 const onePair = (a: number, b: number): boolean => {
@@ -400,15 +401,15 @@ export function qPairSum(rng: Rng): QuizQuestion {
   const w = a & b;
   const s = a + b;
   return make(
-    `Kolik je ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)}?`,
+    tr`Kolik je ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)}?`,
     bin(s, 4),
     [
-      [bin(a | b, 4), `Ve sloupci s váhou ${w} svítí obě světla. Nezůstane z nich jedno: dvojice přeteče o sloupec vlevo.`],
-      [bin(a ^ b, 4), `Dvojice nezmizela. Pod ní zůstal stín, ale světlo s váhou ${2 * w} se rozsvítí o sloupec vlevo.`],
+      [bin(a | b, 4), tr`Ve sloupci s váhou ${w} svítí obě světla. Nezůstane z nich jedno: dvojice přeteče o sloupec vlevo.`],
+      [bin(a ^ b, 4), tr`Dvojice nezmizela. Pod ní zůstal stín, ale světlo s váhou ${2 * w} se rozsvítí o sloupec vlevo.`],
       [bin(a | b | (w << 1), 4), 'Pod dvojicí nezůstane světlo. Obě světla odtečou do jednoho krystalu vlevo.'],
     ],
     'Sčítej po sloupcích. Kde se slijí dvě světla, dole zůstane stín a o sloupec vlevo se rozsvítí krystal.',
-    `${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}, tedy ${a} + ${b} = ${s}. Dvě světla s váhou ${w} váží ${2 * w}, a to je krystal o sloupec vlevo.`,
+    tr`${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}, tedy ${a} + ${b} = ${s}. Dvě světla s váhou ${w} váží ${2 * w}, a to je krystal o sloupec vlevo.`,
   );
 }
 
@@ -416,15 +417,15 @@ export function qPairSum(rng: Rng): QuizQuestion {
 export function qPairWeight(rng: Rng): QuizQuestion {
   const w = pick(rng, [4, 8, 16]);
   return make(
-    `Ve sloupci s váhou ${w} se slila dvě světla a sloupec vlevo je prázdný. Který krystal výsledku se rozsvítí?`,
-    `krystal s váhou ${2 * w}`,
+    tr`Ve sloupci s váhou ${w} se slila dvě světla a sloupec vlevo je prázdný. Který krystal výsledku se rozsvítí?`,
+    tr`krystal s váhou ${2 * w}`,
     [
-      ['krystal s váhou 2', `Dvě světla nejsou dvojka. Každé z nich váží ${w}, dohromady ${2 * w}.`],
-      [`krystal s váhou ${w}`, 'Dvě světla se do jednoho krystalu nevejdou. Pod dvojicí zůstane stín.'],
-      [`krystal s váhou ${w + 1}`, `Krystal s váhou ${w + 1} neexistuje. Váhy jdou 1, 2, 4, 8, 16, 32 a každá je dvojnásobkem předchozí.`],
+      ['krystal s váhou 2', tr`Dvě světla nejsou dvojka. Každé z nich váží ${w}, dohromady ${2 * w}.`],
+      [tr`krystal s váhou ${w}`, 'Dvě světla se do jednoho krystalu nevejdou. Pod dvojicí zůstane stín.'],
+      [tr`krystal s váhou ${w + 1}`, tr`Krystal s váhou ${w + 1} neexistuje. Váhy jdou 1, 2, 4, 8, 16, 32 a každá je dvojnásobkem předchozí.`],
     ],
-    `Kolik váží dvě světla s váhou ${w}? Který krystal váží právě tolik?`,
-    `${w} + ${w} = ${2 * w} a tolik váží krystal o sloupec vlevo. Každý krystal váží dvakrát víc než soused vpravo, proto dvojice v kterémkoli sloupci přeteče právě o jeden sloupec: ${w.toString(2)}${sub(2)} + ${w.toString(2)}${sub(2)} = ${(2 * w).toString(2)}${sub(2)}.`,
+    tr`Kolik váží dvě světla s váhou ${w}? Který krystal váží právě tolik?`,
+    tr`${w} + ${w} = ${2 * w} a tolik váží krystal o sloupec vlevo. Každý krystal váží dvakrát víc než soused vpravo, proto dvojice v kterémkoli sloupci přeteče právě o jeden sloupec: ${w.toString(2)}${sub(2)} + ${w.toString(2)}${sub(2)} = ${(2 * w).toString(2)}${sub(2)}.`,
   );
 }
 
@@ -433,15 +434,15 @@ export function qSumBits(rng: Rng): QuizQuestion {
   const n = pick(rng, [4, 5, 6, 8]);
   const max = 2 ** n - 1;
   return make(
-    `Kolik krystalů nejvýš potřebuje součet dvou ${MISTNYCH[n]} dvojkových čísel?`,
+    tr`Kolik krystalů nejvýš potřebuje součet dvou ${MISTNYCH[n]} dvojkových čísel?`,
     n + 1,
     [
-      [n, `Největší součet ${max} + ${max} = ${2 * max} se do ${n} krystalů nevejde.`],
-      [n + 2, `Přenos z nejvyššího sloupce přidá jen jedno místo: ${2 * max} se vejde do ${n + 1} krystalů.`],
+      [n, tr`Největší součet ${max} + ${max} = ${2 * max} se do ${n} krystalů nevejde.`],
+      [n + 2, tr`Přenos z nejvyššího sloupce přidá jen jedno místo: ${2 * max} se vejde do ${n + 1} krystalů.`],
       [2 * n, 'Krystaly se nesčítají. Součet přidá nejvýš jedno místo vlevo, kam přeteče přenos.'],
     ],
-    `Největší součet je ${max} + ${max}. Kolik krystalů unese ${2 * max}?`,
-    `Součet dvou n-bitových čísel má nejvýš n + 1 bitů: ${max} + ${max} = ${2 * max} = ${bin(2 * max, n + 1)}${sub(2)} se vejde do ${n + 1} krystalů.`,
+    tr`Největší součet je ${max} + ${max}. Kolik krystalů unese ${2 * max}?`,
+    tr`Součet dvou n-bitových čísel má nejvýš n + 1 bitů: ${max} + ${max} = ${2 * max} = ${bin(2 * max, n + 1)}${sub(2)} se vejde do ${n + 1} krystalů.`,
   );
 }
 
@@ -450,35 +451,35 @@ export function qHalve(rng: Rng): QuizQuestion {
   const v = 2 * int(rng, 10, 63);
   const h = v / 2;
   return make(
-    `Světla ${oct(v)} (${v}) posuneš o jedno místo vpravo. Kolik budou vážit?`,
+    tr`Světla ${oct(v)} (${v}) posuneš o jedno místo vpravo. Kolik budou vážit?`,
     h,
     [
-      [h + 1, `Posun vpravo jen rozpůlí: ${v} : 2 = ${h}. Nic nepřibude.`],
-      [h - 1, `Nejpravější krystal byl ve stínu, takže se nic neztratilo: ${v} : 2 = ${h}.`],
+      [h + 1, tr`Posun vpravo jen rozpůlí: ${v} : 2 = ${h}. Nic nepřibude.`],
+      [h - 1, tr`Nejpravější krystal byl ve stínu, takže se nic neztratilo: ${v} : 2 = ${h}.`],
       [
         v * 2 > 255 ? Math.floor(v / 4) : v * 2,
         v * 2 > 255 ? 'To by byly dva posuny vpravo. Jeden posun rozpůlí.' : 'Posun vpravo nezdvojí, rozpůlí. Zdvojí posun vlevo.',
       ],
     ],
     'Posun vpravo rozpůlí.',
-    `${oct(v)} → ${oct(h)} = ${h}. Nejpravější krystal byl ve stínu, takže se nic neztratilo.`,
+    tr`${oct(v)} → ${oct(h)} = ${h}. Nejpravější krystal byl ve stínu, takže se nic neztratilo.`,
   );
 }
 
 /** II-6: posun o k míst vlevo násobí 2ᵏ. */
 export function qShiftMul(rng: Rng): QuizQuestion {
   const k = int(rng, 2, 3);
-  const words = k === 2 ? 'dvě místa' : 'tři místa';
+  const words = k === 2 ? tr('dvě místa') : tr('tři místa');
   return make(
-    `Co udělá posun o ${words} vlevo?`,
-    `vynásobí ${2 ** k}`,
+    tr`Co udělá posun o ${words} vlevo?`,
+    tr`vynásobí ${2 ** k}`,
     [
-      [`přičte ${k}`, 'Posun nepřičítá. Každé místo vlevo číslo zdvojí.'],
-      [`vynásobí ${k}`, `Každé místo zdvojí zvlášť: ${Array(k).fill('2').join(' · ')} = ${2 ** k}, ne ${k}.`],
-      [`přičte ${2 ** k}`, 'Posun nepřičítá, násobí. Zkus to s jedničkou a s trojkou.'],
+      [tr`přičte ${k}`, 'Posun nepřičítá. Každé místo vlevo číslo zdvojí.'],
+      [tr`vynásobí ${k}`, tr`Každé místo zdvojí zvlášť: ${Array(k).fill('2').join(` ${TIMES} `)} = ${2 ** k}, ne ${k}.`],
+      [tr`přičte ${2 ** k}`, 'Posun nepřičítá, násobí. Zkus to s jedničkou a s trojkou.'],
     ],
     'Jeden posun zdvojí. A další?',
-    `Každý posun vlevo násobí dvěma: ${Array(k).fill('2').join(' · ')} = ${2 ** k}. Obecně posun o k míst násobí 2ᵏ.`,
+    tr`Každý posun vlevo násobí dvěma: ${Array(k).fill('2').join(` ${TIMES} `)} = ${2 ** k}. Obecně posun o k míst násobí 2ᵏ.`,
   );
 }
 
@@ -492,17 +493,17 @@ export function qOverflow(rng: Rng): QuizQuestion {
   } while (a + b < 17);
   const r = (a + b) & 15;
   return make(
-    `Nádoba má čtyři krystaly. Co v ní zůstane po ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} (${a} + ${b})?`,
+    tr`Nádoba má čtyři krystaly. Co v ní zůstane po ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} (${a} + ${b})?`,
     bin(r, 4),
     [
       [bin(a + b, 5), 'Tohle je pět krystalů. Nádoba unese jen čtyři, páté světlo vyteče.'],
       ['1111', 'Nádoba nezůstane plná. Co se nevejde, vyteče, a zbude jen to, co je ve čtyřech krystalech.'],
       [bin(a, 4), 'To je jen první sčítanec. Sečti oba.'],
       [bin(b, 4), 'To je jen druhý sčítanec. Sečti oba.'],
-      ...[r ^ 1, r ^ 2].map((x) => [bin(x, 4), `To je ${x}. V nádobě zůstane ${a + b} − 16 = ${r}, tedy ${bin(r, 4)}${sub(2)}.`] as const),
+      ...[r ^ 1, r ^ 2].map((x) => [bin(x, 4), tr`To je ${x}. V nádobě zůstane ${a + b} − 16 = ${r}, tedy ${bin(r, 4)}${sub(2)}.`] as const),
     ],
     'Sečti a podívej se, jestli se výsledek vejde do čtyř krystalů.',
-    `${a} + ${b} = ${a + b} = ${bin(a + b, 5)}${sub(2)}. Páté světlo (16) se do nádoby nevejde a vyteče, zůstane ${bin(r, 4)}${sub(2)} = ${r}.`,
+    tr`${a} + ${b} = ${a + b} = ${bin(a + b, 5)}${sub(2)}. Páté světlo (16) se do nádoby nevejde a vyteče, zůstane ${bin(r, 4)}${sub(2)} = ${r}.`,
   );
 }
 
@@ -512,23 +513,23 @@ export function qShiftLeft(rng: Rng): QuizQuestion {
   const k = int(rng, 2, 3);
   const r = v << k;
   return make(
-    `Světla ${oct(v)} (${v}) posuneš o ${k} místa vlevo. Kolik budou vážit?`,
+    tr`Světla ${oct(v)} (${v}) posuneš o ${k} místa vlevo. Kolik budou vážit?`,
     r,
     [
-      [v * k, `Posun nenásobí počtem míst. Každé místo zdvojí: ${v} · ${2 ** k}.`],
+      [v * k, tr`Posun nenásobí počtem míst. Každé místo zdvojí: ${v} · ${2 ** k}.`],
       [v << (k - 1), 'O jeden posun méně. Zdvojuj za každé místo.'],
       [v + 2 ** k, 'Posun nepřičítá, násobí.'],
-      [v << (k + 1), `O jeden posun víc. Posun o ${k} místa násobí ${2 ** k}, ne ${2 ** (k + 1)}.`],
+      [v << (k + 1), tr`O jeden posun víc. Posun o ${k} místa násobí ${2 ** k}, ne ${2 ** (k + 1)}.`],
     ],
     'Každý posun vlevo zdvojí.',
-    `${v} · ${Array(k).fill('2').join(' · ')} = ${r} = ${oct(r)}${sub(2)}. Posun o ${k} místa násobí 2${sup(k)} = ${2 ** k}.`,
+    tr`${v} · ${Array(k).fill('2').join(` ${TIMES} `)} = ${r} = ${oct(r)}${sub(2)}. Posun o ${k} místa násobí 2${sup(k)} = ${2 ** k}.`,
   );
 }
 
 /** Zdvojení a +1 podle číslic zápisu (Hornerovo schéma). Kvíz píše násobení školně (·2), páky ×2 (R7). */
 function hornerOps(t: number): string {
   const ops: string[] = [];
-  for (const d of t.toString(2).slice(1)) ops.push(d === '1' ? '·2, +1' : '·2');
+  for (const d of t.toString(2).slice(1)) ops.push(d === '1' ? `${TIMES}2, +1` : `${TIMES}2`);
   return ops.join(', ');
 }
 
@@ -542,11 +543,11 @@ export function qHorner(rng: Rng): QuizQuestion {
   const chain = [1];
   for (const d of t.toString(2).slice(1)) chain.push(chain[chain.length - 1] * 2 + Number(d));
   return make(
-    `Jakými tahy dostaneš z 1 číslo ${t} (${bin(t, 4)}${sub(2)})?`,
+    tr`Jakými tahy dostaneš z 1 číslo ${t} (${bin(t, 4)}${sub(2)})?`,
     hornerOps(t),
-    others.map((o) => [hornerOps(o), `Tyhle tahy postaví ${o} = ${bin(o, 4)}${sub(2)}. Tahy kopírují číslice zápisu ${bin(t, 4)}${sub(2)}.`] as const),
+    others.map((o) => [hornerOps(o), tr`Tyhle tahy postaví ${o} = ${bin(o, 4)}${sub(2)}. Tahy kopírují číslice zápisu ${bin(t, 4)}${sub(2)}.`] as const),
     'Čti zápis zleva. První jednička je start, za každou další číslici zdvoj, a když je to jednička, přidej jednu.',
-    `${chain.map((c) => `${c.toString(2)}${sub(2)}`).join(' → ')}: ${hornerOps(t)}. Tahy kopírují číslice zápisu.`,
+    tr`${chain.map((c) => `${c.toString(2)}${sub(2)}`).join(' → ')}: ${hornerOps(t)}. Tahy kopírují číslice zápisu.`,
   );
 }
 
@@ -554,16 +555,16 @@ export function qHorner(rng: Rng): QuizQuestion {
 export function qPowerSteps(rng: Rng): QuizQuestion {
   const k = int(rng, 3, 6);
   return make(
-    `Kolik tahů nejméně potřebuješ z 1 na ${2 ** k}?`,
+    tr`Kolik tahů nejméně potřebuješ z 1 na ${2 ** k}?`,
     k,
     [
       [k + 1, 'Start na 1 už je hotový, první tah ho zdvojí na 2. Počítej jen zdvojení.'],
       [2 ** (k - 1), 'Přičítat po jedné je pomalé. Zdvojením vyroste celé číslo naráz na dvojnásobek.'],
       [2 ** k - 1, 'Tolik tahů by stálo přičítání po jedné. Zdvojování je mnohem rychlejší.'],
-      [k - 1, `O tah méně. Zápis 1${'0'.repeat(k)}${sub(2)} má ${k} ${plural(k, 'nulu', 'nuly', 'nul')} a každá nula je jedno zdvojení.`],
+      [k - 1, tr`O tah méně. Zápis 1${'0'.repeat(k)}${sub(2)} má ${k} ${plural(k, 'nulu', 'nuly', 'nul')} a každá nula je jedno zdvojení.`],
     ],
     `${2 ** k} = 1${'0'.repeat(k)}${sub(2)}.`,
-    `${Array.from({ length: k + 1 }, (_, i) => 2 ** i).join(' → ')}: za každou nulu jedno zdvojení, tedy ${k} ${plural(k, 'tah', 'tahy', 'tahů')}.`,
+    tr`${Array.from({ length: k + 1 }, (_, i) => 2 ** i).join(' → ')}: za každou nulu jedno zdvojení, tedy ${k} ${plural(k, 'tah', 'tahy', 'tahů')}.`,
   );
 }
 
@@ -574,19 +575,19 @@ export function qCopies(rng: Rng): QuizQuestion {
   const shifts = Array.from({ length: len }, (_, i) => i).filter((i) => (m >> i) & 1);
   const p = shifts.length;
   // Výčet „1, 2 a 3“; tvar slova se řídí posledním číslem („o 0 a 3 místa“, „o 1, 3 a 4 místa“).
-  const list = (xs: string[]) => `${xs.slice(0, -1).join(', ')} a ${xs[xs.length - 1]}`;
+  const list = (xs: string[]) => tr`${xs.slice(0, -1).join(', ')} a ${xs[xs.length - 1]}`;
   const last = shifts[p - 1];
   return make(
-    `Kolik kopií prvního činitele sčítáš, když je druhý činitel ${bin(m, len)}${sub(2)}?`,
+    tr`Kolik kopií prvního činitele sčítáš, když je druhý činitel ${bin(m, len)}${sub(2)}?`,
     p,
     [
-      [p + 1, `Kopie přibude jen za jedničku druhého činitele, žádná navíc. Jedniček je ${p}.`],
-      [p - 1, `Kopie patří ke každé jedničce druhého činitele, i k té nejvíc vpravo. Jedniček je ${p}.`],
+      [p + 1, tr`Kopie přibude jen za jedničku druhého činitele, žádná navíc. Jedniček je ${p}.`],
+      [p - 1, tr`Kopie patří ke každé jedničce druhého činitele, i k té nejvíc vpravo. Jedniček je ${p}.`],
       [len, 'Kopie nepatří ke každému místu, jen k místu s jedničkou.'],
       [m, 'Kopií není tolik, kolik je druhý činitel. Stačí jedna za každou jedničku jeho zápisu.'],
     ],
     'Kopie přibude za každou jedničku.',
-    `${bin(m, len)}${sub(2)} má ${p} ${plural(p, 'jedničku', 'jedničky', 'jedniček')}: kopie posunuté o ${list(shifts.map(String))} ${plural(last, 'místo', 'místa', 'míst')} (${list(shifts.map((s) => `·${2 ** s}`))}). ${shifts.map((s) => 2 ** s).join(' + ')} = ${m}.`,
+    tr`${bin(m, len)}${sub(2)} má ${p} ${plural(p, 'jedničku', 'jedničky', 'jedniček')}: kopie posunuté o ${list(shifts.map(String))} ${plural(last, 'místo', 'místa', 'míst')} (${list(shifts.map((s) => `${TIMES}${2 ** s}`))}). ${shifts.map((s) => 2 ** s).join(' + ')} = ${m}.`,
   );
 }
 
@@ -600,17 +601,17 @@ export function qRemainder(rng: Rng): QuizQuestion {
   const rem = v & (d - 1);
   const quo = v >> k;
   return make(
-    `Jaký zbytek zůstane po dělení ${oct(v)} (${v}) ${d === 16 ? 'šestnácti' : 'osmi'}?`,
+    tr`Jaký zbytek zůstane po dělení ${oct(v)} (${v}) ${d === 16 ? tr('šestnácti') : tr('osmi')}?`,
     `${bin(rem, k)} (${rem})`,
     [
       [`${bin(quo, 8 - k)} (${quo})`, 'Tohle je podíl, co zůstane na krystalech. Zbytek jsou krystaly, které spadnou vpravo.'],
-      [`${bin(rem ^ 1, k)} (${rem ^ 1})`, `Zkontroluj nejlehčí krystal. Spadnou přesně ${krystaly(k)} vpravo, ${bin(rem, k)}.`],
-      [`${bin(0, k)} (0)`, `Zbytek 0 by znamenal, že ${k} krystaly vpravo jsou ve stínu. Tady některý svítí.`],
-      [`${bin(d - 1, k)} (${d - 1})`, `Zbytek nejsou samé jedničky. Je to, co spadne: ${k} krystaly vpravo, ${bin(rem, k)}.`],
-      [`${bin(rem ^ 2, k)} (${rem ^ 2})`, `Porovnej krystal s váhou 2. Spadnou ${k} krystaly vpravo, ${bin(rem, k)} = ${rem}.`],
+      [`${bin(rem ^ 1, k)} (${rem ^ 1})`, tr`Zkontroluj nejlehčí krystal. Spadnou přesně ${krystaly(k)} vpravo, ${bin(rem, k)}.`],
+      [`${bin(0, k)} (0)`, tr`Zbytek 0 by znamenal, že ${k} krystaly vpravo jsou ve stínu. Tady některý svítí.`],
+      [`${bin(d - 1, k)} (${d - 1})`, tr`Zbytek nejsou samé jedničky. Je to, co spadne: ${k} krystaly vpravo, ${bin(rem, k)}.`],
+      [`${bin(rem ^ 2, k)} (${rem ^ 2})`, tr`Porovnej krystal s váhou 2. Spadnou ${k} krystaly vpravo, ${bin(rem, k)} = ${rem}.`],
     ],
-    `${d} = 2${sup(k)}, tedy ${k} posuny vpravo. Které krystaly spadnou?`,
-    `${k} posuny shodí ${k} krystaly vpravo: ${bin(rem, k)} = ${rem}. Na krystalech zbude ${bin(quo, 8 - k)} = ${quo}. Opravdu: ${quo} · ${d} + ${rem} = ${v}.`,
+    tr`${d} = 2${sup(k)}, tedy ${k} posuny vpravo. Které krystaly spadnou?`,
+    tr`${k} posuny shodí ${k} krystaly vpravo: ${bin(rem, k)} = ${rem}. Na krystalech zbude ${bin(quo, 8 - k)} = ${quo}. Opravdu: ${quo} · ${d} + ${rem} = ${v}.`,
   );
 }
 
@@ -626,9 +627,9 @@ export function qDivisible(rng: Rng): QuizQuestion {
   return make(
     'Které číslo jde vydělit osmi beze zbytku?',
     oct(c),
-    bad.map((l) => [oct((h << 4) | l), `${oct((h << 4) | l)} nekončí třemi stíny. Při třech posunech by spadlo světlo a zůstal by zbytek.`] as const),
+    bad.map((l) => [oct((h << 4) | l), tr`${oct((h << 4) | l)} nekončí třemi stíny. Při třech posunech by spadlo světlo a zůstal by zbytek.`] as const),
     'Osm jsou tři posuny. Co musí platit pro tři krystaly vpravo?',
-    `${oct(c)} končí třemi stíny, takže při třech posunech nic nespadne: ${c} : 8 = ${c / 8}.`,
+    tr`${oct(c)} končí třemi stíny, takže při třech posunech nic nespadne: ${c} : 8 = ${c / 8}.`,
   );
 }
 
@@ -637,15 +638,15 @@ export function qNegative(rng: Rng): QuizQuestion {
   const b = int(rng, 2, 7);
   const comp = (16 - b) & 15;
   return make(
-    `Jak se ve čtyřech krystalech zapíše −${b}?`,
+    tr`Jak se ve čtyřech krystalech zapíše −${b}?`,
     bin(comp, 4),
     [
-      [bin(b, 4), `Tohle je kladné ${b}. Záporné číslo je doplněk: převrátit a přidat jednu.`],
+      [bin(b, 4), tr`Tohle je kladné ${b}. Záporné číslo je doplněk: převrátit a přidat jednu.`],
       [bin(b ^ 15, 4), 'Jen převrácené. Ještě přidej jednu.'],
       [bin((comp + 1) & 15, 4), 'Jednička je navíc dvakrát. Převrať a přidej jednu jen jednou.'],
     ],
-    `${b} = ${bin(b, 4)}. Převrať a přidej jednu.`,
-    `${bin(b, 4)} převrácené je ${bin(b ^ 15, 4)}, plus jedna ${bin(comp, 4)}. Kontrola: ${bin(b, 4)} + ${bin(comp, 4)} = 1 0000, v nádobě zbude 0000.`,
+    tr`${b} = ${bin(b, 4)}. Převrať a přidej jednu.`,
+    tr`${bin(b, 4)} převrácené je ${bin(b ^ 15, 4)}, plus jedna ${bin(comp, 4)}. Kontrola: ${bin(b, 4)} + ${bin(comp, 4)} = 1 0000, v nádobě zbude 0000.`,
   );
 }
 
@@ -657,15 +658,15 @@ export function qComplementSum(rng: Rng): QuizQuestion {
   const r = a - b;
   const full = bin(a + c, 5);
   return make(
-    `Kolik je ${bin(a, 4)}${sub(2)} + ${bin(c, 4)}${sub(2)} v nádobě se čtyřmi krystaly?`,
+    tr`Kolik je ${bin(a, 4)}${sub(2)} + ${bin(c, 4)}${sub(2)} v nádobě se čtyřmi krystaly?`,
     bin(r, 4),
     [
       [full, 'Tohle je pět krystalů. Přenos z nejlevějšího sloupce se do nádoby nevejde a vyteče do přepadu.'],
-      [bin((a + b) & 15, 4), `To je ${a} + ${b}. Doplněk ale znamená −${b}, takže se odčítá.`],
-      [bin((r + 1) & 15, 4), `O jedna víc. ${bin(c, 4)}${sub(2)} už je celý doplněk čísla ${b}, jednička navíc se nepřičítá.`],
+      [bin((a + b) & 15, 4), tr`To je ${a} + ${b}. Doplněk ale znamená −${b}, takže se odčítá.`],
+      [bin((r + 1) & 15, 4), tr`O jedna víc. ${bin(c, 4)}${sub(2)} už je celý doplněk čísla ${b}, jednička navíc se nepřičítá.`],
     ],
-    `${bin(c, 4)}${sub(2)} je doplněk čísla ${b}, tedy −${b}.`,
-    `${bin(a, 4)}${sub(2)} + ${bin(c, 4)}${sub(2)} = ${full[0]} ${full.slice(1)}${sub(2)}. Přenos z nejlevějšího sloupce vyteče do přepadu a zbude ${bin(r, 4)}${sub(2)} = ${r}, což je ${a} − ${b}. Tenhle přenos není chyba, rozdíl vyšel správně.`,
+    tr`${bin(c, 4)}${sub(2)} je doplněk čísla ${b}, tedy −${b}.`,
+    tr`${bin(a, 4)}${sub(2)} + ${bin(c, 4)}${sub(2)} = ${full[0]} ${full.slice(1)}${sub(2)}. Přenos z nejlevějšího sloupce vyteče do přepadu a zbude ${bin(r, 4)}${sub(2)} = ${r}, což je ${a} − ${b}. Tenhle přenos není chyba, rozdíl vyšel správně.`,
   );
 }
 
@@ -682,17 +683,17 @@ export function qSignedOverflow(rng: Rng): QuizQuestion {
   } while (a + b < 8);
   const s = a + b;
   const neg = `−${16 - s}`;
-  const read = (v: number, n: string | number) => `${bin(v, 4)}${sub(2)}, tedy ${n}`;
+  const read = (v: number, n: string | number) => tr`${bin(v, 4)}${sub(2)}, tedy ${n}`;
   return make(
-    `Čtyři krystaly čteme se znaménkem, nesou tedy čísla −8 až 7. Co ukáže nádoba po ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} (${a} + ${b})?`,
+    tr`Čtyři krystaly čteme se znaménkem, nesou tedy čísla −8 až 7. Co ukáže nádoba po ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} (${a} + ${b})?`,
     read(s, neg),
     [
-      [read(s, s), `${s} se do rozsahu −8 až 7 nevejde. Nejvyšší krystal svítí, a tak se ${bin(s, 4)}${sub(2)} čte jako ${neg}.`],
+      [read(s, s), tr`${s} se do rozsahu −8 až 7 nevejde. Nejvyšší krystal svítí, a tak se ${bin(s, 4)}${sub(2)} čte jako ${neg}.`],
       [read(s & 7, s & 7), 'Zahazuje se jen přenos z nejlevějšího sloupce, a ten tu nevznikl. Nejvyšší krystal zůstane svítit.'],
       [read(7, 7), 'Sčítačka se u největšího čísla nezastaví. Sečte jako vždy a výsledek se přečte se znaménkem.'],
     ],
     'Sečti jako obvykle. Pak se podívej na nejvyšší krystal: u čísla se znaménkem znamená zápor.',
-    `${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}. Ven nic nevyteklo, ale nejvyšší krystal svítí, takže se ${bin(s, 4)}${sub(2)} čte jako ${neg}. Součet ${s} se do rozsahu −8 až 7 nevejde: to je přetečení se znaménkem.`,
+    tr`${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}. Ven nic nevyteklo, ale nejvyšší krystal svítí, takže se ${bin(s, 4)}${sub(2)} čte jako ${neg}. Součet ${s} se do rozsahu −8 až 7 nevejde: to je přetečení se znaménkem.`,
   );
 }
 
@@ -706,19 +707,19 @@ export function qSubtract(rng: Rng): QuizQuestion {
   } while ((a & b) === b);
   const r = a - b;
   return make(
-    `Kolik je ${bin(a, 4)}${sub(2)} − ${bin(b, 4)}${sub(2)}?`,
+    tr`Kolik je ${bin(a, 4)}${sub(2)} − ${bin(b, 4)}${sub(2)}?`,
     bin(r, 4),
     [
       // Součet jen tehdy, když se vejde do čtyř krystalů: oříznutý by součet nebyl.
-      ...(a + b < 16 ? [[bin(a + b, 4), `Tohle je součet ${a} + ${b}, ne rozdíl.`] as const] : []),
+      ...(a + b < 16 ? [[bin(a + b, 4), tr`Tohle je součet ${a} + ${b}, ne rozdíl.`] as const] : []),
       [bin(a ^ b, 4), 'Odečteno sloupec po sloupci bez výpůjčky. Kde nebylo z čeho brát, je potřeba si půjčit od souseda.'],
       // Ostatní distraktory: rozdíl se dá ověřit sčítáním (rozdíl + menšitel = menšenec).
       ...[r > 0 ? r - 1 : r + 1, r + 1, r ^ 8].map(
-        (x) => [bin(x & 15, 4), `To je ${x & 15}. Zkus to sčítáním: ${r} + ${b} = ${a}, takže ${a} − ${b} = ${r}.`] as const,
+        (x) => [bin(x & 15, 4), tr`To je ${x & 15}. Zkus to sčítáním: ${r} + ${b} = ${a}, takže ${a} − ${b} = ${r}.`] as const,
       ),
     ],
     'Kde nemáš z čeho brát, půjč si od souseda.',
-    `${bin(a, 4)}${sub(2)} − ${bin(b, 4)}${sub(2)} = ${bin(r, 4)}${sub(2)}, tedy ${a} − ${b} = ${r}.`,
+    tr`${bin(a, 4)}${sub(2)} − ${bin(b, 4)}${sub(2)} = ${bin(r, 4)}${sub(2)}, tedy ${a} − ${b} = ${r}.`,
   );
 }
 
@@ -731,7 +732,7 @@ export function qBorrows(rng: Rng): QuizQuestion {
   const w = Math.max(4, bitLength(a));
   const loans = `${k} ${plural(k, 'výpůjčka', 'výpůjčky', 'výpůjček')}`;
   return make(
-    `Kolik výpůjček proběhne při ${bin(a, w)}${sub(2)} − ${bin(1, w)}${sub(2)}?`,
+    tr`Kolik výpůjček proběhne při ${bin(a, w)}${sub(2)} − ${bin(1, w)}${sub(2)}?`,
     k,
     [
       [1, 'Jedna výpůjčka nestačí. Soused vlevo má také nulu, a tak si nejdřív půjčí od svého souseda.'],
@@ -739,7 +740,7 @@ export function qBorrows(rng: Rng): QuizQuestion {
       [0, 'Hned v prvním sloupci zprava je 0 − 1. Bez výpůjčky to nejde.'],
     ],
     'Začni vpravo. Kdo nemá z čeho půjčit, půjčí si nejdřív od souseda vlevo.',
-    `${bin(a, w)}${sub(2)} − ${bin(1, w)}${sub(2)} = ${bin(a - 1, w)}${sub(2)}, tedy ${a} − 1 = ${a - 1}. Všechny ${k} nuly vpravo si postupně půjčí od souseda vlevo: ${loans}. Jednička, od které výpůjčka vyšla, si už nepůjčuje.`,
+    tr`${bin(a, w)}${sub(2)} − ${bin(1, w)}${sub(2)} = ${bin(a - 1, w)}${sub(2)}, tedy ${a} − 1 = ${a - 1}. Všechny ${k} nuly vpravo si postupně půjčí od souseda vlevo: ${loans}. Jednička, od které výpůjčka vyšla, si už nepůjčuje.`,
   );
 }
 
@@ -805,16 +806,16 @@ export function qFateSteps(rng: Rng): QuizQuestion {
   const d = best.length - 1;
   const moves = (n: number) => `${n} ${plural(n, 'tah', 'tahy', 'tahů')}`;
   return make(
-    `Kolik tahů nejméně potřebuješ z ${from} na ${to}, když smíš zdvojit, rozpůlit, přidat jednu a ubrat jednu?`,
+    tr`Kolik tahů nejméně potřebuješ z ${from} na ${to}, když smíš zdvojit, rozpůlit, přidat jednu a ubrat jednu?`,
     d,
     [
       [u, 'Tolik tahů má cesta bez ubírání. Kratší je cíl přestřelit a pak ubrat jednu.'],
       [to - from, 'Tolik tahů by stálo přidávat po jedné. Zdvojení dělá velké kroky.'],
-      [d + 1, `Jde to o tah rychleji: ${best.join(' → ')}.`],
-      [d - 1, `Tak krátká cesta není. I s přestřelením a ubráním jedné je potřeba ${moves(d)}.`],
+      [d + 1, tr`Jde to o tah rychleji: ${best.join(' → ')}.`],
+      [d - 1, tr`Tak krátká cesta není. I s přestřelením a ubráním jedné je potřeba ${moves(d)}.`],
     ],
     'Zkus to od cíle. Liché číslo nevznikne zdvojením: vzniklo přidáním, nebo ubráním jedné.',
-    `Nejkratší cesta je ${best.join(' → ')}, tedy ${moves(d)}: cíl přestřelí až na ${best.at(-2)} a pak ubere jednu. Cesta bez ubírání má ${moves(u)}.`,
+    tr`Nejkratší cesta je ${best.join(' → ')}, tedy ${moves(d)}: cíl přestřelí až na ${best.at(-2)} a pak ubere jednu. Cesta bez ubírání má ${moves(u)}.`,
   );
 }
 
@@ -824,21 +825,21 @@ export function qFastMul(rng: Rng): QuizQuestion {
   const k = int(rng, 1, 3);
   const m = 2 ** k;
   const w = Math.max(4, bitLength(v << k));
-  const places = (n: number) => ({ 1: 'jedno místo', 2: 'dvě místa', 3: 'tři místa', 4: 'čtyři místa', 8: 'osm míst' })[n] ?? `${n} míst`;
-  const times = ['', 'jednou', 'dvakrát', 'třikrát'][k];
+  const places = (n: number) => ({ 1: tr('jedno místo'), 2: tr('dvě místa'), 3: tr('tři místa'), 4: tr('čtyři místa'), 8: tr('osm míst') })[n] ?? tr`${n} míst`;
+  const times = ['', tr('jednou'), tr('dvakrát'), tr('třikrát')][k];
   return make(
-    `Jak nejrychleji spočítáš ${bin(v, 4)}${sub(2)} · ${m}?`,
-    `posunem o ${places(k)} vlevo`,
+    tr`Jak nejrychleji spočítáš ${bin(v, 4)}${sub(2)} · ${m}?`,
+    tr`posunem o ${places(k)} vlevo`,
     [
-      [`sečtením ${m} kopií`, 'Jde to, ale pomalu. Násobení mocninou dvou je jen posun.'],
+      [tr`sečtením ${m} kopií`, 'Jde to, ale pomalu. Násobení mocninou dvou je jen posun.'],
       [
-        `posunem o ${places(m === 2 ? 2 : m)} vlevo`,
-        `Každé místo posunu číslo zdvojí. ${k === 1 ? 'Na zdvojení stačí jedno místo.' : `${m} = ${Array(k).fill(2).join(' · ')}, stačí tedy ${places(k)}.`}`,
+        tr`posunem o ${places(m === 2 ? 2 : m)} vlevo`,
+        tr`Každé místo posunu číslo zdvojí. ${k === 1 ? tr('Na zdvojení stačí jedno místo.') : tr`${m} = ${Array(k).fill(2).join(` ${TIMES} `)}, stačí tedy ${places(k)}.`}`,
       ],
-      [`přičtením ${bin(m, k + 1)}${sub(2)}`, 'Přičítání nenásobí.'],
+      [tr`přičtením ${bin(m, k + 1)}${sub(2)}`, 'Přičítání nenásobí.'],
     ],
     `${m} = ${bin(m, k + 1)}${sub(2)}.`,
-    `Násobit číslem ${m} znamená ${times} zdvojit, tedy posunout o ${places(k)}: ${bin(v, w)}${sub(2)} → ${bin(v << k, w)}${sub(2)}, tedy ${v} · ${m} = ${v * m}.`,
+    tr`Násobit číslem ${m} znamená ${times} zdvojit, tedy posunout o ${places(k)}: ${bin(v, w)}${sub(2)} → ${bin(v << k, w)}${sub(2)}, tedy ${v} · ${m} = ${v * m}.`,
   );
 }
 
@@ -850,7 +851,7 @@ export function qTableLit(rng: Rng): QuizQuestion {
   const rows = 2 ** n;
   if (pick(rng, [true, false])) {
     return make(
-      `Pouto ${withNum(n)} ${n} vstupy pustí světlo, jen když svítí všechny. V kolika řádcích desky zákona svítí lampa?`,
+      tr`Pouto ${withNum(n)} ${n} vstupy pustí světlo, jen když svítí všechny. V kolika řádcích desky zákona svítí lampa?`,
       1,
       [
         [n, 'Lampa nesvítí jednou za každý vstup. Všechny vstupy svítí naráz jen v jednom řádku.'],
@@ -858,19 +859,19 @@ export function qTableLit(rng: Rng): QuizQuestion {
         [rows - 1, 'Tak často svítí Rozcestí. Pouto svítí, jen když svítí všechno.'],
       ],
       'Kolik řádků desky má světlo na všech vstupech?',
-      `Všechny vstupy svítí jen v jediném řádku, ${'1'.repeat(n)}. V ostatních ${rows - 1} řádcích lampa mlčí.`,
+      tr`Všechny vstupy svítí jen v jediném řádku, ${'1'.repeat(n)}. V ostatních ${rows - 1} řádcích lampa mlčí.`,
     );
   }
   return make(
-    `Rozcestí ${withNum(n)} ${n} vstupy pustí světlo, když svítí aspoň jeden. V kolika řádcích desky zákona svítí lampa?`,
+    tr`Rozcestí ${withNum(n)} ${n} vstupy pustí světlo, když svítí aspoň jeden. V kolika řádcích desky zákona svítí lampa?`,
     rows - 1,
     [
-      [rows, `V řádku ${'0'.repeat(n)} nesvítí žádný vstup, a tak lampa mlčí.`],
+      [rows, tr`V řádku ${'0'.repeat(n)} nesvítí žádný vstup, a tak lampa mlčí.`],
       [n, 'Rozcestí nechce právě jeden vstup, stačí mu aspoň jeden.'],
       [rows / 2, 'V polovině řádků svítí první vstup. Rozcestí ale stačí kterýkoli.'],
     ],
     'Ve kterém řádku desky mlčí všechny vstupy?',
-    `Lampa mlčí jen v řádku ${'0'.repeat(n)}. Svítí tedy ${inNum(rows - 1)} ${rows - 1} řádcích z ${rows}.`,
+    tr`Lampa mlčí jen v řádku ${'0'.repeat(n)}. Svítí tedy ${inNum(rows - 1)} ${rows - 1} řádcích z ${rows}.`,
   );
 }
 
@@ -881,7 +882,7 @@ export function qTableLit(rng: Rng): QuizQuestion {
 export function qTableRows(rng: Rng): QuizQuestion {
   const n = int(rng, 3, 5);
   return make(
-    `Kolik řádků má deska zákona pro runu ${withNum(n)} ${n} vstupy?`,
+    tr`Kolik řádků má deska zákona pro runu ${withNum(n)} ${n} vstupy?`,
     2 ** n,
     [
       [2 * n, 'Řádků nepřibývá po dvou. Každý vstup jejich počet zdvojí, jako krystal kombinace.'],
@@ -889,8 +890,8 @@ export function qTableRows(rng: Rng): QuizQuestion {
       [2 ** (n - 1), 'To je o jeden vstup méně.'],
       [2 ** (n + 1), 'To je o jeden vstup víc.'],
     ],
-    `Každý řádek je jedna kombinace vstupů. Kolik kombinací ${plural(n, 'má', 'mají', 'má')} ${krystaly(n)}?`,
-    `Každý vstup je světlo, nebo stín, takže řádků je 2${sup(n)} = ${2 ** n}. Stejně jako kombinací ${n} krystalů v Předsíni.`,
+    tr`Každý řádek je jedna kombinace vstupů. Kolik kombinací ${plural(n, 'má', 'mají', 'má')} ${krystaly(n)}?`,
+    tr`Každý vstup je světlo, nebo stín, takže řádků je 2${sup(n)} = ${2 ** n}. Stejně jako kombinací ${n} krystalů v Předsíni.`,
   );
 }
 
@@ -905,13 +906,13 @@ export function qRead(rng: Rng): QuizQuestion {
   do v = int(rng, 5, 14);
   while (mirror4(v) === v || popcount(v) < 2);
   return make(
-    `Kolik váží nápis ${bin(v, 4)}?`,
+    tr`Kolik váží nápis ${bin(v, 4)}?`,
     v,
     [
       [mirror4(v), 'Čteš zrcadlově. Nejtěžší krystal, osmička, stojí vlevo.'],
       [popcount(v), 'To je počet světel. Každé ale váží jinak: zprava 1, 2, 4, 8.'],
       [v ^ 1, v & 1 ? 'Pravý krystal svítí a váží 1. Přičti i jeho váhu.' : 'Pravý krystal je ve stínu, neváží nic.'],
-      [v + 2, `Sečti jen váhy svítících krystalů: ${terms(v)} = ${v}.`],
+      [v + 2, tr`Sečti jen váhy svítících krystalů: ${terms(v)} = ${v}.`],
     ],
     'Zprava váží 1, 2, 4, 8. Sečti váhy svítících krystalů.',
     `${bin(v, 4)} = ${terms(v)} = ${v}.`,
@@ -926,7 +927,7 @@ export function qNeighborWeight(rng: Rng): QuizQuestion {
   if (pick(rng, [true, false])) {
     const w = pick(rng, [4, 8, 16, 32]);
     return make(
-      `Krystal v řadě váží ${w}. Kolik váží jeho soused vlevo?`,
+      tr`Krystal v řadě váží ${w}. Kolik váží jeho soused vlevo?`,
       2 * w,
       [
         [w + 1, 'Váhy nerostou o jedničku. Každý krystal váží dvakrát víc než soused vpravo.'],
@@ -934,12 +935,12 @@ export function qNeighborWeight(rng: Rng): QuizQuestion {
         [4 * w, 'To je krystal o dvě místa vlevo. Soused váží jen dvakrát víc.'],
       ],
       'Váhy zprava: 1, 2, 4, 8, 16… Jak se mění od krystalu ke krystalu?',
-      `Každý krystal váží dvakrát víc než soused vpravo: ${w} · 2 = ${2 * w}.`,
+      tr`Každý krystal váží dvakrát víc než soused vpravo: ${w} · 2 = ${2 * w}.`,
     );
   }
   const w = pick(rng, [8, 16, 32, 64]);
   return make(
-    `Krystal v řadě váží ${w}. Kolik váží jeho soused vpravo?`,
+    tr`Krystal v řadě váží ${w}. Kolik váží jeho soused vpravo?`,
     w / 2,
     [
       [w - 1, 'Váhy neklesají o jedničku. Soused vpravo váží polovinu.'],
@@ -947,7 +948,7 @@ export function qNeighborWeight(rng: Rng): QuizQuestion {
       [w / 4, 'To je krystal o dvě místa vpravo. Soused váží polovinu.'],
     ],
     'Váhy zprava: 1, 2, 4, 8, 16… Jak se mění od krystalu ke krystalu?',
-    `Každý krystal váží polovinu souseda vlevo: ${w} : 2 = ${w / 2}.`,
+    tr`Každý krystal váží polovinu souseda vlevo: ${w} : 2 = ${w / 2}.`,
   );
 }
 
@@ -957,15 +958,15 @@ export function qWrite(rng: Rng): QuizQuestion {
   do v = int(rng, 5, 14);
   while (mirror4(v) === v);
   return make(
-    `Jak se čtyřmi krystaly zapíše ${v}?`,
+    tr`Jak se čtyřmi krystaly zapíše ${v}?`,
     bin(v, 4),
     [
       [bin(mirror4(v), 4), 'Zrcadlově. Nejtěžší krystal stojí vlevo.'],
-      [bin(v - 1, 4), `To je ${v - 1}.`],
-      [bin(v + 1, 4), `To je ${v + 1}.`],
+      [bin(v - 1, 4), tr`To je ${v - 1}.`],
+      [bin(v + 1, 4), tr`To je ${v + 1}.`],
     ],
     'Začni vlevo: vejde se osmička? Pak čtyřka, dvojka a jednička.',
-    `${v} = ${terms(v)}, tedy ${bin(v, 4)}.`,
+    tr`${v} = ${terms(v)}, tedy ${bin(v, 4)}.`,
   );
 }
 
@@ -979,15 +980,15 @@ export function qAdd(rng: Rng): QuizQuestion {
   } while ((a & b) === 0);
   const s = a + b;
   return make(
-    `Kolik je ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)}?`,
+    tr`Kolik je ${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)}?`,
     bin(s, 4),
     [
       [bin(a ^ b, 4), 'Sečteno bez přenosů. Dvě světla ve sloupci dají 10₂: dole stín a dvojice přeteče doleva jako jedno světlo.'],
       [bin(a | b, 4), 'Kde svítí obě světla, nestačí nechat jedno. Dvojice přeteče jako jedno světlo do sousedního sloupce.'],
-      ...[(s + 1) & 15, s - 1].map((x) => [bin(x, 4), `To je ${x}, ale ${a} + ${b} = ${s}. Sečti znovu zprava po sloupcích.`] as const),
+      ...[(s + 1) & 15, s - 1].map((x) => [bin(x, 4), tr`To je ${x}, ale ${a} + ${b} = ${s}. Sečti znovu zprava po sloupcích.`] as const),
     ],
     'Sčítej zprava po sloupcích. Dvě světla ve sloupci: dole stín a přenos doleva.',
-    `${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}, tedy ${a} + ${b} = ${s}.`,
+    tr`${bin(a, 4)}${sub(2)} + ${bin(b, 4)}${sub(2)} = ${bin(s, 4)}${sub(2)}, tedy ${a} + ${b} = ${s}.`,
   );
 }
 
@@ -1000,11 +1001,11 @@ export function qRuneByRule(rng: Rng): QuizQuestion {
     runes.filter((r) => r !== rune),
   ).slice(0, 3);
   return make(
-    `Která runa ${RUNE_RULE[rune]}?`,
+    tr`Která runa ${RUNE_RULE[rune]}?`,
     RUNE_NAME[rune],
-    others.map((r) => [RUNE_NAME[r], `${RUNE_NAME[r]} ${RUNE_RULE[r]}.`] as const),
+    others.map((r) => [RUNE_NAME[r], runeLaw(r)] as const),
     'Vzpomeň si na desky zákona ze Zahrady.',
-    `${RUNE_NAME[rune]} ${RUNE_RULE[rune]}.`,
+    runeLaw(rune),
   );
 }
 
@@ -1022,9 +1023,9 @@ export function qOdd(rng: Rng): QuizQuestion {
   return make(
     'Které z těchto čísel je liché?',
     oct(odd),
-    busy.slice(0, 3).map((v) => [oct(v), `${oct(v)} končí stínem, takže je sudé. O lichosti rozhoduje jen pravý krystal.`] as const),
+    busy.slice(0, 3).map((v) => [oct(v), tr`${oct(v)} končí stínem, takže je sudé. O lichosti rozhoduje jen pravý krystal.`] as const),
     'Lichost pozná jediný krystal. Který?',
-    `${oct(odd)} má rozsvícený pravý krystal s váhou 1, všechny ostatní váhy jsou sudé.`,
+    tr`${oct(odd)} má rozsvícený pravý krystal s váhou 1, všechny ostatní váhy jsou sudé.`,
   );
 }
 
@@ -1034,16 +1035,16 @@ export function qTrailing(rng: Rng): QuizQuestion {
   const v = ((int(rng, 0, 7) << 1) | 1) << k;
   const zeros = (n: number) => `${n} ${plural(n, 'stín', 'stíny', 'stínů')}`;
   return make(
-    `Kolikrát za sebou jde ${oct(v & 0xff)} vydělit dvěma beze zbytku?`,
+    tr`Kolikrát za sebou jde ${oct(v & 0xff)} vydělit dvěma beze zbytku?`,
     k,
     [
       [popcount(v & 0xff), 'To je počet světel. Dělení dvěma ale hlídá stíny vpravo.'],
-      [k + 1, `${k === 1 ? 'Vpravo je jen jeden stín.' : `Vpravo jsou jen ${zeros(k)}.`} Potom přijde světlo a půlit beze zbytku už nejde.`],
+      [k + 1, tr`${k === 1 ? tr('Vpravo je jen jeden stín.') : tr`Vpravo jsou jen ${zeros(k)}.`} Potom přijde světlo a půlit beze zbytku už nejde.`],
       [k - 1 || k + 2, 'Počítej stíny vpravo, dokud nepřijde první světlo.'],
-      [k + 2, `Za prvním světlem zprava už stíny nepočítej. Stínů vpravo je ${k === 1 ? 'jen jeden' : k}.`],
+      [k + 2, tr`Za prvním světlem zprava už stíny nepočítej. Stínů vpravo je ${k === 1 ? tr('jen jeden') : k}.`],
       [k + 3, 'Tolikrát ne: jakmile stojí vpravo světlo, další půlení nechá zbytek 1.'],
     ],
     'Každý stín vpravo je jedno půlení beze zbytku.',
-    `${oct(v & 0xff)} končí ${k === 1 ? 'jedním stínem' : `${k} stíny`}, takže jde ${k === 1 ? 'jednou' : `${k}krát`} vydělit dvěma beze zbytku. ${v} : ${2 ** k} = ${v >> k}.`,
+    tr`${oct(v & 0xff)} končí ${k === 1 ? tr('jedním stínem') : tr`${k} stíny`}, takže jde ${k === 1 ? tr('jednou') : tr`${k}krát`} vydělit dvěma beze zbytku. ${v} : ${2 ** k} = ${v >> k}.`,
   );
 }

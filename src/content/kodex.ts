@@ -3,10 +3,11 @@
  * nejvýš jeden záznam (LevelDef.kodex); zobrazuje ho ui/KodexPanel.svelte, přečtené záznamy
  * drží postup (game/progress/). Kapitoly a pořadí v panelu určují komnaty pater, ne pořadí v poli.
  */
+import { localize } from '../i18n';
 import type { KodexEntry } from './types';
 
 /** Všechny záznamy Kodexu; id je klíč, na který odkazují komnaty a postup. */
-export const KODEX: KodexEntry[] = [
+export const KODEX: KodexEntry[] = localize([
   {
     id: 'jiskra',
     glyph: 0b0001,
@@ -663,7 +664,7 @@ export const KODEX: KodexEntry[] = [
     formula: 'registry + hodiny + ALU + řadič = procesor',
     today: 'Srdci Observatoře zbývá dát program, posloupnost kódů operací, a řadič, který ho bude číst.',
   },
-];
+]);
 
 /** Záznam podle id (undefined, když neexistuje). */
 export function kodexById(id: string): KodexEntry | undefined {

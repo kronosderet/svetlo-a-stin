@@ -12,6 +12,7 @@
   import { targetLabel, taskStart, type TideConfig, type TideOp } from '../../core/puzzles/tide';
   import { settings } from '../../game/settings.svelte.ts';
   import type { TipTry } from '../../game/archetypes/tideGame.svelte.ts';
+  import { tr } from '../../i18n';
 
   interface Props {
     cfg: TideConfig;
@@ -36,20 +37,20 @@
   const LEVER: Record<TideOp, string> = { shl: '×2', shr: '÷2', inc: '+1', dec: '−1', not: '¬' };
 </script>
 
-<aside class="ledger parchment" aria-label="Zápisník">
-  <h2>Zápisník</h2>
+<aside class="ledger parchment" aria-label={tr('Zápisník')}>
+  <h2>{tr('Zápisník')}</h2>
   {#if tries}
     <!-- Tip: odkud, kolik jedniček a kam nádoba došla. Netrefy jsou bledší, pravý počet výrazný. -->
-    <p class="sub">pokusy s kotoučem</p>
+    <p class="sub">{tr('pokusy s kotoučem')}</p>
     {#if tries.length === 0}
-      <p class="empty">Zatím prázdný. Každý pokus si sem zapíšeš.</p>
+      <p class="empty">{tr('Zatím prázdný. Každý pokus si sem zapíšeš.')}</p>
     {/if}
     <ol>
       {#each tries as t, k (k)}
         <li class:miss={!t.hit} in:fade={{ duration: 500 * m }}>
           <span class="path">
             <span class="bin">{toBinaryString(t.from, cfg.bits)}</span>
-            <span class="arrow"><Arrow label="na" /></span>
+            <span class="arrow"><Arrow label={tr('na')} /></span>
             <span class="bin to">{toBinaryString(t.to, cfg.bits)}<sub>2</sub></span>
           </span>
           <span class="dec">{t.from} + {t.count} = {t.to}</span>
@@ -57,9 +58,9 @@
       {/each}
     </ol>
   {:else}
-  <p class="sub">{levers === 'shift' ? 'moderní zápis' : 'cesta pákami'}</p>
+  <p class="sub">{levers === 'shift' ? tr('moderní zápis') : tr('cesta pákami')}</p>
   {#if trails.length === 0}
-    <p class="empty">Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.</p>
+    <p class="empty">{tr('Zatím prázdný. Každou splněnou zkoušku si sem zapíšeš.')}</p>
   {/if}
   <!-- Ve volné hře má konfigurace jen úlohy do prohlížené (freeShow): zápisník ukáže jen ty, jako Kaskáda. -->
   <ol>
@@ -69,11 +70,11 @@
       <li in:fade={{ duration: 500 * m }}>
         <span class="path">
           <span class="bin">{toBinaryString(from, cfg.bits)}</span>
-          <span class="arrow"><Arrow label="na" /></span>
+          <span class="arrow"><Arrow label={tr('na')} /></span>
           <span class="bin to">{toBinaryString(to, cfg.bits)}<sub>2</sub></span>
         </span>
-        <span class="dec">{from} <Arrow label="na" /> {targetLabel(cfg.tasks[k])}</span>
-        <span class="ops" aria-label="páky: {trail.map((o) => LEVER[o]).join(', ')}">
+        <span class="dec">{from} <Arrow label={tr('na')} /> {targetLabel(cfg.tasks[k])}</span>
+        <span class="ops" aria-label={tr`páky: ${trail.map((o) => LEVER[o]).join(', ')}`}>
           {#each trail as op, j (j)}<span class="op"><Rich text={MARK[levers][op]} /></span>{/each}
         </span>
       </li>

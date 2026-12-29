@@ -8,11 +8,12 @@ import { ACT_II } from './act2';
 import { ACT_III } from './act3';
 import { ACT_IV } from './act4';
 import { kodexById } from './kodex';
+import { localize } from '../i18n';
 import type { Rng } from '../core/random';
 import type { ActDef, LevelDef, PuzzleLevel } from './types';
 
-/** Patra observatoře, která prototyp obsahuje. */
-export const ACTS: ActDef[] = [ACT_I, ACT_II, ACT_III, ACT_IV];
+/** Patra observatoře, která prototyp obsahuje, v jazyce hry (i to, co vylosují generátory a kvízy). */
+export const ACTS: ActDef[] = localize([ACT_I, ACT_II, ACT_III, ACT_IV]);
 
 /** Všechny komnaty: po patrech, v každém patře podle čísla. */
 export const LEVELS: LevelDef[] = ACTS.flatMap((a) => a.levels);

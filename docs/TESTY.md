@@ -89,6 +89,8 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 |---|---|---|
 | `src/tests/stepHintPlaythrough.test.ts` | každá komnata a část jde dohrát jen podle ukázek kroku, od startu i z typické chyby, losované přes víc semínek; každý stisk dá jeden krok (R2); třetí nápověda jen tam, kde ukázka nemá větu (A0, A8) | `src/content/v044ukazka.test.ts` (0.4.4) |
 | `src/tests/texts.test.ts` | společný test textů: zadání, nápovědy, repliky, kvízy, Kodex, Strážce schodů, karty pater, hlášky a ukázky kroku po odehrání každé části i texty komponent; zakázané obraty, záměny ze slovníčku, značky × a ÷, odkazy jen na komnaty na cestě hráče, why u kvízů | `src/content/texty.test.ts` (0.4.5) |
+| `src/tests/english.test.ts` | anglická verze: data, kvízy, celá hra podle ukázky kroku, desky a obrazovky bez českého slova, id a postup stejné v obou jazycích | |
+| `src/i18n/dictionary.test.ts` | anglický slovník: každý text ze zdrojů má překlad, nic navíc, v kódu není text mimo `tr()`, místa šablon sedí | |
 | `src/tests/gameFlow.test.ts` | tok hry: vítězná deska po velké bráně, závěrečná karta prototypu, glyf záznamu Kodexu = glyf komnaty (D1, D2) | `src/content/v046tok.test.ts` (0.4.6) |
 | `src/tests/teacher.test.ts` | učitel a postup: Strážce schodů v postupu, přehled třídy, pracovní list, karta patra pro učitele u každé komnaty (D3 až D6) | `src/game/v046ucitel.test.ts` (0.4.6) |
 | `src/tests/screenReaderFloors12.test.ts` | čtečka v patrech I a II: číslování krystalů zprava, vzory slovy, strany glyfů, zadání při přechodu části (E1, E2) | `src/game/v046ctecka12.test.ts` (0.4.6) |
@@ -114,3 +116,6 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/floor4HintsFeedback.test.ts` | Dílna: jeden krok na stisk, důvod u točitého kamene, nápovědy podle úlohy, nápověda 2 jako princip, zkouška paměti s Od tmy, pořadí úloh ve Voliči operace (A3 až A5, A7, B3, B6) | `src/content/v044dilna.test.ts` (0.4.4) |
 | `src/tests/floor4Review.test.ts` | opravy patra IV z recenze: generátory, hlášky Dílny, texty Hlubiny | `src/content/recenzeIV.test.ts` (0.4.3) |
 | `src/tests/floor4GreatGate.test.ts` | velká brána Hlubiny (IV-15): los mění stavbu počítadla a voliče, každá podoba jde dohrát podle ukázky | `src/content/v048hlubina.test.ts` (0.4.8) |
+
+Společného hráče pro testy (odehraje část podle ukázky kroku a zapíše všechny hlášky) mají
+`src/tests/texts.test.ts` a `src/tests/english.test.ts` v `src/tests/playRoom.ts`.

@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { fileLink, keepSavingToLoaded, loadFile, pickAndLoad, saveToFile } from '../game/progress/progressLink.svelte.ts';
+  import { tr } from '../i18n';
 
   /** compact = jen načtení (úvodní obrazovka), jinak uložení i načtení (Nastavení). */
   let { compact = false }: { compact?: boolean } = $props();
@@ -30,26 +31,25 @@
 
 <div class="progress-file" class:compact>
   {#if !compact}
-    <p class="label">Soubor s postupem</p>
+    <p class="label">{tr('Soubor s postupem')}</p>
     <p class="desc">
-      Postup se ukládá jen v tomto prohlížeči. Chceš-li pokračovat na jiném počítači, ulož ho do souboru, třeba do svého
-      školního OneDrive, a tam ho zase načti.
+      {tr('Postup se ukládá jen v tomto prohlížeči. Chceš-li pokračovat na jiném počítači, ulož ho do souboru, třeba do svého školního OneDrive, a tam ho zase načti.')}
     </p>
   {/if}
   <div class="buttons">
     {#if !compact}
-      <button type="button" class="btn btn-ghost" onclick={saveToFile}>Uložit do souboru</button>
+      <button type="button" class="btn btn-ghost" onclick={saveToFile}>{tr('Uložit do souboru')}</button>
     {/if}
-    <button type="button" class="btn btn-ghost" onclick={load}>{compact ? 'Načíst postup ze souboru' : 'Načíst ze souboru'}</button>
+    <button type="button" class="btn btn-ghost" onclick={load}>{compact ? tr('Načíst postup ze souboru') : tr('Načíst ze souboru')}</button>
     {#if fileLink.offer}
-      <button type="button" class="btn btn-ghost" onclick={keepSavingToLoaded}>Průběžně ukládat do tohoto souboru</button>
+      <button type="button" class="btn btn-ghost" onclick={keepSavingToLoaded}>{tr('Průběžně ukládat do tohoto souboru')}</button>
     {/if}
   </div>
   <input bind:this={input} type="file" accept=".json,application/json" hidden onchange={picked} />
   {#if fileLink.message}
     <p class="status" class:error={fileLink.error} role="status">{fileLink.message}</p>
   {:else if fileLink.name}
-    <p class="status" role="status">Postup se průběžně ukládá do souboru {fileLink.name}.</p>
+    <p class="status" role="status">{tr`Postup se průběžně ukládá do souboru ${fileLink.name}.`}</p>
   {/if}
 </div>
 

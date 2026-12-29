@@ -17,6 +17,7 @@
   import { go } from '../../game/nav.svelte.ts';
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
+  import { tr } from '../../i18n';
 
   let { act: index }: { act: number } = $props();
 
@@ -47,7 +48,7 @@
         <div>
           <p class="names">
             <strong class="ancient"><Rich text={e.ancientName} /></strong>
-            <Arrow label="se překládá jako" />
+            <Arrow label={tr('se překládá jako')} />
             <strong><Rich text={e.modernName} /></strong>
           </p>
           <p><Rich text={e.modern} /></p>
@@ -67,7 +68,7 @@
       <td>
         {#if r.quiz.length}
           <ul class="quiz">
-            {#each r.quiz as q, k (k)}<li><Rich text={q.text} />{#if q.drawn}<span class="drawn"> (losovaná čísla)</span>{/if}</li>{/each}
+            {#each r.quiz as q, k (k)}<li><Rich text={q.text} />{#if q.drawn}<span class="drawn"> {tr('(losovaná čísla)')}</span>{/if}</li>{/each}
           </ul>
         {:else}–{/if}
       </td>
@@ -77,74 +78,74 @@
 
 <div class="summary-screen">
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label="Zpět na mapu">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">Shrnutí patra</span>
+    <span class="place carved">{tr('Shrnutí patra')}</span>
     <button type="button" class="btn btn-ghost" onclick={() => window.print()}>
-      <Icon name="print" /> Tisknout
+      <Icon name="print" /> {tr('Tisknout')}
     </button>
   </header>
 
   <article class="sheet parchment">
-    <p class="eyebrow">Světlo &amp; Stín · Patro {act.numeral} · {act.theme}</p>
+    <p class="eyebrow">{tr`Světlo & Stín · Patro ${act.numeral} · ${act.theme}`}</p>
     <h1>{act.title}</h1>
 
     {#if basic.length === 0 && deep.length === 0}
-      <p class="empty">Kodex zatím z tohoto patra nic nepřeložil. Zákony se tu objeví, jak budeš otevírat komnaty.</p>
+      <p class="empty">{tr('Kodex zatím z tohoto patra nic nepřeložil. Zákony se tu objeví, jak budeš otevírat komnaty.')}</p>
     {/if}
     {#if basic.length}
-      <h2>Základ</h2>
+      <h2>{tr('Základ')}</h2>
       {@render laws(basic)}
     {/if}
     {#if deep.length}
-      <h2>Hlubší síně</h2>
+      <h2>{tr('Hlubší síně')}</h2>
       {@render laws(deep)}
     {/if}
 
     {#if settings.teacher}
       <section class="teacher-card" aria-labelledby="teacher-card-title">
-        <h2 id="teacher-card-title">Karta patra pro učitele</h2>
+        <h2 id="teacher-card-title">{tr('Karta patra pro učitele')}</h2>
         {#if time}
-          <p><strong>Odhad času:</strong> základní cesta {time.basic}; Hlubší síně {time.deep}.</p>
+          <p><strong>{tr('Odhad času:')}</strong> {tr`základní cesta ${time.basic}; Hlubší síně ${time.deep}.`}</p>
         {/if}
         <p>
-          <strong>Cíle hry na základní cestě:</strong>
+          <strong>{tr('Cíle hry na základní cestě:')}</strong>
           {#if basicGoals.length}<Rich text={basicGoals.map(goalText).join('; ')} />{:else}–{/if}
         </p>
         <p>
-          <strong>Jen v Hlubších síních:</strong>
-          {#if deepGoals.length}<Rich text={deepGoals.map(goalText).join('; ')} />{:else}nic, cíle patra pokrývá základní cesta{/if}
+          <strong>{tr('Jen v Hlubších síních:')}</strong>
+          {#if deepGoals.length}<Rich text={deepGoals.map(goalText).join('; ')} />{:else}{tr('nic, cíle patra pokrývá základní cesta')}{/if}
         </p>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">Komnata</th>
-                <th scope="col">Nový pojem</th>
-                <th scope="col">Formální zápis</th>
-                <th scope="col">Kvíz ověřuje</th>
+                <th scope="col">{tr('Komnata')}</th>
+                <th scope="col">{tr('Nový pojem')}</th>
+                <th scope="col">{tr('Formální zápis')}</th>
+                <th scope="col">{tr('Kvíz ověřuje')}</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="part"><th colspan="4" scope="rowgroup">Základní cesta</th></tr>
+              <tr class="part"><th colspan="4" scope="rowgroup">{tr('Základní cesta')}</th></tr>
               {@render rows(basicRows)}
               {#if deepRows.length}
-                <tr class="part"><th colspan="4" scope="rowgroup">Hlubší síně (nepovinné)</th></tr>
+                <tr class="part"><th colspan="4" scope="rowgroup">{tr('Hlubší síně (nepovinné)')}</th></tr>
                 {@render rows(deepRows)}
               {/if}
             </tbody>
           </table>
         </div>
         <p class="small">
-          Cíle jsou ze seznamu vzdělávacích cílů hry (docs/PLAN.md, kap. 1.1).
+          {tr('Cíle jsou ze seznamu vzdělávacích cílů hry (docs/PLAN.md, kap. 1.1).')}
           <!-- Patro I má čas z hodiny se třídou (TEACHER_FLOORS v content/teacher.ts), ostatní patra zatím jen odhad. -->
           {#if act.numeral === 'I'}
-            Čas vychází z hodiny se třídou (24. 11. 2026, 18 žáků).
+            {tr('Čas vychází z hodiny se třídou (24. 11. 2026, 18 žáků).')}
           {:else}
-            Čas je odhad z modelového playtestu a recenze, upřesní ho hodina se třídou.
+            {tr('Čas je odhad z modelového playtestu a recenze, upřesní ho hodina se třídou.')}
           {/if}
-          Výstupy RVP přibudou, až bude jejich znění ověřené.
+          {tr('Výstupy RVP přibudou, až bude jejich znění ověřené.')}
         </p>
       </section>
     {/if}

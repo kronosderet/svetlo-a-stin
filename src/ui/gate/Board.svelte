@@ -15,6 +15,7 @@
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { sourceWords } from '../../game/words/stepWords';
+  import { tr } from '../../i18n';
 
   interface Props {
     circuit: Circuit;
@@ -156,23 +157,23 @@
   /** Popisek kamene pro čtečku: pevná runa jménem, prázdný kámen s pořadím a tím, jak ho změnit. */
   function nodeLabel(g: GateNode): string {
     const r = runeOf(g);
-    if (veiled) return 'Runa pod závojem';
+    if (veiled) return tr('Runa pod závojem');
     if (!g.rune) {
-      const no = slotIds.length > 1 ? ` ${slotIds.indexOf(g.id) + 1} z ${slotIds.length}` : '';
+      const no = slotIds.length > 1 ? tr` ${slotIds.indexOf(g.id) + 1} z ${slotIds.length}` : '';
       const step = stepMark(!!highlight && 'node' in highlight && highlight.node === g.id);
-      return r ? `Kámen${no} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.` : `Prázdný kámen${no}${step}. Dotykem vlož runu.`;
+      return r ? tr`Kámen${no} s runou ${RUNE_NAME[r]}${step}. Dotykem vyber jinou, šipka vlevo vrátí předchozí.` : tr`Prázdný kámen${no}${step}. Dotykem vlož runu.`;
     }
-    return `Runa ${RUNE_NAME[r!]}`;
+    return tr`Runa ${RUNE_NAME[r!]}`;
   }
 
   /** Popisek točitého kamene pro čtečku: ke kterému vstupu které runy patří a odkud bere světlo. */
   function socketLabel(g: GateNode, j: number, src: string | undefined): string {
     const step = stepMark(!!highlight && 'socket' in highlight && highlight.socket === socketKey(g.id, j));
-    return `Točitý kámen ${j + 1}. vstupu runy ${nodeNo(g.id)}: ${src ? `bere světlo ${sourceWords(circuit, src)}` : 'zatím nenatočený'}${step}. Dotykem pootočíš.`;
+    return tr`Točitý kámen ${j + 1}. vstupu runy ${nodeNo(g.id)}: ${src ? tr`bere světlo ${sourceWords(circuit, src)}` : tr('zatím nenatočený')}${step}. Dotykem pootočíš.`;
   }
 
   /** Zvýrazněný prvek řekne čtečce, že na něj ukazuje ukázka kroku (zvýraznění je jen pro oko). */
-  const stepMark = (on: boolean) => (on ? ', ukázka kroku' : '');
+  const stepMark = (on: boolean) => (on ? tr(', ukázka kroku') : '');
 
   /** Klávesnice na kameni: šipky listují runami oběma směry (Enter a mezerník dál jen dopředu). */
   function slotKey(e: KeyboardEvent, id: string) {
@@ -211,7 +212,7 @@
           class:hl={highlight && 'input' in highlight && highlight.input === i}
           disabled={!canToggle}
           aria-pressed={inputOn(i)}
-          aria-label="Vstup {name}: {inputOn(i) ? 'světlo' : 'stín'}{stepMark(!!highlight && 'input' in highlight && highlight.input === i)}"
+          aria-label={tr`Vstup ${name}: ${inputOn(i) ? tr('světlo') : tr('stín')}${stepMark(!!highlight && 'input' in highlight && highlight.input === i)}`}
           onclick={() => onInput?.(i)}
         >
           <span class="input-name carved">{name}</span>
@@ -280,7 +281,7 @@
 
   <!-- Lampa: u obvodu bez krystalů jen „Lampa“, pod závojem otazník (výsledek se nesmí prozradit). -->
   <div class="slot-pos" style:left={pct(lampPos.x, W)} style:top={pct(lampPos.y, H)}>
-    <span class="lamp" class:on={lampOn} class:veiled={lampVeiled} role="img" aria-label={staticInputs ? 'Lampa' : lampVeiled ? 'Lampa pod závojem' : `Lampa ${lampOn ? 'svítí' : 'mlčí'}`}
+    <span class="lamp" class:on={lampOn} class:veiled={lampVeiled} role="img" aria-label={staticInputs ? tr('Lampa') : lampVeiled ? tr('Lampa pod závojem') : tr`Lampa ${lampOn ? tr('svítí') : tr('mlčí')}`}
       >{#if lampVeiled}<span class="veil" aria-hidden="true">?</span>{/if}</span
     >
   </div>

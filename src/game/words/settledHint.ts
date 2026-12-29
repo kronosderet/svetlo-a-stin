@@ -10,6 +10,7 @@ import { dialTarget, type InscriptionState } from '../../core/puzzles/inscriptio
 import { currentTask as gateTask, hint as gateHint, type GateState } from '../../core/puzzles/gate';
 import { currentTask as machineTask, hint as machineHint, type MachineState } from '../../core/puzzles/machine';
 import { awaitsConfirm, divisorOf, type TideState } from '../../core/puzzles/tide';
+import { tr } from '../../i18n';
 
 /**
  * Ukázka kroku, která nemá co ukázat: deska sedí a chybí jen potvrzení (u obvodu Zkouška).
@@ -22,31 +23,31 @@ export function settledHint(level: PuzzleLevel, state: unknown): string | null {
       // Dělení posunem (F2): podíl je na krystalech, zbývá Potvrdit.
       const st = state as TideState;
       if (!awaitsConfirm(level.config, st)) return null;
-      return divisorOf(level.config.tasks[st.step]) ? 'Podíl je na krystalech. Stačí potvrdit.' : 'Světlo váží, kolik kolo žádá. Stačí potvrdit.';
+      return divisorOf(level.config.tasks[st.step]) ? tr('Podíl je na krystalech. Stačí potvrdit.') : tr('Světlo váží, kolik kolo žádá. Stačí potvrdit.');
     }
     case 'cascade': {
       const st = state as CascadeState;
-      return cascadeTask(level.config, st) && !firstWrong(level.config, st) ? 'Všechno sedí. Stačí potvrdit.' : null;
+      return cascadeTask(level.config, st) && !firstWrong(level.config, st) ? tr('Všechno sedí. Stačí potvrdit.') : null;
     }
     case 'table': {
       const st = state as TableState;
       return tableTask(level.config, st)?.mode === 'fill' && firstWrongRow(level.config, st) === null
-        ? 'Deska zákona sedí. Stačí ji potvrdit.'
+        ? tr('Deska zákona sedí. Stačí ji potvrdit.')
         : null;
     }
     case 'inscription': {
       // Čtení i plynoucí nápis (tam váha všeho, co zatím prošlo); zápis se posune sám.
       const st = state as InscriptionState;
       const want = dialTarget(level.config, st);
-      return want !== null && st.dial === want ? 'Kotouče ukazují správné číslo. Stačí potvrdit.' : null;
+      return want !== null && st.dial === want ? tr('Kotouče ukazují správné číslo. Stačí potvrdit.') : null;
     }
     case 'gate': {
       const st = state as GateState;
-      return gateTask(level.config, st)?.mode === 'slots' && !gateHint(level.config, st) ? 'Obvod je hotový. Spusť Zkoušku.' : null;
+      return gateTask(level.config, st)?.mode === 'slots' && !gateHint(level.config, st) ? tr('Obvod je hotový. Spusť Zkoušku.') : null;
     }
     case 'machine': {
       const st = state as MachineState;
-      return machineTask(level.config, st)?.mode === 'build' && !machineHint(level.config, st) ? 'Stroj je hotový. Spusť Zkoušku.' : null;
+      return machineTask(level.config, st)?.mode === 'build' && !machineHint(level.config, st) ? tr('Stroj je hotový. Spusť Zkoušku.') : null;
     }
     default:
       return null;

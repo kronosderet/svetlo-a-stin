@@ -16,6 +16,7 @@
   import { settings } from '../../game/settings.svelte.ts';
   import { fileLink } from '../../game/progress/progressLink.svelte.ts';
   import { toHex } from '../../core/bits';
+  import { tr } from '../../i18n';
 
   /** Tři pečetě komnaty v pořadí, v jakém se kreslí u uzlu. */
   const SEALS = ['solved', 'skill', 'pure'] as const;
@@ -89,23 +90,23 @@
   /** Popisek uzlu pro čtečku: číslo, název a stav komnaty, který jinak nese jen vzhled. */
   function nodeLabel(id: string, title: string): string {
     const rec = progress.levels[id];
-    if (!isUnlocked(id)) return `${id} ${title}, zamčeno`;
-    if (!rec) return `${id} ${title}, neprozkoumáno`;
+    if (!isUnlocked(id)) return tr`${id} ${title}, zamčeno`;
+    if (!rec) return tr`${id} ${title}, neprozkoumáno`;
     const n = SEALS.filter((s) => rec.seals[s]).length;
-    return `${id} ${title}, otevřeno, pečetě ${n} ze 3`;
+    return tr`${id} ${title}, otevřeno, pečetě ${n} ze 3`;
   }
 </script>
 
 <div class="map">
   <header class="topbar">
-    <button type="button" class="icon-btn" onclick={() => go({ name: 'title' })} aria-label="Na úvodní obrazovku">
+    <button type="button" class="icon-btn" onclick={() => go({ name: 'title' })} aria-label={tr('Na úvodní obrazovku')}>
       <Icon name="back" />
     </button>
-    <span class="place carved hide-xs">Observatoř Světla a Stínu</span>
+    <span class="place carved hide-xs">{tr('Observatoř Světla a Stínu')}</span>
     <span class="spacer-xs" aria-hidden="true"></span>
     <div class="tools">
       {#if settings.teacher}
-        <button type="button" class="icon-btn" onclick={() => go({ name: 'teacher' })} aria-label="Přehled třídy" title="Přehled třídy">
+        <button type="button" class="icon-btn" onclick={() => go({ name: 'teacher' })} aria-label={tr('Přehled třídy')} title={tr('Přehled třídy')}>
           <Icon name="teacher" />
         </button>
       {/if}
@@ -115,18 +116,18 @@
         class="icon-btn save-state"
         class:linked={!!fileLink.name}
         onclick={() => (ui.settingsOpen = true)}
-        aria-label={fileLink.name ? `Postup se ukládá do souboru ${fileLink.name}` : 'Postup je jen v tomto prohlížeči. Ulož si ho do souboru.'}
-        title={fileLink.name ? `Ukládá se do souboru ${fileLink.name}` : 'Postup je jen v tomto prohlížeči'}
+        aria-label={fileLink.name ? tr`Postup se ukládá do souboru ${fileLink.name}` : tr('Postup je jen v tomto prohlížeči. Ulož si ho do souboru.')}
+        title={fileLink.name ? tr`Ukládá se do souboru ${fileLink.name}` : tr('Postup je jen v tomto prohlížeči')}
       >
         <Icon name="save" />
         <span class="state-dot" aria-hidden="true"></span>
       </button>
-      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label="Nastavení" title="Nastavení">
+      <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label={tr('Nastavení')} title={tr('Nastavení')}>
         <Icon name="settings" />
       </button>
       <button type="button" class="btn btn-ghost kodex-btn" onclick={() => openKodex()}>
-        <Icon name="book" /> <span class="hide-narrow">Kodex</span>
-        {#if unseenKodex().length > 0}<span class="new-dot" aria-label="nové záznamy"></span>{/if}
+        <Icon name="book" /> <span class="hide-narrow">{tr('Kodex')}</span>
+        {#if unseenKodex().length > 0}<span class="new-dot" aria-label={tr('nové záznamy')}></span>{/if}
       </button>
     </div>
   </header>
@@ -144,7 +145,7 @@
       </svg>
 
       {#if ACTS.length > 1}
-        <div class="floors" role="group" aria-label="Patra observatoře">
+        <div class="floors" role="group" aria-label={tr('Patra observatoře')}>
           {#each ACTS as a, k (a.numeral)}
             <button
               type="button"
@@ -153,10 +154,10 @@
               aria-pressed={k === shown}
               disabled={!floorOpen(k)}
               onclick={() => (shown = k)}
-              aria-label="Patro {a.numeral}{floorOpen(k) ? '' : ', zamčeno'}"
+              aria-label={tr`Patro ${a.numeral}${floorOpen(k) ? '' : tr(', zamčeno')}`}
             >
               {#if !floorOpen(k)}<Icon name="lock" size={14} />{/if}
-              <span class="word">Patro</span>&nbsp;{a.numeral}
+              <span class="word">{tr('Patro')}</span>&nbsp;{a.numeral}
             </button>
           {/each}
         </div>
@@ -165,24 +166,24 @@
       {#key shown}
       <div class="floor-sheet" in:fade={{ duration: 260 * m }}>
       <section class="head">
-        <p class="eyebrow">Patro {act.numeral} · {act.theme}</p>
+        <p class="eyebrow">{tr`Patro ${act.numeral} · ${act.theme}`}</p>
         <h1>{act.title}</h1>
         <p class="stats">
-          <span>{done} / {basic.length} komnat</span>
+          <span>{tr`${done} / ${basic.length} komnat`}</span>
           {#if deep.length}
             <span class="sep" aria-hidden="true">·</span>
-            <span>Hlubší síně {deepDone} / {deep.length}</span>
+            <span>{tr`Hlubší síně ${deepDone} / ${deep.length}`}</span>
           {/if}
           <span class="sep" aria-hidden="true">·</span>
-          <span>{sealCount(roomIds)} / {roomIds.length * 3} pečetí</span>
+          <span>{tr`${sealCount(roomIds)} / ${roomIds.length * 3} pečetí`}</span>
         </p>
         <button type="button" class="summary-btn" onclick={() => go({ name: 'summary', act: shown })}>
-          <Icon name="print" size={16} /> Shrnutí patra
+          <Icon name="print" size={16} /> {tr('Shrnutí patra')}
         </button>
         {#if settings.teacher}
           <!-- Učitel: krátký test bez hry na papír, s klíčem odpovědí. -->
           <button type="button" class="summary-btn" onclick={() => go({ name: 'worksheet', act: shown })}>
-            <Icon name="print" size={16} /> Pracovní list
+            <Icon name="print" size={16} /> {tr('Pracovní list')}
           </button>
         {/if}
       </section>
@@ -214,7 +215,7 @@
                   {#each SEALS as s (s)}<span class="s" class:on={rec?.seals[s]}></span>{/each}
                 </span>
               </span>
-              {#if l.id === nextId}<span class="go">Vstoupit</span>{/if}
+              {#if l.id === nextId}<span class="go">{tr('Vstoupit')}</span>{/if}
             </button>
           </li>
         {/each}
@@ -226,7 +227,7 @@
               class="node-btn"
               disabled={!actDone}
               onclick={() => go({ name: 'stairs', act: shown + 1 })}
-              aria-label="Schody do patra {below.numeral}: {below.title}{actDone ? '' : ', zatím zavřeno'}"
+              aria-label={tr`Schody do patra ${below.numeral}: ${below.title}${actDone ? '' : tr(', zatím zavřeno')}`}
             >
               <span class="medallion stairs" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
@@ -234,25 +235,25 @@
                 </svg>
               </span>
               <span class="info">
-                <span class="code">Patro {below.numeral} · {below.theme}</span>
+                <span class="code">{tr`Patro ${below.numeral} · ${below.theme}`}</span>
                 <span class="name">{below.title}</span>
-                <span class="soon">{actDone ? 'schody jsou volné' : 'otevře se po bráně patra'}</span>
+                <span class="soon">{actDone ? tr('schody jsou volné') : tr('otevře se po bráně patra')}</span>
               </span>
-              {#if actDone}<span class="go">Jít dál</span>{/if}
+              {#if actDone}<span class="go">{tr('Jít dál')}</span>{/if}
             </button>
           </li>
         {:else if act.nextAct}
           <li class="node upcoming" class:locked={!actDone} class:done={actDone}>
-            <div class="node-btn" aria-label="Patro {act.nextAct.numeral}: {act.nextAct.title}, mimo prototyp">
+            <div class="node-btn" aria-label={tr`Patro ${act.nextAct.numeral}: ${act.nextAct.title}, mimo prototyp`}>
               <span class="medallion stairs" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
                   <path d="M4 27h7v-6h6v-6h6V9h5" />
                 </svg>
               </span>
               <span class="info">
-                <span class="code">Patro {act.nextAct.numeral} · {act.nextAct.theme}</span>
+                <span class="code">{tr`Patro ${act.nextAct.numeral} · ${act.nextAct.theme}`}</span>
                 <span class="name">{act.nextAct.title}</span>
-                <span class="soon">{actDone ? 'schody jsou volné, patro ale v prototypu ještě není' : 'mimo prototyp'}</span>
+                <span class="soon">{actDone ? tr('schody jsou volné, patro ale v prototypu ještě není') : tr('mimo prototyp')}</span>
               </span>
             </div>
           </li>
@@ -261,11 +262,11 @@
 
       <!-- Hlubší síně: nepovinné komnaty 8–15, glyf má rozsvícenou i horní stranu. -->
       <section class="deep" aria-labelledby="deep-title">
-        <h2 id="deep-title" class="deep-title">Hlubší síně</h2>
+        <h2 id="deep-title" class="deep-title">{tr('Hlubší síně')}</h2>
         <p class="deep-note">
           {actDone
-            ? 'Nepovinné komnaty pro zvídavé. Na dveřích svítí i čtvrtá strana glyfu.'
-            : `Nepovinné komnaty pro zvídavé. Otevřou se po bráně patra (komnata ${GATE}).`}
+            ? tr('Nepovinné komnaty pro zvídavé. Na dveřích svítí i čtvrtá strana glyfu.')
+            : tr`Nepovinné komnaty pro zvídavé. Otevřou se po bráně patra (komnata ${GATE}).`}
         </p>
         <ol class="deep-grid">
           {#each deepSlots as slot (slot.n)}
@@ -296,7 +297,7 @@
                       {#each SEALS as s (s)}<span class="s" class:on={rec?.seals[s]}></span>{/each}
                     </span>
                   </span>
-                  {#if l.id === nextId || l.id === deepNext}<span class="go">Vstoupit</span>{/if}
+                  {#if l.id === nextId || l.id === deepNext}<span class="go">{tr('Vstoupit')}</span>{/if}
                 </button>
               </li>
             {:else}
@@ -305,8 +306,8 @@
                   <span class="medallion" aria-hidden="true"><Glyph value={act.glyphBase + slot.n} size={26} /></span>
                   <span class="info">
                     <span class="code">{act.numeral}-{slot.n}</span>
-                    <span class="name">Zapečetěná síň</span>
-                    <span class="soon">v prototypu zatím spí</span>
+                    <span class="name">{tr('Zapečetěná síň')}</span>
+                    <span class="soon">{tr('v prototypu zatím spí')}</span>
                   </span>
                 </div>
               </li>

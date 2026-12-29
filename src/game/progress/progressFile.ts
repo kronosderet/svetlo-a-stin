@@ -6,14 +6,15 @@
  */
 import { LAYOUT, mergeCounts, mergeSeals, migrateKodexIds, migrateLevelIds } from './migrate';
 import type { LevelRecord, ProgressData, RoomStats, StairsResult } from './progress.svelte.ts';
+import { tr } from '../../i18n';
 
 /** Výchozí název souboru, když hráč nemá vyplněné jméno. */
-export const FILE_NAME = 'Svetlo-a-Stin-postup.json';
+export const FILE_NAME = `${tr('Svetlo-a-Stin-postup')}.json`;
 
 /** Název souboru i se jménem hráče, ať se soubory od celé třídy nepletou. */
 export function fileNameFor(name: string): string {
   const clean = name.replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-');
-  return clean ? `Svetlo-a-Stin-postup-${clean}.json` : FILE_NAME;
+  return clean ? `${tr('Svetlo-a-Stin-postup')}-${clean}.json` : FILE_NAME;
 }
 /**
  * Značka formátu. Od rozvržení 5 je nová: verze do 0.4 alpha čtou jen starou značku, takže soubor z novější
@@ -53,15 +54,15 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, reason: 'Soubor se nedá přečíst.' };
+    return { ok: false, reason: tr('Soubor se nedá přečíst.') };
   }
   if (!isRecord(raw) || (raw.format !== FORMAT && raw.format !== LEGACY_FORMAT) || !isRecord(raw.postup)) {
-    return { ok: false, reason: 'Tohle není soubor s postupem Světla & Stínu.' };
+    return { ok: false, reason: tr('Tohle není soubor s postupem Světla & Stínu.') };
   }
   const src = raw.postup;
   // Číslování komnat z novější verze hry tahle verze nezná: převod by postup poškodil.
   if (typeof src.layout === 'number' && src.layout > LAYOUT) {
-    return { ok: false, reason: 'Soubor uložila novější verze hry. Otevři novější verzi a soubor načti v ní.' };
+    return { ok: false, reason: tr('Soubor uložila novější verze hry. Otevři novější verzi a soubor načti v ní.') };
   }
   const levels: Record<string, LevelRecord> = {};
   if (isRecord(src.levels)) {

@@ -11,10 +11,11 @@
  */
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
 import { shuffleOptions, shuffled, type Rng } from '../core/random';
+import { localize } from '../i18n';
 import type { ActDef, LevelDef, QuizItem, QuizQuestion } from './types';
 
 /** Vzdělávací cíle z docs/PLAN.md, kap. 1.1 (oblast a co hráč dokáže), v pořadí tabulky. */
-export const GOALS = [
+export const GOALS = localize([
   { id: 'bit', area: 'Bit a stav', label: 'co je bit' },
   { id: 'kombinace', area: 'Bit a stav', label: 'kolik stavů má n bitů (2ⁿ)' },
   { id: 'bajt', area: 'Bit a stav', label: 'co je bajt' },
@@ -40,7 +41,7 @@ export const GOALS = [
   { id: 'doplnek', area: 'Kódování', label: 'záporná čísla ve dvojkovém doplňku' },
   { id: 'soucastky', area: 'Abstrakce', label: 'skládání součástek z jednodušších' },
   { id: 'program', area: 'Abstrakce', label: 'program jako posloupnost bitů' },
-] as const;
+] as const);
 
 /** Id vzdělávacího cíle z GOALS. */
 export type GoalId = (typeof GOALS)[number]['id'];
@@ -73,7 +74,7 @@ export interface TeacherFloor {
 }
 
 /** Odhad času po patrech (klíč = římská číslice patra). */
-export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
+export const TEACHER_FLOORS: Record<string, TeacherFloor> = localize({
   I: {
     basic: 'asi 20 až 40 minut (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejší skoro celou hodinu)',
     deep: 'asi 20 až 30 minut (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)',
@@ -81,10 +82,10 @@ export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
   II: { basic: '40 až 50 minut, jedna hodina, pomalejším se brána nemusí vejít (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
   III: { basic: '12 až 45 minut, jedna hodina, pro slabší na hraně (odhad bez měření)', deep: 'jedna až dvě hodiny (odhad bez měření)' },
   IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)', deep: 'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)' },
-};
+});
 
 /** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */
-export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
+export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   // Patro I: Předsíň Prvního Světla
   'I-0': { concept: 'Úvod: krystal se dá rozsvítit (bez nového pojmu)' },
   'I-1': { concept: 'Bit: dva stavy, svítí, nebo mlčí', goals: ['bit'] },
@@ -408,7 +409,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
     quiz: ['sekvenční obvod: který potřebuje hodinový signál'],
     goals: ['citac', 'klopnyObvod', 'soucastky'],
   },
-};
+});
 
 // --- Karta patra ---
 
@@ -457,11 +458,11 @@ export function cardRows(levels: LevelDef[], notes: Record<string, TeacherRoom> 
 export type WorksheetScope = 'basic' | 'deep' | 'all';
 
 /** Volby části patra na obrazovce pracovního listu (popisky přepínače). */
-export const WORKSHEET_SCOPES: { id: WorksheetScope; label: string }[] = [
+export const WORKSHEET_SCOPES: { id: WorksheetScope; label: string }[] = localize([
   { id: 'basic', label: 'Základní cesta' },
   { id: 'deep', label: 'Hlubší síně' },
   { id: 'all', label: 'Vše' },
-];
+]);
 
 /** Komnaty patra, které do zvolené části patří. */
 export function worksheetRooms(act: ActDef, scope: WorksheetScope): LevelDef[] {

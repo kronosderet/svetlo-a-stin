@@ -10,6 +10,7 @@
   import Glyph from './Glyph.svelte';
   import { settings } from '../game/settings.svelte.ts';
   import { glyphWords } from '../game/words/text';
+  import { tr } from '../i18n';
 
   interface Props {
     /** Požadované číslo (nebo nápis jako „÷ 8“); null = hotovo (✓). */
@@ -75,7 +76,7 @@
       <!-- Nový požadavek se vyloupne až po pootočení kola (fade se zpožděním). -->
       {#key value}
         <span class="value inlaid" class:long={value !== null && String(value).length >= 3} in:fade={{ duration: 300 * m, delay: 250 * m }}>
-          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label="hotovo" role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
+          {#if value === null}<svg class="check" viewBox="0 0 24 24" aria-label={tr('hotovo')} role="img"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if glyphs}<span class="glyph-value" role="img" aria-label="{value}: {glyphWords(glyphs)}">
               <span class="glyph-row">{#each glyphs as g, k (k)}<Glyph value={g} size={glyphs.length > 1 ? 30 : 40} />{/each}</span>
               <span class="glyph-text">{value}</span>
             </span>{:else}{value}{/if}

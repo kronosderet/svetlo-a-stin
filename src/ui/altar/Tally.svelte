@@ -6,6 +6,7 @@
   Použití: altar/Altar.svelte.
 -->
 <script lang="ts">
+  import { tr } from '../../i18n';
   let { count, pending }: { count: number; pending: boolean } = $props();
 
   /** Šířka jedné pětice čárek v jednotkách viewBoxu. */
@@ -33,8 +34,8 @@
   const ghost = $derived(pending ? mark(count) : null);
 </script>
 
-<div class="tally stone" role="img" aria-label="Poutníků: {count}{pending ? ', přichází další' : ''}">
-  <span class="label carved">Poutníci</span>
+<div class="tally stone" role="img" aria-label={tr`Poutníků: ${count}${pending ? tr(', přichází další') : ''}`}>
+  <span class="label carved">{tr('Poutníci')}</span>
   <span class="slab stone-inset">
     <svg viewBox="0 0 {width} 58" style:width="{width * 1.3}px" aria-hidden="true">
       {#each marks as j (j)}
@@ -49,7 +50,7 @@
       {/if}
     </svg>
   </span>
-  <span class="caption carved">{pending ? 'přichází další poutník' : 'všichni sečteni'}</span>
+  <span class="caption carved">{pending ? tr('přichází další poutník') : tr('všichni sečteni')}</span>
 </div>
 
 <style>

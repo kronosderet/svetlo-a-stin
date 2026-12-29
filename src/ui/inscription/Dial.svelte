@@ -13,6 +13,7 @@
   import { toHex } from '../../core/bits';
   import { settings } from '../../game/settings.svelte.ts';
   import { glyphWords } from '../../game/words/text';
+  import { tr } from '../../i18n';
 
   interface Props {
     /** Nastavené číslo (u span počet), rozkládá se na válce podle radix. */
@@ -34,8 +35,8 @@
   let { value, wheels, disabled = false, radix = 10, span = null, onNudge }: Props = $props();
 
   /** Jména válců pro čtečku, od nejnižšího řádu (proto se indexuje zprava). */
-  const PLACES = ['jednotky', 'desítky', 'stovky'];
-  const QUARTETS = ['pravá čtveřice', 'levá čtveřice'];
+  const PLACES = ['jednotky', tr('desítky'), 'stovky'];
+  const QUARTETS = [tr('pravá čtveřice'), tr('levá čtveřice')];
 
   /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
@@ -59,8 +60,8 @@
   /** Jméno válce pro čtečku (jednotky, levá čtveřice, počet jedniček…); za koncem seznamu číslem. */
   function place(w: number): string {
     if (span) return span.name;
-    if (radix === 16) return wheels === 1 ? 'glyf' : (QUARTETS[wheels - 1 - w] ?? `glyf ${w + 1}`);
-    return PLACES[wheels - 1 - w] ?? `řád ${wheels - w}`;
+    if (radix === 16) return wheels === 1 ? tr('glyf') : (QUARTETS[wheels - 1 - w] ?? tr`glyf ${w + 1}`);
+    return PLACES[wheels - 1 - w] ?? tr`řád ${wheels - w}`;
   }
 
   /** Znak na válci: číslice, nebo šestnáctková číslice glyfu (i u sousedů nad a pod okénkem). */
@@ -88,20 +89,20 @@
   class:glyphs={radix === 16 && !span}
   class:span={!!span}
   role="group"
-  aria-label={span ? `Kotouč, ${span.name}: ${value}` : `Kotouče, nastaveno ${radix === 16 ? toHex(value, wheels) : value}`}
+  aria-label={span ? tr`Kotouč, ${span.name}: ${value}` : tr`Kotouče, nastaveno ${radix === 16 ? toHex(value, wheels) : value}`}
 >
   {#each order as w (w)}
     {@const d = digitAt(w)}
     {@const dir = dirs[w] ?? 1}
     <div class="wheel">
-      <button type="button" class="nudge" {disabled} aria-label="{place(w)} o jedna víc" onclick={() => nudge(w, 1)}>
+      <button type="button" class="nudge" {disabled} aria-label={tr`${place(w)} o jedna víc`} onclick={() => nudge(w, 1)}>
         <Icon name="up" size={22} />
       </button>
       <div
         class="drum stone-inset"
         role="spinbutton"
         tabindex={disabled ? -1 : 0}
-        aria-label="Kotouč: {place(w)}"
+        aria-label={tr`Kotouč: ${place(w)}`}
         aria-valuenow={d}
         aria-valuetext={span ? String(d) : spoken(d)}
         aria-valuemin={span ? span.min : 0}
@@ -123,7 +124,7 @@
         {/key}
         <span class="ghost below" aria-hidden="true">{face(beside(d, 1))}</span>
       </div>
-      <button type="button" class="nudge" {disabled} aria-label="{place(w)} o jedna méně" onclick={() => nudge(w, -1)}>
+      <button type="button" class="nudge" {disabled} aria-label={tr`${place(w)} o jedna méně`} onclick={() => nudge(w, -1)}>
         <Icon name="down" size={22} />
       </button>
     </div>

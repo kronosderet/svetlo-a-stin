@@ -13,6 +13,12 @@ import '@fontsource/atkinson-hyperlegible-mono/700.css';
 import './app.css';
 import App from './App.svelte';
 import { typoCz } from './game/words/text';
+import { lang, tr } from './i18n';
+
+// Stránka se představí jazykem hry: podle lang čte čtečka a nabízí překlad prohlížeč.
+document.documentElement.lang = lang;
+document.title = tr('Světlo & Stín');
+document.querySelector('meta[name="description"]')?.setAttribute('content', tr('Světlo & Stín – didaktická hra o binární matematice a logice.'));
 
 const app = mount(App, { target: document.getElementById('app')! });
 

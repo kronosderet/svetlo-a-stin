@@ -9,6 +9,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import { browse } from '../game/browse.svelte.ts';
+  import { tr } from '../i18n';
 
   let { total, done }: { total: number; done: number } = $props();
 
@@ -19,8 +20,8 @@
 </script>
 
 {#if browsing}
-  <div class="browse" role="group" aria-label="Úlohy komnaty, na desce je {browse.at + 1}. z {browse.total}">
-    <button type="button" class="arrow" onclick={() => browse.show?.(browse.at - 1)} disabled={browse.at <= 0} aria-label="Předchozí úloha" title="Předchozí úloha">
+  <div class="browse" role="group" aria-label={tr`Úlohy komnaty, na desce je ${browse.at + 1}. z ${browse.total}`}>
+    <button type="button" class="arrow" onclick={() => browse.show?.(browse.at - 1)} disabled={browse.at <= 0} aria-label={tr('Předchozí úloha')} title={tr('Předchozí úloha')}>
       <Icon name="back" size={18} />
     </button>
     <div class="pips">
@@ -29,7 +30,7 @@
           type="button"
           class="pip stone-inset done"
           class:current={k === browse.at}
-          aria-label="Úloha {k + 1}"
+          aria-label={tr`Úloha ${k + 1}`}
           aria-current={k === browse.at ? 'step' : undefined}
           onclick={() => browse.show?.(k)}
         ><i></i></button>
@@ -40,15 +41,15 @@
       class="arrow next"
       onclick={() => browse.show?.(browse.at + 1)}
       disabled={browse.at >= browse.total - 1}
-      aria-label="Další úloha"
-      title="Další úloha"
+      aria-label={tr('Další úloha')}
+      title={tr('Další úloha')}
     >
       <Icon name="back" size={18} />
     </button>
   </div>
 {:else if total > 1}
   <!-- Lůžka pro malé drahokamy: každý splněný cíl jeden vsadí. -->
-  <div class="pips" role="img" aria-label="Splněno {done} z {total}">
+  <div class="pips" role="img" aria-label={tr`Splněno ${done} z ${total}`}>
     {#each slots as k (k)}
       <span class="pip stone-inset" class:done={k < done} class:current={k === done}><i></i></span>
     {/each}

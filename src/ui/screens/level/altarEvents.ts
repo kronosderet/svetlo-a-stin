@@ -11,6 +11,7 @@ import { settings } from '../../../game/settings.svelte.ts';
 import { crystalName, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
+import { tr } from '../../../i18n';
 
 /**
  * Ukazuje oltář u krystalu váhu? Komnaty bez odhalování (reveal never) jen s nastavením „váhy vždy“
@@ -31,9 +32,9 @@ export function altarCrystal(cfg: AltarConfig, revealed: number, i: number): str
  * ve Váze světla a vidící hráč vidí reliéf ve stěně, ne oltář s číslem (H-I-03).
  */
 export function altarNextLine(cfg: AltarConfig, upcoming: number, counter: boolean, accepted: number): string {
-  if (counter) return `Přijato. Poutníků: ${accepted}. Přichází další.`;
-  if (cfg.goal.kind === 'pattern') return `Přijato. Stěna ukazuje: ${patternWords(upcoming, cfg.bits)}.`;
-  return `Přijato. Oltář žádá ${upcoming}.`;
+  if (counter) return tr`Přijato. Poutníků: ${accepted}. Přichází další.`;
+  if (cfg.goal.kind === 'pattern') return tr`Přijato. Stěna ukazuje: ${patternWords(upcoming, cfg.bits)}.`;
+  return tr`Přijato. Oltář žádá ${upcoming}.`;
 }
 
 /**
@@ -53,9 +54,9 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
     case 'toggle': {
       deducedBy = null;
       sound.playBit(ev.bit, ev.on);
-      let msg = `${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? 'rozsvícen' : 'zhasnut'}.`;
+      let msg = `${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? tr('rozsvícen') : tr('zhasnut')}.`;
       // Součet jen tam, kde je i na obrazovce (ve Skrytých váhách po dvou cílech zmizí).
-      if (sumShown(level.presentation, state.step)) msg += ` Světlo váží ${state.mask}.`;
+      if (sumShown(level.presentation, state.step)) msg += tr` Světlo váží ${state.mask}.`;
       ctx.announce(msg);
       break;
     }
@@ -65,7 +66,7 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
         // Váha dopočtená ze součtu: Echo ukáže, jak se uvažuje (odměna za dedukci).
         const w = 2 ** ev.bit;
         const known = ev.known ?? 0;
-        ctx.echo.say([`${known + w} − ${known} = ${w}. Kámen váhu dopočítal ze součtu.${ev.allRevealed && level.echo.allRevealed ? ` ${level.echo.allRevealed}` : ''}`]);
+        ctx.echo.say([tr`${known + w} − ${known} = ${w}. Kámen váhu dopočítal ze součtu.${ev.allRevealed && level.echo.allRevealed ? ` ${level.echo.allRevealed}` : ''}`]);
         ctx.said.firstReveal = true;
         deducedBy = ctx.echo;
       } else if (ev.allRevealed && level.echo.allRevealed) ctx.echo.say([level.echo.allRevealed]);
@@ -90,13 +91,13 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       sound.playSoft();
       const why = refuseLine(cfg, state, level.echo.repeat, ev.pattern);
       ctx.echo.say([why]);
-      ctx.announce(`${altarCrystal(cfg, state.revealed, ev.bit)} se nepohnul. ${why}`);
+      ctx.announce(tr`${altarCrystal(cfg, state.revealed, ev.bit)} se nepohnul. ${why}`);
       break;
     }
     case 'back':
       // Tichý krok, Zpět: krystal se vrátí a poslední kombinace zmizí z desky.
       sound.playBit(ev.bit, ev.on);
-      ctx.announce(`Krok zpět. ${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? 'rozsvícen' : 'zhasnut'}, kombinace zmizela z desky.`);
+      ctx.announce(tr`Krok zpět. ${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? tr('rozsvícen') : tr('zhasnut')}, kombinace zmizela z desky.`);
       break;
     case 'repeat':
       sound.playSoft();
@@ -117,12 +118,12 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       else if (line) ctx.echo.say([line]);
       if (cfg.goal.kind === 'class') {
         const nextGroup = cfg.goal.targets[state.step];
-        ctx.announce(nextGroup ? `Přijato: ${ev.target}. Oltář žádá ${nextGroup.say.toLowerCase()}.` : `Přijato: ${ev.target}.`);
+        ctx.announce(nextGroup ? tr`Přijato: ${ev.target}. Oltář žádá ${nextGroup.say.toLowerCase()}.` : tr`Přijato: ${ev.target}.`);
         break;
       }
       const targets = cfg.goal.kind === 'all' ? [] : cfg.goal.targets;
       const upcoming = targets[state.step];
-      ctx.announce(upcoming === undefined ? 'Přijato.' : altarNextLine(cfg, upcoming, counter, ev.target));
+      ctx.announce(upcoming === undefined ? tr('Přijato.') : altarNextLine(cfg, upcoming, counter, ev.target));
       break;
     }
     case 'complete':

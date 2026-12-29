@@ -31,6 +31,7 @@ import {
 } from './machines';
 import { RUNE_MODERN, RUNE_NAME } from './runes';
 import { int, pick, shuffled, until, type Rng } from '../core/random';
+import { tr } from '../i18n';
 
 /**
  * Stavba rozdělovače: order = čísla lamp shora dolů (nemusí jít popořadě), open = Pouta (pořadí
@@ -174,9 +175,9 @@ export function subtractTask(mode: 'invert' | 'switch'): MachineTask {
  * ukážou lampy: přenos svítí při každém kódu, protože sčítačka počítá pořád a výhybky jen vybírají.
  */
 export function aluRule(ops: AluOp[]): string {
-  const codes = 'Kód ' + ops.map((r, k) => `${k} = ${r === 'sum' ? 'Součet' : `${RUNE_NAME[r]} (${RUNE_MODERN[r]})`}`).join(', ') + '.';
+  const codes = tr`Kód ${ops.map((r, k) => `${k} = ${r === 'sum' ? tr('Součet') : `${RUNE_NAME[r]} (${RUNE_MODERN[r]})`}`).join(', ')}.`;
   if (!ops.includes('sum')) return codes;
-  return `${codes} Při součtu ukáže lampa výsledek nižší řád A + B. Lampa přenos ukazuje vyšší řád A + B při každém kódu.`;
+  return tr`${codes} Při součtu ukáže lampa výsledek nižší řád A + B. Lampa přenos ukazuje vyšší řád A + B při každém kódu.`;
 }
 
 /** Voliče výhybek: kódy 0 až 3 shora dolů, nebo přehozené (0, 2, 1, 3). */
@@ -263,36 +264,36 @@ export function runCovers(way: RunWay, a: number, b: number): boolean {
 
 /** Texty počítadla s chodem podle vylosovaného chování: zadání, pravidlo, nápovědy a první replika po chybě. */
 function runTexts(way: RunWay, wraps: boolean): Required<Pick<MachineTask, 'say' | 'rule' | 'hints' | 'wrong'>> {
-  const by = way.step === 1 ? 'jedna' : 'dvě';
-  const dark = way.hold ? 'Když C zhasne, má počítadlo držet své číslo.' : 'Když C zhasne, má tep počítadlo vynulovat.';
-  const darkRule = way.hold ? 'Tep při zhasnutém C nic nezmění: počítadlo drží své číslo.' : 'Tep při zhasnutém C počítadlo vynuluje.';
+  const by = way.step === 1 ? tr('jedna') : tr('dvě');
+  const dark = way.hold ? tr('Když C zhasne, má počítadlo držet své číslo.') : tr('Když C zhasne, má tep počítadlo vynulovat.');
+  const darkRule = way.hold ? tr('Tep při zhasnutém C nic nezmění: počítadlo drží své číslo.') : tr('Tep při zhasnutém C počítadlo vynuluje.');
   // Nápověda 2 dá princip Pouta a ptá se, odkud vést jeho druhý vstup (A7: neříká celé zapojení).
   const gate: [string, string] = way.hold
     ? [
-        'Když C zhasne, má paměť dál téct do sčítaček, jen nic navíc. Tep pak do paměti zapíše totéž číslo.',
-        'Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby cesta zůstala otevřená, ať C svítí, nebo mlčí?',
+        tr('Když C zhasne, má paměť dál téct do sčítaček, jen nic navíc. Tep pak do paměti zapíše totéž číslo.'),
+        tr('Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby cesta zůstala otevřená, ať C svítí, nebo mlčí?'),
       ]
     : [
-        'Když C zhasne, nesmí do sčítaček téct nic z paměti ani nic navíc. Tep pak do paměti zapíše nulu.',
-        'Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby se cesta se zhasnutým C zavřela?',
+        tr('Když C zhasne, nesmí do sčítaček téct nic z paměti ani nic navíc. Tep pak do paměti zapíše nulu.'),
+        tr('Pouto (AND) pustí světlo z paměti dál, jen když svítí i jeho druhý vstup. Odkud má ten druhý vstup brát světlo, aby se cesta se zhasnutým C zavřela?'),
       ];
   const step: [string, string] =
     way.step === 1
       ? [
-          'Jednička navíc patří do nejlehčí sčítačky.',
-          'A jednička do nejlehčí sčítačky má přitékat jen s chodem: odkud ji vzít? Sčítačka pod lampou 2 pak přičte přenos z nejlehčí.',
+          tr('Jednička navíc patří do nejlehčí sčítačky.'),
+          tr('A jednička do nejlehčí sčítačky má přitékat jen s chodem: odkud ji vzít? Sčítačka pod lampou 2 pak přičte přenos z nejlehčí.'),
         ]
       : [
-          'Dvojka navíc patří do sčítačky pod lampou 2, do nejlehčí nic.',
-          'A do které sčítačky má téct chod C, aby tep přičetl dvě? Nejlehčí sčítačka nedostane nic navíc.',
+          tr('Dvojka navíc patří do sčítačky pod lampou 2, do nejlehčí nic.'),
+          tr('A do které sčítačky má téct chod C, aby tep přičetl dvě? Nejlehčí sčítačka nedostane nic navíc.'),
         ];
   return {
-    say: `První zkouška: natoč točité kameny tak, aby počítadlo počítalo ${way.step === 1 ? 'po jedné' : 'po dvou'}, dokud svítí chod C. ${dark}`,
+    say: tr`První zkouška: natoč točité kameny tak, aby počítadlo počítalo ${way.step === 1 ? tr('po jedné') : tr('po dvou')}, dokud svítí chod C. ${dark}`,
     // Tři krystaly počítají dokola: když zkouška přejde přes 7, pravidlo to řekne.
-    rule: `Dokud svítí chod C, každý tep přičte ${by}. ${darkRule}${wraps ? ` Po ${8 - way.step} přijde 0.` : ''}`,
+    rule: tr`Dokud svítí chod C, každý tep přičte ${by}. ${darkRule}${wraps ? tr` Po ${8 - way.step} přijde 0.` : ''}`,
     hints: [`${gate[0]} ${step[0]}`, `${gate[1]} ${step[1]}`],
     // Skoro každé chybné zapojení padne hned v 1. kroku, kdy C svítí: replika míří na obě kontroly.
-    wrong: `Počítadlo nejde podle zkoušky. Tlačítkem Od tmy zhasni paměť a projdi kroky tepem. Přičte každý tep se svítícím C ${by}? ${way.hold ? 'Drží počítadlo své číslo, když C zhasne?' : 'Vynuluje se počítadlo, když C zhasne?'}`,
+    wrong: tr`Počítadlo nejde podle zkoušky. Tlačítkem Od tmy zhasni paměť a projdi kroky tepem. Přičte každý tep se svítícím C ${by}? ${way.hold ? tr('Drží počítadlo své číslo, když C zhasne?') : tr('Vynuluje se počítadlo, když C zhasne?')}`,
   };
 }
 
@@ -384,9 +385,9 @@ const LAMPS: readonly string[] = ['nesvítí žádná', 'svítí jen lampa 1', '
 function litWords(names: string[], on: number[]): string {
   const lit = names.filter((_, k) => on[k]);
   const dark = names.filter((_, k) => !on[k]);
-  if (!dark.length) return `svítí ${lit.slice(0, -1).join(', ')} i ${lit[lit.length - 1]}`;
-  if (lit.length === 1) return `svítí jen ${lit[0]}`;
-  return `svítí ${lit.join(' a ')}, ${dark.join(' a ')} mlčí`;
+  if (!dark.length) return tr`svítí ${lit.slice(0, -1).join(', ')} i ${lit[lit.length - 1]}`;
+  if (lit.length === 1) return tr`svítí jen ${lit[0]}`;
+  return tr`svítí ${lit.join(tr(' a '))}, ${dark.join(tr(' a '))} mlčí`;
 }
 
 /**
@@ -412,11 +413,11 @@ export function qHalfAdder(rng: Rng): QuizQuestion {
   };
   const wrong = [3, 2, 1, 0].filter((v) => v !== s).map((v): [string, string] => [LAMPS[v], reason(v)]);
   return withWhy(
-    `Na vstupech Malého počtáře (poloviční sčítačky) ${litWords(['A', 'B'], [a, b])}. Co ukážou lampy 2 a 1?`,
+    tr`Na vstupech Malého počtáře (poloviční sčítačky) ${litWords(['A', 'B'], [a, b])}. Co ukážou lampy 2 a 1?`,
     LAMPS[s],
     wrong,
     'Lampa 1 je nižší řád součtu, lampa 2 přenos. Kolik je to dvojkově?',
-    `${a} + ${b} = ${bin2(s, 2)}. Lampa 2 je přenos, Pouto (AND), lampa 1 nižší řád, Výluka (XOR).`,
+    tr`${a} + ${b} = ${bin2(s, 2)}. Lampa 2 je přenos, Pouto (AND), lampa 1 nižší řád, Výluka (XOR).`,
   );
 }
 
@@ -434,24 +435,24 @@ export function qFullAdder(rng: Rng): QuizQuestion {
   ]);
   const p = 1;
   const s = a + b + p;
-  const lit = ['', 'jedno světlo', 'dvě světla', 'tři světla'][s];
+  const lit = ['', tr('jedno světlo'), tr('dvě světla'), tr('tři světla')][s];
   const reason = (v: number): string => {
-    if (v === a + b) return `Přenos P se nesečetl. ${a} + ${b} = ${a + b}, ale do sloupce teče i P: ${a} + ${b} + 1 = ${bin2(s, 2)}.`;
+    if (v === a + b) return tr`Přenos P se nesečetl. ${a} + ${b} = ${a + b}, ale do sloupce teče i P: ${a} + ${b} + 1 = ${bin2(s, 2)}.`;
     if (s === 2 && v === 3) return 'Lampa 1 není Rozcestí (OR). Je to nižší řád a svítí jen při lichém počtu světel. Při dvou světlech zhasne: 1 + 1 = 10₂.';
-    return `To by byl součet ${v}. Svítí ${lit}: ${a} + ${b} + ${p} = ${bin2(s, 2)}.`;
+    return tr`To by byl součet ${v}. Svítí ${lit}: ${a} + ${b} + ${p} = ${bin2(s, 2)}.`;
   };
   const wrong = [0, 1, 2, 3].filter((v) => v !== s).map((v): [string, string] => [LAMPS[v], reason(v)]);
   return withWhy(
-    `Na vstupech Velkého počtáře ${litWords(['A', 'B', 'P'], [a, b, p])}. Co ukážou lampy 2 a 1?`,
+    tr`Na vstupech Velkého počtáře ${litWords(['A', 'B', 'P'], [a, b, p])}. Co ukážou lampy 2 a 1?`,
     LAMPS[s],
     wrong,
     'Sečti všechna tři světla, i přenos P. Kolik je to dvojkově?',
-    `${a} + ${b} + ${p} = ${s} = ${bin2(s, 2)}. Lampa 1 je nižší řád: Výluka (XOR) A a B a za ní Výluka s P. Svítí tedy při lichém počtu světel. Lampa 2 je přenos doleva.`,
+    tr`${a} + ${b} + ${p} = ${s} = ${bin2(s, 2)}. Lampa 1 je nižší řád: Výluka (XOR) A a B a za ní Výluka s P. Svítí tedy při lichém počtu světel. Lampa 2 je přenos doleva.`,
   );
 }
 
 /** Kdy svítí lampa výhybky: možnosti jsou pořád tytéž, správná podle toho, co svítí na A a B. */
-const MUX_OPTIONS = ['jen když volič mlčí', 'jen když volič svítí', 'pokaždé, ať je volič jakýkoli', 'nikdy, ať je volič jakýkoli'] as const;
+const MUX_OPTIONS = [tr('jen když volič mlčí'), tr('jen když volič svítí'), tr('pokaždé, ať je volič jakýkoli'), tr('nikdy, ať je volič jakýkoli')] as const;
 /** Lampa při stínu a při světle voliče, jak to tvrdí každá možnost. */
 const MUX_CLAIM: [number, number][] = [
   [1, 0],
@@ -472,30 +473,30 @@ export function qMux(rng: Rng): QuizQuestion {
     [0, 0],
   ]);
   const truth = [a, b];
-  const s = (v: number) => (v ? 'svítí' : 'mlčí');
-  const path = (v: number) => `Ve ${v ? 'světle' : 'stínu'} voliče teče ${v ? 'B' : 'A'}, a ${v ? 'B' : 'A'} ${s(truth[v])}.`;
+  const s = (v: number) => (v ? tr('svítí') : tr('mlčí'));
+  const path = (v: number) => tr`Ve ${v ? tr('světle') : tr('stínu')} voliče teče ${v ? 'B' : 'A'}, a ${v ? 'B' : 'A'} ${s(truth[v])}.`;
   const right = MUX_CLAIM.findIndex(([d, l]) => d === a && l === b);
   const reason = (k: number): string => {
     const [d, l] = MUX_CLAIM[k];
     const off = [0, 1].filter((v) => [d, l][v] !== truth[v]);
     const swapped = d === b && l === a;
-    return `${swapped ? 'Přehozený volič. ' : ''}${off.map(path).join(' ')}`;
+    return `${swapped ? tr('Přehozený volič. ') : ''}${off.map(path).join(' ')}`;
   };
   const wrong = MUX_CLAIM.map((_, k) => k)
     .filter((k) => k !== right)
     .map((k): [string, string] => [MUX_OPTIONS[k], reason(k)]);
   const so = [
-    'svítí, jen když volič mlčí',
-    'svítí, jen když volič svítí',
-    'svítí pokaždé, ať je volič jakýkoli',
-    'nesvítí nikdy, ať je volič jakýkoli',
+    tr('svítí, jen když volič mlčí'),
+    tr('svítí, jen když volič svítí'),
+    tr('svítí pokaždé, ať je volič jakýkoli'),
+    tr('nesvítí nikdy, ať je volič jakýkoli'),
   ][right];
   return withWhy(
-    `Krystal A výhybky ${s(a)}, krystal B ${s(b)}. Kdy svítí lampa?`,
+    tr`Krystal A výhybky ${s(a)}, krystal B ${s(b)}. Kdy svítí lampa?`,
     MUX_OPTIONS[right],
     wrong,
     'Kterou cestu pustí volič ve stínu a kterou ve světle?',
-    `Volič ve stínu pouští k lampě A, ve světle B. A ${s(a)} a B ${s(b)}, takže lampa ${so}.`,
+    tr`Volič ve stínu pouští k lampě A, ve světle B. A ${s(a)} a B ${s(b)}, takže lampa ${so}.`,
   );
 }
 
@@ -512,19 +513,19 @@ export function qDecoder(rng: Rng): QuizQuestion {
   const m = mirror3(v);
   const count = [4, 2, 1].filter((w) => v & w).length;
   const weights = [4, 2, 1].filter((w) => v & w);
-  const several = weights.length === 3 ? 'lampy 4, 2 a 1' : `lampy ${weights.join(' a ')}`;
+  const several = weights.length === 3 ? 'lampy 4, 2 a 1' : tr`lampy ${weights.join(tr(' a '))}`;
   const wrong: [string, string][] = [
-    [`lampa ${m}`, `Čteš zrcadlově. Nejtěžší krystal, čtyřka, stojí vlevo: ${bin2(v, 3)} = ${terms(v)} = ${v}.`],
-    [several, `Rozdělovač rozsvítí právě jednu lampu: tu s číslem ${terms(v)} = ${v}.`],
-    [`lampa ${count}`, `To je počet světel. Každý krystal ale váží jinak: ${terms(v)} = ${v}.`],
-    ...[v - 1, v + 1, v - 2].filter((w) => w >= 0 && w <= 7).map((w): [string, string] => [`lampa ${w}`, `Lampa ${w} svítí pro ${bin2(w, 3)}.`]),
+    [tr`lampa ${m}`, tr`Čteš zrcadlově. Nejtěžší krystal, čtyřka, stojí vlevo: ${bin2(v, 3)} = ${terms(v)} = ${v}.`],
+    [several, tr`Rozdělovač rozsvítí právě jednu lampu: tu s číslem ${terms(v)} = ${v}.`],
+    [tr`lampa ${count}`, tr`To je počet světel. Každý krystal ale váží jinak: ${terms(v)} = ${v}.`],
+    ...[v - 1, v + 1, v - 2].filter((w) => w >= 0 && w <= 7).map((w): [string, string] => [tr`lampa ${w}`, tr`Lampa ${w} svítí pro ${bin2(w, 3)}.`]),
   ];
   return withWhy(
-    `Rozdělovač se třemi krystaly A (váhy 4, 2, 1) dostane ${bin2(v, 3)}. Co se rozsvítí?`,
-    `lampa ${v}`,
-    wrong.filter(([value]) => value !== `lampa ${v}`),
+    tr`Rozdělovač se třemi krystaly A (váhy 4, 2, 1) dostane ${bin2(v, 3)}. Co se rozsvítí?`,
+    tr`lampa ${v}`,
+    wrong.filter(([value]) => value !== tr`lampa ${v}`),
     'Sečti váhy svítících krystalů. Kolik lamp rozdělovač rozsvítí?',
-    `${bin2(v, 3)} = ${terms(v)} = ${v}. Rozdělovač rozsvítí jedinou lampu, lampu ${v}. Ostatní mlčí.`,
+    tr`${bin2(v, 3)} = ${terms(v)} = ${v}. Rozdělovač rozsvítí jedinou lampu, lampu ${v}. Ostatní mlčí.`,
   );
 }
 
@@ -551,15 +552,15 @@ export function qChainSum(rng: Rng): QuizQuestion {
         ? 'Sečteno sloupec po sloupci bez přenosů.'
         : v === (a | b)
           ? 'Tohle by ukázalo Rozcestí (OR) po sloupcích. Sčítačka posílá přenos doleva.'
-          : `To je ${v}, o ${Math.abs(v - sum)} ${v > sum ? 'víc' : 'méně'} než součet ${a} + ${b}.`;
+          : tr`To je ${v}, o ${Math.abs(v - sum)} ${v > sum ? tr('víc') : tr('méně')} než součet ${a} + ${b}.`;
   const options = [sum, ...ws].map((v) => bin2(v, 4));
   return {
-    question: `Řetěz tří sčítaček sčítá A = ${bin2(a, 3)} a B = ${bin2(b, 3)}. Co ukážou čtyři lampy součtu?`,
+    question: tr`Řetěz tří sčítaček sčítá A = ${bin2(a, 3)} a B = ${bin2(b, 3)}. Co ukážou čtyři lampy součtu?`,
     options,
     why: ['', ...ws.map(reason)],
     correct: 0,
-    hint: `Sečti ${a} + ${b} a zapiš výsledek čtyřmi krystaly s vahami 8, 4, 2, 1.`,
-    explain: `${a} + ${b} = ${sum} = ${bin2(sum, 4)}. Přenos z poslední sčítačky rozsvítí čtvrtou lampu.`,
+    hint: tr`Sečti ${a} + ${b} a zapiš výsledek čtyřmi krystaly s vahami 8, 4, 2, 1.`,
+    explain: tr`${a} + ${b} = ${sum} = ${bin2(sum, 4)}. Přenos z poslední sčítačky rozsvítí čtvrtou lampu.`,
   };
 }
 
@@ -576,14 +577,14 @@ export function qCounter(rng: Rng): QuizQuestion {
         ? 'Tep přičítá, neodčítá.'
         : v === (end + 1) % 8
           ? 'O jeden tep víc. Počítej tepy od čísla, které počítadlo ukazuje teď.'
-          : `Počítej tepy po jednom od ${start}: po sedmičce přijde 0, takže zbude ${end}.`;
+          : tr`Počítej tepy po jednom od ${start}: po sedmičce přijde 0, takže zbude ${end}.`;
   const options = [end, ...ws].map(String);
   return {
-    question: `Tříbitové počítadlo hvězd ukazuje ${start}. Co ukáže po ${beats} tepech?`,
+    question: tr`Tříbitové počítadlo hvězd ukazuje ${start}. Co ukáže po ${beats} tepech?`,
     options,
     why: ['', ...ws.map(reason)],
     correct: 0,
     hint: 'Každý tep přičte jedna. Tři krystaly unesou nejvýš 7, pak počítadlo přeteče na 0.',
-    explain: `${start} + ${beats} = ${start + beats}, ale tři krystaly unesou nejvýš 7. Po sedmičce počítadlo přeteče na 0, takže zbude ${end}.`,
+    explain: tr`${start} + ${beats} = ${start + beats}, ale tři krystaly unesou nejvýš 7. Po sedmičce počítadlo přeteče na 0, takže zbude ${end}.`,
   };
 }

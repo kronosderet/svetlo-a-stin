@@ -4,6 +4,7 @@
  * Spodní vrstva core/: stojí na ní všechny archetypy v core/puzzles/, generátory úloh
  * v content/ i texty v game/words/.
  */
+import { tr } from '../i18n';
 
 /** Váha pozice i: 1, 2, 4, 8… */
 export const weightOf = (i: number): number => 2 ** i;
@@ -65,7 +66,7 @@ export function notationParts(mask: number, bits: number): Notation {
 /** Slovní popis kombinace od nejvyšší pozice, např. „světlo, stín, světlo“. */
 export function patternWords(mask: number, bits: number): string {
   const words: string[] = [];
-  for (let i = bits - 1; i >= 0; i--) words.push(isBitSet(mask, i) ? 'světlo' : 'stín');
+  for (let i = bits - 1; i >= 0; i--) words.push(isBitSet(mask, i) ? tr('světlo') : tr('stín'));
   return words.join(', ');
 }
 

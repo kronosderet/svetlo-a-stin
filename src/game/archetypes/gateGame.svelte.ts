@@ -30,6 +30,7 @@ import type { GateLevel } from '../../content/types';
 import { RUNE_NAME, RUNE_RULE } from '../../content/runes';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
 import { wireStep } from '../words/stepWords';
+import { tr } from '../../i18n';
 
 /**
  * Co deska Brány právě ukazuje (pole mají význam jako v GateState). Během pauzy po splněné úloze
@@ -103,8 +104,8 @@ export class GateGame extends BaseGame<GateLevel> {
     const task = currentTask(this.level.config, this.state);
     if (task?.mode !== 'slots') return null;
     const h = hint(this.level.config, this.state);
-    if (!h) return 'Obvod je hotový. Spusť Zkoušku.';
-    if ('node' in h) return `Do zvýrazněného kamene patří ${RUNE_NAME[h.rune]}: ${RUNE_RULE[h.rune]}.`;
+    if (!h) return tr('Obvod je hotový. Spusť Zkoušku.');
+    if ('node' in h) return tr`Do zvýrazněného kamene patří ${RUNE_NAME[h.rune]}: ${RUNE_RULE[h.rune]}.`;
     if ('socket' in h) {
       const sol = nearestSolution(task, this.state);
       return sol ? wireStep(task.circuit, sol.wires, h.socket) : null;

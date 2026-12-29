@@ -18,6 +18,7 @@
   import { checkTeacherPin } from '../game/teacher/pin';
   import { AUTHOR, CONTACT, LICENSE_NAME, LICENSE_URL, VERSION } from '../content/about';
   import { unlock } from '../audio/sound';
+  import { tr } from '../i18n';
 
   /** Smazání postupu má dva kroky: první klik se zeptá, druhý maže. */
   let confirmReset = $state(false);
@@ -111,31 +112,31 @@
 
 {#if ui.settingsOpen}
   <div class="layer" transition:fade={{ duration: 160 * m }}>
-    <button type="button" class="backdrop" tabindex="-1" aria-label="Zavřít nastavení" onclick={close}></button>
+    <button type="button" class="backdrop" tabindex="-1" aria-label={tr('Zavřít nastavení')} onclick={close}></button>
     <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" in:fly={{ y: 20, duration: 240 * m }}>
       <header>
-        <h2 id="settings-title">Nastavení</h2>
-        <button type="button" class="icon-btn" onclick={close} aria-label="Zavřít nastavení" use:autofocus>
+        <h2 id="settings-title">{tr('Nastavení')}</h2>
+        <button type="button" class="icon-btn" onclick={close} aria-label={tr('Zavřít nastavení')} use:autofocus>
           <Icon name="close" />
         </button>
       </header>
 
-      {@render toggle('sound', 'Zvuk', 'Tóny krystalů a ozvěny observatoře.')}
-      {@render toggle('alwaysDigits', 'Vždy ukazovat 0 a 1', 'Číslice pod krystaly i v komnatách, kde je Kodex ještě nepřeložil.')}
-      {@render toggle('alwaysWeights', 'Vždy ukazovat váhy', 'Váhy krystalů i v komnatách, kde už zmizely. Opora pro ty, kdo si řadu 1, 2, 4, 8… ještě nepamatují.')}
-      {@render toggle('reducedMotion', 'Omezit animace', 'Vypne pohyb pozadí, částice a přechody.')}
+      {@render toggle('sound', tr('Zvuk'), tr('Tóny krystalů a ozvěny observatoře.'))}
+      {@render toggle('alwaysDigits', tr('Vždy ukazovat 0 a 1'), tr('Číslice pod krystaly i v komnatách, kde je Kodex ještě nepřeložil.'))}
+      {@render toggle('alwaysWeights', tr('Vždy ukazovat váhy'), tr('Váhy krystalů i v komnatách, kde už zmizely. Opora pro ty, kdo si řadu 1, 2, 4, 8… ještě nepamatují.'))}
+      {@render toggle('reducedMotion', tr('Omezit animace'), tr('Vypne pohyb pozadí, částice a přechody.'))}
       {@render toggle(
         'lite',
-        'Úsporná grafika',
+        tr('Úsporná grafika'),
         settings.liteAuto
-          ? 'Zapnula se sama, protože se hra na tomto počítači trhala. Bez rozostření a částic.'
-          : 'Bez rozostření a částic. Pomůže na pomalejších počítačích.',
+          ? tr('Zapnula se sama, protože se hra na tomto počítači trhala. Bez rozostření a částic.')
+          : tr('Bez rozostření a částic. Pomůže na pomalejších počítačích.'),
       )}
 
       <div class="row name-row">
         <label class="row-text" for="player-name">
-          <span class="label">Tvé jméno pro učitele</span>
-          <span class="desc">Uloží se do souboru s postupem, aby ho učitel v přehledu třídy poznal. Nepovinné.</span>
+          <span class="label">{tr('Tvé jméno pro učitele')}</span>
+          <span class="desc">{tr('Uloží se do souboru s postupem, aby ho učitel v přehledu třídy poznal. Nepovinné.')}</span>
         </label>
         <input
           id="player-name"
@@ -155,26 +156,25 @@
       <!-- Instalace: podle prohlížeče tlačítko, návod pro Safari na iOS, nebo odkaz na nabídku prohlížeče. -->
       {#if pwa.supported}
         <section class="sub" aria-labelledby="app-title">
-          <h3 id="app-title"><Icon name="install" size={18} /> Hra jako aplikace</h3>
+          <h3 id="app-title"><Icon name="install" size={18} /> {tr('Hra jako aplikace')}</h3>
           {#if pwa.installed}
-            <p class="desc">Hra je nainstalovaná a spouští se jako aplikace.</p>
+            <p class="desc">{tr('Hra je nainstalovaná a spouští se jako aplikace.')}</p>
           {:else if pwa.canInstall}
-            <p class="desc">Nainstaluj si hru: spustí se z plochy v celém okně, bez lišty prohlížeče.</p>
+            <p class="desc">{tr('Nainstaluj si hru: spustí se z plochy v celém okně, bez lišty prohlížeče.')}</p>
             <div class="sub-actions">
-              <button type="button" class="btn btn-ghost" onclick={install}>Nainstalovat</button>
+              <button type="button" class="btn btn-ghost" onclick={install}>{tr('Nainstalovat')}</button>
             </div>
           {:else if pwa.ios}
             <p class="desc">
-              V Safari klepni na Sdílet a pak na Přidat na plochu. Hra se pak spouští jako aplikace a Safari postup
-              nesmaže, ani když hru delší dobu nespustíš.
+              {tr('V Safari klepni na Sdílet a pak na Přidat na plochu. Hra se pak spouští jako aplikace a Safari postup nesmaže, ani když hru delší dobu nespustíš.')}
             </p>
           {:else}
-            <p class="desc">Hru jde nainstalovat z nabídky prohlížeče (Nainstalovat aplikaci nebo Přidat na plochu).</p>
+            <p class="desc">{tr('Hru jde nainstalovat z nabídky prohlížeče (Nainstalovat aplikaci nebo Přidat na plochu).')}</p>
           {/if}
-          {#if pwa.offline}<p class="desc">Hra je uložená v zařízení a poběží i bez internetu.</p>{/if}
+          {#if pwa.offline}<p class="desc">{tr('Hra je uložená v zařízení a poběží i bez internetu.')}</p>{/if}
           {#if pwa.update}
             <div class="sub-actions">
-              <button type="button" class="btn btn-primary" onclick={applyUpdate}>Načíst novou verzi</button>
+              <button type="button" class="btn btn-primary" onclick={applyUpdate}>{tr('Načíst novou verzi')}</button>
             </div>
           {/if}
         </section>
@@ -182,53 +182,50 @@
 
       <!-- Učitelský režim otevře všechna patra a přehled třídy; PIN jen brání, aby si ho žáci zapnuli sami. -->
       <section class="teacher sub" aria-labelledby="teacher-title">
-        <h3 id="teacher-title"><Icon name="teacher" size={18} /> Učitelský režim</h3>
+        <h3 id="teacher-title"><Icon name="teacher" size={18} /> {tr('Učitelský režim')}</h3>
         {#if settings.teacher}
-          <p class="desc">Zapnuto: všechna patra i komnaty jsou otevřené, ať jde ukázat cokoli.</p>
+          <p class="desc">{tr('Zapnuto: všechna patra i komnaty jsou otevřené, ať jde ukázat cokoli.')}</p>
           <div class="teacher-actions">
-            <button type="button" class="btn btn-primary" onclick={openOverview}>Přehled třídy</button>
-            <button type="button" class="btn btn-ghost" onclick={teacherOff}>Vypnout</button>
+            <button type="button" class="btn btn-primary" onclick={openOverview}>{tr('Přehled třídy')}</button>
+            <button type="button" class="btn btn-ghost" onclick={teacherOff}>{tr('Vypnout')}</button>
           </div>
         {:else}
           <form class="pin" onsubmit={teacherOn}>
-            <label class="visually-hidden" for="teacher-pin">PIN učitelského režimu</label>
+            <label class="visually-hidden" for="teacher-pin">{tr('PIN učitelského režimu')}</label>
             <input
               id="teacher-pin"
               class="text-input"
               type="password"
               inputmode="numeric"
               autocomplete="off"
-              placeholder="PIN"
+              placeholder={tr('PIN')}
               maxlength="16"
               bind:value={pin}
               oninput={() => (pinWrong = false)}
             />
-            <button type="submit" class="btn btn-ghost">Zapnout</button>
+            <button type="submit" class="btn btn-ghost">{tr('Zapnout')}</button>
           </form>
-          {#if pinWrong}<p class="desc err" role="status">Nesprávný PIN.</p>{/if}
-          <p class="desc">PIN učitelům posílá autor hry: <a href="mailto:{CONTACT}">{CONTACT}</a></p>
+          {#if pinWrong}<p class="desc err" role="status">{tr('Nesprávný PIN.')}</p>{/if}
+          <p class="desc">{tr('PIN učitelům posílá autor hry:')} <a href="mailto:{CONTACT}">{CONTACT}</a></p>
         {/if}
       </section>
 
       <section class="sub about" aria-labelledby="about-title">
-        <h3 id="about-title"><Icon name="info" size={18} /> O hře</h3>
+        <h3 id="about-title"><Icon name="info" size={18} /> {tr('O hře')}</h3>
         <p class="desc">
-          Hru vytvořil <strong>{AUTHOR}</strong> ve spolupráci s <strong>Claude</strong>, umělou inteligencí od
-          Anthropic. Verze {VERSION}.
+          {tr('Hru vytvořil')} <strong>{AUTHOR}</strong> {tr('ve spolupráci s')} <strong>{tr('Claude')}</strong>{tr`, umělou inteligencí od Anthropic. Verze ${VERSION}.`}
         </p>
         <p class="desc">
-          Licence <a href={LICENSE_URL} target="_blank" rel="noopener">{LICENSE_NAME}</a>: ve veřejných školách, doma
-          a k jiným nekomerčním účelům ji můžete volně používat, upravovat a sdílet, když uvedete autora. Soukromé
-          školy, placené kurzy a jiné komerční užití: <a href="mailto:{CONTACT}">{CONTACT}</a>.
+          {tr('Licence')} <a href={LICENSE_URL} target="_blank" rel="noopener">{LICENSE_NAME}</a>{tr(': ve veřejných školách, doma a k jiným nekomerčním účelům ji můžete volně používat, upravovat a sdílet, když uvedete autora. Soukromé školy, placené kurzy a jiné komerční užití:')} <a href="mailto:{CONTACT}">{CONTACT}</a>.
         </p>
-        <p class="desc">Písma Cinzel, Cormorant Garamond, Atkinson Hyperlegible Next a Mono a výřez z Noto Sans Math: SIL Open Font License.</p>
+        <p class="desc">{tr('Písma Cinzel, Cormorant Garamond, Atkinson Hyperlegible Next a Mono a výřez z Noto Sans Math: SIL Open Font License.')}</p>
       </section>
 
       <div class="danger">
         <button type="button" class="btn btn-ghost" class:confirm={confirmReset} onclick={reset}>
-          {confirmReset ? 'Opravdu smazat celý postup?' : 'Smazat postup'}
+          {confirmReset ? tr('Opravdu smazat celý postup?') : tr('Smazat postup')}
         </button>
-        {#if resetDone}<p role="status">Postup smazán.</p>{/if}
+        {#if resetDone}<p role="status">{tr('Postup smazán.')}</p>{/if}
       </div>
     </div>
   </div>

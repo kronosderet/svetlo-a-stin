@@ -10,6 +10,7 @@ import { LEVELS } from '../../content/levels';
 import { covers, fileNameFor, parseProgress, roomCount, serializeProgress } from './progressFile';
 import { onProgressSaved, progress, progressSnapshot, replaceProgress, type ProgressData } from './progress.svelte.ts';
 import { plural } from '../words/text';
+import { tr } from '../../i18n';
 
 /** Výřez File System Access API, který hra potřebuje (standardní typy DOM ho zatím nemají celé). */
 interface Writable {
@@ -30,7 +31,7 @@ type PickerWindow = Window & {
   showOpenFilePicker?: (options: object) => Promise<FileHandle[]>;
 };
 
-const TYPES = [{ description: 'Postup Světla & Stínu', accept: { 'application/json': ['.json'] } }];
+const TYPES = [{ description: tr('Postup Světla & Stínu'), accept: { 'application/json': ['.json'] } }];
 
 /** Reaktivní stav spojení se souborem pro UI. */
 export const fileLink = $state({
@@ -87,7 +88,7 @@ onProgressSaved(() => {
     .then(() => writeTo(h))
     .catch(() => {
       if (handle === h) unlinkFile();
-      say('Do souboru se už nedaří ukládat. Ulož postup znovu.', true);
+      say(tr('Do souboru se už nedaří ukládat. Ulož postup znovu.'), true);
     });
 });
 
@@ -99,9 +100,9 @@ export async function saveToFile(): Promise<void> {
       const h = await showSave.call(window, { suggestedName: fileNameFor(progress.name), types: TYPES });
       await writeTo(h);
       link(h);
-      say(`Uloženo do souboru ${h.name}. Po každé komnatě se postup do souboru doplní sám.`);
+      say(tr`Uloženo do souboru ${h.name}. Po každé komnatě se postup do souboru doplní sám.`);
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') say('Soubor se nepodařilo uložit.', true);
+      if ((e as Error).name !== 'AbortError') say(tr('Soubor se nepodařilo uložit.'), true);
     }
     return;
   }
@@ -113,7 +114,7 @@ export async function saveToFile(): Promise<void> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  say(`Soubor ${fileNameFor(progress.name)} se stáhl. Ulož si ho do svého OneDrive nebo na Disk Google.`);
+  say(tr`Soubor ${fileNameFor(progress.name)} se stáhl. Ulož si ho do svého OneDrive nebo na Disk Google.`);
 }
 
 /** Otevře okno pro výběr souboru. Vrací false, když to prohlížeč neumí (pak poslouží <input type="file">). */
@@ -127,7 +128,7 @@ export async function pickAndLoad(): Promise<boolean> {
       fileLink.offer = h.name;
     }
   } catch (e) {
-    if ((e as Error).name !== 'AbortError') say('Soubor se nepodařilo otevřít.', true);
+    if ((e as Error).name !== 'AbortError') say(tr('Soubor se nepodařilo otevřít.'), true);
   }
   return true;
 }
@@ -154,16 +155,16 @@ async function loadText(text: string): Promise<boolean> {
   const local = progressSnapshot();
   if (roomCount(local) > 0 && !covers(r.data, local)) {
     const ok = window.confirm(
-      `V tomto prohlížeči je uložený jiný postup (${rooms(local)}). Nahradit ho postupem ze souboru (${rooms(r.data)})?`,
+      tr`V tomto prohlížeči je uložený jiný postup (${rooms(local)}). Nahradit ho postupem ze souboru (${rooms(r.data)})?`,
     );
     if (!ok) {
-      say('Načtení zrušeno, postup v prohlížeči zůstal beze změny.');
+      say(tr('Načtení zrušeno, postup v prohlížeči zůstal beze změny.'));
       return false;
     }
   }
   unlinkFile();
   replaceProgress(r.data);
-  say(`Postup načten: ${rooms(r.data)}.`);
+  say(tr`Postup načten: ${rooms(r.data)}.`);
   return true;
 }
 
@@ -174,14 +175,14 @@ export async function keepSavingToLoaded(): Promise<void> {
   try {
     const state = await h.requestPermission?.({ mode: 'readwrite' });
     if (state && state !== 'granted') {
-      say('Bez povolení zápisu do souboru ukládat nejde.', true);
+      say(tr('Bez povolení zápisu do souboru ukládat nejde.'), true);
       return;
     }
     await writeTo(h);
     link(h);
-    say(`Postup se teď průběžně ukládá do souboru ${h.name}.`);
+    say(tr`Postup se teď průběžně ukládá do souboru ${h.name}.`);
   } catch {
-    say('Do souboru se nepodařilo zapisovat.', true);
+    say(tr('Do souboru se nepodařilo zapisovat.'), true);
   }
 }
 

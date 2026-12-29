@@ -25,6 +25,7 @@ src/
   ui/          komponenty a obrazovky (Svelte 5, SVG)
     screens/     obrazovky; screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
+  i18n/        jazyk hry: tr(), localize() a anglický slovník en/
   tests/       testy celé hry a obsahu po patrech
 ```
 
@@ -58,7 +59,13 @@ pečeť, vrstva efektů) leží přímo v `ui/`.
 a zapne českou sazbu `typoCz` nad celým dokumentem (předložky a čísla nezůstanou na konci řádku).
 `App.svelte` přepíná obrazovky podle `nav.screen`. Obrazovku mění jen `go()` z `nav.svelte.ts`.
 
-**Směr závislostí:** core nezná game ani ui, content stojí na core, game na core a content, ui na
+**`src/i18n/`** drží jazyk hry. Čeština je zdroj: `tr('věta')` a `` tr`šablona ${x}` `` v kódu i `localize(data)`
+nad daty obsahu (patra, Kodex, učitel, i to, co vrátí generátory) hledají v anglickém slovníku `en/` podle
+české věty. Jazyk se určí jednou při startu (odkaz `?lang=`, uložená volba, prohlížeč), takže přeložené smí být
+i konstanty modulů; přepínač `ui/LangSwitch.svelte` na titulu stránku načte znovu. Id se nepřekládají
+(`texts.ts` rozliší id a text), takže postup platí v obou jazycích. Podrobně [PREKLAD.md](PREKLAD.md).
+
+**Směr závislostí:** i18n nezná nic jiného a smějí ho používat všichni, core nezná game ani ui, content stojí na core, game na core a content, ui na
 všem. Dvě výjimky: `core/random.ts` bere typ otázky kvízu z `content/types.ts` (jen typ)
 a `content/quizzes.ts` používá jazykové pomocníky z `game/words/text.ts` (`plural`, `inNum`,
 `withNum`).
@@ -285,7 +292,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 9. **Testy:** `npm test`. Komnatu samy projdou `src/content/levels.test.ts` (platná data, řešení
    v ideálním počtu), `src/tests/stepHintPlaythrough.test.ts` (hra jen podle ukázky) a
    `src/tests/texts.test.ts` (texty). Nová mechanika dostane vlastní test.
-10. **Dokumentace:** odstavec Stav a tabulka pater v README, kartu pro učitele a záznam v CHANGELOG
+10. **Angličtina:** překlad všech nových textů do `src/i18n/en/` podle [PREKLAD.md](PREKLAD.md). Chybějící najde
+    `src/i18n/dictionary.test.ts` a vypíše `npm run i18n`.
+11. **Dokumentace:** odstavec Stav a tabulka pater v README, kartu pro učitele a záznam v CHANGELOG
     pod Nevydáno.
 
 ## 11. Jak přidat archetyp

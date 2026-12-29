@@ -9,6 +9,7 @@
   import { fade } from 'svelte/transition';
   import { isBitSet, notationParts, toBinaryString, toHex } from '../core/bits';
   import { settings } from '../game/settings.svelte.ts';
+  import { tr } from '../i18n';
 
   interface Props {
     /** Čísla k zápisu, v pořadí, jak je hráč složil. */
@@ -34,9 +35,9 @@
 </script>
 
 <!-- Zápisník badatele: moderní zápis na papíře. -->
-<aside class="ledger parchment" aria-label="Zápisník">
-  <h2>Zápisník</h2>
-  <p class="sub">{mode === 'flips' ? 'změněné krystaly červeně' : 'moderní zápis'}</p>
+<aside class="ledger parchment" aria-label={tr('Zápisník')}>
+  <h2>{tr('Zápisník')}</h2>
+  <p class="sub">{mode === 'flips' ? tr('změněné krystaly červeně') : tr('moderní zápis')}</p>
   {#if values.length === 0}
     <p class="empty">{empty}</p>
   {/if}
@@ -52,7 +53,7 @@
           <span class="tail"><span class="op">=</span> <span class="val">{v}</span></span>
         {:else if mode === 'flips'}
           {@const prev = k === 0 ? start : values[k - 1]}
-          <span class="flips" aria-label="{n.binary}, změněno {positions.filter((i) => isBitSet(v ^ prev, i)).length}">
+          <span class="flips" aria-label={tr`${n.binary}, změněno ${positions.filter((i) => isBitSet(v ^ prev, i)).length}`}>
             {#each positions as i (i)}<span class:flip={isBitSet(v ^ prev, i)}>{isBitSet(v, i) ? 1 : 0}</span>{/each}<sub>2</sub>
           </span>
           <span class="tail"><span class="op">=</span> <span class="val">{v}</span></span>

@@ -3,6 +3,7 @@
  * který hlídá, že se prvky žádného stroje nepřekrývají.
  */
 import { LIGHT, PARTS, SHADOW, stoneNo, type Machine, type MachineNode } from '../../core/puzzles/machine';
+import { tr } from '../../i18n';
 
 /** Jednotka mřížky: souřadnice v obsahu jsou v násobcích G. */
 export const G = 40;
@@ -59,7 +60,7 @@ export function boxes(m: Machine): Box[] {
     ...m.inputs.map((i) => at(i.x, i.y, 46, 58, `vstup ${i.id}`)),
     ...m.nodes.map((g) => {
       const s = nodeSize(g);
-      return at(g.x, g.y, s.w, s.h, `${g.part ?? 'kámen'} ${g.id}`);
+      return at(g.x, g.y, s.w, s.h, `${g.part ?? tr('kámen')} ${g.id}`);
     }),
     ...m.lamps.map((l) => at(l.x, l.y, 46, 46, `lampa ${l.id}`)),
   ];
@@ -125,19 +126,19 @@ export function labelBoxes(m: Machine): Box[] {
 
 /** Zkratky součástek pro malou desku (telefon na výšku) a jejich význam v legendě pod deskou. */
 export const PART_ABBR: Record<string, string> = {
-  half: 'PS',
-  full: 'ÚS',
-  mux: 'VÝH',
-  dec: 'ROZ',
-  latch: 'OZV',
-  flip: 'OZV',
+  half: tr('PS'),
+  full: tr('ÚS'),
+  mux: tr('VÝH'),
+  dec: tr('ROZ'),
+  latch: tr('OZV'),
+  flip: tr('OZV'),
 };
 /** Význam zkratek pro legendu pod malou deskou (celá jména na desce má MachineBoard, PART_NAME). */
 export const PART_FULL: Record<string, string> = {
-  half: 'poloviční sčítačka',
-  full: 'úplná sčítačka',
-  mux: 'výhybka',
-  dec: 'rozdělovač',
-  latch: 'ozvěna',
-  flip: 'ozvěna s tepem',
+  half: tr('poloviční sčítačka'),
+  full: tr('úplná sčítačka'),
+  mux: tr('výhybka'),
+  dec: tr('rozdělovač'),
+  latch: tr('ozvěna'),
+  flip: tr('ozvěna s tepem'),
 };

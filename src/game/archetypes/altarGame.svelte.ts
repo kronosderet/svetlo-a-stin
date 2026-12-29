@@ -23,6 +23,7 @@ import { flipBit, isBitSet } from '../../core/bits';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
 import { counterStep, valueStep } from '../words/stepWords';
 import { allStep } from '../words/altarWords';
+import { tr } from '../../i18n';
 
 /** Reaktivní obal kolem čisté logiky oltáře (a počítadla, které na něm stojí). */
 export class AltarGame extends BaseGame<AltarLevel> {
@@ -64,10 +65,10 @@ export class AltarGame extends BaseGame<AltarLevel> {
     if (cfg.goal.kind === 'all') return allStep(cfg, this.state, bit);
     if (bit === null) return null;
     const on = isBitSet(this.state.mask, bit);
-    if (cfg.goal.kind === 'pattern') return on ? 'Ve stěně je tenhle krystal zhasnutý: zvýrazněný krystal zhasni.' : 'Ve stěně tenhle krystal svítí: zvýrazněný krystal rozsviť.';
+    if (cfg.goal.kind === 'pattern') return on ? tr('Ve stěně je tenhle krystal zhasnutý: zvýrazněný krystal zhasni.') : tr('Ve stěně tenhle krystal svítí: zvýrazněný krystal rozsviť.');
     if (cfg.goal.kind === 'class') {
       const group = currentClass(cfg, this.state);
-      return `${group?.hint ? `${group.hint} ` : ''}Zvýrazněný krystal ${on ? 'zhasni' : 'rozsviť'}.`;
+      return tr`${group?.hint ? `${group.hint} ` : ''}Zvýrazněný krystal ${on ? tr('zhasni') : tr('rozsviť')}.`;
     }
     const known = cfg.reveal !== 'solo' || isBitSet(this.state.revealed, bit);
     const target = currentTarget(cfg, this.state);
