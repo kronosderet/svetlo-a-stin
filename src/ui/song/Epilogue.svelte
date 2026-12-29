@@ -480,6 +480,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-width: 44px;
     min-height: 44px;
     padding: 4px 12px;
     border: 1.5px solid var(--lumen);

@@ -463,6 +463,10 @@
     .actions .btn-lg {
       min-height: 44px;
     }
+    /* Totéž říká Echo a popisky tlačítek: tady by poznámka odsunula tlačítka pod trám. */
+    .run .note.whole {
+      display: none;
+    }
     .bench,
     .bench.order {
       --heart: 128px;
