@@ -102,6 +102,8 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
     }
   }
   const name = typeof src.name === 'string' ? src.name.trim().slice(0, 40) : '';
+  // Píseň pro Srdce (volitelné pole od 0.6): nejvýš osm oktáv.
+  const song = Array.isArray(src.song) && src.song.length > 0 && src.song.length <= 8 && src.song.every((c) => Number.isInteger(c) && c >= 0 && c <= 255) ? (src.song as number[]) : null;
   // Záznamy Kodexu sloučených komnat přejdou na nový záznam, neznámé se zahodí.
   const known = (list: unknown, ids: string[]) =>
     Array.isArray(list) ? migrateKodexIds(list.filter((k): k is string => typeof k === 'string')).filter((k) => ids.includes(k)) : [];
@@ -114,6 +116,7 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
       stats,
       ...(Object.keys(stairs).length ? { stairs } : {}),
       name,
+      ...(song ? { song } : {}),
       kodex: known(src.kodex, kodexIds),
       seen: known(src.seen, kodexIds),
     },

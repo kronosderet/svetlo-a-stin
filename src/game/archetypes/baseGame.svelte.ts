@@ -208,7 +208,7 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     this.hintLevel += 1;
     this.hintsUsed += 1;
     if (this.hintLevel >= 3) this.stepHints += 1;
-    const extra = this.hintLevel >= 3 && this.#addExtraTask();
+    const extra = this.hintLevel >= 3 && this.addExtraTask();
     this.emit({ kind: 'hint', level: this.hintLevel, extra });
   }
 
@@ -217,7 +217,7 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
    * hned zkusí totéž bez ukázky. Nápovědy na ní zůstávají (nápověda je vždy dostupná), další
    * zkouška navíc ale už nepřibude. Komnaty bez generátoru nebo bez seznamu úloh se nemění.
    */
-  #addExtraTask(): boolean {
+  protected addExtraTask(): boolean {
     const level = this.level as PuzzleLevel;
     if (this.extraAdded || !level.generate || !isGateRoom(level.id)) return false;
     const config = level.config as { tasks?: object[] };
@@ -284,6 +284,14 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
       },
       settings.reducedMotion ? 350 : 1100,
     );
+  }
+
+  /**
+   * Hráč odešel z komnaty (nebo začal znovu): všechny časovače hry se zruší, ať nic nedoběhne na další
+   * obrazovce. Potomek s vlastními časovači metodu rozšíří a zavolá super.dispose().
+   */
+  dispose(): void {
+    clearTimeout(this.#holdTimer);
   }
 
   /** Po pauze se splněným krokem (Maska tu vyřeší úlohu, kterou maska z minulé úlohy už splňuje). */

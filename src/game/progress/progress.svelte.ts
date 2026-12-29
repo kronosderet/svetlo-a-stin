@@ -51,6 +51,8 @@ export interface ProgressData {
   kodex: string[];
   /** Záznamy, které hráč už v Kodexu viděl. */
   seen: string[];
+  /** Píseň, kterou hráč v poslední komnatě napsal Srdci (oktávy po řádcích). Volitelné pole: mají ho až ti, kdo hru dohráli. */
+  song?: number[];
 }
 
 function empty(): ProgressData {
@@ -117,6 +119,13 @@ export function replaceProgress(data: ProgressData): void {
   progress.name = data.name;
   progress.kodex = data.kodex;
   progress.seen = data.seen;
+  progress.song = data.song;
+  save();
+}
+
+/** Píseň, kterou hráč napsal Srdci v poslední komnatě: zpívá ji epilog a mapa ji ukáže i později. */
+export function recordSong(lines: readonly number[]): void {
+  progress.song = [...lines];
   save();
 }
 
@@ -230,5 +239,6 @@ export function resetProgress(): void {
   progress.name = e.name;
   progress.kodex = e.kodex;
   progress.seen = e.seen;
+  progress.song = undefined;
   save();
 }

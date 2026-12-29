@@ -350,6 +350,7 @@
     clearTimeout(readTimer);
     clearTimeout(tipTimer);
     clearTimeout(resultTimer);
+    game.dispose();
   });
 
   /**
