@@ -1,11 +1,14 @@
 <!--
   Deska Zpěvu (Finále): řádky písně, Srdce s melodií a stůl, na kterém hráč čte nebo píše oktávu rozkazu
-  podle knihy. Tlačítko pod deskou rozkaz udeří, porovná, nebo píseň zazpívá. Po úlohách kvíz, po vyřešení
-  volná hra.
+  podle knihy. Tlačítko pod deskou rozkaz udeří, porovná, nebo píseň zazpívá. Delší vlastní píseň Srdce přijme
+  a hráč si vybere, jestli zkusí kratší. Po úlohách kvíz, po vyřešení volná hra.
+  Rozložení: na počítači tři sloupce vedle sebe, ať je tlačítko vidět nad bublinou Echa i v nízkém okně, na
+  telefonu u čtení rozkazu Srdce s oktávou vlevo a kotouč vpravo.
   Props: game (SongGame), pulse (záblesk po splněné úloze).
   Použití: screens/Level.svelte.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { fly } from 'svelte/transition';
   import CommandBook from './CommandBook.svelte';
   import Heart from './Heart.svelte';
@@ -17,9 +20,12 @@
   import Rich from '../Rich.svelte';
   import Quiz from '../altar/Quiz.svelte';
   import Dial from '../inscription/Dial.svelte';
+  import { autofocus } from '../actions';
+  import { ACTS } from '../../content/levels';
   import { toHex } from '../../core/bits';
   import { FREE_LINES, HEART_MAX, MAX_LINES, beatAt, canStep, differsAt, editedCode, run, songOn } from '../../core/puzzles/song';
   import { commandName, shortWrong, singLabel, songSize } from '../../game/words/songWords';
+  import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import type { SongGame } from '../../game/archetypes/songGame.svelte.ts';
   import { tr } from '../../i18n';
@@ -43,7 +49,20 @@
   const goal = $derived(task.mode === 'beat' || task.mode === 'write' || task.mode === 'order' ? task.goal : null);
   const code = $derived(editedCode(board));
   const book = $derived(task.book ?? game.level.config.book ?? null);
+  /** Kniha má i rozkazy, které hráč teprve uvidí (Ticho a Znovu na začátku F-3). */
+  const closed = $derived((task.book?.length ?? Infinity) < (game.level.config.book?.length ?? 0));
   const quiz = $derived(game.phase === 'quiz' && !!game.question && !game.holding);
+  /** Kolik komnat Finále je dohraných: tolik dvojic čelistí na Srdci svítí. */
+  const light = $derived(ACTS[ACTS.length - 1].levels.filter((l) => progress.levels[l.id]).length);
+  /** Možnosti (proč Srdce utichlo) se otevřou, až píseň zazní, a stojí na místě knihy. */
+  const answers = $derived(task.mode === 'why' && (board.shown > 0 || view.done));
+
+  /** Zkusit kratší: tlačítka rozhodnutí zmizí, fokus přejde na první úpravu, která píseň zkrátí. */
+  let dropBtn: HTMLButtonElement | undefined = $state();
+  function shorter() {
+    game.shorter();
+    tick().then(() => dropBtn?.focus({ preventScroll: true }));
+  }
 
   // Deska zmizela (odchod z komnaty, další část): nedoznělá píseň nesmí hrát dál.
   $effect(() => () => game.stop());
@@ -61,13 +80,13 @@
     <Pips total={game.level.config.tasks.length} done={game.state.step} />
   </header>
 
-  <div class="bench">
+  <div class="bench {task.mode}" class:asking={quiz}>
     {#if task.mode !== 'tip' && task.mode !== 'write'}
       <div class="col">
         <Lines {game} {task} {board} now={beat?.line ?? -1} />
         {#if task.mode === 'own' && !quiz}
           <div class="edit">
-            <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'drop' in hint} disabled={!open || board.lines.length <= 1} onclick={() => game.dropLine()}>{tr('Ubrat řádek')}</button>
+            <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'drop' in hint} bind:this={dropBtn} disabled={!open || board.lines.length <= 1} onclick={() => game.dropLine()}>{tr('Ubrat řádek')}</button>
             <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'add' in hint} disabled={!open || board.lines.length >= (game.free ? FREE_LINES : MAX_LINES)} onclick={() => game.addLine()}>{tr('Přidat řádek')}</button>
           </div>
           {#if game.free}<p class="note">{songSize(board.lines)}</p>{/if}
@@ -89,57 +108,72 @@
 
     <!-- Prostřední sloupec je cesta rozkazu: co Srdce drží, co hráč píše a tlačítko, které to udeří. -->
     <div class="col desk">
-      {#if task.mode === 'write' && !game.free}
-        <ol class="found" aria-label={tr('Nalezené rozkazy')}>
-          {#each Array.from({ length: task.need }, (_, k) => board.found[k]) as c, k (k)}
-            <li class:full={c !== undefined}>{c === undefined ? '?' : commandName(c)}</li>
-          {/each}
-        </ol>
-      {/if}
       {#if task.mode !== 'short'}
-        <Heart value={heart} goal={goal !== null && !game.free ? goal : null} beat={song ? game.beats : `${board.heart}:${board.moves}`} />
-      {/if}
-      {#if song && task.mode !== 'fix'}<Tune run={song} beats={game.beats} />{/if}
-      {#if task.mode === 'tip'}
-        <Octave code={task.code} />
-        <div class="tip">
-          <span class="caption" aria-hidden="true">{tr('Po úderu bude držet')}</span>
-          <div class="dial" class:highlight={!!hint && 'tip' in hint}>
-            <Dial value={view.done ? board.heart : board.tip} wheels={1} span={{ min: 0, max: HEART_MAX, name: tr('co bude Srdce držet') }} disabled={!open} onNudge={(_, d) => game.nudgeTip(d)} />
-          </div>
+        <div class="machine">
+          <Heart value={heart} goal={goal !== null && !game.free ? goal : null} beat={song ? game.beats : `${board.heart}:${board.moves}`} {light} />
+          {#if song && task.mode === 'order'}
+            <Tune run={song} beats={game.beats} />
+          {:else if song && task.mode !== 'fix'}
+            <!-- Rámeček drží místo i před zpěvem, ať Srdce při prvním tónu neuskočí. -->
+            <div class="score stone-inset">
+              <span class="caption" aria-hidden="true">{tr('melodie')}</span>
+              <Tune run={song} beats={game.beats} />
+            </div>
+          {/if}
+          {#if task.mode === 'write' && !game.free}
+            <ol class="found" aria-label={tr('Nalezené rozkazy')}>
+              {#each Array.from({ length: task.need }, (_, k) => board.found[k]) as c, k (k)}
+                <li class:full={c !== undefined}>{c === undefined ? '?' : commandName(c)}</li>
+              {/each}
+            </ol>
+          {/if}
         </div>
       {/if}
+      {#if task.mode === 'tip'}<Octave code={task.code} />{/if}
       <!-- V kvízu stůl s krystaly zmizí: píseň a kniha zůstanou, otázka se vejde pod ně. -->
       {#if code !== null && !quiz}
         <Octave {code} disabled={!open} hintBit={hint && 'bit' in hint ? hint.bit : null} onToggle={(bit) => game.toggle(bit)} />
-        <p class="note">{`${task.mode === 'write' || task.mode === 'short' ? tr('Rozkaz') : tr`Řádek ${board.at + 1}`}: ${commandName(code, book ?? undefined)}`}</p>
-      {:else if task.mode === 'fix' && !quiz}
-        <p class="note">{tr('Dotkni se řádku, který chceš opravit.')}</p>
       {/if}
       {#if task.mode === 'short' && game.free}
         <p class="note">{differsAt(task.lines, board.lines[0]) === null ? tr('Od každého čísla vyjde totéž co dlouhá píseň.') : shortWrong(task, board.lines[0])}</p>
       {/if}
-      {#if !quiz && task.mode !== 'beat' && !(task.mode === 'short' && game.free)}
-        <div class="actions">
-          {#if canStep(task) || (game.free && song)}
-            <button type="button" class="btn btn-ghost btn-lg" onclick={() => game.next()} disabled={!open || song?.beats.length === 0}>{tr('Úder')}</button>
+      {#if !quiz && task.mode !== 'beat' && task.mode !== 'tip'}
+        <div class="run">
+          {#if game.offered}
+            <p class="note">{tr('Píseň sedí. Jde to i kratší.')}</p>
+          {:else if code !== null}
+            <p class="note">{`${task.mode === 'write' || task.mode === 'short' ? tr('Rozkaz') : tr`Řádek ${board.at + 1}`}: ${commandName(code, book ?? undefined)}`}</p>
+          {:else if task.mode === 'fix'}
+            <p class="note">{tr('Dotkni se řádku, který chceš opravit.')}</p>
           {/if}
-          <button
-            type="button"
-            class="btn btn-lg"
-            class:btn-primary={task.mode !== 'why' || board.shown === 0}
-            class:btn-ghost={task.mode === 'why' && board.shown > 0}
-            class:highlight={!!hint && 'play' in hint}
-            onclick={() => game.sing()}
-            disabled={!game.ready || !!game.playback}>{singLabel(task)}</button
-          >
+          {#if !(task.mode === 'short' && game.free)}{@render actions()}{/if}
         </div>
       {/if}
     </div>
 
-    {#if book && task.mode !== 'order'}
-      <!-- Na telefonu stojí kniha u čtení a zápisu rozkazu nahoře, u písně pod tlačítkem. -->
-      <div class="col" class:lead={task.mode === 'tip' || task.mode === 'write'}><CommandBook ops={book} /></div>
+    {#if task.mode === 'tip' && !quiz}
+      <div class="col ask">
+        <span class="caption" aria-hidden="true">{tr('Po úderu bude držet')}</span>
+        <div class="dial" class:highlight={!!hint && 'tip' in hint}>
+          <Dial value={view.done ? board.heart : board.tip} wheels={1} span={{ min: 0, max: HEART_MAX, name: tr('co bude Srdce držet') }} disabled={!open} onNudge={(_, d) => game.nudgeTip(d)} />
+        </div>
+        {@render actions()}
+      </div>
+    {/if}
+
+    {#if answers && task.mode === 'why'}
+      <div class="col options">
+        {#each task.options as o, k (k)}
+          {@const marked = !!hint && 'option' in hint && hint.option === k}
+          <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:highlight={marked} disabled={!game.playing || board.tried.includes(k)} onclick={() => game.pick(k)}>
+            <span class="label">{o.label}</span>
+            {#if board.tried.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
+            {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
+          </button>
+        {/each}
+      </div>
+    {:else if book && task.mode !== 'order'}
+      <div class="col"><CommandBook ops={book} {closed} /></div>
     {/if}
   </div>
 
@@ -147,19 +181,31 @@
     {#key game.quizIndex}
       <Quiz {game} />
     {/key}
-  {:else if task.mode === 'why' && (board.shown > 0 || view.done)}
-    <div class="options">
-      {#each task.options as o, k (k)}
-        {@const marked = !!hint && 'option' in hint && hint.option === k}
-        <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:highlight={marked} disabled={!game.playing || board.tried.includes(k)} onclick={() => game.pick(k)}>
-          <span class="label">{o.label}</span>
-          {#if board.tried.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
-          {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
-        </button>
-      {/each}
-    </div>
   {/if}
 </div>
+
+{#snippet actions()}
+  <div class="actions">
+    {#if game.offered}
+      <!-- Přijatá píseň, která jde zkrátit: rozhoduje hráč. Enter stiskne tlačítko s fokusem. -->
+      <button type="button" class="btn btn-lg btn-primary" class:highlight={!!hint && 'shorter' in hint} onclick={shorter} use:autofocus>{tr('Zkusit kratší')}</button>
+      <button type="button" class="btn btn-lg btn-ghost" onclick={() => game.keep()}>{tr('Nechat takhle')}</button>
+    {:else}
+      {#if canStep(task) || (game.free && song)}
+        <button type="button" class="btn btn-ghost btn-lg" onclick={() => game.next()} disabled={!open || song?.beats.length === 0}>{tr('Úder')}</button>
+      {/if}
+      <button
+        type="button"
+        class="btn btn-lg"
+        class:btn-primary={task.mode !== 'why' || board.shown === 0}
+        class:btn-ghost={task.mode === 'why' && board.shown > 0}
+        class:highlight={!!hint && 'play' in hint}
+        onclick={() => game.sing()}
+        disabled={!game.ready || !!game.playback}>{singLabel(task)}</button
+      >
+    {/if}
+  </div>
+{/snippet}
 
 <style>
   .song {
@@ -168,7 +214,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(10px, 2vh, 20px);
+    gap: clamp(8px, 1.6vh, 20px);
   }
   .pulse {
     position: absolute;
@@ -181,30 +227,86 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: clamp(6px, 1.4vh, 12px);
     text-align: center;
   }
   .task-text {
-    max-width: 46rem;
+    max-width: 60rem;
     margin: 0;
     font-size: var(--fs-base);
+    line-height: 1.35;
     color: var(--text-muted);
   }
+  /*
+   * Průměr Srdce podle výšky okna: Echo s trámem zabírá dole asi 140 px, hlavička a zadání nahoře stejně.
+   * V F-0 a při skládání z karet je místa víc, tam je Srdce největší věc na obrazovce.
+   */
   .bench {
+    --heart: clamp(150px, 100vh - 510px, 220px);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: center;
-    gap: 16px 28px;
+    gap: 14px 20px;
     width: 100%;
+  }
+  .bench.beat {
+    --heart: clamp(220px, 100vh - 400px, 340px);
+    align-items: center;
+    gap: 14px 56px;
+  }
+  .bench.order {
+    --heart: clamp(160px, 100vh - 500px, 240px);
+  }
+  .bench.asking {
+    --heart: 150px;
   }
   .col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     max-width: 100%;
     min-width: 0;
+  }
+  /* Srdce a melodie vedle sebe: pod nimi zbude výška na oktávu a tlačítko. */
+  .machine {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 14px;
+    max-width: 100%;
+  }
+  .order .machine,
+  .write .machine {
+    flex-direction: column;
+  }
+  .score {
+    flex: 0 1 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 100px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  /* Šířka dvou čtveřic: poznámka vedle tlačítek se raději zalomí, než aby odsunula knihu na další řádek. */
+  .desk {
+    width: 426px;
+  }
+  .tip .desk,
+  .write .desk,
+  .beat .desk,
+  .order .desk {
+    width: auto;
+  }
+  .run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 16px;
   }
   .edit,
   .actions,
@@ -224,11 +326,12 @@
     gap: 4px;
     min-width: 104px;
     min-height: 58px;
-    padding: 8px 12px;
+    padding: 6px 12px;
     border: 1px solid rgba(255, 236, 200, 0.16);
     border-radius: 9px;
     color: var(--text);
     font: inherit;
+    line-height: 1.3;
     cursor: pointer;
   }
   .card:hover:not(:disabled) {
@@ -254,14 +357,14 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .found li {
-    min-width: 88px;
-    padding: 6px 10px;
+    min-width: 76px;
+    padding: 4px 8px;
     border: 1px dashed rgba(255, 236, 200, 0.3);
     border-radius: 8px;
     font-size: var(--fs-sm);
@@ -280,37 +383,32 @@
     text-align: center;
     color: var(--text-muted);
   }
-  /* Čtená oktáva se vejde vedle sebe, psaná má čtveřice pod sebou: vedle zbude místo na píseň i knihu. */
-  .desk {
-    width: 380px;
-  }
-  .tip {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+  .run .note {
+    flex: 0 1 auto;
+    max-width: 10em;
   }
   .caption {
-    max-width: 7em;
     font-size: var(--fs-sm);
-    text-align: right;
+    line-height: 1.2;
+    text-align: center;
     color: var(--text-muted);
   }
   .dial {
     border-radius: 16px;
   }
   .options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: 10px;
-    width: min(680px, 100%);
+    align-items: stretch;
+    gap: 8px;
+    width: 320px;
   }
   .option {
-    min-height: 56px;
-    padding: 10px 14px;
+    min-height: 48px;
+    padding: 8px 14px;
     border: 1px solid rgba(255, 236, 200, 0.16);
     border-radius: 10px;
     color: var(--text);
     font: inherit;
+    line-height: 1.3;
     text-align: left;
     cursor: pointer;
   }
@@ -338,16 +436,37 @@
   }
   /* Telefon na šířku: píseň a Srdce vedle sebe, ať se při zpěvu neposouvá. */
   @media (max-height: 500px) and (orientation: landscape) {
-    .bench {
-      gap: 12px 20px;
-    }
-    .desk {
-      width: 340px;
+    .bench,
+    .bench.beat,
+    .bench.order {
+      --heart: 150px;
+      gap: 10px 16px;
     }
   }
+  /*
+   * Telefon na výšku. Čtení rozkazu má dva sloupce, ať je naráz vidět číslo Srdce, rozkaz i kotouč, kniha
+   * pod nimi. Ostatní úlohy jdou pod sebe.
+   */
   @media (max-width: 560px) {
-    .lead {
-      order: -1;
+    .bench {
+      --heart: 150px;
+    }
+    .bench.beat {
+      --heart: clamp(200px, 66vw, 260px);
+    }
+    .options {
+      width: 100%;
+    }
+    .bench.tip {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 8px;
+    }
+    .bench.tip .desk {
+      flex: 1 1 178px;
+    }
+    .bench.tip .ask {
+      flex: 0 1 auto;
     }
   }
   @keyframes pulse {

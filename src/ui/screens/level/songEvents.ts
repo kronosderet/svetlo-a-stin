@@ -4,7 +4,7 @@
  * nečte (part), celou melodii řekne až výsledek.
  */
 import { run, shownTask, songOn, type SongEvent, type SongState } from '../../../core/puzzles/song';
-import { commandName, heartWords, songResult, songWrong, sum, tuneWords } from '../../../game/words/songWords';
+import { commandName, heartWords, songOffer, songResult, songWrong, sum, tuneWords } from '../../../game/words/songWords';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 import { tr } from '../../../i18n';
@@ -88,13 +88,29 @@ export function onSong(ctx: LevelCtx, ev: SongEvent, state: SongState): void {
       ctx.announce(tr`Srdce nepřijalo. ${why}`);
       break;
     }
+    case 'offer': {
+      // Delší píseň platí, ale není konec: deska nabídne dvě tlačítka a Echo naznačí, že jde kratší.
+      sound.playChime();
+      ctx.pulse();
+      ctx.stepFx('.song .bench');
+      const text = songOffer(ev.count);
+      ctx.echo.say([text]);
+      ctx.announce(tr`${text} Vyber si: Zkusit kratší, nebo Nechat takhle.`);
+      break;
+    }
+    case 'shorter':
+      sound.playTick();
+      ctx.announce(tr('Píseň zůstala na desce. Uber řádek nebo přepiš rozkaz.'));
+      break;
     case 'step': {
       const done = cfg.tasks[ev.index];
       sound.playGrind(0.6);
       ctx.pulse();
       ctx.stepFx('.song .bench');
-      const line = level.echo.step?.[ev.index];
-      if (line) ctx.echo.say([line]);
+      // Věta k rozkazu (losované pořadí) a za ní věta k pořadí úlohy, na kterou Echo přejde samo.
+      const lines = [done.after, level.echo.step?.[ev.index]].flatMap((t) => t ?? []);
+      ctx.echo.say(lines);
+      if (lines.length > 1) ctx.readOn();
       const next = state.complete ? null : cfg.tasks[state.step];
       ctx.announce([tr('Správně.'), songResult(done, ev.lines), next?.say ?? ''].filter(Boolean).join(' '));
       break;

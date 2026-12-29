@@ -1,7 +1,8 @@
 /**
  * Úlohy Finále (Srdce Observatoře): skládání zadání Zpěvu a jejich losování při každém vstupu. Generátory
- * drží podmínky, o kterých mluví texty komnat (docs/FINALE.md): píseň z karet má jediné řešení, oprava stojí
- * na jediném krystalu a dlouhá píseň jde zkrátit jediným rozkazem. Používá ho act6.ts, řešitelnost hlídá
+ * drží podmínky, o kterých mluví texty komnat (docs/FINALE.md): jedno čtení rozkazu přeteče, Výluka nevyjde
+ * jako součet, píseň z karet má jediné řešení, oprava stojí na jediném krystalu a prasklý rozkaz vypadá
+ * rozumně, dlouhá píseň jde zkrátit jediným rozkazem. Používá ho act6.ts, řešitelnost hlídá
  * content/levels.test.ts a src/tests/finaleContent.test.ts.
  */
 import {
@@ -34,11 +35,26 @@ import { tr } from '../i18n';
 const { set, add, double, halve, flip, again } = Object.fromEntries(OPS.map((op) => [op, (n: number) => codeFor(op, n)])) as Record<Op, (n: number) => number>;
 export { add, again, double, flip, halve, set };
 
+/** Hodnota úderu, než něco přeteče (jen Přičti a Zdvoj mohou přesáhnout čtyři krystaly). */
+const wholeOf = (code: number, heart: number): number =>
+  opOf(code) === 'add' ? heart + numberOf(code) : opOf(code) === 'double' ? heart * 2 ** numberOf(code) : strike(code, heart);
+
+/**
+ * Co Echo řekne po přečteném rozkazu: přetečení a Výluka celého čísla jsou na základní cestě vzácné, pořadí
+ * úloh se ale losuje, takže věta patří k rozkazu.
+ */
+function afterTip(code: number, start: number): string | undefined {
+  const whole = wholeOf(code, start);
+  if (whole > HEART_MAX) return tr`${whole} se do čtyř krystalů nevejde. Zbude ${strike(code, start)}, jako v Přetékající nádobě.`;
+  return opOf(code) === 'flip' ? 'Výluka (XOR) krystal po krystalu: se světlem se převrátí, se stínem zůstane.' : undefined;
+}
+
 /** F-1: přečti rozkaz. */
 export const tipTask = (start: number, code: number): TipTask => ({
   mode: 'tip',
   start,
   code,
+  after: afterTip(code, start),
   say: tr`Srdce drží ${start}. Ve stěně svítí rozkaz. Co bude držet po úderu?`,
   hints: [
     'Levý glyf najdi v knize rozkazů. Pravý je číslo, se kterým rozkaz pracuje.',
@@ -61,10 +77,8 @@ export const writeTask = (start: number, goal: number): WriteTask => ({
 
 /** Jeden úder bez přetečení, který hodnotu změní a neskončí u nuly: takové úlohy hra losuje. */
 function clean(code: number, heart: number): boolean {
-  const n = numberOf(code);
-  const whole = opOf(code) === 'add' ? heart + n : opOf(code) === 'double' ? heart * 2 ** n : 0;
   const to = strike(code, heart);
-  return whole <= HEART_MAX && to !== heart && to !== 0;
+  return wholeOf(code, heart) <= HEART_MAX && to !== heart && to !== 0;
 }
 /** Celá píseň z úderů, které projdou clean. */
 const cleanSong = (lines: number[]): boolean => {
@@ -76,16 +90,29 @@ const cleanSong = (lines: number[]): boolean => {
   });
 };
 
+/**
+ * Hodí se rozkaz ke čtení? Zdvoj vždycky přeteče, a to jednou nádobou (jinak by kvíz ve F-3 chtěl něco, co
+ * Finále neukázalo). Rozpul vyjde beze zbytku. Výluka má v glyfu světlo i stín a nevyjde stejně jako součet,
+ * takže omyl „Výluka sčítá“ se pozná.
+ */
+function fitsTip(op: Op, code: number, start: number): boolean {
+  const n = numberOf(code);
+  if (op === 'double') return wholeOf(code, start) > HEART_MAX && wholeOf(code, start) < 2 * (HEART_MAX + 1) && strike(code, start) !== 0;
+  if (op === 'halve' && start % 2 ** n !== 0) return false;
+  if (op === 'flip' && (n === HEART_MAX || (start & n) === 0)) return false;
+  return clean(code, start);
+}
+
 /** F-1: čtení každého ze čtyř strojů jednou a zápis dvojice, která jde i zdvojením. */
 export function genF1(rng: Rng): SongConfig {
   const tip = (op: Op): TipTask =>
     until(
       () => tipTask(int(rng, 3, 14), codeFor(op, op === 'double' || op === 'halve' ? pick(rng, [1, 1, 2]) : int(rng, 2, HEART_MAX))),
-      (t) => clean(t.code, t.start) && (op !== 'halve' || t.start % 2 ** numberOf(t.code) === 0),
+      (t) => fitsTip(op, t.code, t.start),
     );
   const [start, goal] = pick(rng, [[3, 6], [5, 10], [6, 12], [7, 14], [3, 12], [2, 8]] as const);
-  // Přičti jde vždycky první: na něm Echo rozebere, co je levý a co pravý glyf.
-  return { tasks: [tip('add'), ...shuffled(rng, ['double', 'halve', 'flip'] as Op[]).map(tip), writeTask(start, goal)] };
+  // Přičti jde vždycky první: na něm Echo rozebere, co je levý a co pravý glyf. Přetečení přijde poslední.
+  return { tasks: [tip('add'), ...shuffled(rng, ['halve', 'flip'] as Op[]).map(tip), tip('double'), writeTask(start, goal)] };
 }
 
 const ORDER_HINTS: [string, string] = [
@@ -125,16 +152,28 @@ export const fixTask = (good: number[], line: number, bit: number): FixTask => (
   ],
 });
 
+/** Počet řádků slovem: za číslem rozkazu by se číslicí četl jako další číslo („Přičti 3, 4krát“). */
+const COUNT: Record<number, string> = { 2: tr('dvakrát'), 3: tr('třikrát'), 4: tr('čtyřikrát') };
+/** F-2: čím začít u zkracované písně. Půlení chce čísla, od kterých něco zbude a pokaždé něco jiného. */
+const SHORT_HINTS: Partial<Record<Op, [string, string]>> = {
+  add: ['Projdi píseň v hlavě od nuly a pak od jiného čísla. O kolik se hodnota změní dohromady?', 'Vlož by vyšlo jen od nuly. Hledej rozkaz, který vždycky přidá stejně.'],
+  double: ['Projdi píseň v hlavě od jedničky a pak od jiného čísla. Kolikrát se hodnota zvětší dohromady?', 'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí zdvojit i víckrát naráz: říká to pravý glyf.'],
+  halve: ['Projdi píseň v hlavě od osmičky a pak od čtyřky. Co s číslem udělá celá píseň dohromady?', 'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí rozpůlit i víckrát naráz: říká to pravý glyf.'],
+};
 /** F-2: count stejných řádků jedním. */
 export const shortTask = (code: number, count: number): ShortTask => ({
   mode: 'short',
   lines: Array.from({ length: count }, () => code),
-  say: tr`${commandName(code)}, a to ${count}krát za sebou. Zapiš jeden řádek, který udělá totéž, ať Srdce začne na čemkoli.`,
-  hints:
-    opOf(code) === 'add'
-      ? ['Projdi píseň v hlavě od nuly a pak od jiného čísla. O kolik se hodnota změní dohromady?', 'Vlož by vyšlo jen od nuly. Hledej rozkaz, který vždycky přidá stejně.']
-      : ['Projdi píseň v hlavě od jedničky a pak od jiného čísla. Kolikrát se hodnota změní dohromady?', 'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí zdvojit nebo rozpůlit i víckrát naráz: říká to pravý glyf.'],
+  say: tr`${commandName(code)}, a to ${COUNT[count]} za sebou. Zapiš jeden řádek, který udělá totéž, ať Srdce začne na čemkoli.`,
+  hints: SHORT_HINTS[opOf(code)!],
 });
+
+/** Vypadá prasklý rozkaz rozumně? „Zdvoj 0krát“ nebo „Rozpul 9krát“ by se prozradily samy, bez poslechu. */
+const plausible = (code: number): boolean => {
+  const op = opOf(code);
+  const n = numberOf(code);
+  return op === 'double' || op === 'halve' ? n >= 1 && n <= 3 : (op === 'set' || op === 'add' || op === 'flip') && n >= 1;
+};
 
 /** F-2: všechno jiné při každém vstupu. */
 export function genF2(rng: Rng): SongConfig {
@@ -156,9 +195,8 @@ export function genF2(rng: Rng): SongConfig {
     },
     (t) => {
       const line = t.lines.findIndex((c, k) => c !== t.good[k]);
-      const op = opOf(t.lines[line]);
       // Prasklina rozkaz jen změní: Srdce ho pořád zná, píseň neskočí ani neutichne a chyba je slyšet hned.
-      return cleanSong(t.good) && op !== null && op !== 'again' && op !== 'silence' && falseLine(t, t.lines) === line && new Set(heard(run(t.good).beats)).size === t.good.length;
+      return cleanSong(t.good) && plausible(t.lines[line]) && falseLine(t, t.lines) === line && new Set(heard(run(t.good).beats)).size === t.good.length;
     },
   );
   const short = pick(rng, [
@@ -184,7 +222,7 @@ export const returnTask = (): ReturnTask => ({
   answer: again(1),
   say: 'Přepiš poslední řádek tak, aby 1, 2, 4, 8 znělo pořád dokola.',
   hints: [
-    'V knize přibyl rozkaz, který píseň vrátí na jiný řádek. Kam se má vrátit, aby zase začala jedničkou?',
+    'Poslední list knihy se otevřel. Jeden rozkaz na něm píseň vrátí. Na který řádek, aby zase začala jedničkou?',
     'Srdce si při návratu nese osmičku. Který řádek ji umí přepsat na jedničku?',
   ],
 });

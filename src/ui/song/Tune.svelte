@@ -40,6 +40,7 @@
     gap: 4px 6px;
     min-height: 62px;
     max-width: 340px;
+    line-height: 1.2;
     margin: 0;
     padding: 0;
     list-style: none;

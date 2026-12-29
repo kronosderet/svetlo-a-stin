@@ -973,10 +973,10 @@ export function qAdd(rng: Rng): QuizQuestion {
   );
 }
 
-/** Schody: pozná runu podle zákona. */
-export function qRuneByRule(rng: Rng): QuizQuestion {
+/** Schody: pozná runu podle zákona. Která to je, se losuje; schody k Finále chtějí vždycky Výluku. */
+export function qRuneByRule(rng: Rng, asked?: Rune): QuizQuestion {
   const runes: Rune[] = ['and', 'or', 'xor', 'nand', 'nor'];
-  const rune = pick(rng, runes);
+  const rune = asked ?? pick(rng, runes);
   const others = shuffled(
     rng,
     runes.filter((r) => r !== rune),

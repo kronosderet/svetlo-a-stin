@@ -1,6 +1,7 @@
 <!--
   Píseň: řádky pod sebou, každý jedna oktáva (dva glyfy, šestnáctkový zápis a jméno rozkazu). Podle úlohy je
   řádek úder (F-0), místo pro kartu, řádek k úpravě, nebo jen zápis. Při opravě má navíc sloupce má znít a zní.
+  Poslední řádek písně Lumenitů (F-3) zůstane pod prachem, dokud píseň nezazní: proč Srdce utichlo, má hráč zjistit.
   Props: game, task, board, now (řádek, který právě zní, −1 = žádný). Použití: song/Song.svelte.
 -->
 <script lang="ts">
@@ -32,6 +33,9 @@
     return b?.rings && b.line === k ? String(b.heart) : '–';
   };
 
+  /** Řádek, který hráč uvidí, až píseň dozní (−1 = žádný). */
+  const veiled = $derived(task.mode === 'why' && board.shown === 0 && !game.free ? task.lines.length - 1 : -1);
+
   /** Co udělá dotek řádku; null = řádek je jen k přečtení. */
   function touch(k: number): (() => void) | null {
     if (task.mode === 'beat') return () => game.beat(k);
@@ -51,6 +55,9 @@
   <span class="no">{k + 1}</span>
   {#if code === null}
     <span class="empty">{tr('prázdný řádek')}</span>
+  {:else if k === veiled}
+    <span class="dust" aria-hidden="true"></span>
+    <span class="empty">{tr('pod prachem')}</span>
   {:else}
     <!-- V F-0 je řádek jen jméno a dotek je úder; že je to oktáva, přijde až v F-1. -->
     {#if task.mode !== 'beat'}
@@ -89,7 +96,7 @@
             {@render inside(k, code)}
           </button>
         {:else}
-          <div class="line stone-inset" class:now={now === k}>{@render inside(k, code)}</div>
+          <div class="line stone-inset" class:plain={task.mode === 'why' || task.mode === 'return'} class:now={now === k}>{@render inside(k, code)}</div>
         {/if}
       </li>
     {/each}
@@ -98,11 +105,11 @@
 
 <style>
   .lines {
-    width: 340px;
+    width: 320px;
     max-width: 100%;
   }
   .lines.fix {
-    width: 368px;
+    width: 350px;
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .lines,
@@ -123,13 +130,13 @@
     color: var(--text-muted);
   }
   .head span {
-    width: 48px;
+    width: 42px;
     text-align: center;
   }
   ol {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -156,9 +163,20 @@
   button.line:hover:not(:disabled) {
     border-color: var(--lumen);
   }
+  /* Řádek jen ke čtení nemusí být velký jako dotykový cíl. */
+  .line.plain {
+    min-height: 36px;
+    padding-block: 3px;
+  }
   .line.big {
     min-height: 60px;
     font-size: var(--fs-lg);
+  }
+  .dust {
+    width: 58px;
+    height: 20px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(115deg, rgba(255, 236, 200, 0.22) 0 3px, rgba(255, 236, 200, 0.08) 3px 7px);
   }
   .no {
     width: 1.2em;
@@ -189,7 +207,7 @@
   }
   .want,
   .got {
-    width: 48px;
+    width: 42px;
     font-family: var(--font-mono);
     font-weight: 700;
     text-align: center;

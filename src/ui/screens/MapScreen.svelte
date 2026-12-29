@@ -2,15 +2,18 @@
   Mapa observatoře: pergamen na dřevěné desce s jedním patrem najednou. Ukazuje trasu základní cesty
   (komnaty 0 až 7 a brána patra), schody do dalšího patra (Strážce schodů), mřížku Hlubších síní
   8 až 15 a souhrn komnat a pečetí. Odtud se vstupuje do komnat, na Shrnutí patra, v učitelském
-  režimu na pracovní list a přehled třídy. Lišta nahoře: zpět na titul, stav ukládání, Nastavení
-  a Kodex. Otevírá ji titul (Pokračovat) a návrat z komnat a ostatních obrazovek; nemá props.
+  režimu na pracovní list a přehled třídy. Kdo dohrál, má za poslední komnatou Finále svou píseň a znovu
+  otevře epilog. Patro se všemi pečetěmi má zlatý rám a větu Echa. Lišta nahoře: zpět na titul, stav
+  ukládání, Nastavení a Kodex. Otevírá ji titul (Pokračovat) a návrat z komnat a ostatních obrazovek; nemá props.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
+  import Epilogue from '../song/Epilogue.svelte';
   import { fade } from 'svelte/transition';
   import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, floorName, gateOf, isFinale, roomNumber } from '../../content/levels';
+  import { GOLD_LINES, floorTally, goldOf } from '../../content/ending';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
   import { isUnlocked, progress, sealCount, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
@@ -71,8 +74,15 @@
       return { n, level: deep.find((l) => roomNumber(l.id) === n) ?? null };
     }),
   );
-  /** Uzly na trase: komnaty a na konci schodiště do dalšího patra. */
-  const stops = $derived(basic.length + (below ? 1 : 0));
+  /** Píseň, kterou hráč napsal Srdci: na mapě Finále je za poslední komnatou a otevře epilog. */
+  const song = $derived(isFinale(act) && actDone && progress.song?.length ? progress.song : null);
+  const songText = $derived(song?.map((c) => toHex(c, 2)).join(' ') ?? '');
+  let epilogue = $state(false);
+  /** Zlatá patra: všechny pečetě základní cesty, nebo celého patra. */
+  const golds = $derived(ACTS.map((a) => goldOf(floorTally(a, progress.levels, progress.kodex))));
+  const gold = $derived(golds[shown]);
+  /** Uzly na trase: komnaty a na konci schodiště do dalšího patra, ve Finále hráčova píseň. */
+  const stops = $derived(basic.length + (below || song ? 1 : 0));
   /** Další komnata leží na trase tohoto patra: trasa pak dosáhne do půli cesty k ní. */
   const actNext = $derived(basic.some((l) => l.id === nextId));
   /** Jak daleko vede červená trasa (podíl výšky cesty). */
@@ -134,7 +144,7 @@
 
   <!-- Mapa badatele na pergamenu, připíchnutá na dřevěné desce. -->
   <div class="board wood">
-    <div class="sheet parchment">
+    <div class="sheet parchment" class:gold={!!gold} class:full={gold === 'all'}>
       <span class="pin tl" aria-hidden="true"></span>
       <span class="pin tr" aria-hidden="true"></span>
       <svg class="compass" viewBox="-50 -50 100 100" aria-hidden="true">
@@ -154,9 +164,9 @@
               aria-pressed={k === shown}
               disabled={!floorOpen(k)}
               onclick={() => (shown = k)}
-              aria-label={`${floorName(a)}${floorOpen(k) ? '' : tr(', zamčeno')}`}
+              aria-label={`${floorName(a)}${floorOpen(k) ? '' : tr(', zamčeno')}${golds[k] ? (golds[k] === 'all' ? tr(', všechny pečetě') : tr(', všechny pečetě základní cesty')) : ''}`}
             >
-              {#if !floorOpen(k)}<Icon name="lock" size={14} />{/if}
+              {#if !floorOpen(k)}<Icon name="lock" size={14} />{:else if golds[k]}<span class="star"><Icon name="hint" size={14} /></span>{/if}
               {#if isFinale(a)}<span class="word">{tr('Finále')}</span><span class="short">{a.numeral}</span>{:else}<span class="word">{tr('Patro')}</span>&nbsp;{a.numeral}{/if}
             </button>
           {/each}
@@ -177,6 +187,7 @@
           <span class="sep" aria-hidden="true">·</span>
           <span>{tr`${sealCount(roomIds)} / ${roomIds.length * 3} pečetí`}</span>
         </p>
+        {#if gold}<p class="praise"><span class="star" aria-hidden="true"><Icon name="hint" size={16} /></span> {GOLD_LINES[gold]} <cite>{tr('Echo')}</cite></p>{/if}
         <button type="button" class="summary-btn" onclick={() => go({ name: 'summary', act: shown })}>
           <Icon name="print" size={16} /> {isFinale(act) ? tr('Shrnutí Finále') : tr('Shrnutí patra')}
         </button>
@@ -240,6 +251,19 @@
                 <span class="soon">{actDone ? tr('schody jsou volné') : tr('otevře se po bráně patra')}</span>
               </span>
               {#if actDone}<span class="go">{tr('Jít dál')}</span>{/if}
+            </button>
+          </li>
+        {:else if song}
+          <!-- Za poslední komnatou zní hráčova píseň: znovu otevře epilog. -->
+          <li class="node done">
+            <button type="button" class="node-btn" onclick={() => (epilogue = true)} aria-label={tr`Srdce zpívá: ${songText}. Otevřít epilog.`}>
+              <span class="medallion heart" aria-hidden="true"><Icon name="heart" size={30} /></span>
+              <span class="info">
+                <span class="code">{songText}</span>
+                <span class="name">{tr('Srdce zpívá')}</span>
+                <span class="soon">{tr('tvoje píseň a konec příběhu')}</span>
+              </span>
+              <span class="go">{tr('Poslouchat')}</span>
             </button>
           </li>
         {/if}
@@ -307,6 +331,8 @@
     </div>
   </div>
 </div>
+
+{#if epilogue && song}<Epilogue {song} onMap={() => (epilogue = false)} />{/if}
 
 <style>
   .map {
@@ -402,6 +428,42 @@
     padding: clamp(18px, 4vw, 34px) clamp(14px, 4vw, 40px) 36px;
     border-radius: 3px;
     transform: rotate(-0.4deg);
+  }
+  /* Zlaté patro: rám kolem listu, u celého patra dvojitý. Totéž říká hvězda v záložce a věta Echa. */
+  .sheet.gold {
+    outline: 4px solid var(--brass);
+    outline-offset: -9px;
+  }
+  .sheet.full {
+    outline: 9px double var(--brass);
+    outline-offset: -14px;
+  }
+  .star {
+    display: inline-flex;
+    color: #8a5f10;
+  }
+  .praise {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 8px;
+    margin: 10px auto 0;
+    max-width: 34em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-lg);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .praise cite {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--ink-red);
   }
   .pin {
     position: absolute;
@@ -645,7 +707,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .done .stairs {
+  .done .stairs,
+  .done .heart {
     color: #2e1f06;
   }
   .soon {

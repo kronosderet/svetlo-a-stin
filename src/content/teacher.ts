@@ -511,7 +511,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   // Finále: Srdce Observatoře
   'F-0': { concept: 'Úvod: stroj drží hodnotu i mezi kroky (registr), záleží na pořadí kroků' },
   'F-1': {
-    concept: 'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis',
+    concept: 'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis; přetečení a XOR na čtyřech bitech',
     notation: '25₁₆ = přičti 5; 31₁₆ = zdvoj',
     quiz: ['tentýž bajt jako znak a jako instrukce', 'co říká operační kód'],
     goals: ['program', 'sestnactkova'],
@@ -523,7 +523,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
     goals: ['program'],
   },
   'F-3': {
-    concept: 'Skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru',
+    concept: 'Proč program skončí (i nulový bajt je instrukce), skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru',
     notation: '5F₁₆ = převrať bity; 61₁₆ = skoč na řádek 1',
     quiz: ['co udělá smyčka se sčítáním na čtyřech bitech', 'co je program'],
     goals: ['program', 'soucastky'],

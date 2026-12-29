@@ -797,7 +797,7 @@ export const WORDS: Record<string, string> = {
   '{0} · {1} = {2}, do čtyř krystalů se z toho vejde jen {3}': '{0} × {1} = {2}, only {3} of it fits into four crystals',
   '{0} : {1} = {2}, zbytek vypadne': '{0} ÷ {1} = {2}, the remainder falls out',
   '{0} : {1} = {2}': '{0} ÷ {1} = {2}',
-  '{0}, převrácené podle {1}, je {2}, tedy {3}': '{0} flipped by {1} is {2}, that is {3}',
+  '{0} ⊻ {1} = {2}, tedy {3}': '{0} ⊻ {1} = {2}, that is {3}',
   'Srdce drží dál {0}': 'the Heart still holds {0}',
   'Srdce drží {0}: {1}.': 'The Heart holds {0}: {1}.',
   '{0}, tedy {1} {2}': '{0}, that is {1} {2}',
@@ -835,6 +835,7 @@ export const WORDS: Record<string, string> = {
     'One line is not enough: the first flips the crystals, the second sends the song back to the start. Add a line.',
   'Stačí dva řádky: první krystaly převrátí, druhý píseň vrátí na začátek. Uber řádek.':
     'Two lines are enough: the first flips the crystals, the second sends the song back to the start. Remove a line.',
+  'Píseň sedí, jde to ale i na dva řádky. Dotkni se Zkusit kratší.': 'The song fits, but two lines are enough. Touch Try a shorter one.',
   'Nejdřív píseň poslouchej až do konce. Dotkni se Zpívej.': 'First listen to the song to the very end. Touch Sing.',
   'Udeř': 'Strike',
   'Porovnej': 'Compare',
@@ -851,6 +852,8 @@ export const WORDS: Record<string, string> = {
     'If the Heart starts at {0}, the long song ends at {1} and your line at {2}. It must come out the same from every number.',
   'Na řádku {0} je {1} a levý glyf {2} v knize nestojí. Srdce tam přestane.':
     'On line {0} there is {1}, and the left glyph {2} is not in the book. The Heart stops there.',
+  'Na řádku {0} je {1}. Ticho je jen 00, tenhle rozkaz Srdce nezná a přestane tam.':
+    'On line {0} there is {1}. Only 00 is Silence. The Heart does not know this command and stops there.',
   'Píseň se s předpisem rozchází na řádku {0}: má znít {1}, zní {2}.': 'The song differs from the score on line {0}: it should sound {1}, it sounds {2}.',
   'Na posledním řádku je pořád Ticho. Místo něj má stát rozkaz, který píseň vrátí.':
     'There is still Silence on the last line. A command that sends the song back should stand there instead.',
@@ -869,9 +872,20 @@ export const WORDS: Record<string, string> = {
   'Zní {0}. Střídat se má samé světlo a samý stín, tedy {1} a 0.': 'You hear {0}. Pure light and pure shadow should take turns, that is {1} and 0.',
   'Levý glyf {0} je {1}, pravý {2}. Srdce drží {3} a {4} z toho nevyjde.':
     'The left glyph {0} is {1}, the right one {2}. The Heart holds {3}, and that does not give {4}.',
+  '{0} znamená dvakrát po sobě: {1}, {2}, {3}.': '{0} means twice in a row: {1}, {2}, {3}.',
+  'Co se nevejde, přeteče.': 'What does not fit overflows.',
+  'Výluka nesčítá, převrací krystaly: {0} podle {1}. Se světlem se krystal převrátí, se stínem zůstane.':
+    'The Exclusion does not add, it flips crystals: {0} by {1}. With light a crystal flips, with shadow it stays.',
+  '{0}: vyjde {1}, a to se do čtyř krystalů nevejde. Co přeteče, je pryč.': '{0} gives {1}, and that does not fit into four crystals. What overflows is gone.',
   'Zní {0}. Píseň má skončit na {1}.': 'You hear {0}. The song should end at {1}.',
   'Všechny rozkazy vedou k {0}.': 'All the commands lead to {0}.',
   'Místo celé písně stačí {0}.': 'Instead of the whole song, {0} is enough.',
+  'Tři řádky.': 'Three lines.',
+  'Čtyři řádky.': 'Four lines.',
+  'Pět řádků.': 'Five lines.',
+  'Srdce zpívá. {0} Lumenité by hledali dál.': 'The Heart sings. {0} The Lumenites would keep looking.',
+  '{0} Vyber si: Zkusit kratší, nebo Nechat takhle.': '{0} Choose: Try a shorter one, or Keep it like this.',
+  'Píseň zůstala na desce. Uber řádek nebo přepiš rozkaz.': 'The song is still on the board. Remove a line or rewrite a command.',
   'Zní {0}.': 'You hear {0}.',
   '{0}, nikdy neskončí a střídá světlo a stín': '{0}, it never ends, and light and shadow take turns',
   '{0}, nikdy neskončí': '{0}, it never ends',
