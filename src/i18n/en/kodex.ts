@@ -417,7 +417,7 @@ export const KODEX: Record<string, string> = {
   'Tabulka ASCII': 'The ASCII table',
   'Písmeno je místo v knize, na kterém se všichni shodli.': 'A letter is a place in a book that everyone agreed on.',
   'Text je v počítači řada čísel a znaková sada říká, které číslo je který znak. ASCII má 128 znaků po sedmi bitech: písmena anglické abecedy, číslice, znaménka a řídicí znaky. V tabulce je první šestnáctková číslice řádek a druhá sloupec. Velké a malé písmeno se liší jediným bitem s váhou 32. Číslice jako znak má jiné číslo než její hodnota: znak 7 je 37₁₆.':
-    'In a computer, text is a row of numbers, and a character set says which number is which character. ASCII has 128 characters of seven bits each: the letters of the English alphabet, digits, signs and control characters. In the table, the first hexadecimal digit is the row and the second the column. A capital and a small letter differ in a single bit, with weight 32. A digit as a character has a different number from its value: the character 7 is 37₁₆.',
+    'In a computer, text is a sequence of numbers, and a character set says which number is which character. ASCII has 128 characters of seven bits each: the letters of the English alphabet, digits, punctuation marks and control characters. In the table, the first hexadecimal digit is the row and the second the column. A capital and a small letter (uppercase and lowercase) differ in a single bit, with weight 32. A digit as a character has a different number from its value: the character 7 is 37₁₆.',
   'ASCII je prvních 128 znaků Unicode, sady se všemi písmy světa. Tam mají svá čísla i česká písmena a emoji.':
     'ASCII is the first 128 characters of Unicode, the set with all the world\'s scripts. There, accented letters and emoji have their numbers too.',
   'Barevný model RGB': 'The RGB colour model',
@@ -431,7 +431,7 @@ export const KODEX: Record<string, string> = {
   'Rastrový obraz: rozlišení a barevná hloubka': 'Raster images: resolution and colour depth',
   'Svět je hladký, mozaika hranatá. Čím menší kameny, tím těžší stěna.': 'The world is smooth, a mosaic has corners. The smaller the stones, the heavier the wall.',
   'Rastrový obraz je mřížka bodů (pixelů) a každý bod je číslo. Rozlišení říká, kolik bodů obraz má, barevná hloubka, kolik bitů má jeden bod. S n bity na bod je 2ⁿ odstínů. Dvakrát jemnější mřížka znamená čtyřikrát víc bodů. Málo bodů rozmaže hrany, málo odstínů udělá z přechodů pruhy.':
-    'A raster image is a grid of dots (pixels), and every dot is a number. The resolution says how many dots the image has, the colour depth how many bits each dot has. With n bits per dot there are 2ⁿ shades. A grid twice as fine has four times as many dots. Too few dots blur the edges, too few shades turn smooth changes into bands.',
+    'A raster image is a grid of dots (pixels), and every dot is a number. The resolution says how many dots the image has, the colour depth how many bits each dot has. With n bits per dot there are 2ⁿ shades. A grid twice as fine has four times as many dots. Too few dots blur the edges, too few shades turn smooth shading into bands.',
   'velikost v bitech = šířka · výška · hloubka; 16 · 16 · 4 = 1024 bitů = 128 bajtů': 'size in bits = width × height × depth; 16 × 16 × 4 = 1024 bits = 128 bytes',
   'Fotka z telefonu má kolem 12 milionů bodů po třech bajtech, nezkrácená by měla 36 MB.':
     'A phone photo has about 12 million dots of three bytes each. Without compression it would take 36 MB.',
@@ -448,8 +448,8 @@ export const KODEX: Record<string, string> = {
   'Bezztrátová komprese zapíše totéž kratšeji a původní data jdou vrátit přesně, třeba délky stejných úseků místo úseků samých (RLE). Hodí se pro texty, programy a kresby. Ztrátová komprese zahodí, co člověk nejspíš nepozná, a zahozené už se nevrátí. Hodí se pro fotky, hudbu a video. Opakované ztrátové ukládání ztráty sčítá.':
     'Lossless compression writes the same thing in a shorter way, and the original data can be brought back exactly, for example the lengths of equal runs instead of the runs themselves (RLE). It suits texts, programs and drawings. Lossy compression throws away what people will most likely not notice, and what is thrown away never comes back. It suits photos, music and video. Each time you save with loss again, the losses add up.',
   'AAAAAAAABBBBCCCCCCCCCC → 8A4B10C': 'AAAAAAAABBBBCCCCCCCCCC → 8A4B10C',
-  'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější.':
-    'ZIP, PNG and FLAC are lossless; JPEG, MP3 and streamed video are lossy. JPEG stores colour more coarsely than brightness, because the eye is more sensitive to brightness.',
+  'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější. Kopírování souboru nic neubere, ztrácí se jen při novém uložení z programu.':
+    'ZIP, PNG and FLAC are lossless; JPEG, MP3 and streamed video are lossy. JPEG stores colour more coarsely than brightness, because the eye is more sensitive to brightness. Copying the file loses nothing; the loss comes only when a program saves it again.',
   'Zákony Archivu': 'Laws of the Archive',
   'Shrnutí patra V': 'Floor V summary',
   'Krystal neví, co znamená. Ví to jen ten, kdo zná dohodu.': 'A crystal does not know what it means. Only those who know the agreement do.',
@@ -460,7 +460,7 @@ export const KODEX: Record<string, string> = {
   'Paritní bit': 'Parity bit',
   'Osmý krystal nic neříká. Jen dohlíží, aby jich svítil sudý počet.': 'The eighth crystal says nothing. It only makes sure that an even number of them is lit.',
   'Paritní bit doplní data tak, aby měla sudý počet jedniček (sudá parita). Když se cestou jeden bit převrátí, počet je lichý a chyba se pozná. Který bit to byl, se nepozná, a dvě chyby se navzájem skryjí. Podobně hlídají data i kontrolní součty.':
-    'A parity bit is added to data so that the number of ones is even (even parity). When a bit flips on the way, the count is odd and the mistake is noticed. You cannot tell which bit it was, and two mistakes hide each other. Checksums watch over data in a similar way.',
+    'A parity bit is added to data so that the number of ones is even (even parity). When a bit flips on the way, the count is odd and the error is detected. You cannot tell which bit it was, and two errors hide each other. Checksums detect errors in data in a similar way.',
   'C = 100 0011₂ má tři jedničky, s paritním bitem 1100 0011₂': 'C = 100 0011₂ has three ones, with a parity bit it is 1100 0011₂',
   'ASCII má sedm bitů, a tak osmý často sloužil jako paritní. Dnes ho najdeš na sériové lince a v diskových polích.':
     'ASCII has seven bits, so the eighth often served as a parity bit. Today you find it on serial lines and in disk arrays.',
@@ -468,17 +468,17 @@ export const KODEX: Record<string, string> = {
   'Jeden hlídač ukáže řádek, druhý sloupec. Kde se jejich pohledy kříží, tam je prasklina.':
     'One guard shows the row, another the column. Where their eyes meet, there is the crack.',
   'Data se zapíšou do mřížky a paritní bit dostane každý řádek i každý sloupec. Jedna chyba změní paritu jednoho řádku a jednoho sloupce, a tím je určené místo. Opravit ji znamená bit převrátit. Když nesedí jen řádek nebo jen sloupec, převrátil se samotný paritní bit.':
-    'Data are written in a grid, and every row and every column gets a parity bit. One mistake changes the parity of one row and one column, and that gives its place. To repair it, you flip the bit. When only a row or only a column does not fit, the parity bit itself has flipped.',
+    'Data are written in a grid, and every row and every column gets a parity bit. One error changes the parity of one row and one column, and that gives its position. To correct it, you flip the bit. When only a row or only a column does not fit, the parity bit itself has flipped.',
   'deska n · n bitů potřebuje 2n paritních bitů': 'a board of n × n bits needs 2n parity bits',
   'Na stejné myšlence stojí disková pole: z disků, které zůstaly, a z parity se dopočítá obsah toho, který selhal.':
     'Disk arrays are built on the same idea: from the disks that are left, and from the parity, you can work out what was on the one that failed.',
   'Hammingův kód (7,4)': 'The Hamming code (7,4)',
   'Každý krystal zná své kruhy. Podle toho, které se ozvou, ho poznáš.': 'Every crystal knows its circles. You recognise it by which of them call out.',
   'Na čtyři datové bity stačí tři paritní, dohromady sedm míst. Paritní bity stojí na místech 1, 2 a 4 a každý hlídá místa, v jejichž čísle se jeho váha objeví. Součet vah, které nesedí, je místo chyby. S r paritními bity jde ohlídat 2ʳ − 1 míst. Kód opraví jednu chybu, dvě chyby opraví špatně.':
-    'For four data bits, three parity bits are enough, seven places in all. The parity bits stand in places 1, 2 and 4, and each watches over the places whose number contains its weight. The sum of the weights that do not fit is the place of the mistake. With r parity bits you can watch over 2ʳ − 1 places. The code repairs one mistake; two mistakes it repairs wrongly.',
-  'nesedí 1 a 4, chyba je na místě 1 + 4 = 5': '1 and 4 do not fit, the mistake is in place 1 + 4 = 5',
+    'For four data bits, three parity bits are enough, seven positions in all. The parity bits stand at positions 1, 2 and 4, and each checks the positions whose number contains its weight. The sum of the weights that do not fit is the position of the error. With r parity bits you can check 2ʳ − 1 positions. The code corrects one error; if there are two, it corrects the wrong bit.',
+  'nesedí 1 a 4, chyba je na místě 1 + 4 = 5': '1 and 4 do not fit, the error is at position 1 + 4 = 5',
   'Rozšířený Hammingův kód opravuje chyby v pamětech serverů (ECC). QR kódy opravují víc chyb najednou, a proto jdou přečíst i ušpiněné.':
-    'An extended Hamming code repairs mistakes in the memory of servers (ECC). QR codes repair several mistakes at once, and that is why you can read them even when they are dirty.',
+    'An extended Hamming code corrects errors in server memory (ECC, error-correcting code). QR codes correct several errors at once, and that is why you can read them even when they are dirty.',
   'Unicode a UTF-8': 'Unicode and UTF-8',
   'Kniha, která neví, ať řekne, která ví.': 'Let the book that does not know name the one that does.',
   'Unicode dává číslo každému znaku všech písem. UTF-8 ho zapíše jedním až čtyřmi bajty. Prvních 128 znaků je stejných jako v ASCII a má jeden bajt. U delších znaků první bajt řekne, kolik jich bude, a každý další začíná bity 10. Když text někdo čte jinou znakovou sadou, vyjdou místo písmen s háčkem dva cizí znaky.':
@@ -497,7 +497,7 @@ export const KODEX: Record<string, string> = {
   'Jednotky dat a odhad velikosti': 'Units of data and estimating size',
   'Kdo zná jeden kus, umí spočítat celou polici.': 'If you know one item, you can reckon the whole shelf.',
   'Bajt se značí B. 1 kB je tisíc bajtů, 1 MB milion a 1 GB miliarda. Odhad začíná velikostí jednoho kusu: strana textu má asi 2 kB, minuta zkrácené hudby 1 MB, fotka 4 MB, hodina filmu 3 GB. Potom stačí dělit a na řádu záleží víc než na číslicích. Pozor na bit a bajt: rychlost připojení se udává v megabitech za sekundu a bajt má osm bitů.':
-    'The symbol for a byte is B. 1 kB is a thousand bytes, 1 MB a million and 1 GB a billion. An estimate begins with the size of one item: a page of text has about 2 kB, a minute of compressed music 1 MB, a photo 4 MB, an hour of film 3 GB. Then you only divide, and the order of magnitude matters more than the digits. Mind bits and bytes: connection speed is given in megabits per second, and a byte has eight bits.',
+    'The symbol for a byte is B. 1 kB is a thousand bytes, 1 MB a million and 1 GB a billion. An estimate begins with the size of one item: a page of text takes about 2 kB, a minute of compressed music 1 MB, a photo 4 MB, an hour of film 3 GB. Then you only divide, and the order of magnitude matters more than the digits. Mind bits and bytes: connection speed is given in megabits per second, and a byte has eight bits.',
   '512 GB = 512 000 MB; 512 000 : 4 = 128 000 fotek': '512 GB = 512,000 MB; 512,000 ÷ 4 = 128,000 photos',
   'Paměť se počítá i po mocninách dvou: 1 KiB = 1024 bajtů. Windows tak měří disky, ale píše GB, a proto ukáže u disku 512 GB jen asi 477.':
     'Memory is also counted in powers of two: 1 KiB = 1024 bytes. Windows measures disks this way but writes GB, and so it shows a 512 GB disk as only about 477.',
@@ -512,10 +512,10 @@ export const KODEX: Record<string, string> = {
   'Shrnutí Hlubších síní V': 'Deeper Halls V summary',
   'Záznam přežije toho, kdo ho psal, když ho má kdo hlídat, zkrátit a najít.': 'A record outlives its writer when there is someone to guard it, shorten it and find it.',
   'Paritní bit chybu odhalí, dvourozměrná parita a Hammingův kód ji i opraví. Unicode dává číslo každému znaku a UTF-8 ho zapíše jedním až čtyřmi bajty. Prefixový kód dá častým znakům krátký zápis. Adresa je číslo místa v paměti a ukazatel číslo, které na něj vede. Data se nejdřív zkrátí a teprve potom chrání.':
-    'A parity bit notices a mistake; two-dimensional parity and the Hamming code can also repair it. Unicode gives a number to every character, and UTF-8 writes it in one to four bytes. A prefix code gives frequent characters a short notation. An address is the number of a place in memory, and a pointer is a number that leads to it. Data are first shortened, and only then protected.',
+    'A parity bit detects an error; two-dimensional parity and the Hamming code can also correct it. Unicode gives a number to every character, and UTF-8 writes it in one to four bytes. A prefix code gives frequent characters a short notation. An address is the number of a place in memory, and a pointer is a number that leads to it. Data are first compressed, and only then protected.',
   'komprese, pak kontrola chyb, nakonec adresa': 'compression, then error checking, and finally the address',
-  'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.':
-    'This is exactly how data lie on a disk and travel through a network. All the Heart of the Observatory lacks is a song: a row of numbers that are neither letters nor colours, but instructions.',
+  'Přesně tak leží data na disku i cestují sítí. Stejně je zapsaná i píseň Srdce Observatoře: řada čísel, která nejsou písmena ani barvy, ale rozkazy.':
+    'This is exactly how data lie on a disk and travel through a network. The song of the Heart of the Observatory is written in the same way: a row of numbers that are neither letters nor colours, but commands.',
 
   // Finále: Srdce Observatoře
   'Instrukce': 'Instruction',

@@ -6,7 +6,7 @@
  * a ui/inscription/Inscription.svelte.
  */
 import { isGateRoom } from '../../content/levels';
-import { charName, letterName } from '../../core/ascii';
+import { charName, letterName, type NameCase } from '../../core/ascii';
 import { toHex } from '../../core/bits';
 import { charOnPage, isLead } from '../../core/utf8';
 import { bookSpot, decimalOnDials, dialWheels, mirroredNibbles, swappedGlyphs, type InscriptionConfig, type ReadSlip, type StreamSlip } from '../../core/puzzles/inscription';
@@ -70,12 +70,12 @@ export function bookReadLine(guess: number, value: number): string {
 
 /**
  * Kniha znaků: co znamená oktáva code v úloze step. V první knize znak nebo odkaz na další knihu,
- * v další knize písmeno s háčkem nebo čárkou.
+ * v další knize písmeno s háčkem nebo čárkou. form = pád („nápis žádá číslici 3“).
  */
-export function bookName(cfg: InscriptionConfig, step: number, code: number): string {
+export function bookName(cfg: InscriptionConfig, step: number, code: number, form: NameCase = 'nom'): string {
   const page = bookSpot(cfg, step)?.page ?? null;
-  if (page !== null) return letterName(charOnPage(page, code));
-  return cfg.book?.utf8 && isLead(code) ? tr`odkaz na knihu ${toHex(code, 2)}` : charName(code);
+  if (page !== null) return letterName(charOnPage(page, code), form);
+  return cfg.book?.utf8 && isLead(code) ? tr`odkaz na knihu ${toHex(code, 2)}` : charName(code, form);
 }
 
 /** Kde v knihách stojí znak úlohy step: začátek ukázky kroku při zápisu. */
@@ -87,9 +87,9 @@ export function bookHead(cfg: InscriptionConfig, step: number, value: number): s
 }
 
 /** Kniha znaků: na který znak krystaly při zápisu právě ukazují a který má vyjít. */
-export function bookWriteLine(slip: ReadSlip, mask: number, value: number, nameOf: (code: number) => string = charName): string {
+export function bookWriteLine(slip: ReadSlip, mask: number, value: number, nameOf: (code: number, form?: NameCase) => string = charName): string {
   if (mask === swappedGlyphs(value)) return tr('Glyfy jsou prohozené. Řádek patří do levé čtveřice, sloupec do pravé.');
-  return tr`Krystaly teď ukazují na ${nameOf(mask)}, vyjít má ${nameOf(value)}.${slip.kind === 'one' ? tr(' Liší se jediný krystal.') : ''}`;
+  return tr`Krystaly teď ukazují na ${nameOf(mask, 'acc')}, vyjít má ${nameOf(value)}.${slip.kind === 'one' ? tr(' Liší se jediný krystal.') : ''}`;
 }
 
 /** Plynoucí nápis: chyba bez jména. Učí postup, číslo neprozradí. */

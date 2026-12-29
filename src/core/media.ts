@@ -127,6 +127,13 @@ export const channelOf = (color: number, k: number): number => (color >>> CHANNE
 /** Barva s jiným kanálem k. */
 export const withChannel = (color: number, k: number, value: number): number => ((color & ~(0xff << CHANNELS[k].shift)) | (value << CHANNELS[k].shift)) >>> 0;
 export const rgb = (r: number, g: number, b: number): number => ((r << 16) | (g << 8) | b) >>> 0;
+/**
+ * Síly světla, ze kterých jsou barvy v úlohách: nic, trochu, půl, hodně, naplno. Jsou od sebe tak daleko,
+ * že je rozezná oko a dají se říct slovem (jména v game/words/mosaicWords.ts).
+ */
+export const LIGHT_LEVELS = [0x00, 0x44, 0x88, 0xcc, 0xff] as const;
+/** Síla, které je nastavená hodnota nejblíž: míchá se okem, a to 80 od 88 nepozná (HD-17). */
+export const nearestLevel = (v: number): number => LIGHT_LEVELS.reduce<number>((best, l) => (Math.abs(l - v) < Math.abs(best - v) ? l : best), LIGHT_LEVELS[0]);
 /** Čtyři barvy obrazu se dvěma krystaly na bod (Poslední zpráva): číslo barvy je pořadí v paletě. */
 export const PALETTE = [
   { name: tr('stín'), adj: tr('zhasnutý'), css: '#191320' },

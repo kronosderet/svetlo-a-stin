@@ -60,6 +60,8 @@ interface BoardTask {
   layout: HealerLayout;
   /** Správná deska i s hlídači. */
   good: number[];
+  /** Úloha, kterou brána přidala na konec části (značku dává BaseGame.addExtraTask). */
+  extra?: true;
 }
 /** Doplnit hlídače: ostatní krystaly svítí, hlídači začínají ve tmě. */
 export interface GuardTask extends BoardTask {
@@ -70,17 +72,22 @@ export interface FindTask extends BoardTask {
   mode: 'find';
   flaw: number;
   silent?: boolean;
+  /** Po chybně označeném krystalu přidá velká brána ještě jedny kruhy: sedm krystalů by šlo proklikat (DD-09). */
+  retry?: true;
 }
 /** Označit poškozené oktávy (rozložení row, hlídač vlevo). */
 export interface SortTask {
   mode: 'sort';
   say: string;
   boards: number[][];
+  extra?: true;
 }
 export type HealerTask = GuardTask | FindTask | SortTask;
 
 export interface HealerConfig {
   tasks: HealerTask[];
+  /** Zásoba pro zkoušku navíc tam, kde úlohy vyprávějí příběh a nemají se opakovat (V-15: adresa záznamu). */
+  spare?: HealerTask[];
 }
 
 /** Rozehraný Léčitel (neměnný; každý tah vrací nový). */

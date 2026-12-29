@@ -17,6 +17,7 @@ import {
 import { aidOn, type InscriptionLevel, type PuzzleLevel } from '../../../content/types';
 import { bookName, bookReadLine, bookWriteLine, demandLabel, readSlipLine, STREAM_FIRST_DARK, streamArriveWords, streamWrongLine, writeSlipLine } from '../../../game/words/inscriptionWords';
 import { settings } from '../../../game/settings.svelte.ts';
+import { spokenTile } from '../../../game/words/mosaicWords';
 import { crystalName, glyphWords, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
@@ -51,6 +52,11 @@ export function presentedTask(level: PuzzleLevel, step = 0): string {
     const groups = level.config.goal.targets;
     return tr`${level.presentation.task} Oltář žádá ${groups[Math.min(step, groups.length - 1)].say.toLowerCase()}.`;
   }
+  // Míchání barvy podle dlaždice: barvu má čtečka slyšet hned, ne až ji na desce najde (HD-17).
+  if (level.kind === 'mosaic') {
+    const first = level.config.tasks[0];
+    return first.mode === 'mix' ? spokenTile(level.presentation.task, first) : level.presentation.task;
+  }
   if (level.kind !== 'inscription') return level.presentation.task;
   const tasks = level.config.tasks;
   const task = tasks[Math.min(step, tasks.length - 1)];
@@ -81,7 +87,7 @@ export function inscriptionCrystal(cfg: InscriptionConfig, i: number, known: boo
 /** Co žádá další úloha zápisu; u glyfů i svítící strany, které vidící hráč vidí na kole (D-I-23). */
 export function writeDemandLine(level: InscriptionLevel, value: number, step = 0): string {
   const cfg = level.config;
-  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value)}${bookSpot(cfg, step)?.lead ? tr`, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
+  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value, 'acc')}${bookSpot(cfg, step)?.lead ? tr`, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
   if (cfg.radix !== 16) return `${demandLabel(level.id)} ${value}.`;
   return tr`${demandLabel(level.id)} ${toHex(value, Math.ceil(cfg.bits / 4))} šestnáctkově: ${glyphWords(nibbles(value, cfg.bits))}.`;
 }
@@ -125,7 +131,7 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       // Zápis: zbytečné doteky jen rozzáří Nápovědu (počítá je obrazovka komnaty), typickou
       // chybu, na které se hráč zastavil, Echo pojmenuje.
       if (!ev.slip) break;
-      const line = cfg.book ? bookWriteLine(ev.slip, ev.mask, ev.target, (code) => bookName(cfg, state.step, code)) : writeSlipLine(cfg, ev.slip, ev.mask, ev.target);
+      const line = cfg.book ? bookWriteLine(ev.slip, ev.mask, ev.target, (code, form) => bookName(cfg, state.step, code, form)) : writeSlipLine(cfg, ev.slip, ev.mask, ev.target);
       sound.playSoft();
       ctx.echo.say([line]);
       ctx.announce(line);

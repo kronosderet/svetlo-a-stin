@@ -615,6 +615,8 @@ export const UI: Record<string, string> = {
   'Rejstřík písmen s háčkem a čárkou': 'Index of accented letters',
   '{0} ukazují na {1}: řádek {2}, sloupec {3}.': '{0} point to {1}: row {2}, column {3}.',
   'místo, kde žádný znak nestojí': 'a place with no character',
+  'otevřít': 'open',
+  'zavřít': 'close',
   'Kniha {0}': 'Book {0}',
   // ui/inscription/Inscription.svelte
   'Slovo:': 'Word:',
@@ -652,6 +654,12 @@ export const UI: Record<string, string> = {
   // ui/mosaic/Shelf.svelte
   'Předloha: {0}': 'Original: {0}',
   'Předloha': 'Original',
+  'kmit': 'cycle',
+  'kmitů': 'cycles',
+  'Dlaždice': 'Tile',
+  'Dlaždice: {0}': 'Tile: {0}',
+  'Tvoje světlo': 'Your light',
+  'Popsat slovy': 'Describe in words',
   'Přehrát': 'Play',
   'Záznam: {0}, {1}': 'Record: {0}, {1}',
   'Záznam': 'Record',
@@ -674,6 +682,8 @@ export const UI: Record<string, string> = {
   // ui/screens/Level.svelte
   'Glyfy znám': 'I know the glyphs',
   'Přeskočit čtení jednoho glyfu a jít rovnou na oktávu': 'Skip reading a single glyph and go straight to the octave',
+  'Přeskočit čtení glyfů a jít rovnou na otázky': 'Skip reading glyphs and go straight to the questions',
+  'Dobře. Glyfy i oktávu už číst umíš. Zbývají otázky.': 'Good. You can already read glyphs and octaves. Only the questions are left.',
   'Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.': 'Good. You can already read glyphs, so we go straight to the octave.',
   // ui/screens/MapScreen.svelte
   // ui/screens/Title.svelte

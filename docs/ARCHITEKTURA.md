@@ -177,7 +177,8 @@ Jak to běží (`BaseGame.useHint()`):
   nic neukáže ani nezapočítá. Hra jen řekne, co zbývá („Všechno sedí. Stačí potvrdit.“), a stupeň
   zůstane na 2. Texty jsou v `src/game/words/settledHint.ts`.
 - **Zkouška navíc v bráně:** po ukázce kroku v bráně patra (7) nebo velké bráně (15) přidá hra na
-  konec části jednu podobnou losovanou úlohu, nejvýš jednu za část (`src/game/extraTask.ts`).
+  konec části jednu podobnou losovanou úlohu, nejvýš jednu za část (`src/game/extraTask.ts`). Totéž
+  udělá po chybné volbě v rozhodnutí, které by šlo proklikat (`retry` u úloh Mozaiky a Léčitele).
 - **Pomoc při uvíznutí** (`Level.svelte`): po dvou chybách v úloze se tlačítko Nápovědy rozzáří,
   po 45 s bez akce hra sama vezme první stupeň a Echo řekne náznak.
 

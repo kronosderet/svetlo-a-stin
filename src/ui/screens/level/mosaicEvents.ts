@@ -3,8 +3,8 @@
  * a předpovědi. Na každou událost zvuk, Echo, hlášení čtečce a efekt; texty v game/words/mosaicWords.ts.
  * Co má na desce vlastní popisek s hodnotou (posuvníky, kotouče, volby), to čtečka řekne sama.
  */
-import { decoded, lettersOn, shownTask, walkPath, type MosaicEvent, type MosaicState } from '../../../core/puzzles/mosaic';
-import { cellColor, cellName, colorWords, decodeWrong, leafWords, mosaicWrong, shelfWords, walkWrong } from '../../../game/words/mosaicWords';
+import { decoded, lettersOn, walkPath, type MosaicEvent, type MosaicState } from '../../../core/puzzles/mosaic';
+import { cellColor, cellName, colorWords, decodeWrong, leafWords, mosaicWrong, shelfWords, spokenSay, walkWrong } from '../../../game/words/mosaicWords';
 import { upFirst } from '../../../game/words/text';
 import { toHex } from '../../../core/bits';
 import * as sound from '../../../audio/sound';
@@ -16,7 +16,9 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
   const level = ctx.level();
   if (level.kind !== 'mosaic') return;
   const cfg = level.config;
-  const task = shownTask(cfg, state);
+  // Úloha, které se tah týkal: po posledním dotyku ukazuje stav už tu další (KS-14).
+  const step = 'step' in ev ? ev.step : state.step;
+  const task = cfg.tasks[Math.min(step, cfg.tasks.length - 1)];
   switch (ev.type) {
     case 'paint':
       if (task.mode !== 'draw') break;
@@ -43,7 +45,7 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
       if (task.mode !== 'decode') break;
       if (ev.correct) {
         sound.playTick();
-        ctx.announce(tr`Písmeno ${task.codes[ev.leaf].char}. Zatím ${decoded(task, state.trail)}.`);
+        ctx.announce(tr`Písmeno ${task.codes[ev.leaf].char}. Zatím ${state.step > step ? task.text : decoded(task, state.trail)}.`);
         break;
       }
       ctx.failFx('.leaf.wrong', '.tree');
@@ -79,17 +81,20 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
     }
     case 'step': {
       const done = cfg.tasks[ev.index];
-      // Změřený nebo zapsaný hlas Srdce rovnou přehraje.
+      // Změřený nebo zapsaný hlas Srdce rovnou přehraje, a když ho pozná, odpoví jedním úderem (HD-22).
       if (done.mode === 'levels') sound.playSamples(done.target, done.levels);
       else sound.playChord(0b1011, 4, 0.1);
+      if (done.beat) sound.playBeat(sound.SAMPLES_SECONDS + 0.3);
       sound.playGrind(0.6);
       ctx.pulse();
       ctx.stepFx('.mosaic .bench');
       const line = level.echo.step?.[ev.index];
       if (line) ctx.echo.say([line]);
       const next = state.complete ? null : cfg.tasks[state.step];
+      // Rozhodnutí, které napoprvé nevyšlo, přijde v bráně ještě jednou (DD-09).
+      if (next?.extra && next.mode === 'choice') ctx.echo.say([tr('Ještě jednou, s jinými čísly.')]);
       const result = done.mode === 'estimate' ? ` ${done.sum}` : done.mode === 'decode' ? tr` Zpráva je ${done.text}.` : done.mode === 'walk' ? tr` Slovo je ${lettersOn(done, walkPath(done))}.` : done.mode === 'mix' ? tr` Vznikla barva: ${colorWords(done.value)}.` : '';
-      ctx.announce(next ? tr`Správně.${result} ${next.say}` : tr`Správně.${result}`);
+      ctx.announce(next ? tr`Správně.${result} ${spokenSay(next)}` : tr`Správně.${result}`);
       break;
     }
     case 'complete':

@@ -718,7 +718,7 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Bezztrátová komprese zapíše totéž kratšeji a původní data jdou vrátit přesně, třeba délky stejných úseků místo úseků samých (RLE). Hodí se pro texty, programy a kresby. Ztrátová komprese zahodí, co člověk nejspíš nepozná, a zahozené už se nevrátí. Hodí se pro fotky, hudbu a video. Opakované ztrátové ukládání ztráty sčítá.',
     formula: 'AAAAAAAABBBBCCCCCCCCCC → 8A4B10C',
-    today: 'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější.',
+    today: 'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější. Kopírování souboru nic neubere, ztrácí se jen při novém uložení z programu.',
   },
   {
     id: 'archiv',
@@ -817,7 +817,7 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Paritní bit chybu odhalí, dvourozměrná parita a Hammingův kód ji i opraví. Unicode dává číslo každému znaku a UTF-8 ho zapíše jedním až čtyřmi bajty. Prefixový kód dá častým znakům krátký zápis. Adresa je číslo místa v paměti a ukazatel číslo, které na něj vede. Data se nejdřív zkrátí a teprve potom chrání.',
     formula: 'komprese, pak kontrola chyb, nakonec adresa',
-    today: 'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
+    today: 'Přesně tak leží data na disku i cestují sítí. Stejně je zapsaná i píseň Srdce Observatoře: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
   },
 
   // Finále: Srdce Observatoře

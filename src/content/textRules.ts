@@ -67,6 +67,8 @@ export interface Confusion {
 
 /** Záznamy Kodexu, které překládají hlídače jako paritní bity (V-8 až V-10 a shrnutí síní). */
 export const GUARD_LAWS: readonly string[] = ['hlidac', 'kriz', 'kruhy', 'archiv-hloub'];
+/** Komnaty s hlídači: vedle lumenitského jména smí stát moderní, „hlídač (paritní bit)“ (kap. 2.3, od patra IV oba názvy). */
+export const GUARD_ROOMS: readonly string[] = ['V-8', 'V-9', 'V-10', 'V-15'];
 
 /** Celé věty textu (pro pravidla „jen v jedné větě“). */
 export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/u);
@@ -77,7 +79,8 @@ export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/u
  *   Kodex doplňku), jinde jen jako „přetečení nádoby“ nebo „přetečení se znaménkem“; sloveso
  *   „přeteče“ je volné (dvojice přeteče jako jedno světlo);
  * - „parita“ jen v jediné vysvětlující větě záznamu 'parita' (sudost a lichost, C4) a v záznamech
- *   hlídačů z patra V, které paritní bit překládají; Echo a kvízy mluví o hlídači;
+ *   hlídačů z patra V, které paritní bit překládají. V komnatách s hlídači jen jako „paritní bit“
+ *   vedle slova hlídač;
  * - „odliv“ jen u posunu vpravo (II-6, Kodex Přílivu a odlivu), odčítání je Výpůjčka;
  * - „spodní číslice“ se píše „nižší řád“ (C6).
  * Značky × a ÷ hlídá zvlášť signsIn: v Kodexu a kvízech jen u pák a kola (R7).
@@ -91,9 +94,10 @@ export const CONFUSIONS: readonly Confusion[] = [
       [...text.matchAll(/[Pp]řetečení(m)?(?! se znaménkem| nádoby)/gu)].length === 0,
   },
   {
-    name: 'parita mimo vysvětlující větu záznamu parita a záznamy hlídačů',
+    name: 'parita mimo vysvětlující větu záznamu parita, záznamy a komnaty hlídačů',
     re: /(?<!\p{L})[Pp]arit/u,
     allowed: (text, owner) =>
+      (owner.kind !== 'kodex' && GUARD_ROOMS.includes(owner.id) && /[Hh]lídač/u.test(text) && !/(?<!\p{L})[Pp]arit(?!ní(m)? bit)/u.test(text)) ||
       (owner.kind === 'kodex' && GUARD_LAWS.includes(owner.id)) ||
       (owner.kind === 'kodex' && owner.id === 'parita' && sentences(text).filter((s) => /[Pp]arit/u.test(s)).length === 1),
   },

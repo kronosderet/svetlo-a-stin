@@ -4,12 +4,16 @@
   hráč vidí, co jeho oktáva znamená. Znaky nejdou vybírat dotykem, vybírají je kotouče a krystaly.
   Háčky a čárky (V-11, utf8): v řádku C stojí odkazy na knihy C3, C4 a C5 a pod tabulkou je rejstřík
   českých písmen. Po odkazu se otevře další kniha (page) s řádky 8 až B.
-  Props: code (oktáva, na kterou se ukazuje), by (čím se ukazuje, pro popisek), name (co tam stojí),
-  page (další kniha, nebo null), utf8 (jsou knihy víc než jedna).
+  Na úzkém displeji jde sbalit do titulku a věty o znaku, na který se ukazuje. Při čtení tak začíná (folded),
+  ať jsou naráz vidět krystaly i kotouče s Potvrdit (HD-20); při zápisu hráč znak v tabulce hledá, a tak je otevřená.
+  Props: code (oktáva, na kterou se ukazuje), by (čím se ukazuje, pro popisek), name (co tam stojí, ve 4. pádě),
+  page (další kniha, nebo null), utf8 (jsou knihy víc než jedna), folded (začít sbalená, kde na to jde).
   Použití: inscription/Inscription.svelte v komnatách s config.book.
 -->
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import Glyph from '../Glyph.svelte';
+  import Icon from '../Icon.svelte';
   import { BOOK_ROWS, charOf } from '../../core/ascii';
   import { toHex } from '../../core/bits';
   import { INDEX, PAGE_ROWS, charOnPage, isLead } from '../../core/utf8';
@@ -21,8 +25,15 @@
     name: string;
     page?: number | null;
     utf8?: boolean;
+    folded?: boolean;
   }
-  let { code, by, name, page = null, utf8 = false }: Props = $props();
+  let { code, by, name, page = null, utf8 = false, folded = false }: Props = $props();
+
+  /** Úzký displej, nebo telefon na šířku: kniha stojí pod kotouči, ne vedle nich (stejná mez jako v Inscription.svelte). */
+  const narrow = new MediaQuery('(max-width: 880px), (max-height: 500px)', false);
+  /** Volba hráče; dokud žádná není, rozhoduje folded. */
+  let choice: boolean | null = $state(null);
+  const open = $derived(!narrow.current || (choice ?? !folded));
 
   const row = $derived(code >>> 4);
   const column = $derived(code & 15);
@@ -37,37 +48,45 @@
   const title = $derived(page === null ? tr('Kniha znaků') : tr`Kniha ${toHex(page, 2)}`);
 </script>
 
-<div class="book parchment">
-  <p class="title">{title}</p>
-  <!-- Písmena knihy jsou obsah, ne text: překladač prohlížeče na ně nemá sahat. -->
-  <table translate="no">
-    <caption class="visually-hidden">{tr`${title}: řádek je levý glyf, sloupec pravý glyf`}</caption>
-    <thead>
-      <tr>
-        <td></td>
-        {#each columns as c (c)}
-          <th scope="col" class:lit={c === column}><Glyph value={c} size={15} /><span>{toHex(c)}</span></th>
-        {/each}
-      </tr>
-    </thead>
-    <tbody>
-      {#each rows as r (r)}
-        <tr class:lit={r === row}>
-          <th scope="row" class:lit={r === row}><Glyph value={r} size={15} /><span>{toHex(r)}</span></th>
+<div class="book parchment" class:closed={!open}>
+  {#if narrow.current}
+    <button type="button" class="title fold" aria-expanded={open} onclick={() => (choice = !open)}>
+      {title} <span class="how">{open ? tr('zavřít') : tr('otevřít')}</span> <Icon name={open ? 'up' : 'down'} size={18} />
+    </button>
+  {:else}
+    <p class="title">{title}</p>
+  {/if}
+  {#if open}
+    <!-- Písmena knihy jsou obsah, ne text: překladač prohlížeče na ně nemá sahat. -->
+    <table translate="no">
+      <caption class="visually-hidden">{tr`${title}: řádek je levý glyf, sloupec pravý glyf`}</caption>
+      <thead>
+        <tr>
+          <td></td>
           {#each columns as c (c)}
-            <td class:lit={c === column} class:here={r === row && c === column} aria-current={r === row && c === column ? 'true' : undefined}>{face(r * 16 + c)}</td>
+            <th scope="col" class:lit={c === column}><Glyph value={c} size={15} /><span>{toHex(c)}</span></th>
           {/each}
         </tr>
-      {/each}
-    </tbody>
-  </table>
-  {#if utf8 && page === null}
-    <!-- Rejstřík: ve které knize písmeno s háčkem nebo čárkou hledat. -->
-    <ul class="index" aria-label={tr('Rejstřík písmen s háčkem a čárkou')}>
-      {#each INDEX as x (x.page)}
-        <li class:lit={code === x.page}><strong>▸ {toHex(x.page, 2)}</strong> {[...x.letters].join(' ')}</li>
-      {/each}
-    </ul>
+      </thead>
+      <tbody>
+        {#each rows as r (r)}
+          <tr class:lit={r === row}>
+            <th scope="row" class:lit={r === row}><Glyph value={r} size={15} /><span>{toHex(r)}</span></th>
+            {#each columns as c (c)}
+              <td class:lit={c === column} class:here={r === row && c === column} aria-current={r === row && c === column ? 'true' : undefined}>{face(r * 16 + c)}</td>
+            {/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    {#if utf8 && page === null}
+      <!-- Rejstřík: ve které knize písmeno s háčkem nebo čárkou hledat. -->
+      <ul class="index" aria-label={tr('Rejstřík písmen s háčkem a čárkou')}>
+        {#each INDEX as x (x.page)}
+          <li class:lit={code === x.page}><strong>▸ {toHex(x.page, 2)}</strong> {[...x.letters].join(' ')}</li>
+        {/each}
+      </ul>
+    {/if}
   {/if}
   <!-- Čtečka slyší po každém otočení i doteku, kam v knize oktáva ukazuje. -->
   <p class="at" role="status">{tr`${by} ukazují na ${name === tr('žádný znak') ? tr('místo, kde žádný znak nestojí') : name}: řádek ${toHex(row)}, sloupec ${toHex(column)}.`}</p>
@@ -86,6 +105,55 @@
     font-size: var(--fs-md);
     font-weight: 700;
     text-align: center;
+  }
+  .fold {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .fold:focus-visible {
+    outline: 2px solid var(--ink-red);
+    outline-offset: 2px;
+  }
+  .how {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 880px), (max-height: 500px) {
+    .book {
+      padding: 0 12px 8px;
+    }
+  }
+  .closed .at {
+    margin-top: 0;
+  }
+  /* Telefon na šířku: sbalená kniha je jediný řádek, ať se vejde pod krystaly a kotouče. */
+  @media (max-height: 500px) {
+    .closed {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(100%, 640px);
+      padding: 0 12px;
+    }
+    .closed .fold {
+      width: auto;
+      white-space: nowrap;
+    }
+    .closed .at {
+      flex: 1;
+    }
   }
   table {
     width: 100%;

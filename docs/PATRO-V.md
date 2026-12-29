@@ -99,8 +99,8 @@ Základní cesta Archivu počítá jen se základními cestami Aktů I až IV (t
 kap. 6, Akt V). Z toho plyne:
 - **Oktáva jsou dva glyfy.** Váhy 128 až 16 hráč nepotřebuje. Barva FF 88 00 se čte po glyfech
   (F je nejvíc světla), ne desítkově.
-- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1, ve V-2 Echo
-  naváže na Tajnou řeč (tohle je kniha, ze které byla písmena), ve V-8 Echo odliší hlídače od
+- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1 (s Dvojznakem i přes
+  oktávu), ve V-2 Echo své jméno řekne jinak než v Tajné řeči, ve V-8 Echo odliší hlídače od
   Sudé a liché (tam rozhodoval pravý krystal čísla, tady počet světel).
 - **Hlubší síně Archivu** se otevřou i hráči základní cesty. Staví proto jen na základních cestách
   a na základní cestě Archivu.
@@ -323,8 +323,9 @@ o to, co patro učí na základní cestě: „znak, barva, obraz a zvuk jako č�
 obrazu a zvuku, bezztrátová a ztrátová komprese, odhad velikosti“. Parita a oprava chyb zůstanou
 v cílech, které pokrývají jen Hlubší síně.
 
-Odhad času (bez měření): základní cesta asi 45 až 60 minut (jedna hodina, odpovídá dvěma
-hodinám sexty), Hlubší síně hodina až hodina a půl. Upřesní ho hodina se třídou.
+Odhad času ukazuje karta pro učitele (`TEACHER_FLOORS`). Původní odhad jedné hodiny pro základní cestu
+byl podle recenze celé hry (DD-10, HD-04) krátký, cesta se proto ve verzi 0.6 zkrátila (kap. 9). Upřesní ho
+hodina se třídou.
 
 ## 8. Otevřené otázky
 
@@ -415,3 +416,32 @@ Rozhodnutí při překladu do angličtiny:
 - **V-11 má v angličtině jiná písmena:** místo háčků písmena jako ê, ñ, ö nebo ō, a tak i jiný rejstřík.
 - **Jméno archivářky** je anglicky Zoë (má tečky, které v první knize nejsou), poslední slovo záznamu ECHO
   a slovo na policích VOICE. Zpráva Lumenitů je „Sing“.
+
+Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HRA.md`):
+- **Základní cesta má 48 úloh místo 61 a 11 otázek místo 14** (HD-04, HD-18). V-2 má osm úloh (ECHO, značka police,
+  velké a malé písmeno), ve V-7 začátek slova už svítí a hráč čte čtyři písmena, ve V-1 ubyla úloha v každé
+  části. K tomu odešly úlohy, které jen opakovaly jinou: druhý tip ve V-3, druhá vlna ve V-5, druhá řada ve V-6
+  a velikost obrazu ve V-7 (říká ji závěr části). Z kvízů vypadly otázky, které učí totéž co úloha: velikost obrazu
+  ve V-4, krátký zápis řady ve V-6 a jméno tabulky ve V-7. První dvě zůstaly v `generators5.ts`: kvíz je
+  nepoužívá, hodí se do pracovního listu (DD-11).
+- **Glyfy znám s Dvojznakem:** kdo prošel I-14, přeskočí ve V-1 i oktávu a zbudou mu otázky.
+- **Rychlá vlna má 9 nebo 10 kmitů** (DD-01). S 5 nebo 6 kmity bylo podle vzorkovací věty věrnější 16 měření po
+  4 krystalech, ale hra chtěla 32 po 2. Teď vyjde táž volba, ať se měření spojí rovně, nebo podle vzorkovací věty,
+  a hláška mluví pravidlem „víc než dvě měření na kmit“. Test počítá obojí.
+- **Barvu hráč míchá okem podle dlaždice** (HD-17). Slova řekne tlačítko Popsat slovy, zdarma, a druhá nápověda;
+  čtečka je slyší hned. Okem jsou jen síly nic, půl a naplno a nastavená hodnota platí za nejbližší sílu, takže
+  oko stačí; platí to i pro ukázku kroku, takže po ní další světlo zase chce nový stisk (R2). Třetí barva zůstala
+  poslepu podle slov.
+- **Vlnu kreslí jen jeden prst** (HD-30): druhý prst nebo dlaň na desce tah nepřetáhne a tah skončí i s úlohou.
+- **Zkouška navíc po chybné volbě** (DD-09) je v uložení zprávy (V-7) a v kruzích velké brány (V-15): obojí by
+  jinak šlo proklikat. Převrácený krystal ve V-7 se neopakuje, jiná čísla nemá. Strom, cesta a jméno ve V-15
+  chtějí stavbu nebo výpočet, tam zůstala jen zkouška po ukázce kroku. Kruhy navíc mají jiný glyf než adresa.
+- **V-7 je vždy srdce** a hlas má vlastní zadání (HD-21). Majáku a lodi patří zkouška navíc.
+- **Srdce odpoví úderem** na poznaný hlas ve V-5 a ve V-7 (HD-06, HD-22). Úder je i ve slovech Echa.
+- **Strom má jen počty, pro které je jeho tvar nejlepší** (DD-19): kratší zprávu nedá ani Huffmanův postup.
+- **Písmena ve V-4 nejsou souměrná podle vodorovné osy** (HD-31), jinak stačilo horní polovinu zrcadlit.
+- **Moderní jména zazní i mimo Kodex** (DD-02): v nápovědách, závěrech a vysvětleních, vždy vedle lumenitského.
+  Paritní bit tak smí stát i v komnatách hlídačů, jinde slovo parita dál patří jen Kodexu.
+- **Kříž hlídačů do V-7 nepřišel** (HD-19): brána ověřuje, co hráč zná, a hlídače potká až v Hlubších síních.
+- **Kniha znaků na telefonu:** při čtení stojí krystaly v jedné řadě nad kotouči a kniha je sbalená, při zápisu je
+  otevřená. Mimo komnaty s knihou se Nápis nezměnil (HD-20).

@@ -17,6 +17,18 @@ function kindOf(task: AnyTask): string {
   return t.dir ?? t.op ?? t.kind ?? t.mode ?? '';
 }
 
+/** Z čeho se zkouška navíc bere: ze zásoby zadání (spare), má-li ji komnata, jinak z vylosovaných úloh. */
+export function extraPool(config: unknown): AnyTask[] {
+  const { tasks, spare } = config as { tasks?: AnyTask[]; spare?: AnyTask[] };
+  return spare ?? tasks ?? [];
+}
+
+/** Podle čeho je úloha nová: u volby z možností rozhoduje zadání, přeházené možnosti z ní novou nedělají. */
+const keyOf = (task: AnyTask): string => {
+  const t = task as { mode?: string; say?: string };
+  return t.mode === 'choice' && t.say ? t.say : JSON.stringify(task);
+};
+
 /**
  * Vybere z vylosovaných úloh tu, která se hodí jako zkouška navíc: stejného druhu jako úloha,
  * u které hráč potřeboval ukázku, a (pokud repeat nedovolí opak) jiná než všechny v části.
@@ -25,11 +37,11 @@ function kindOf(task: AnyTask): string {
 export function pickExtraTask<T extends AnyTask>(existing: T[], fresh: T[], step: number, repeat = false): T | null {
   const current = existing[step];
   if (!current) return null;
-  const seen = new Set(existing.map((t) => JSON.stringify(t)));
+  const seen = new Set(existing.map(keyOf));
   const fits = (t: T | undefined): t is T =>
     !!t &&
     kindOf(t) === kindOf(current) &&
-    (repeat || !seen.has(JSON.stringify(t))) &&
+    (repeat || !seen.has(keyOf(t))) &&
     // Příliv (úloha bez druhu) bez vlastního začátku by navazoval na předchozí váhu.
     !(kindOf(t) === '' && !('start' in t));
   // Přednost má úloha na stejném místě: generátory drží pořadí druhů úloh.

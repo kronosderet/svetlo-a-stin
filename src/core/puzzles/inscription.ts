@@ -30,8 +30,9 @@ export interface InscriptionConfig {
    * Kniha znaků (V-2): oktáva je znak podle ASCII. words = slova, která úlohy po znacích skládají
    * (dohromady tolik znaků, kolik je úloh). Kotouče mezi znaky zůstanou, jak je hráč nastavil.
    * utf8 (Háčky a čárky, V-11): písmeno s háčkem mají dvě úlohy, odkaz na knihu a místo v ní (core/utf8.ts).
+   * given (Poslední zpráva, V-7): kolik prvních znaků už svítí hotových a úlohu nemá.
    */
-  book?: { words: string[]; utf8?: true };
+  book?: { words: string[]; utf8?: true; given?: number };
 }
 
 /** Rozehraný Nápis (neměnný; každý tah vrací nový). */
@@ -94,8 +95,8 @@ export function currentTask(cfg: InscriptionConfig, st: InscriptionState): Inscr
  */
 export function bookSpot(cfg: InscriptionConfig, step: number): { char: string; index: number; page: number | null; lead: boolean } | null {
   if (!cfg.book) return null;
-  let from = 0;
   const all = spell(cfg.book.words);
+  let from = -all.slice(0, cfg.book.given ?? 0).reduce((n, { bytes }) => n + bytes.length, 0);
   for (const [index, { char, bytes }] of all.entries()) {
     const at = step - from;
     if (at < bytes.length || index === all.length - 1) {

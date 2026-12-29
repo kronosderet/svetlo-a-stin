@@ -65,7 +65,8 @@ const visible = (html: string): string =>
     .replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<table[^>]*translate="no"[\s\S]*?<\/table>/g, '')
     .replace(/Čeština|Jazyk \/ Language/g, '')
     .replace(/<[^>]*?((?:\s(?:aria-label|title|placeholder|aria-valuetext)="[^"]*")*)[^>]*>/g, (tag) =>
-      [...tag.matchAll(/\s(?:aria-label|title|placeholder|aria-valuetext)="([^"]*)"/g)].map((m) => ` | ${m[1]} | `).join(''),
+      // Mezera místo značky: „lamp</li><li>A distributor“ by se jinak slilo na „lampA“, a to vypadá česky.
+      [...tag.matchAll(/\s(?:aria-label|title|placeholder|aria-valuetext)="([^"]*)"/g)].map((m) => ` | ${m[1]} | `).join('') || ' ',
     );
 
 const found = new Set<string>();

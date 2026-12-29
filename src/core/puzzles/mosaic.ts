@@ -13,12 +13,16 @@
  * Čistě funkční: act() vrací nový stav a události, edit() jen změnu desky (volná hra).
  * Stav drží game/archetypes/mosaicGame.svelte.ts, kreslí ui/mosaic/, texty skládá game/words/mosaicWords.ts.
  */
-import { channelOf, pictureError, runsOf, waveError, withChannel, type SceneId, type Wave } from '../media';
+import { channelOf, nearestLevel, pictureError, runsOf, waveError, withChannel, type SceneId, type Wave } from '../media';
 
 /** Společné texty úlohy. */
 interface TaskBase {
   /** Zadání úlohy nad deskou. */
   say: string;
+  /** Srdce hlas pozná a po splnění úlohy jednou udeří (V-5 a V-7). */
+  beat?: true;
+  /** Úloha, kterou brána přidala na konec části (značku dává BaseGame.addExtraTask). */
+  extra?: true;
 }
 
 /** Kreslení do mřížky. Barva je číslo do palety (0 = stín); dotek barvu posune o jednu, dokola. */
@@ -68,7 +72,11 @@ export interface RunsTask extends TaskBase {
   cells: number[];
 }
 
-/** Míchání barvy ze tří světel. blind: výsledná barva se ukáže až po potvrzení. */
+/**
+ * Míchání barvy ze tří světel. Hráč míchá podle dlaždice s barvou, slova si může vyžádat; blind = jen podle
+ * slov a výsledná barva se ukáže až po potvrzení. Kanály cíle jsou z LIGHT_LEVELS a hráčova síla platí za tu
+ * nejbližší, takže je cíl dosažitelný právě jedním způsobem a oko na něj stačí.
+ */
 export interface MixTask extends TaskBase {
   mode: 'mix';
   value: number;
@@ -101,6 +109,8 @@ export interface ChoiceTask extends TaskBase {
   show?: ChoiceView | { kind: 'code'; text: string };
   /** Ukázka kroku: proč právě ta možnost. */
   because: string;
+  /** Rozhodnutí, které by šlo proklikat: po chybné volbě přidá brána patra podobnou úlohu s jinými čísly (DD-09). */
+  retry?: true;
 }
 
 /** Police s adresou at: leží na ní písmeno, číslo další police, nebo obojí. Bez next cesta končí. */
@@ -147,6 +157,8 @@ export type MosaicTask = WalkTask | DecodeTask | PlantTask | EstimateTask | Draw
 
 export interface MosaicConfig {
   tasks: MosaicTask[];
+  /** Zásoba pro zkoušku navíc v bráně tam, kde by los dal pokaždé totéž (V-7: obraz je vždy srdce). */
+  spare?: MosaicTask[];
 }
 
 /** Rozehraná Mozaika (neměnná). Pole patří k druhu rozpracované úlohy, ostatní čekají prázdná. */
@@ -187,16 +199,17 @@ export type MosaicAction =
   | { do: 'leaf'; leaf: number }
   | { do: 'confirm' };
 
+/** Události. step u doteků = úloha, které se dotek týkal: po tom posledním už stav ukazuje další (KS-14). */
 export type MosaicEvent =
-  | { type: 'paint'; cell: number; color: number }
+  | { type: 'paint'; step: number; cell: number; color: number }
   | { type: 'set'; index: number; value: number }
   | { type: 'choose'; param: 'size' | 'depth'; index: number }
   | { type: 'color'; value: number }
   /** Kreslení: druhý a další dotek, který pokazil bod, co seděl (rozzáří Nápovědu). */
   | { type: 'slip'; cell: number }
-  | { type: 'pick'; option: number; correct: boolean }
-  | { type: 'go'; shelf: number; correct: boolean }
-  | { type: 'leaf'; leaf: number; correct: boolean }
+  | { type: 'pick'; step: number; option: number; correct: boolean }
+  | { type: 'go'; step: number; shelf: number; correct: boolean }
+  | { type: 'leaf'; step: number; leaf: number; correct: boolean }
   | { type: 'lift'; leaf: number }
   | { type: 'wrong' }
   | { type: 'step'; index: number }
@@ -234,6 +247,21 @@ export const plantCost = (task: PlantTask, order: readonly number[]): number => 
 /** Nejčastější písmena na nejkratší cesty. */
 const plantOrder = (task: PlantTask): number[] => task.letters.map((_, k) => k).sort((a, b) => task.letters[b].count - task.letters[a].count);
 export const plantBest = (task: PlantTask): number => plantCost(task, plantOrder(task));
+/**
+ * Nejkratší zpráva, jakou by dal strom jakéhokoli tvaru (Huffmanův postup: spojuj dva nejméně časté uzly).
+ * Tvar stromu na desce je daný, generátor proto losuje jen počty, pro které je i nejlepší možný (DD-19).
+ */
+export function huffmanCost(counts: readonly number[]): number {
+  const nodes = [...counts];
+  let cost = 0;
+  while (nodes.length > 1) {
+    nodes.sort((a, b) => b - a);
+    const joined = nodes.pop()! + nodes.pop()!;
+    cost += joined;
+    nodes.push(joined);
+  }
+  return cost;
+}
 /** Prohodí písmeno listu s tím o místo blíž ke kořeni. */
 const lift = (order: readonly number[], leaf: number): number[] => order.map((l, k) => (k === leaf ? order[leaf - 1] : k === leaf - 1 ? order[leaf] : l));
 
@@ -337,7 +365,7 @@ export function isRight(task: MosaicTask, st: MosaicState): boolean {
       return st.size === best.size && st.depth === best.depth;
     }
     case 'mix':
-      return st.color === task.value;
+      return offChannel(task, st.color) < 0;
     case 'plant':
       return plantCost(task, st.trail) === plantBest(task);
     case 'estimate':
@@ -348,6 +376,9 @@ export function isRight(task: MosaicTask, st: MosaicState): boolean {
       return false;
   }
 }
+
+/** První světlo, které svítí jinak silně, než má; −1 = barva sedí. */
+export const offChannel = (task: MixTask, color: number): number => [0, 1, 2].findIndex((k) => nearestLevel(channelOf(color, k)) !== channelOf(task.value, k));
 
 /** Úloha se splní sama, potvrzení nemá. */
 export const selfDone = (task: MosaicTask): boolean => task.mode === 'draw' || task.mode === 'choice' || task.mode === 'walk' || task.mode === 'decode';
@@ -362,7 +393,7 @@ export function edit(task: MosaicTask, st: MosaicState, a: MosaicAction): { stat
   if (a.do === 'paint' && task.mode === 'draw') {
     if (a.cell < (task.given ?? 0) * task.width || a.cell >= task.target.length) return null;
     const color = (st.cells[a.cell] + 1) % task.colors;
-    return { state: { ...st, cells: st.cells.map((c, k) => (k === a.cell ? color : c)) }, event: { type: 'paint', cell: a.cell, color } };
+    return { state: { ...st, cells: st.cells.map((c, k) => (k === a.cell ? color : c)) }, event: { type: 'paint', step: st.step, cell: a.cell, color } };
   }
   if (a.do === 'set' && (task.mode === 'levels' || task.mode === 'runs')) {
     if (a.index < 0 || a.index >= st.values.length) return null;
@@ -385,7 +416,7 @@ export function edit(task: MosaicTask, st: MosaicState, a: MosaicAction): { stat
     const at = task.shelves[a.shelf]?.at;
     if (at === undefined) return null;
     const onward = shelfAt(task, st.trail[st.trail.length - 1]).next === at && !st.trail.includes(at);
-    return { state: { ...st, trail: onward ? [...st.trail, at] : [at] }, event: { type: 'go', shelf: a.shelf, correct: true } };
+    return { state: { ...st, trail: onward ? [...st.trail, at] : [at] }, event: { type: 'go', step: st.step, shelf: a.shelf, correct: true } };
   }
   if (a.do === 'color' && task.mode === 'mix') {
     const value = a.value & 0xffffff;
@@ -413,7 +444,7 @@ export function act(cfg: MosaicConfig, st: MosaicState, a: MosaicAction): Result
   if (a.do === 'pick') {
     if (task.mode !== 'choice' || a.option < 0 || a.option >= task.options.length || st.tried.includes(a.option)) return { state: st, events: [] };
     const correct = a.option === task.correct;
-    const events: MosaicEvent[] = [{ type: 'pick', option: a.option, correct }];
+    const events: MosaicEvent[] = [{ type: 'pick', step: st.step, option: a.option, correct }];
     if (correct) return advance(cfg, { ...st, moves: st.moves + 1 }, events);
     return { state: { ...st, moves: st.moves + 1, mistakes: st.mistakes + 1, tried: [...st.tried, a.option] }, events };
   }
@@ -421,7 +452,7 @@ export function act(cfg: MosaicConfig, st: MosaicState, a: MosaicAction): Result
     const at = task.mode === 'walk' ? task.shelves[a.shelf]?.at : undefined;
     if (task.mode !== 'walk' || at === undefined || at === st.trail[st.trail.length - 1] || st.tried.includes(a.shelf)) return { state: st, events: [] };
     const correct = shelfAt(task, st.trail[st.trail.length - 1]).next === at;
-    const events: MosaicEvent[] = [{ type: 'go', shelf: a.shelf, correct }];
+    const events: MosaicEvent[] = [{ type: 'go', step: st.step, shelf: a.shelf, correct }];
     if (!correct) return { state: { ...st, moves: st.moves + 1, mistakes: st.mistakes + 1, tried: [...st.tried, a.shelf] }, events };
     const next = { ...st, moves: st.moves + 1, trail: [...st.trail, at], tried: [] };
     return shelfAt(task, at).next === undefined ? advance(cfg, next, events) : { state: next, events };
@@ -429,7 +460,7 @@ export function act(cfg: MosaicConfig, st: MosaicState, a: MosaicAction): Result
   if (a.do === 'leaf' && task.mode === 'decode') {
     if (a.leaf < 0 || a.leaf >= task.codes.length || st.tried.includes(a.leaf)) return { state: st, events: [] };
     const correct = task.codes[a.leaf].char === task.text[st.trail.length];
-    const events: MosaicEvent[] = [{ type: 'leaf', leaf: a.leaf, correct }];
+    const events: MosaicEvent[] = [{ type: 'leaf', step: st.step, leaf: a.leaf, correct }];
     if (!correct) return { state: { ...st, moves: st.moves + 1, mistakes: st.mistakes + 1, tried: [...st.tried, a.leaf] }, events };
     const next = { ...st, moves: st.moves + 1, trail: [...st.trail, a.leaf], tried: [] };
     return next.trail.length === task.text.length ? advance(cfg, next, events) : { state: next, events };
@@ -480,7 +511,7 @@ export function hint(cfg: MosaicConfig, st: MosaicState): MosaicHint | null {
       return st.depth !== best.depth ? { param: 'depth', choice: best.depth } : null;
     }
     case 'mix': {
-      const channel = [0, 1, 2].findIndex((k) => channelOf(st.color, k) !== channelOf(task.value, k));
+      const channel = offChannel(task, st.color);
       return channel < 0 ? null : { channel, value: channelOf(task.value, channel) };
     }
     case 'walk': {

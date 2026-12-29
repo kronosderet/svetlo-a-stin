@@ -431,40 +431,52 @@
   /**
    * Zkratka přes první část smíšené komnaty (příznak knownBoard). „Desku znám“ (III-2 až III-4): kdo
    * zákon runy zná, smí zkoumání přeskočit a desku pak vyplní zpaměti, s lampou pod závojem, takže ji
-   * nemůže opsat z obvodu. „Glyfy znám“ (V-1): kdo má glyfy přeložené z Hlubších síní, jde rovnou na oktávu.
+   * nemůže opsat z obvodu. „Glyfy znám“ (V-1): kdo má glyfy přeložené z Hlubších síní, jde rovnou na oktávu,
+   * a kdo má i Dvojznak (I-14), přeskočí s nimi i oktávu a zbudou mu jen otázky (HD-04).
    */
   let knownBoard = false;
   const KNOWN = {
     gate: { label: tr('Desku znám'), title: tr('Přeskočit zkoumání a vyplnit desku zákona zpaměti'), echo: tr('Dobře. Desku napiš zpaměti, lampu zahalím.') },
     inscription: { label: tr('Glyfy znám'), title: tr('Přeskočit čtení jednoho glyfu a jít rovnou na oktávu'), echo: tr('Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.') },
   } as const;
-  /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí. */
+  const ALL_GLYPHS = { label: KNOWN.inscription.label, title: tr('Přeskočit čtení glyfů a jít rovnou na otázky'), echo: tr('Dobře. Glyfy i oktávu už číst umíš. Zbývají otázky.') } as const;
+  /** Má hráč to, co část učí, přeložené v Kodexu? */
+  const knows = (l: PuzzleLevel | undefined): boolean => {
+    const mark = l?.presentation.knownBoard;
+    return !!mark && (mark === true || progress.kodex.includes(mark.kodex));
+  };
+  /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí nebo otázkami. */
   function knownFits(l: PuzzleLevel, nextPart: PuzzleLevel | undefined): boolean {
-    if (!nextPart) return false;
+    if (!nextPart) return l.kind === 'inscription' && !!l.quiz?.length;
     if (l.kind === 'gate') return l.config.tasks.every((t) => t.mode === 'explore') && nextPart.kind === 'table';
     return l.kind === 'inscription';
   }
   // Podle game (je $state.raw), ne podle level: ten se mění spolu s hrou, ale sám reaktivní není.
-  const shortcut = $derived(game.kind === 'gate' || game.kind === 'inscription' ? KNOWN[game.kind] : null);
+  const shortcut = $derived.by(() => {
+    if (game.kind === 'inscription' && (partIndex + 1 === parts.length || knows(parts[partIndex + 1]))) return ALL_GLYPHS;
+    return game.kind === 'gate' || game.kind === 'inscription' ? KNOWN[game.kind] : null;
+  });
   const canKnow = $derived(
     !ready &&
       game.phase === 'play' &&
       game.kind === level.kind &&
       !!shortcut &&
-      !!level.presentation.knownBoard &&
-      (level.presentation.knownBoard === true || progress.kodex.includes(level.presentation.knownBoard.kodex)) &&
+      knows(level) &&
       knownFits(level, parts[partIndex + 1]),
   );
   /** Tlačítko zkratky: přeskočí část. Za zkoumáním dostane Deska zákona lampu pod závojem. */
   function knowBoard() {
-    if (!canKnow) return;
+    if (!canKnow || !shortcut) return;
     knownBoard = true;
+    if (partIndex + 1 === parts.length) echo.say([shortcut.echo]);
     game.skip();
   }
 
   /** Smíšená brána: po splněné části přijde další hádanka. */
   function nextPart() {
     const done = knownBoard && shortcut ? [shortcut.echo] : level.echo.solved;
+    /** Zkratka přeskočí i další část: hráč ji má přeloženou také a zbydou z ní otázky. */
+    const through = knownBoard && level.kind === 'inscription' && knows(parts[partIndex + 1]);
     announce(tr`Část ${partIndex + 1} z ${parts.length} splněna.`);
     // Replika posledního kroku přišla v téže chvíli: nezmizí, závěr části se za ni jen přidá.
     const kept = echo.fresh;
@@ -492,6 +504,8 @@
         slips = 0;
         nudgeHint = false;
         game = createGame();
+        // Kvíz si vezme fokus sám, úvod části, kterou hráč umí, nezazní.
+        if (through) return game.skip();
         // Závěr části (i replika kroku před ním) často nese hlavní myšlenku („Stejná deska… Zrcadlo!“):
         // úvod další části se za něj jen přidá a Echo na něj přejde samo, až jde závěr přečíst
         // (vypisování a čtení). Kdo mezitím listoval dál sám, má na aktuální replice čas od začátku.

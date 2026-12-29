@@ -131,7 +131,7 @@
   }
 </script>
 
-<div class="inscription" class:with-ledger={level.presentation.ledger} class:with-book={!!book}>
+<div class="inscription" class:with-ledger={level.presentation.ledger} class:with-book={!!book} class:writes={!reading}>
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -242,7 +242,14 @@
   </section>
 
   {#if book}
-    <Book code={pointed} by={game.reading ? tr('Kotouče') : tr('Krystaly')} page={spot?.page ?? null} utf8={!!book.utf8} name={bookName(cfg, st.step, pointed)} />
+    <Book
+      code={pointed}
+      by={game.reading ? tr('Kotouče') : tr('Krystaly')}
+      page={spot?.page ?? null}
+      utf8={!!book.utf8}
+      name={bookName(cfg, st.step, pointed, 'acc')}
+      folded={reading}
+    />
   {/if}
   {#if level.presentation.ledger}
     <Ledger
@@ -455,9 +462,118 @@
     }
   }
   @media (max-width: 880px) {
-    .inscription.with-ledger,
+    .inscription.with-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Kniha znaků na telefonu a tabletu (HD-20): krystaly i kotouče s Potvrdit jsou vidět naráz, kniha je pod nimi.
+     Při čtení jsou krystaly jen k pohledu, takže smí být menší než prst a stojí v jedné řadě. Úlohy bez knihy
+     (Čtení nápisů a další komnaty patra I) zůstávají, jak byly. */
+  @media (max-width: 880px), (max-height: 500px) {
     .inscription.with-book {
       grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .with-book .main {
+      gap: 10px;
+      width: 100%;
+    }
+    .with-book .task {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: 6px 22px;
+    }
+    .with-book .task-text {
+      flex-basis: 100%;
+      line-height: 1.35;
+    }
+    /* Kolo s písmenem jen malé: totéž písmeno je podtržené ve slově. Popisek zůstane jen čtečce. */
+    .with-book .side :global(.disc) {
+      width: 60px;
+      min-width: 0;
+    }
+    .with-book .side :global(.value) {
+      font-size: 1.6rem;
+    }
+    .with-book .side :global(.demand-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .with-book .wall {
+      padding: 2px 4px;
+    }
+    .with-book .wall-label {
+      display: none;
+    }
+    .with-book .wall :global(.crystals) {
+      --crystal-w: 33px;
+      row-gap: 0;
+    }
+    .with-book .wall.reading {
+      padding: 4px 8px;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --per-row: 8;
+      --crystal-w: min(34px, 9cqi);
+      column-gap: min(12px, 1.6cqi);
+    }
+    .with-book .wall.reading :global(.crystals > :nth-child(5)) {
+      margin-left: min(16px, 3cqi);
+    }
+    .with-book .wall.reading :global(.crystal) {
+      min-width: 0;
+      padding: 8px 0 2px;
+    }
+    .with-book .reader {
+      flex-wrap: nowrap;
+      gap: 14px;
+    }
+    .with-book .reader :global(.dial) {
+      padding: 2px 10px;
+    }
+    .with-book .reader :global(.drum) {
+      height: 74px;
+    }
+    .with-book .reader :global(.ghost) {
+      display: none;
+    }
+    .with-book .reader :global(.nudge) {
+      height: 44px;
+    }
+    .with-book .reader .btn {
+      padding: 0 18px;
+    }
+    .with-book .keys {
+      display: none;
+    }
+  }
+  /* Telefon na šířku: kotouče vedle krystalů, při zápisu kniha vedle krystalů. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .inscription.with-book.writes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .with-book .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 16px;
+    }
+    .with-book .main > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .with-book .task {
+      display: flex;
+    }
+    .with-book .main > .wall.reading {
+      grid-column: 1;
+      grid-row: auto;
+      width: 100%;
+    }
+    .with-book .main > .reader {
+      grid-column: 2;
+      grid-row: auto;
     }
   }
 </style>
