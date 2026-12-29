@@ -1,15 +1,16 @@
 <!--
   Rozpočet police (Mozaika, úloha shelf): předloha, záznam podle zvolené jemnosti a počtu krystalů
   a police, která se plní oktávami. Co přeteče, police nepřijme. S hidden se velikost ukáže až po uložení.
+  Barevný obraz má dvě páčky s bloky, jas a barvu, a police ukáže, kolik zabere která (HD-18, DD-17).
   Props: game, task, board, done. Použití: mosaic/Mosaic.svelte.
 -->
 <script lang="ts">
   import Icon from '../Icon.svelte';
   import Picture from './Picture.svelte';
   import WaveView from './WaveView.svelte';
-  import { measure, picture } from '../../core/media';
-  import { octavesOf, type MosaicState, type ShelfTask } from '../../core/puzzles/mosaic';
-  import { depthSum, depthWords, recordName, sizeWords } from '../../game/words/mosaicWords';
+  import { PHOTO, PHOTO_SIZE, measure, photoRecord, picture } from '../../core/media';
+  import { colorOctaves, octavesOf, type MosaicState, type ShelfTask } from '../../core/puzzles/mosaic';
+  import { colorSum, depthSum, depthWords, lightSum, loadWords, lookWords, recordName, sizeWords } from '../../game/words/mosaicWords';
   import { plural } from '../../game/words/text';
   import { playSamples } from '../../audio/sound';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
@@ -27,13 +28,34 @@
   const active = $derived(game.playing || game.free);
   const marked = (param: 'size' | 'depth', k: number): boolean => !!hint && 'param' in hint && hint.param === param && hint.choice === k;
   const heights = $derived(record.kind === 'sound' ? measure(record.wave, size, 2 ** depth) : []);
-  const load = (n: number): string => `${n} ${plural(n, 'oktáva', 'oktávy', 'oktáv')}`;
+  const colored = $derived(record.kind === 'color');
+  /** Nadpisy obou voleb. */
+  const titles = $derived(
+    record.kind === 'color' ? [tr('Jas'), tr('Barva')]
+    : record.kind === 'picture' ? [tr('Mřížka'), tr('Krystalů na bod')]
+    : [tr('Kolik měření'), tr('Krystalů na měření')],
+  );
+  /** Čím je police plná, v procentech: u barevného obrazu zvlášť jas a barva. */
+  const fill = $derived.by(() => {
+    if (secret) return [];
+    const parts = colored ? Object.values(colorOctaves(size, depth)) : [octaves];
+    return parts.map((n) => (n / Math.max(octaves, task.capacity)) * 100);
+  });
+  /** Co stojí na tlačítku volby. */
+  const face = (param: 'size' | 'depth', v: number): string => {
+    if (record.kind === 'color') return v === 1 ? tr('každý bod') : tr`blok ${v} × ${v}`;
+    return param === 'size' && record.kind === 'picture' ? `${v} × ${v}` : `${v}`;
+  };
+  /** Volba pro čtečku: holé číslo dostane slova, blok je má už na tlačítku. */
+  const name = (param: 'size' | 'depth', v: number): string => (colored ? face(param, v) : param === 'size' ? sizeWords(task, v) : depthWords(task, v));
 </script>
 
-<div class="shelf-task">
+<div class="shelf-task" class:colored>
   <div class="views">
     <figure>
-      {#if record.kind === 'picture'}
+      {#if record.kind === 'color'}
+        <Picture cells={PHOTO} width={PHOTO_SIZE} rgb size={160} label={tr`Předloha: ${recordName(task)}`} />
+      {:else if record.kind === 'picture'}
         <Picture cells={picture(record.scene, 64, 8)} width={64} size={168} label={tr`Předloha: ${recordName(task)}`} />
       {:else}
         <WaveView wave={record.wave} width={250} label={tr`Předloha: ${recordName(task)}`} />
@@ -46,7 +68,9 @@
       </figcaption>
     </figure>
     <figure>
-      {#if record.kind === 'picture'}
+      {#if record.kind === 'color'}
+        <Picture cells={photoRecord(size, depth)} width={PHOTO_SIZE} rgb size={160} label="{tr`Záznam: ${sizeWords(task, size)}, ${depthWords(task, depth)}`}. {lookWords(size, depth)}" />
+      {:else if record.kind === 'picture'}
         <Picture cells={picture(record.scene, size, depth)} width={size} size={168} label={tr`Záznam: ${sizeWords(task, size)}, ${depthWords(task, depth)}`} />
       {:else}
         <WaveView {heights} levels={2 ** depth} width={250} label={tr`Záznam: ${sizeWords(task, size)}, ${depthWords(task, depth)}`} />
@@ -61,7 +85,7 @@
   </div>
 
   <div class="controls">
-    {#each [{ param: 'size' as const, title: record.kind === 'picture' ? tr('Mřížka') : tr('Kolik měření'), list: task.sizes }, { param: 'depth' as const, title: record.kind === 'picture' ? tr('Krystalů na bod') : tr('Krystalů na měření'), list: task.depths }] as group (group.param)}
+    {#each [{ param: 'size' as const, title: titles[0], list: task.sizes }, { param: 'depth' as const, title: titles[1], list: task.depths }] as group (group.param)}
       <div class="choice" role="group" aria-label={group.title}>
         <span class="side-title carved">{group.title}</span>
         <span class="buttons">
@@ -72,23 +96,24 @@
               class:on={board[group.param] === k}
               class:highlight={marked(group.param, k)}
               aria-pressed={board[group.param] === k}
-              aria-label="{group.param === 'size' ? sizeWords(task, v) : depthWords(task, v)}{marked(group.param, k) ? tr(', ukázka kroku') : ''}"
+              aria-label="{name(group.param, v)}{marked(group.param, k) ? tr(', ukázka kroku') : ''}"
               disabled={!active}
               onclick={() => game.choose(group.param, k)}
-            >{group.param === 'size' && record.kind === 'picture' ? `${v} × ${v}` : v}</button>
+            >{face(group.param, v)}</button>
           {/each}
         </span>
-        <!-- Kolik hodnot ta volba rozliší: bez toho to říkal jen popisek pro čtečku (DD-15). -->
-        {#if group.param === 'depth'}<span class="sum">{depthSum(task, depth)}</span>{/if}
+        <!-- Kolik hodnot ta volba rozliší: bez toho to říkal jen popisek pro čtečku (DD-15). U barvy kolik zabere (DD-17). -->
+        {#if colored}<span class="sum">{group.param === 'size' ? lightSum(size) : colorSum(depth)}</span>
+        {:else if group.param === 'depth'}<span class="sum">{depthSum(task, depth)}</span>{/if}
       </div>
     {/each}
 
     <!-- Police: kolik oktáv záznam zabere z toho, co unese. -->
     <div class="shelf" class:over role="status">
-      <span class="rail wood" aria-hidden="true"><i style:width="{secret ? 0 : Math.min(100, (octaves / task.capacity) * 100)}%"></i></span>
+      <span class="rail wood" aria-hidden="true">{#each fill as part, k (k)}<i class:hue={k > 0} style:width="{part}%"></i>{/each}</span>
       <span class="load">
         {#if secret}{tr`Záznam: ? oktáv. Police unese ${task.capacity}.`}
-        {:else}{tr`Záznam: ${load(octaves)}. Police unese ${task.capacity}${over ? tr(', nevejde se') : ''}.`}{/if}
+        {:else}{tr`Záznam: ${loadWords(task, size, depth)}. Police unese ${task.capacity}${over ? tr(', nevejde se') : ''}.`}{/if}
       </span>
     </div>
   </div>
@@ -107,6 +132,25 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
+  }
+  /*
+   * Barevný obraz: předloha a záznam vedle sebe i na telefonu a páčky hned u nich, ať je při volbě vidět, co se mění.
+   * Součet je dlouhý: pevná šířka a místo na dva řádky, ať tlačítka při změně volby neuskakují.
+   */
+  .colored {
+    width: 800px;
+    max-width: 100%;
+    column-gap: 24px;
+  }
+  .colored .views {
+    gap: 8px;
+  }
+  .colored .controls {
+    flex: 1 1 300px;
+    max-width: 448px;
+  }
+  .colored .load {
+    min-height: 3em;
   }
   figure {
     margin: 0;
@@ -171,6 +215,11 @@
     white-space: nowrap;
     cursor: pointer;
   }
+  /* Slova místo čísel: písmo pro čtení je užší, ať se tři volby vejdou vedle sebe i na telefon. */
+  .colored .opt {
+    padding: 2px;
+    font-family: inherit;
+  }
   .opt.on {
     border-color: var(--lumen);
     background: rgba(242, 193, 78, 0.2);
@@ -186,7 +235,7 @@
     color: var(--text-muted);
   }
   .rail {
-    display: block;
+    display: flex;
     height: 26px;
     padding: 4px;
     border-radius: 6px;
@@ -197,6 +246,11 @@
     border-radius: 3px;
     background: linear-gradient(180deg, #ffe6ad, #d79a35);
     transition: width var(--t-med);
+  }
+  /* Barva vedle jasu: jiný odstín a mezera, ať je hranice vidět i bez barev. */
+  .rail .hue {
+    margin-left: 2px;
+    background: linear-gradient(90deg, #c76d6d, #6aa86a, #6c8fd6);
   }
   .over .rail i {
     background: repeating-linear-gradient(45deg, #c2410c, #c2410c 8px, #7c2d0c 8px, #7c2d0c 16px);

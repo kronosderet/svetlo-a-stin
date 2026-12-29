@@ -204,9 +204,11 @@ otevřou: glyf je čtveřice krystalů. Beze změny proti osnově ze 17. 11.
   1. **bezztrátově:** řádek obrazu zapsat jako „tři stíny, dvě světla, tři stíny“ (jako
      AAAAAAAABBBBCCCCCCCCCC → 8A4B10C) a podle krátkého zápisu obraz přesně vrátit;
   2. šachovnice se krátkým zápisem prodlouží: hráč pozná, na co se hodí a na co ne;
-  3. **ztrátově (zahodit, co oko nepozná):** barevný obraz se nevejde ani zkrácený. Hráč volí, co
-     zahodit: barvu po blocích 2 × 2 (jas zůstane), nebo rozlišení. Porovná oba výsledky
-     a vybere ten, na kterém je ztráta poznat méně.
+  3. zpráva se nevejde o kousek: text se smí zapsat kratšeji, ale nic se z něj nezahazuje;
+  4. **ztrátově (zahodit, co oko nepozná):** barevný obraz 16 × 16 má na bod tři oktávy, jednu pro jas a dvě
+     pro barvu, dohromady 768, a police unese 400. Hráč nastaví dvě volby: jas (každý bod, nebo blok 2 × 2) a barvu
+     (každý bod, blok 2 × 2, blok 4 × 4). Vedle předlohy vidí živý záznam a velikost jako součet, třeba
+     „jas 256 + barva 128 = 384 oktáv“. To je také nejvěrnější záznam, který se vejde.
 - **Aha:** oko je citlivější na jas než na barvu, proto JPEG ukládá barvu hruběji. Co ztrátová
   komprese zahodí, už se nevrátí.
 - **Echo:** fotka uložená padesátkrát za sebou ztrácí pokaždé, proto se pracovní verze drží
@@ -383,7 +385,7 @@ Rozhodnutí etap 2 až 5:
 - **Police počítá věrnost z předlohy.** Každý záznam se porovná s předlohou a nejlepší, který se vejde,
   je právě jeden. Test hlídá, že je od druhého nejlepšího zřetelně vzdálený.
 - **Barvy se míchají z pěti sil** (00, 44, 88, CC, FF), ať jdou říct slovy: nic, trochu, půl, hodně, naplno.
-- **V-6 porovnává obrazy v barvách** vedle sebe: barva po blocích 2 × 2 proti poloviční mřížce.
+- **V-6 porovnává obrazy v barvách** vedle sebe, předlohu a záznam (od 0.6 police s volbou jasu a barvy, viz níž).
 - **V-7, zpráva Lumenitů je „Zpivej“** (bez čárky, tu kniha nezná). Srdce se nerozbilo, došla mu píseň,
   a píseň je program: to je most k Finále.
 - **V-7, uložení:** polovina zprávy by ušetřila stejně místa jako hrubší obraz a hlas. Rozhoduje tedy
@@ -424,6 +426,15 @@ Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HR
   a velikost obrazu ve V-7 (říká ji závěr části). Z kvízů vypadly otázky, které učí totéž co úloha: velikost obrazu
   ve V-4, krátký zápis řady ve V-6 a jméno tabulky ve V-7. První dvě zůstaly v `generators5.ts`: kvíz je
   nepoužívá, hodí se do pracovního listu (DD-11).
+- **Ztrátový zápis ve V-6 je police, ne výběr ze tří karet** (HD-18, DD-17). Začíná u obrazu, ze kterého se nic
+  nezahodilo (768 oktáv). Pod každou volbou stojí, kolik zabere („Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv“).
+  Los mění jen velikost police (384, 400, 448 nebo 512). Od 384 do 575 oktáv vyjde pokaždé 256 + 128, ať se jas proti
+  barvě váží jakkoli: jemnější v jasu ani v barvě se nic nevejde. Větší police by unesla i hrubý jas s jemnou barvou
+  (64 + 512 = 576) a o věrnosti by rozhodla jen váha v hodnocení, proto ji hra nedá. Odchylka váží jas a dvě čísla
+  barvy 6 : 1 : 1. Slunce a okna v předloze jsou bledší než dřív, aby platilo, že hrubší barvu oko sotva pozná.
+- **Nápověda radí k úloze na obrazovce.** Kde část skládá různé druhy úloh, má každá úloha vlastní dvojici (`hints`
+  u úloh Mozaiky a Léčitele), nebo nápovědy části patří jedinému druhu, který vlastní nemá. Ve V-1 má vlastní dvojici
+  zápis oktávy (`writeHints`) a ve V-11 a V-15 znak z první knihy a místo v další knize (`bookHints`).
 - **Glyfy znám s Dvojznakem:** kdo prošel I-14, přeskočí ve V-1 i oktávu a zbudou mu otázky.
 - **Rychlá vlna má 9 nebo 10 kmitů** (DD-01). S 5 nebo 6 kmity bylo podle vzorkovací věty věrnější 16 měření po
   4 krystalech, ale hra chtěla 32 po 2. Teď vyjde táž volba, ať se měření spojí rovně, nebo podle vzorkovací věty,

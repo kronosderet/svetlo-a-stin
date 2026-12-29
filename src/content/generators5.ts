@@ -6,7 +6,7 @@
 import { CASE_BIT, codeOf } from '../core/ascii';
 import { huffmanCost, plantBest, plantCost } from '../core/puzzles/mosaic';
 import type { InscriptionConfig, InscriptionTask } from '../core/puzzles/inscription';
-import { CHANNELS, LIGHT_LEVELS, channelOf, halfSize, hexColor, landscape, measure, rgb, sharedColor, withChannel, type SceneId, type Wave } from '../core/media';
+import { CHANNELS, LIGHT_LEVELS, channelOf, hexColor, measure, rgb, withChannel, type SceneId, type Wave } from '../core/media';
 import { CELLS, isGuard, withGuards, type FindTask, type GuardTask, type HealerConfig, type HealerLayout, type HealerTask, type SortTask } from '../core/puzzles/healer';
 import type { ChoiceTask, DrawTask, LevelsTask, MixTask, MosaicConfig, RunsTask, ShelfTask, AddressShelf, WalkTask, DecodeTask, EstimateTask, PlantTask } from '../core/puzzles/mosaic';
 import { bytesOf } from '../core/utf8';
@@ -260,6 +260,10 @@ export const aliasTask = (cycles: 5 | 6 | 7, at = 1): ChoiceTask => {
     options,
     correct: at,
     because: tr`Měření je míň než dvě na jeden kmit. Spojené body kmitnou jen ${cycles === 7 ? tr('jednou') : tr`${8 - cycles}krát`}, a tak zní hlubší tón.`,
+    hints: [
+      'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?',
+      'Srdce přehraje jen čáru mezi měřeními. Kmitá rychleji, nebo pomaleji než vlna? Rychlejší kmity zní výš.',
+    ],
   };
 };
 /** Police se zvukem: 8, 16 nebo 32 měření po dvou nebo čtyřech krystalech. */
@@ -322,6 +326,10 @@ export const unpackTask = (rows: readonly (readonly number[])[]): DrawTask => ({
   target: rows.flatMap(rowOf),
   colors: 2,
   from: 'runs',
+  hints: [
+    'Čísla u řádku jsou délky úseků zleva: tmavé říká, kolik je stínů, světlé, kolik je světel.',
+    'Jdi po řádcích. Kolik bodů zleva zůstane ve stínu, říká první číslo, kolik jich rozsvítit, další.',
+  ],
 });
 
 /** Který řádek krátký zápis prodlouží: šachovnice má za každým bodem nový úsek. */
@@ -355,48 +363,42 @@ export const messageTask = (at = 0): ChoiceTask => {
     options,
     correct: at,
     because: 'Text se musí vrátit přesně, znak po znaku. Zkrátit se smí jen zápis, ne obsah.',
+    hints: [
+      'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.',
+      'U každé možnosti si představ, že zprávu někdo otevře. Přečte si totéž, co v ní stálo?',
+    ],
   };
 };
 
-const PHOTO = landscape(16);
-/** Ztrátově: co z barevného obrazu zahodit, aby se vešel a ztráta byla poznat nejmíň. */
-export const lossyTask = (at = 1): ChoiceTask => {
-  const options = [
-    {
-      label: 'Nezahodit nic',
-      note: '768 oktáv',
-      view: { kind: 'colors' as const, width: 16, cells: PHOTO },
-      why: 'Věrnější být nemůže, ale 768 oktáv se na polici nevejde.',
-    },
-    {
-      label: 'Poloviční mřížka',
-      note: '192 oktáv',
-      view: { kind: 'colors' as const, width: 16, cells: halfSize(PHOTO, 16) },
-      why: 'Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou.',
-    },
-  ];
-  options.splice(at, 0, {
-    label: 'Barvu mít po blocích 2 × 2',
-    note: 'jas 256 + barva 128 = 384 oktáv',
-    view: { kind: 'colors' as const, width: 16, cells: sharedColor(PHOTO, 16) },
-    why: '',
-  });
-  return {
-    mode: 'choice',
-    say: 'Barevný obraz má 768 oktáv, police unese 400. Co zahodit, aby to bylo poznat co nejmíň?',
-    show: { kind: 'colors', width: 16, cells: PHOTO },
-    options,
-    correct: at,
-    because: 'Oko pozná hlavně jas a ten má každý bod dál svůj: 256 oktáv. Dvě čísla barvy stačí jednou na čtyři body: 2 · 64 = 128. Dohromady 384.',
-  };
-};
+/**
+ * Kolik oktáv police unese pod barevným obrazem. Od 384 do 575 je nejvěrnější záznam pokaždé tentýž, jas pro každý
+ * bod a barva po blocích 2 × 2: nic jemnějšího se nevejde, ať oko váží jas jakkoli. Od 576 by se vešla i jemná
+ * barva s hrubým jasem a o věrnosti by rozhodla jen váha, na které hodnocení stojí.
+ */
+export const COLOR_CAPACITIES = [384, 400, 448, 512] as const;
+/**
+ * Ztrátově: barevný obraz jako jas a barva zvlášť, dvě páčky s bloky a police, na kterou se celý nevejde (HD-18).
+ * Páčky začínají u obrazu, ze kterého se nic nezahodilo.
+ */
+export const colorShelf = (capacity: number = 400): ShelfTask => ({
+  mode: 'shelf',
+  say: tr`Barevný obraz má na každý z 256 bodů tři oktávy (bajty): jednu pro jas a dvě pro barvu. Police unese ${capacity}. Co zapsat hruběji, aby to bylo poznat co nejmíň?`,
+  record: { kind: 'color' },
+  capacity,
+  sizes: [1, 2],
+  depths: [1, 2, 4],
+  hints: [
+    'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?',
+    'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?',
+  ],
+});
 
 export function genV6Runs(rng: Rng): MosaicConfig {
   const rows = sequence(rng, 4, () => split(rng, 8, int(rng, 2, 3)));
   return { tasks: [runsTask(split(rng, 16, 3)), unpackTask(rows)] };
 }
 export const genV6Longer = (rng: Rng): MosaicConfig => ({
-  tasks: [longerTask([split(rng, 16, 2, 3), split(rng, 16, 3, 3)], int(rng, 0, 2)), messageTask(int(rng, 0, 2)), lossyTask(int(rng, 0, 2))],
+  tasks: [longerTask([split(rng, 16, 2, 3), split(rng, 16, 3, 3)], int(rng, 0, 2)), messageTask(int(rng, 0, 2)), colorShelf(pick(rng, COLOR_CAPACITIES))],
 });
 
 // --- V-7 Poslední zpráva ---
@@ -515,6 +517,10 @@ export const sortOctaves = (chars: string, cracks: readonly (number | null)[]): 
   mode: 'sort',
   say: 'Tyhle oktávy přišly odjinud, první je vždy hlídač. Označ ty, které cestou poškodila prasklina.',
   boards: [...chars].map((c, k) => withGuards('row', letterCells(c)).map((v, i) => (i === cracks[k] ? 1 - v : v))),
+  hints: [
+    'Celá oktáva má i s hlídačem (paritním bitem) sudý počet světel. Prasklina jedno přidá, nebo ubere.',
+    'Spočítej světla v každé oktávě zvlášť, hlídače vlevo také. Kde je jich lichý počet?',
+  ],
 });
 const ABC = 'ABCDEFGHIJKLMNOPRSTUVZ';
 /** Kolik světel má znak bez hlídače. */
@@ -593,6 +599,10 @@ export const guardCircles = (glyph: number): GuardTask => ({
   say: 'V každém kruhu je jeden hlídač, na místech 1, 2 a 4. Nastav hlídače tak, aby v každém kruhu svítil sudý počet krystalů.',
   layout: 'circles',
   good: withGuards('circles', circleData(glyph)),
+  hints: [
+    'Hlídač (paritní bit) leží jen ve svém kruhu, a tak ostatním dvěma nic nepokazí. Nastavuj jeden kruh po druhém.',
+    'Spočítej v kruhu světla bez hlídače. Když je jich lichý počet, hlídač má svítit, jinak má mlčet.',
+  ],
 });
 /** Kolik hlídačů desky svítí. */
 const guardsOn = (glyph: number): number => [0, 1, 3].reduce((n, k) => n + withGuards('circles', circleData(glyph))[k], 0);
@@ -666,6 +676,10 @@ export const garbledBook = (garbled: string, right: string, at = 1): ChoiceTask 
     options,
     correct: at,
     because: tr`Ã, Ä a Å jsou oktávy C3, C4 a C5, tedy odkazy na další knihy. S nimi vyjde „${right}“.`,
+    hints: [
+      'Ã je oktáva C3, Ä je C4 a Å je C5. Kde už takové oktávy byly?',
+      'Ve které knize zabere písmeno s háčkem nebo čárkou dvě oktávy, odkaz a místo?',
+    ],
   };
 };
 export const genV11Garbled = (rng: Rng): MosaicConfig => {
@@ -877,6 +891,10 @@ export function insertTask(rng: Rng, [from, to]: readonly string[], at: number):
     options,
     correct: at,
     because: tr`Po písmenu ${from[0]} má přijít ${to[1]}. Police ${name(a)} tedy musí poslat na ${name(fresh)} a ta už posílá na ${name(b)}.`,
+    hints: [
+      'Pořadí písmen drží odkazy (ukazatele), ne místo na polici. Po kterém písmenu má přijít to nové?',
+      'Čti nové slovo po odkazech od prvního písmene. Která police zatím posílá jinam, než má?',
+    ],
   };
 }
 export const genV14 = (rng: Rng): MosaicConfig => {

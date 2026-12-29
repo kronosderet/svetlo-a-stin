@@ -66,6 +66,13 @@ export interface Presentation {
   streamTask?: string;
   /** Nápovědy 1. a 2. stupně, dokud je na řadě plynoucí nápis (místo nápověd komnaty). */
   streamHints?: [string, string];
+  /** Nápovědy 1. a 2. stupně při zápisu, když část čtení a zápis střídá a nápovědy komnaty mluví o kotoučích. */
+  writeHints?: [string, string];
+  /**
+   * Kniha s odkazy (V-11, V-15): nápovědy podle toho, co oktáva dělá. plain = celý znak z první knihy, place = místo
+   * v knize, kterou otevřel odkaz. Odkaz sám (a co tu chybí) má nápovědy komnaty.
+   */
+  bookHints?: { plain?: [string, string]; place?: [string, string] };
   /** Číslice 0/1 pod krystaly (po „překladu“ v Kodexu). */
   showDigits: boolean;
   /** Živý součet vah. */

@@ -25,7 +25,7 @@
   {:else if v.kind === 'shelves'}
     <span class="cards">{#each v.shelves as s (s.at)}<AddressCard shelf={s} />{/each}</span>
   {:else}
-    <Picture cells={v.cells} width={v.width} rgb={v.kind === 'colors'} size={v.cells.length === v.width ? v.width * (big ? 20 : 12) : big ? 150 : 132} dots={v.cells.length === v.width} />
+    <Picture cells={v.cells} width={v.width} size={v.width * (big ? 20 : 12)} dots />
   {/if}
 {/snippet}
 

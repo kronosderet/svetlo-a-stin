@@ -145,22 +145,25 @@ export const PALETTE = [
 /** Zápis #RRGGBB. */
 export const hexColor = (color: number): string => `#${color.toString(16).toUpperCase().padStart(6, '0')}`;
 
-/** Barevná předloha (krajina se sluncem): kanály 0 až 255 v mřížce size × size. */
-export function landscape(size: number): number[] {
-  return Array.from({ length: size * size }, (_, k) => {
-    const x = ((k % size) + 0.5) / size;
-    const y = (Math.floor(k / size) + 0.5) / size;
-    const sun = Math.hypot(x - 0.68, y - 0.34) < 0.15;
-    const hill = y > 0.62 + 0.12 * Math.sin(x * 7);
-    const tower = x > 0.18 && x < 0.32 && y > 0.3 && y < 0.8;
-    const window = tower && Math.abs(x - 0.25) < 0.035 && (Math.abs(y - 0.42) < 0.035 || Math.abs(y - 0.56) < 0.035);
-    if (window) return rgb(255, 214, 96);
-    if (tower) return rgb(74, 58, 82);
-    if (hill) return rgb(46 + Math.round(40 * x), 120 - Math.round(50 * y), 52);
-    if (sun) return rgb(255, 226, 120);
-    return rgb(Math.round(90 + 150 * y), Math.round(110 + 60 * y), Math.round(210 - 90 * y));
-  });
-}
+/** Bodů na stranu barevné předlohy. */
+export const PHOTO_SIZE = 16;
+/**
+ * Barevná předloha ztrátového zápisu (V-6), krajina s věží a sluncem: barvy RRGGBB po řádcích. Slunce a okna jsou
+ * bledá: jas drží jejich hrany a společná barva bloku 2 × 2 je na nich poznat jen málo, jako na fotce.
+ */
+export const PHOTO: readonly number[] = Array.from({ length: PHOTO_SIZE * PHOTO_SIZE }, (_, k) => {
+  const x = ((k % PHOTO_SIZE) + 0.5) / PHOTO_SIZE;
+  const y = (Math.floor(k / PHOTO_SIZE) + 0.5) / PHOTO_SIZE;
+  const sun = Math.hypot(x - 0.68, y - 0.34) < 0.15;
+  const hill = y > 0.62 + 0.12 * Math.sin(x * 7);
+  const tower = x > 0.18 && x < 0.32 && y > 0.3 && y < 0.8;
+  const window = tower && Math.abs(x - 0.25) < 0.035 && (Math.abs(y - 0.42) < 0.035 || Math.abs(y - 0.56) < 0.035);
+  if (window) return rgb(250, 222, 160);
+  if (tower) return rgb(74, 58, 82);
+  if (hill) return rgb(46 + Math.round(40 * x), 120 - Math.round(50 * y), 52);
+  if (sun) return rgb(255, 238, 190);
+  return rgb(Math.round(90 + 150 * y), Math.round(110 + 60 * y), Math.round(210 - 90 * y));
+});
 
 /** Jas barvy, jak ho vnímá oko (zelená váží nejvíc). */
 export const luma = (c: number): number => 0.299 * channelOf(c, 0) + 0.587 * channelOf(c, 1) + 0.114 * channelOf(c, 2);
@@ -170,25 +173,34 @@ const mean = (colors: number[]): number => {
   const avg = (k: number) => Math.round(colors.reduce((s, c) => s + channelOf(c, k), 0) / colors.length);
   return rgb(avg(0), avg(1), avg(2));
 };
-/** Čtyři body bloku 2 × 2, do kterého bod k patří. */
-const blockOf = (k: number, size: number): number[] => {
-  const x = (k % size) & ~1;
-  const y = Math.floor(k / size) & ~1;
-  return [0, 1, size, size + 1].map((d) => y * size + x + d);
+const clampByte = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
+/** Barvy předlohy v bloku n × n bodů, do kterého bod k patří. */
+const photoBlock = (k: number, n: number): number[] => {
+  const x = k % PHOTO_SIZE;
+  const corner = k - (Math.floor(k / PHOTO_SIZE) % n) * PHOTO_SIZE - (x % n);
+  return Array.from({ length: n * n }, (_, i) => PHOTO[corner + Math.floor(i / n) * PHOTO_SIZE + (i % n)]);
 };
 
-/** Barva po blocích 2 × 2: každý bod si nechá svůj jas, odstín má celý blok společný. */
-export function sharedColor(cells: number[], size: number): number[] {
-  return cells.map((c, k) => {
-    const m = mean(blockOf(k, size).map((i) => cells[i]));
-    const shift = luma(c) - luma(m);
-    const part = (i: number) => Math.max(0, Math.min(255, Math.round(channelOf(m, i) + shift)));
+/**
+ * Předloha PHOTO zapsaná jako jas a barva zvlášť, jak to dělá JPEG: jas má společný blok light × light bodů,
+ * barvu blok color × color. (1, 1) je předloha sama, (2, 2) poloviční rozlišení.
+ */
+export const photoRecord = (light: number, color: number): number[] =>
+  PHOTO.map((_, k) => {
+    const hue = mean(photoBlock(k, color));
+    const shift = photoBlock(k, light).reduce((s, c) => s + luma(c), 0) / light ** 2 - luma(hue);
+    const part = (i: number) => clampByte(channelOf(hue, i) + shift);
     return rgb(part(0), part(1), part(2));
   });
+/** Kolikrát víc váží v porovnání jas než každé ze dvou čísel barvy: 6 : 1 : 1, jak se porovnávají i kodeky videa. */
+const LIGHT_WEIGHT = 6;
+/** Průměrná odchylka záznamu photoRecord od předlohy (0 = přesně), jas váží víc než barva, protože ho víc vidí oko. */
+export function photoError(light: number, color: number, weight = LIGHT_WEIGHT): number {
+  const cells = photoRecord(light, color);
+  const off = (part: (c: number) => number): number => cells.reduce((s, c, k) => s + Math.abs(part(c) - part(PHOTO[k])), 0) / cells.length / 255;
+  // Dvě čísla barvy (Cb, Cr): o kolik je modrá a červená silnější než jas.
+  return (weight * off(luma) + off((c) => 0.564 * (channelOf(c, 2) - luma(c))) + off((c) => 0.713 * (channelOf(c, 0) - luma(c)))) / (weight + 2);
 }
-
-/** Poloviční rozlišení: blok 2 × 2 je jediný bod. */
-export const halfSize = (cells: number[], size: number): number[] => cells.map((_, k) => mean(blockOf(k, size).map((i) => cells[i])));
 
 // --- Krátký zápis ---
 

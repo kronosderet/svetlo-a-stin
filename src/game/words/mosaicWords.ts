@@ -6,6 +6,7 @@
 import { CHANNELS, LIGHT_LEVELS, PALETTE, SCENES, channelOf, nearestLevel, runsOf } from '../../core/media';
 import {
   bestShelf,
+  colorOctaves,
   octavesOf,
   recordBits,
   rowGlyphs,
@@ -73,10 +74,14 @@ export const spokenSay = (task: MosaicTask): string => (task.mode === 'mix' ? sp
 /** Text say a za ním barva dlaždice slovy; poslepu dlaždice není a slova má už zadání. */
 export const spokenTile = (say: string, task: MixTask): string => (task.blind ? say : tr`${say} Barva dlaždice: ${colorWords(task.value)}.`);
 
-/** Jemnost záznamu slovy: „16 × 16 bodů“, „32 měření“. */
-export const sizeWords = (task: ShelfTask, size: number): string => (task.record.kind === 'picture' ? tr`${size} × ${size} bodů` : tr`${size} měření`);
-/** Krystaly na bod nebo na měření a kolik hodnot rozliší. */
+/** Jemnost záznamu slovy: „16 × 16 bodů“, „32 měření“, u barevného obrazu „jas po blocích 2 × 2“. */
+export function sizeWords(task: ShelfTask, size: number): string {
+  if (task.record.kind === 'color') return size === 1 ? tr('jas pro každý bod') : tr`jas po blocích ${size} × ${size}`;
+  return task.record.kind === 'picture' ? tr`${size} × ${size} bodů` : tr`${size} měření`;
+}
+/** Krystaly na bod nebo na měření a kolik hodnot rozliší, u barevného obrazu „barva po blocích 2 × 2“. */
 export const depthWords = (task: ShelfTask, depth: number): string => {
+  if (task.record.kind === 'color') return depth === 1 ? tr('barva pro každý bod') : tr`barva po blocích ${depth} × ${depth}`;
   const n = 2 ** depth;
   const what = task.record.kind === 'picture' ? plural(n, 'odstín', 'odstíny', 'odstínů') : plural(n, 'výška', 'výšky', 'výšek');
   return `${krystaly(depth)}, ${n} ${what}`;
@@ -89,8 +94,32 @@ export function depthSum(task: ShelfTask, depth: number): string {
   const sum = depth === 1 ? values : `${Array.from({ length: depth }, () => 2).join(` ${TIMES} `)} = ${values}`;
   return picture ? tr`${krystaly(depth)} na bod: ${sum}` : tr`${krystaly(depth)} na měření: ${sum}`;
 }
+/** Na kolik bodů platí jedno číslo bloku n × n. */
+const PER_BLOCK: Readonly<Record<number, string>> = { 1: tr('na každý bod'), 2: tr('na čtyři body'), 4: tr('na šestnáct bodů') };
+/** Barevný obraz: kolik zabere jas po blocích n × n, „Jedna oktáva na každý bod: 256 oktáv“. */
+export const lightSum = (n: number): string => tr`Jedna oktáva ${PER_BLOCK[n]}: ${oktavy(colorOctaves(n, 1).light)}`;
+/** Barevný obraz: kolik zabere barva po blocích n × n, „Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv“ (DD-17). */
+export const colorSum = (n: number): string => {
+  const { color } = colorOctaves(1, n);
+  return tr`Dvě oktávy ${PER_BLOCK[n]}: 2 ${TIMES} ${color / 2} = ${oktavy(color)}`;
+};
+/** Velikost záznamu na polici: „32 oktáv“, u barevného obrazu jako součet „jas 256 + barva 128 = 384 oktáv“. */
+export function loadWords(task: ShelfTask, size: number, depth: number): string {
+  const all = oktavy(octavesOf(task.record, size, depth));
+  if (task.record.kind !== 'color') return all;
+  const { light, color } = colorOctaves(size, depth);
+  return tr`jas ${light} + barva ${color} = ${all}`;
+}
+/** Barevný záznam proti předloze slovy pro čtečku: co vidící hráč vidí na obrázku. */
+export function lookWords(size: number, depth: number): string {
+  if (size > 1) return tr('Hrany se rozpadly.');
+  if (depth === 1) return tr('Od předlohy se neliší.');
+  return depth === 2 ? tr('Hrany zůstaly, barva kolem nich trochu přetéká.') : tr('Hrany zůstaly, barva přetéká daleko přes ně.');
+}
+
 /** Výpočet velikosti: „16 × 16 bodů po 1 krystalu je 256 krystalů, tedy 32 oktáv.“ */
 export function sizeSum(task: ShelfTask, size: number, depth: number): string {
+  if (task.record.kind === 'color') return `${upFirst(loadWords(task, size, depth))}.`;
   const bits = recordBits(task.record, size, depth);
   return tr`${upFirst(sizeWords(task, size))} po ${depth} ${plural(depth, 'krystalu', 'krystalech', 'krystalech')} je ${krystaly(bits)}, tedy ${oktavy(octavesOf(task.record, size, depth))}.`;
 }
@@ -105,6 +134,7 @@ function needWords(task: ShelfTask): string {
   if (task.record.kind === 'picture') {
     return needsSize(task) ? tr('Kresba má tenké čáry a chce hlavně jemnou mřížku.') : tr('Obraz je samý přechod a chce hlavně odstíny.');
   }
+  if (task.record.kind === 'color') return tr('Oko pozná hlavně jas, a proto má mít každý bod svůj.');
   // Totéž pravidlo jako Kodex a kvíz komnaty: víc než dvě měření na kmit, teprve pak jemnost (DD-01).
   const { cycles } = task.record.wave;
   return needsSize(task)
@@ -200,7 +230,7 @@ export function mosaicStep(task: MosaicTask, st: MosaicState, h: MosaicHint): st
   if (task.mode === 'shelf' && 'param' in h) {
     const best = bestShelf(task);
     const [size, depth] = [task.sizes[best.size], task.depths[best.depth]];
-    const pick = h.param === 'size' ? sizeWords(task, size) : krystaly(depth);
+    const pick = h.param === 'size' ? sizeWords(task, size) : task.record.kind === 'color' ? tr`barvu po blocích ${depth} × ${depth}` : krystaly(depth);
     return tr`${needWords(task)} ${sizeSum(task, size, depth)} To police unese. Zvol ${pick}.`;
   }
   if (task.mode === 'mix' && 'channel' in h) {
@@ -236,6 +266,10 @@ function shelfWrong(task: ShelfTask, st: MosaicState): string {
   if (octaves > task.capacity) return tr`Nevejde se. ${sizeSum(task, size, depth)} Police unese ${oktavy(task.capacity)}.`;
   // Jedna volba už sedí a druhá má rezervu: na polici zbývá místo, na druhou volbu se neptá.
   const best = bestShelf(task);
+  if (task.record.kind === 'color') {
+    if (st.size === best.size) return tr`Vejde se a na polici ještě zbývá místo. ${tr('Barva může být jemnější')}.`;
+    return tr('Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou. Drží hrany jas, nebo barva?');
+  }
   const picture = task.record.kind === 'picture';
   if (st.depth === best.depth && st.size < best.size) return tr`Vejde se a na polici ještě zbývá místo. ${picture ? tr('Mřížka může být jemnější') : tr('Měření může být víc')}.`;
   if (st.size === best.size && st.depth < best.depth) return tr`Vejde se a na polici ještě zbývá místo. Krystalů na ${picture ? tr('bod') : tr('měření')} může být víc.`;
@@ -265,5 +299,7 @@ export function mosaicWrong(task: MosaicTask, st: MosaicState): string {
 }
 
 /** Předloha slovy pro čtečku. */
-export const recordName = (task: ShelfTask): string =>
-  task.record.kind === 'picture' ? SCENES[task.record.scene].name : tr`vlna s ${task.record.wave.cycles} kmity`;
+export function recordName(task: ShelfTask): string {
+  if (task.record.kind === 'color') return tr('barevná krajina s věží a sluncem');
+  return task.record.kind === 'picture' ? SCENES[task.record.scene].name : tr`vlna s ${task.record.wave.cycles} kmity`;
+}

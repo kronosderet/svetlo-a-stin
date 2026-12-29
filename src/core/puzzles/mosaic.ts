@@ -2,7 +2,8 @@
  * Archetyp „Mozaika“ (patro V, Archiv Hlasů): záznam barvy, obrazu a zvuku čísly. Druhy úloh:
  *  - draw:   nakreslit obraz do mřížky podle glyfů nebo podle krátkého zápisu (splní se sám),
  *  - levels: nastavit výšky měření podle vlny nebo podle glyfů a potvrdit,
- *  - shelf:  vybrat jemnost a počet krystalů tak, aby se záznam vešel na polici a byl nejvěrnější,
+ *  - shelf:  vybrat jemnost a počet krystalů (u barevného obrazu bloky jasu a barvy) tak, aby se záznam vešel
+ *            na polici a byl nejvěrnější,
  *  - runs:   zapsat řadu bodů krátkým zápisem (délky úseků) a potvrdit,
  *  - mix:    namíchat barvu ze tří světel na glyfových kotoučích a potvrdit,
  *  - choice: předpověď nebo rozhodnutí z několika možností,
@@ -13,7 +14,7 @@
  * Čistě funkční: act() vrací nový stav a události, edit() jen změnu desky (volná hra).
  * Stav drží game/archetypes/mosaicGame.svelte.ts, kreslí ui/mosaic/, texty skládá game/words/mosaicWords.ts.
  */
-import { channelOf, nearestLevel, pictureError, runsOf, waveError, withChannel, type SceneId, type Wave } from '../media';
+import { PHOTO_SIZE, channelOf, nearestLevel, photoError, pictureError, runsOf, waveError, withChannel, type SceneId, type Wave } from '../media';
 
 /** Společné texty úlohy. */
 interface TaskBase {
@@ -51,8 +52,12 @@ export interface LevelsTask extends TaskBase {
   wave?: Wave;
 }
 
-/** Co na polici leží: obraz (jemnost = body na stranu), nebo zvuk (jemnost = počet měření). */
-export type Shelved = { kind: 'picture'; scene: SceneId } | { kind: 'sound'; wave: Wave };
+/**
+ * Co na polici leží: obraz (jemnost = body na stranu), zvuk (jemnost = počet měření), nebo barevný obraz PHOTO
+ * zapsaný jako jas a barva zvlášť. Ten má místo jemnosti stranu bloku se společným jasem a místo krystalů
+ * stranu bloku se společnou barvou (1 = každý bod má své).
+ */
+export type Shelved = { kind: 'picture'; scene: SceneId } | { kind: 'sound'; wave: Wave } | { kind: 'color' };
 
 /** Rozpočet police: nejvěrnější záznam, který se vejde. */
 export interface ShelfTask extends TaskBase {
@@ -60,9 +65,9 @@ export interface ShelfTask extends TaskBase {
   record: Shelved;
   /** Kolik oktáv police unese. */
   capacity: number;
-  /** Volby jemnosti (body na stranu mřížky, nebo počet měření). */
+  /** Volby jemnosti (body na stranu mřížky, počet měření, nebo blok jasu). */
   sizes: number[];
-  /** Volby krystalů na bod nebo na měření. */
+  /** Volby krystalů na bod nebo na měření, nebo blok barvy. */
   depths: number[];
   /** Velikost se ukáže až po uložení: hráč ji musí odhadnout předem. */
   hidden?: boolean;
@@ -88,8 +93,8 @@ export interface MixTask extends TaskBase {
 /** Co karta možnosti ukazuje vedle popisku. */
 export type ChoiceView =
   | { kind: 'color'; value: number }
+  /** Řada bodů. */
   | { kind: 'cells'; width: number; cells: number[] }
-  | { kind: 'colors'; width: number; cells: number[] }
   | { kind: 'wave'; wave: Wave; count?: number }
   | { kind: 'shelves'; shelves: AddressShelf[] };
 
@@ -280,13 +285,26 @@ export function rowGlyphs(task: DrawTask, row: number): number[] {
   );
 }
 
-/** Velikost záznamu v krystalech: obraz má size × size bodů, zvuk size měření. */
-export const recordBits = (record: Shelved, size: number, depth: number): number => (record.kind === 'picture' ? size * size : size) * depth;
+/** Oktávy barevného obrazu: jas má jednu na blok light × light, barva dvě na blok color × color. */
+export const colorOctaves = (light: number, color: number): { light: number; color: number } => ({
+  light: (PHOTO_SIZE / light) ** 2,
+  color: 2 * (PHOTO_SIZE / color) ** 2,
+});
+/** Velikost záznamu v krystalech: obraz má size × size bodů, zvuk size měření, barevný obraz jas a barvu zvlášť. */
+export function recordBits(record: Shelved, size: number, depth: number): number {
+  if (record.kind === 'color') {
+    const { light, color } = colorOctaves(size, depth);
+    return 8 * (light + color);
+  }
+  return (record.kind === 'picture' ? size * size : size) * depth;
+}
 /** Velikost záznamu v oktávách. */
 export const octavesOf = (record: Shelved, size: number, depth: number): number => recordBits(record, size, depth) / 8;
 /** Odchylka záznamu od předlohy. */
-export const errorOf = (record: Shelved, size: number, depth: number): number =>
-  record.kind === 'picture' ? pictureError(record.scene, size, depth) : waveError(record.wave, size, depth);
+export function errorOf(record: Shelved, size: number, depth: number): number {
+  if (record.kind === 'color') return photoError(size, depth);
+  return record.kind === 'picture' ? pictureError(record.scene, size, depth) : waveError(record.wave, size, depth);
+}
 
 const BEST = new WeakMap<ShelfTask, { size: number; depth: number }>();
 /** Nejvěrnější záznam, který se na polici vejde (pořadí voleb); při shodě ten menší. */
@@ -311,7 +329,7 @@ export const shownTask = (cfg: MosaicConfig, st: MosaicState): MosaicTask => cfg
 /** Délky úseků řady (krátký zápis). */
 export const runLengths = (cells: number[]): number[] => runsOf(cells).map((r) => r.length);
 
-/** Prázdná deska úlohy: tma, výšky na nule, nejmenší volby. */
+/** Prázdná deska úlohy: tma, výšky na nule, první volby (nejmenší, u barevného obrazu nic nezahozeno). */
 function blank(task: MosaicTask | undefined): Pick<MosaicState, 'cells' | 'values' | 'size' | 'depth' | 'color' | 'trail' | 'tried' | 'strays'> {
   const base = { cells: [], values: [], size: 0, depth: 0, color: 0, trail: [], tried: [], strays: 0 };
   if (task?.mode === 'walk') return { ...base, trail: [task.start] };

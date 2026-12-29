@@ -160,8 +160,9 @@ Každá komnata má v datech `hints`: první stupeň je náznak, druhý strategi
 proč právě ten (vlastnost `stepHint` herní třídy, věty ze `src/game/words/`). Třetí text v `hints`
 mají jen komnaty, kde ukázka kroku vlastní větu nemá (váhy, které hráč teprve objevuje, zkoumání,
 cíle v Dílně). Že třetí text je tam a jen tam, hlídá `src/content/levels.test.ts`
-a `src/tests/stepHintPlaythrough.test.ts`. Brána, Nápis a Dílna mohou mít nápovědy po úlohách
-(`taskHints`).
+a `src/tests/stepHintPlaythrough.test.ts`. Kde část skládá různé druhy úloh, má úloha vlastní nápovědy
+(`taskHints` herní třídy): Brána, Dílna, Mozaika, Léčitel a Zpěv v poli `hints` úlohy, Nápis v `presentation`
+(`streamHints`, `writeHints`, `bookHints`).
 
 Jak to běží (`BaseGame.useHint()`):
 

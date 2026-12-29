@@ -268,6 +268,9 @@ export const ACT5: Record<string, string> = {
   'A je deset, B jedenáct a tak dál až po F, patnáct.': 'A is ten, B is eleven, and so on up to F, fifteen.',
   'Šestnáct kombinací, šestnáct glyfů. Teď oktáva.': 'Sixteen combinations, sixteen glyphs. Now an octave.',
   'Rozděl osm krystalů (bitů) na dvě čtveřice. Každá je jeden glyf.': 'Split the eight crystals (bits) into two quartets. Each is one glyph.',
+  'Levý glyf patří levé čtveřici krystalů (bitů), pravý pravé.': 'The left glyph belongs to the left quartet of crystals (bits), the right one to the right.',
+  'Čti glyf po stranách: horní 8, pravá 4, dolní 2, levá 1. Krystaly čtveřice mají zleva tytéž váhy.':
+    'Read a glyph side by side: top 8, right 4, bottom 2, left 1. The crystals of a quartet have the same weights from the left.',
   'Osm krystalů je oktáva (bajt). Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.':
     'Eight crystals are an octave (byte). The Lumenites wrote it as two glyphs: the left quartet, the right quartet.',
   'Osm krystalů, a stačily na ně dva glyfy. Krystalům je to jedno, oku ne.': 'Eight crystals, and two glyphs were enough. The crystals do not mind, but the eye does.',
@@ -384,6 +387,8 @@ export const ACT5: Record<string, string> = {
   'Kolik měřit': 'How Often to Measure',
   'Zvol, kolikrát hlas změřit a jak jemně.': 'Choose how many times to measure the voice, and how finely.',
   'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?': 'Join the measured dots (samples) in your mind. How many times does the line go up and down?',
+  'Podívej se, kolikrát vlna kmitne. S málo měřeními (vzorky) by zněla hlouběji.':
+    'Look at how many times the wave goes up and down. With only a few measurements (samples) it would sound lower.',
   'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.':
     'Every cycle needs more than two measurements. Only the space that is left on the shelf after that belongs to fine heights.',
   'Rychlejší vlna, vyšší tón. Co se stane, když kmitá rychleji, než ji stíháš měřit?': 'A faster wave, a higher tone. What happens when it is faster than you can measure?',
@@ -417,6 +422,8 @@ export const ACT5: Record<string, string> = {
   'Zahodit': 'Throw Away',
   'Rozhodni, kdy zkrátit a kdy zahodit.': 'Decide when to shorten and when to throw away.',
   'Krátký zápis šetří jen tam, kde se něco opakuje.': 'Short notation saves space only where something repeats.',
+  'Spočítej v každé řadě úseky. Bez zkrácení má řada šestnáct krystalů, krátce čtyři za každý úsek.':
+    'Count the runs in each row. Without shortening, a row has sixteen crystals. In short notation it has four for each run.',
   'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.': 'Ask what must come back exactly, and what the eye or the ear will not notice.',
   'Někdy zkrácení nestačí. Pak je potřeba vybrat, co zahodit.': 'Sometimes shortening is not enough. Then you have to choose what to throw away.',
   'Šachovnice se zkrátit nedá. Nic se v ní neopakuje za sebou.': 'A chessboard cannot be shortened. Nothing in it repeats in a row.',
@@ -617,6 +624,10 @@ export const ACT5: Record<string, string> = {
   'Zář': 'Zoë',
   'Na záznamu chybí jméno. Zapiš ho i s čárkou a háčkem.': 'The record has no name on it. Write the name, with the two dots as well.',
   'Písmeno s čárkou nebo háčkem má dvě oktávy: odkaz na knihu a místo v ní.': 'An accented letter has two octaves: a link to a book and a place in it.',
+  'Písmeno bez háčku a čárky stojí v první knize a stačí mu jediná oktáva.': 'A letter without an accent stands in the first book and needs only one octave.',
+  'Odkaz už svítí a otevřel další knihu. Najdi písmeno v ní.': 'The link is already lit and has opened another book. Find the letter there.',
+  'Vlevo od písmene je levý glyf, nad ním pravý. Řádek patří do levé čtveřice, sloupec do pravé.':
+    'The left glyph is to the left of the letter, the right one above it. The row belongs in the left quartet, the column in the right one.',
   'V rejstříku najdi knihu písmene a rozsviť její číslo. Pak v ní najdi řádek a sloupec.':
     'Find the book of the letter in the index and light its number. Then find the row and the column in that book.',
   'Ke každému hlasu patří jméno. Tohle v první knize celé nenajdeš.': 'Every voice has a name. The first book does not have all the letters of this one.',
@@ -685,12 +696,18 @@ export const ACT5: Record<string, string> = {
     'The wave goes up and down {0} times (that is {0} cycles), but the Lumenites measured it only eight times. What will the Heart play?',
   'Měření je míň než dvě na jeden kmit. Spojené body kmitnou jen {0}, a tak zní hlubší tón.':
     'There are fewer than two measurements per cycle. The joined dots go up and down only {0}, and so the tone sounds lower.',
+  'Srdce přehraje jen čáru mezi měřeními. Kmitá rychleji, nebo pomaleji než vlna? Rychlejší kmity zní výš.':
+    'The Heart plays only the line between the measurements. Does it go up and down faster or more slowly than the wave? Faster cycles sound higher.',
   'Police unese {0} oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně, aby zněl co nejvěrněji a vešel se.':
     'The shelf holds {0} octaves (bytes). Choose how many times to measure the voice, and how finely, so that it sounds as true as possible and still fits.',
   'Zapiš řadu krátce: místo bodů napiš, kolik stínů a kolik světel jde za sebou.':
     'Write the row in short notation: instead of the dots, write how many shadows and how many lights there are in a row.',
   'Teď obráceně. Vrať obraz podle krátkého zápisu, tmavé číslo jsou stíny, světlé světla.':
     'Now the other way round. Bring the picture back from short notation: a dark number is shadows, a light one is lights.',
+  'Čísla u řádku jsou délky úseků zleva: tmavé říká, kolik je stínů, světlé, kolik je světel.':
+    'The numbers of a row are the lengths of its runs from the left: a dark one says how many shadows there are, a light one how many lights.',
+  'Jdi po řádcích. Kolik bodů zleva zůstane ve stínu, říká první číslo, kolik jich rozsvítit, další.':
+    'Go row by row. The first number says how many dots from the left stay in shadow, the next one how many to light.',
   'Každý úsek zabere jeden glyf, tedy čtyři krystaly. Kterou řadu krátký zápis prodlouží?':
     'Each run takes one glyph, that is four crystals. Which row will short notation make longer?',
   'Střídá se po jednom': 'Changes every time',
@@ -708,18 +725,14 @@ export const ACT5: Record<string, string> = {
   'Zpráva se na polici nevejde o kousek. Co s ní?': 'The message is a little too long for the shelf. What will you do with it?',
   'Text se musí vrátit přesně, znak po znaku. Zkrátit se smí jen zápis, ne obsah.':
     'Text must come back exactly, character by character. You may shorten only the notation, not the content.',
-  'Nezahodit nic': 'Throw nothing away',
-  '768 oktáv': '768 octaves',
-  'Věrnější být nemůže, ale 768 oktáv se na polici nevejde.': 'It could not be truer, but 768 octaves do not fit on the shelf.',
-  'Poloviční mřížka': 'Half the grid',
-  '192 oktáv': '192 octaves',
-  'Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou.': 'It fits, but the edges have fallen apart. Compare the tower and the sun with the original.',
-  'Barvu mít po blocích 2 × 2': 'One colour for each 2 × 2 block',
-  'jas 256 + barva 128 = 384 oktáv': 'brightness 256 + colour 128 = 384 octaves',
-  'Barevný obraz má 768 oktáv, police unese 400. Co zahodit, aby to bylo poznat co nejmíň?':
-    'The colour picture has 768 octaves, and the shelf holds 400. What can you throw away so that it is noticed the least?',
-  'Oko pozná hlavně jas a ten má každý bod dál svůj: 256 oktáv. Dvě čísla barvy stačí jednou na čtyři body: 2 · 64 = 128. Dohromady 384.':
-    'The eye notices brightness most of all, and every dot keeps its own: 256 octaves. The two numbers for colour are shared by four dots: 2 × 64 = 128. Together 384.',
+  'U každé možnosti si představ, že zprávu někdo otevře. Přečte si totéž, co v ní stálo?':
+    'For each option, imagine that someone opens the message. Will they read the same thing it said before?',
+  'Barevný obraz má na každý z 256 bodů tři oktávy (bajty): jednu pro jas a dvě pro barvu. Police unese {0}. Co zapsat hruběji, aby to bylo poznat co nejmíň?':
+    'The colour picture has three octaves (bytes) for each of its 256 dots: one for brightness and two for colour. The shelf holds {0}. What can you record more coarsely so that it is noticed the least?',
+  'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?':
+    'Try blocks for brightness and for colour, and compare the record with the original. What does the eye notice first, broken edges or coarser colour?',
+  'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?':
+    'Brightness holds the edges and takes a third of the space, colour takes two thirds. Which of them can neighbouring dots share?',
   'Dokresli obraz podle glyfů. Bod má dva krystaly, takže jeden glyf jsou dva body. Každý dotek bod přebarví na další barvu.':
     'Finish the picture from the glyphs. A dot has two crystals, so one glyph is two dots. Each touch changes the dot to the next colour.',
   'Police unese 8 oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.':
@@ -749,6 +762,10 @@ export const ACT5: Record<string, string> = {
     'Seven crystals are a character from the book, the eighth, on the left, is the guard. Set the guard so that an even number of crystals is lit in the octave.',
   'Tyhle oktávy přišly odjinud, první je vždy hlídač. Označ ty, které cestou poškodila prasklina.':
     'These octaves came from elsewhere, and the first crystal is always the guard. Mark the ones that a crack damaged on the way.',
+  'Celá oktáva má i s hlídačem (paritním bitem) sudý počet světel. Prasklina jedno přidá, nebo ubere.':
+    'An undamaged octave has an even number of lights, with the guard (parity bit) included. A crack adds one light or takes one away.',
+  'Spočítej světla v každé oktávě zvlášť, hlídače vlevo také. Kde je jich lichý počet?':
+    'Count the lights in each octave separately, and include the guard on the left. Where is the number odd?',
   'Každý řádek i sloupec má hlídače a svítí v něm sudý počet krystalů. Jeden krystal se převrátil. Najdi ho a oprav.':
     'Every row and every column has a guard, and an even number of its crystals is lit. One crystal has flipped. Find it and correct it.',
   'Tentokrát se nikdo neozve. Najdi převrácený krystal podle počtu světel v řádcích a sloupcích.':
@@ -758,6 +775,10 @@ export const ACT5: Record<string, string> = {
     'This time no one calls out. Count the lights in the circles and find the flipped crystal.',
   'V každém kruhu je jeden hlídač, na místech 1, 2 a 4. Nastav hlídače tak, aby v každém kruhu svítil sudý počet krystalů.':
     'Each circle has one guard, at positions 1, 2 and 4. Set the guards so that an even number of crystals is lit in every circle.',
+  'Hlídač (paritní bit) leží jen ve svém kruhu, a tak ostatním dvěma nic nepokazí. Nastavuj jeden kruh po druhém.':
+    'A guard (parity bit) lies only in its own circle, so it changes nothing in the other two. Set one circle after another.',
+  'Spočítej v kruhu světla bez hlídače. Když je jich lichý počet, hlídač má svítit, jinak má mlčet.':
+    'Count the lights in the circle without the guard. If the number is odd, the guard should be lit, otherwise dark.',
   'kůň míč síň tůň rýč výš': 'fête rôle kōan Köln tōfu mère',
   'áéíóúý čďě ňřšťůž': 'çèêëïñôöü āēī ōūœ',
   'žlutý kůň|Å¾lutÃ½ kÅ¯Åˆ': 'Köln at night|KÃ¶ln at night',
@@ -782,6 +803,8 @@ export const ACT5: Record<string, string> = {
     'There are always two characters in place of one letter, and the first of them is Ã, Ä or Å. Which book should you read the message with?',
   'Ã, Ä a Å jsou oktávy C3, C4 a C5, tedy odkazy na další knihy. S nimi vyjde „{0}“.':
     'Ã, Ä and Å are the octaves C3, C4 and C5, the links to the other books. With them you get “{0}”.',
+  'Ã je oktáva C3, Ä je C4 a Å je C5. Kde už takové oktávy byly?': 'Ã is the octave C3, Ä is C4 and Å is C5. Where have you met such octaves before?',
+  'Ve které knize zabere písmeno s háčkem nebo čárkou dvě oktávy, odkaz a místo?': 'In which book does an accented letter take two octaves, a link and a place?',
   'AKRT KARTA KRTKA|ALSV SLAVA SALVA|ABRV BARVA VRBA|OKLB KOLO BLOK': 'TASR START STAR|ALEP APPLE LEAP|ANBR BARN BRAN|OLKC CLOCK LOCK',
   'AKLSO SKALA LASKA SKLO|AOKLR KORAL LOKAL OKRA|AEKMN KAMEN KAMENE': 'ENTSO STONE NOTES ONSET|ERWTA WATER TREAT WEAR|EATSM STEAM TEAMS MEATS',
   'Jdi od kořene: stín vede vlevo, světlo vpravo. Kde cesta skončí, tam je písmeno. Pak začni znovu od kořene.':
@@ -833,6 +856,10 @@ export const ACT5: Record<string, string> = {
   'Všechna písmena posunout o polici dál': 'Move all the letters one shelf along',
   'Písmena mohou zůstat, kde jsou. Pořadí určují odkazy, ne místo na polici.':
     'The letters can stay where they are. The links give the order, not the place on the shelves.',
+  'Pořadí písmen drží odkazy (ukazatele), ne místo na polici. Po kterém písmenu má přijít to nové?':
+    'The links (pointers) hold the order of the letters, not the place on the shelves. Which letter should the new one follow?',
+  'Čti nové slovo po odkazech od prvního písmene. Která police zatím posílá jinam, než má?':
+    'Read the new word along the links from its first letter. Which shelf still sends you to the wrong place?',
   'Odkaz na nové polici {0}': 'The link on the new shelf {0}',
   'Ten už míří správně na {0}. Jen na polici {1} zatím nikdo neposílá.': 'It already points to {0}, as it should. But no one sends you to shelf {1} yet.',
   'Z {0} má být {1}. Písmeno {2} už leží na nové polici {3}. Co stačí přepsat?':

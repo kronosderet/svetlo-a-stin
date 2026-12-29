@@ -13,6 +13,7 @@ import {
   bookTail,
   bookWrite,
   circleData,
+  colorShelf,
   decodeWord,
   drawLetter,
   estimateTask,
@@ -61,7 +62,6 @@ import {
   lastShelf,
   LAST_SIZES,
   longerTask,
-  lossyTask,
   messageTask,
   mixTask,
   paintPicture,
@@ -401,6 +401,12 @@ const qPointerName: QuizQuestion = {
   explain: 'Ukazatel je číslo, které znamená adresu. Na policích Archivu vedl k dalšímu písmenu, v programu vede k datům nebo k dalšímu rozkazu.',
 };
 
+/** Zápis písmene s háčkem nebo čárkou, druhá oktáva: odkaz už svítí a hledá se místo v další knize (V-11, V-15). */
+const PLACE_HINTS: [string, string] = [
+  'Odkaz už svítí a otevřel další knihu. Najdi písmeno v ní.',
+  'Vlevo od písmene je levý glyf, nad ním pravý. Řádek patří do levé čtveřice, sloupec do pravé.',
+];
+
 /** Mozaika a Léčitel píšou zadání u každé úlohy (task.say); komnata zadání jen shrne pro mapu a čtečku. */
 const board = (task: string): Presentation => ({ task, showDigits: true, showSum: false, sizes: 'equal', ledger: false });
 
@@ -522,6 +528,10 @@ const levels: LevelDef[] = [
           sizes: 'equal',
           ledger: true,
           knownBoard: { kodex: 'dvojznak' },
+          writeHints: [
+            'Levý glyf patří levé čtveřici krystalů (bitů), pravý pravé.',
+            'Čti glyf po stranách: horní 8, pravá 4, dolní 2, levá 1. Krystaly čtveřice mají zleva tytéž váhy.',
+          ],
         },
         hints: [
           'Rozděl osm krystalů (bitů) na dvě čtveřice. Každá je jeden glyf.',
@@ -797,8 +807,9 @@ const levels: LevelDef[] = [
         config: { tasks: [aliasTask(6), soundShelf({ cycles: 9, amp: 1, phase: 0 }), soundShelf({ cycles: 2, amp: 0.9, phase: 0 })] },
         generate: genV5Shelf,
         presentation: board('Zvol, kolikrát hlas změřit a jak jemně.'),
+        // Nápovědy polic; tip před nimi má vlastní.
         hints: [
-          'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?',
+          'Podívej se, kolikrát vlna kmitne. S málo měřeními (vzorky) by zněla hlouběji.',
           'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.',
         ],
         echo: {
@@ -867,12 +878,13 @@ const levels: LevelDef[] = [
         id: 'V-6',
         title: 'Zahodit',
         kind: 'mosaic',
-        config: { tasks: [longerTask([[6, 10], [4, 7, 5]], 2), messageTask(), lossyTask()] },
+        config: { tasks: [longerTask([[6, 10], [4, 7, 5]], 2), messageTask(), colorShelf()] },
         generate: genV6Longer,
         presentation: board('Rozhodni, kdy zkrátit a kdy zahodit.'),
+        // Nápovědy první úlohy; zpráva a barevný obraz mají vlastní.
         hints: [
           'Krátký zápis šetří jen tam, kde se něco opakuje.',
-          'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.',
+          'Spočítej v každé řadě úseky. Bez zkrácení má řada šestnáct krystalů, krátce čtyři za každý úsek.',
         ],
         echo: {
           intro: ['Někdy zkrácení nestačí. Pak je potřeba vybrat, co zahodit.'],
@@ -1097,10 +1109,16 @@ const levels: LevelDef[] = [
           showSum: false,
           sizes: 'equal',
           ledger: false,
+          bookHints: {
+            place: [
+              'Po odkazu se otevře další kniha. Její řádky začínají glyfy 8, 9, A a B.',
+              'Čti každou čtveřici zvlášť vahami 8, 4, 2, 1. Kniha ti ukáže, na který znak kotouče míří.',
+            ],
+          },
         },
         hints: [
           'Levá čtveřice je řádek knihy, pravá sloupec. V řádku C stojí odkazy na další knihy.',
-          'Po odkazu se otevře další kniha. Její řádky začínají glyfy 8, 9, A a B.',
+          'Čti každou čtveřici zvlášť vahami 8, 4, 2, 1. Kniha ti ukáže, na který znak kotouče míří.',
         ],
         echo: {
           intro: ['Obyčejné písmeno má pořád jednu oktávu. Písmeno s háčkem nebo čárkou dvě.'],
@@ -1125,6 +1143,7 @@ const levels: LevelDef[] = [
           showSum: false,
           sizes: 'equal',
           ledger: false,
+          bookHints: { place: PLACE_HINTS },
         },
         hints: [
           'Rejstřík pod knihou říká, ve které knize písmeno najdeš. Nejdřív zapiš její číslo.',
@@ -1296,6 +1315,13 @@ const levels: LevelDef[] = [
           showSum: false,
           sizes: 'equal',
           ledger: false,
+          bookHints: {
+            plain: [
+              'Písmeno bez háčku a čárky stojí v první knize a stačí mu jediná oktáva.',
+              'Najdi znak v knize. Vlevo od něj je levý glyf, nad ním pravý.',
+            ],
+            place: PLACE_HINTS,
+          },
         },
         hints: [
           'Písmeno s čárkou nebo háčkem má dvě oktávy: odkaz na knihu a místo v ní.',
