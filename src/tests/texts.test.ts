@@ -13,7 +13,8 @@
  * - statické texty slovníků hlášek a všech komponent .svelte v src/ui (aria-label, title,
  *   popisky a texty v šablonách, od 0.4.6 podle E4).
  * Hlídá zakázané obraty (textRules.ts), záměny ze slovníčku, značky × a ÷ v Kodexu a kvízech,
- * odkazy na komnaty a záznamy Kodexu, které hráč na cestě ještě nepotkal, a why u kvízů (C7).
+ * odkazy na komnaty a záznamy Kodexu, které hráč na cestě ještě nepotkal, why u kvízů (C7) a jestli
+ * správnou odpověď neprozradí délka (DD-03).
  * Ostatní testy v src/tests berou zakázané obraty také z textRules.ts, ne z vlastních seznamů.
  * Původně texty.test.ts (verze 0.4.5, C1 a C7 v docs/PLAN-OPRAV.md).
  */
@@ -21,9 +22,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { KODEX } from '../content/kodex';
 import { ACTS, BASIC_PATH, LEVELS, actOf, gateOf, isAdvanced, partsOf, roomNumber } from '../content/levels';
 import { seeded } from '../core/random';
+import { MEASURED, lengthLeaks } from './answerLength';
 import { play } from './playRoom';
 import { RUNE_KODEX, RUNE_NAME } from '../content/runes';
-import { GUARD_LAWS, CONFUSIONS, forbiddenIn, sentences, signsIn, type TextOwner } from '../content/textRules';
+import { GUARD_LAWS, GUARD_ROOMS, CONFUSIONS, forbiddenIn, sentences, signsIn, type TextOwner } from '../content/textRules';
 import type { PuzzleLevel, QuizItem, QuizQuestion } from '../content/types';
 
 /** Kolik losů dostane každý kvíz a generátor úloh. */
@@ -155,9 +157,12 @@ describe('C1: společný test textů', () => {
     expect(report(bad)).toEqual([]);
   });
 
-  it('slovo parita zazní jen v jediné větě záznamu parita a v záznamech hlídačů, které ji překládají', () => {
-    const said = allTexts().filter((t) => !(t.owner.kind === 'kodex' && GUARD_LAWS.includes(t.owner.id))).flatMap((t) => sentences(t.text).filter((s) => /[Pp]arit/u.test(s)).map((s) => `${t.where}: ${s}`));
-    expect([...new Set(said)]).toEqual([expect.stringMatching(/^Kodex parita: .*parita/)]);
+  it('slovo parita zazní jen v jediné větě záznamu parita a v záznamech hlídačů, které ji překládají; v komnatách hlídačů jen „paritní bit“', () => {
+    const said = allTexts().filter((t) => !(t.owner.kind === 'kodex' && GUARD_LAWS.includes(t.owner.id))).flatMap((t) => sentences(t.text).filter((s) => /[Pp]arit/u.test(s)).map((s) => ({ ...t, s })));
+    const guards = said.filter((t) => t.owner.kind !== 'kodex' && GUARD_ROOMS.includes(t.owner.id));
+    expect(guards.length).toBeGreaterThan(3);
+    for (const t of guards) expect(t.s, t.where).toMatch(/[Hh]lídač\p{L}* (se dnes říká )?\(?paritní(m)? bit/u);
+    expect([...new Set(said.filter((t) => !guards.includes(t)).map((t) => `${t.where}: ${t.s}`))]).toEqual([expect.stringMatching(/^Kodex parita: .*parita/)]);
   });
 
   it('kvíz, který píše dvojkové číslo s indexem ₂, ho tak píše i v nápovědě, vysvětlení a why', () => {
@@ -608,5 +613,16 @@ describe('C7: why u každého distraktoru', () => {
       const why = (q.why ?? []).filter(Boolean);
       expect(new Set(why).size, `${where}: ${q.question}`).toBe(why.length);
     }
+  });
+});
+
+// --- DD-03: délka odpovědi ---
+
+// Anglicky totéž hlídá englishRooms.test.ts. Která patra se počítají, říká MEASURED v answerLength.ts.
+describe('DD-03: správnou odpověď neprozradí délka', () => {
+  it.each(MEASURED.map((a) => [a.numeral, a] as const))('patro %s: nejdelší možnost je správná nejvýš ve třetině slovních otázek', (_, act) => {
+    const { wordy, leaks, where } = lengthLeaks(act);
+    expect(wordy).toBeGreaterThan(0);
+    expect(leaks, where.join(' | ')).toBeLessThanOrEqual(wordy / 3);
   });
 });

@@ -1,7 +1,8 @@
 /**
  * Komnaty v angličtině: slova, se kterými úlohy hrají (Kniha znaků, UTF-8, stromy, police), má každý jazyk
  * vlastní, a tak musí i ta anglická držet pravidla úloh. Pustí s jazykem en znovu celou kontrolu dat
- * a řešitelnosti (content/levels.test.ts) a přidá podmínky slov patra V. České hlídá floor5Content.test.ts.
+ * a řešitelnosti (content/levels.test.ts) a přidá podmínky slov patra V a délky odpovědí. České hlídá
+ * floor5Content.test.ts a texts.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest';
 // Jazyk se určuje při načtení modulů, proto dřív než importy hry.
@@ -9,14 +10,27 @@ vi.hoisted(() => {
   (globalThis as { __LANG__?: string }).__LANG__ = 'en';
 });
 import '../content/levels.test';
-import { BIG_TREES, BOOK_WORDS, GARBLED, HOOK_WORDS, INSERTS, SMALL_TREES, WALK_WORDS } from '../content/generators5';
+import { BIG_TREES, GARBLED, HOOK_WORDS, INSERTS, SMALL_TREES, WALK_WORDS } from '../content/generators5';
+import { getLevel } from '../content/levels';
+import type { InscriptionLevel, MixedLevel } from '../content/types';
+import { charOf } from '../core/ascii';
 import { INDEX, bytesOf } from '../core/utf8';
 import { lang } from '../i18n';
+import { MEASURED, lengthLeaks } from './answerLength';
 
 describe('anglická slova v úlohách patra V', () => {
-  it('Kniha znaků: krátká slova z ASCII bez dvou stejných písmen za sebou', () => {
+  it('Poslední zpráva: hráč čte čtyři znaky, i když je anglické slovo celé kratší (HD-04)', () => {
     expect(lang).toBe('en');
-    for (const w of BOOK_WORDS) expect(w).toMatch(/^(?!.*(.)\1)[A-Z]{3,4}$/);
+    const { tasks, book } = ((getLevel('V-7') as MixedLevel).parts[0] as InscriptionLevel).config;
+    expect(tasks.map((t) => charOf(t.value)).join('')).toBe('Sing');
+    expect(book).toEqual({ words: ['Sing'], given: 0 });
+  });
+
+  it('správnou odpověď neprozradí délka ani v překladu (DD-03)', () => {
+    for (const act of MEASURED) {
+      const { wordy, leaks, where } = lengthLeaks(act);
+      expect(leaks, `${act.numeral}: ${where.join(' | ')}`).toBeLessThanOrEqual(wordy / 3);
+    }
   });
 
   it('písmena s diakritikou: pět oktáv, odkaz hned za prvním písmenem a všechna jsou v rejstříku', () => {

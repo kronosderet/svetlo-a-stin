@@ -81,7 +81,7 @@ export function inscriptionCrystal(cfg: InscriptionConfig, i: number, known: boo
 /** Co žádá další úloha zápisu; u glyfů i svítící strany, které vidící hráč vidí na kole (D-I-23). */
 export function writeDemandLine(level: InscriptionLevel, value: number, step = 0): string {
   const cfg = level.config;
-  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value)}${bookSpot(cfg, step)?.lead ? tr`, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
+  if (cfg.book) return `${demandLabel(level.id)} ${bookName(cfg, step, value, 'acc')}${bookSpot(cfg, step)?.lead ? tr`, je v ní písmeno ${bookSpot(cfg, step)!.char}` : ''}.`;
   if (cfg.radix !== 16) return `${demandLabel(level.id)} ${value}.`;
   return tr`${demandLabel(level.id)} ${toHex(value, Math.ceil(cfg.bits / 4))} šestnáctkově: ${glyphWords(nibbles(value, cfg.bits))}.`;
 }
@@ -125,7 +125,7 @@ export function onInscription(ctx: LevelCtx, ev: InscriptionEvent, state: Inscri
       // Zápis: zbytečné doteky jen rozzáří Nápovědu (počítá je obrazovka komnaty), typickou
       // chybu, na které se hráč zastavil, Echo pojmenuje.
       if (!ev.slip) break;
-      const line = cfg.book ? bookWriteLine(ev.slip, ev.mask, ev.target, (code) => bookName(cfg, state.step, code)) : writeSlipLine(cfg, ev.slip, ev.mask, ev.target);
+      const line = cfg.book ? bookWriteLine(ev.slip, ev.mask, ev.target, (code, form) => bookName(cfg, state.step, code, form)) : writeSlipLine(cfg, ev.slip, ev.mask, ev.target);
       sound.playSoft();
       ctx.echo.say([line]);
       ctx.announce(line);

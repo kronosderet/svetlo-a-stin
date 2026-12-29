@@ -9,7 +9,7 @@
   import WaveView from './WaveView.svelte';
   import { measure, picture } from '../../core/media';
   import { octavesOf, type MosaicState, type ShelfTask } from '../../core/puzzles/mosaic';
-  import { depthWords, recordName, sizeWords } from '../../game/words/mosaicWords';
+  import { depthSum, depthWords, recordName, sizeWords } from '../../game/words/mosaicWords';
   import { plural } from '../../game/words/text';
   import { playSamples } from '../../audio/sound';
   import type { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
@@ -39,7 +39,7 @@
         <WaveView wave={record.wave} width={250} label={tr`Předloha: ${recordName(task)}`} />
       {/if}
       <figcaption>
-        {tr('Předloha')}
+        {tr('Předloha')}{#if record.kind === 'sound'}: {record.wave.cycles} {plural(record.wave.cycles, 'kmit', 'kmity', 'kmitů')}{/if}
         {#if record.kind === 'sound'}
           <button type="button" class="play" onclick={() => playSamples(measure(record.wave, 128, 256), 256)}><Icon name="sound-on" size={16} /> {tr('Přehrát')}</button>
         {/if}
@@ -78,6 +78,8 @@
             >{group.param === 'size' && record.kind === 'picture' ? `${v} × ${v}` : v}</button>
           {/each}
         </span>
+        <!-- Kolik hodnot ta volba rozliší: bez toho to říkal jen popisek pro čtečku (DD-15). -->
+        {#if group.param === 'depth'}<span class="sum">{depthSum(task, depth)}</span>{/if}
       </div>
     {/each}
 
@@ -178,6 +180,10 @@
   .opt.highlight {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
+  }
+  .sum {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
   }
   .rail {
     display: block;

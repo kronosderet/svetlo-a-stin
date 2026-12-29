@@ -2,7 +2,7 @@
 export const ACT5: Record<string, string> = {
   // content/act5.ts
   'Proč mají Lumenité právě šestnáct glyfů?': 'Why do the Lumenites have exactly sixteen glyphs?',
-  'Čtyři krystaly mají 2⁴ = 16 kombinací a každá dostala svůj glyf.': 'Four crystals have 2⁴ = 16 combinations, and each one got its own glyph.',
+  'Čtyři krystaly mají 2⁴ = 16 kombinací.': 'Four crystals have 2⁴ = 16 combinations.',
   'Největší číslo, které zapíše čtveřice krystalů, je 16.': 'The largest number a quartet of crystals can write is 16.',
   'Každá strana glyfu má čtyři polohy.': 'Each side of a glyph has four positions.',
   'Číslic je deset a písmen šest, a tak to vyšlo.': 'There are ten digits and six letters, and it just came out that way.',
@@ -13,14 +13,14 @@ export const ACT5: Record<string, string> = {
     'A side of a glyph has only two positions, like a crystal: lit or dark. Four sides with two positions each make 2 × 2 × 2 × 2 = 16.',
   'Je to obráceně: šestnáct kombinací potřebuje šestnáct znaků. Číslice 0 až 9 jich dají jen deset, proto přišla písmena A až F.':
     'It is the other way round: sixteen combinations need sixteen signs. The digits 0 to 9 give only ten, so the letters A to F were added.',
-  'Čtyři krystaly mají 2 · 2 · 2 · 2 = 2⁴ = 16 kombinací, od 0000 do 1111. Každá má svůj glyf, moderně 0 až 9 a A až F.':
-    'Four crystals have 2 × 2 × 2 × 2 = 2⁴ = 16 combinations, from 0000 to 1111. Each has its own glyph, today 0 to 9 and A to F.',
+  'Čtyři krystaly mají 2 · 2 · 2 · 2 = 2⁴ = 16 kombinací, od 0000 do 1111. Každá má svůj glyf, moderně šestnáctkovou číslici: 0 až 9 a A až F.':
+    'Four crystals have 2 × 2 × 2 × 2 = 2⁴ = 16 combinations, from 0000 to 1111. Each has its own glyph, today a hexadecimal digit: 0 to 9 and A to F.',
   'Znak A je 0100 0001 a znak a je 0110 0001. Jak poznáš malé písmeno od velkého?':
     'The character A is 0100 0001 and the character a is 0110 0001. How can you tell a small letter from a capital one?',
   'Svítí mu třetí krystal zleva.': 'Its third crystal from the left is lit.',
-  'Svítí mu o řádek níž.': 'It is lit one row lower.',
+  'V knize stojí o řádek níž.': 'In the book it stands one row lower.',
   'Svítí mu pravý krystal.': 'Its rightmost crystal is lit.',
-  'Má všechny krystaly převrácené.': 'All its crystals are flipped.',
+  'Má všechny krystaly převrácené.': 'All its crystals are flipped the other way.',
   'Porovnej obě oktávy krystal po krystalu.': 'Compare the two octaves crystal by crystal.',
   'Malá písmena stojí v knize o dva řádky níž, ne o jeden: A je v řádku 4, a v řádku 6.':
     'In the book, small letters are two rows lower, not one: A is in row 4, a in row 6.',
@@ -29,7 +29,7 @@ export const ACT5: Record<string, string> = {
   'Velké a malé písmeno se liší jediným krystalem, třetím zleva: A je 41₁₆, a je 61₁₆. Sloupec mají stejný.':
     'A capital and a small letter differ in a single crystal, the third from the left: A is 41₁₆, a is 61₁₆. They share the same column.',
   'Proč v Knize znaků nenajdeš č ani ř?': 'Why can you not find ñ or ö in the Book of Characters?',
-  'Kniha má jen 128 míst a obsadila je anglická písmena, číslice a znaménka.': 'The book has only 128 places, and English letters, digits and signs have taken them.',
+  'Kniha má jen 128 míst a všechna jsou obsazená.': 'The book has only 128 places, and all are taken.',
   'Písmeno s háčkem se do krystalů zapsat nedá.': 'An accented letter cannot be written in crystals.',
   'Písmena s háčky jsou ve sloupcích G až Z.': 'Accented letters are in columns G to Z.',
   'Háčky se zapisují zvlášť krystalem úplně vpravo.': 'The accent is written separately, by the rightmost crystal.',
@@ -39,11 +39,10 @@ export const ACT5: Record<string, string> = {
   'Glyf má jen šestnáct podob, 0 až F. Sloupec G v knize není.': 'A glyph has only sixteen forms, 0 to F. There is no column G in the book.',
   'Pravý krystal patří ke sloupci a mění znak na sousední: @ na A, B na C.':
     'The rightmost crystal belongs to the column and turns a character into its neighbour: @ into A, B into C.',
-  'ASCII má sedm bitů, tedy 2⁷ = 128 znaků, a vzniklo pro angličtinu. České znaky mají čísla ve větší knize, Unicode.':
-    'ASCII has seven bits, so 2⁷ = 128 characters, and it was made for English. Accented letters have their numbers in a bigger book, Unicode.',
+  'ASCII má sedm bitů, tedy 2⁷ = 128 znaků, a vzniklo pro angličtinu: písmena bez háčků, číslice a znaménka. České znaky mají čísla ve větší knize, Unicode.':
+    'ASCII has seven bits, so 2⁷ = 128 characters, and it was made for English: plain letters, digits and punctuation marks. Accented letters have their numbers in a bigger book, Unicode.',
   'Každá ze tří oktáv barvy má 256 kombinací. Kolik barev dají dohromady?':
     'Each of the three octaves of a colour has 256 combinations. How many colours do they make together?',
-  '256 · 256 · 256, přes 16 milionů': '256 × 256 × 256, more than 16 million',
   '256, oktávy jsou stejné': '256, the octaves are all the same',
   '24, tolik je krystalů': '24, that is how many crystals there are',
   'Ke každé z 256 červených můžeš přidat kteroukoli z 256 zelených.': 'You can add any of the 256 greens to each of the 256 reds.',
@@ -51,14 +50,15 @@ export const ACT5: Record<string, string> = {
     'You would add them up if only one octave could be lit at a time. Here all three combine.',
   'Každá oktáva se nastavuje zvlášť, FF 00 00 a 00 FF 00 jsou různé barvy.': 'Each octave is set separately. FF 00 00 and 00 FF 00 are different colours.',
   'Krystalů je dvacet čtyři. Kombinací mají 2²⁴.': 'There are twenty-four crystals. Together they have 2²⁴ combinations.',
-  '256 · 256 · 256 = 2²⁴ = 16 777 216. Tolik barev umí běžná obrazovka.': '256 × 256 × 256 = 2²⁴ = 16,777,216. That is how many colours an ordinary screen can show.',
+  '256 · 256 · 256 = 2²⁴ = 16 777 216, přes šestnáct milionů. Tolik barev umí běžná obrazovka.':
+    '256 × 256 × 256 = 2²⁴ = 16,777,216, more than sixteen million. That is how many colours an ordinary screen can show.',
   'Jakou barvu má #FFFF00?': 'What colour is #FFFF00?',
   'žlutou': 'yellow',
-  'fialovou': 'purple',
+  'purpurovou': 'magenta',
   'hnědou': 'brown',
   'bílou': 'white',
   'Která dvě světla svítí naplno a které vůbec?': 'Which two lights are at full strength, and which one is off?',
-  'Fialová vznikne z červené a modré: #FF00FF. Tady modrá nesvítí.': 'Purple is made of red and blue: #FF00FF. Here blue is off.',
+  'Purpurová (magenta) vznikne z červené a modré: #FF00FF. Tady modrá nesvítí.': 'Magenta is made of red and blue: #FF00FF. Here blue is off.',
   'Hnědě by to vyšlo pastelkami. Světla se sčítají, a tak je výsledek jasnější, ne tmavší.':
     'Brown is what you would get with crayons. Lights add up, so the result is brighter, not darker.',
   'Bílá potřebuje naplno i modrou: #FFFFFF.': 'White needs blue at full strength too: #FFFFFF.',
@@ -66,19 +66,19 @@ export const ACT5: Record<string, string> = {
     'Red FF and green FF at full strength, blue 00 off. Red and green light together make yellow.',
   'Na fotce oblohy jsou místo plynulého přechodu pruhy. Čeho je v záznamu málo?':
     'In a photo of the sky there are bands instead of a smooth change. What is the record short of?',
-  'odstínů, tedy krystalů na bod': 'shades, that is crystals per dot',
+  'odstínů na jeden bod': 'shades per dot',
   'bodů, mřížka je moc hrubá': 'dots, the grid is too coarse',
   'oktáv na polici': 'octaves on the shelf',
   'světla, obraz je moc tmavý': 'light, the picture is too dark',
   'Co by se stalo s přechodem, kdyby bod uměl jen světlo a stín?': 'What would happen to a smooth change if a dot could only be light or shadow?',
-  'Hrubá mřížka dělá velké čtverečky a rozmazané hrany, ne pruhy.': 'A coarse grid makes big squares and blurred edges, not bands.',
+  'Hrubá mřížka (nízké rozlišení) dělá velké čtverečky a rozmazané hrany, ne pruhy.': 'A coarse grid (low resolution) makes big squares and blurred edges, not bands.',
   'Police jen říká, kolik se vejde. Pruhy vznikly volbou, co na ni uložit.': 'The shelf only says how much fits. The bands came from the choice of what to store on it.',
   'I tmavý obraz může mít plynulé přechody, když má dost odstínů.': 'Even a dark picture can change smoothly if it has enough shades.',
-  'Málo odstínů znamená, že sousední hodnoty splynou do jedné a mezi pruhy je skok. Pomůže větší barevná hloubka.':
-    'With few shades, neighbouring values merge into one, and there is a jump between the bands. More colour depth helps.',
+  'Málo odstínů znamená, že sousední hodnoty splynou do jedné a mezi pruhy je skok. Pomůže víc krystalů na bod, tedy větší barevná hloubka.':
+    'With few shades, neighbouring values merge into one, and there is a jump between the bands. More crystals per dot help, that is a greater colour depth.',
   'Ucho slyší asi do 20 000 kmitů za sekundu. Proč se hudba na CD měří 44 100krát za sekundu?':
     'The ear hears up to about 20,000 cycles per second. Why is music on a CD measured 44,100 times per second?',
-  'Na každý kmit je potřeba víc než dvě měření.': 'Every cycle needs more than two measurements.',
+  'Každý kmit chce víc než dvě měření.': 'A cycle needs more than two measurements.',
   'Čím víc měření, tím je hudba hlasitější.': 'The more measurements, the louder the music.',
   'Každé měření má 44 100 výšek.': 'Each measurement has 44,100 heights.',
   'Aby se na CD vešlo co nejvíc písniček.': 'To fit as many songs as possible on the CD.',
@@ -87,11 +87,11 @@ export const ACT5: Record<string, string> = {
   'Výšky určují krystaly na jedno měření, na CD jich je šestnáct. Tohle číslo říká, jak často se měří.':
     'The heights depend on the crystals per measurement, and a CD has sixteen of them. This number says how often it is measured.',
   'Je to naopak, víc měření zabere víc místa.': 'It is the other way round: more measurements take more space.',
-  'Vlnu zachytí jen záznam, který ji změří víc než dvakrát za kmit. 2 · 20 000 je 40 000, CD přidává rezervu.':
-    'A record captures a wave only if it measures it more than twice per cycle. 2 × 20,000 is 40,000, and a CD adds some reserve.',
+  'Vlnu zachytí jen záznam, který ji změří víc než dvakrát za kmit. 2 · 20 000 je 40 000, CD přidává rezervu. Počtu měření za sekundu se říká vzorkovací frekvence.':
+    'A record captures a wave only if it measures it more than twice per cycle. 2 × 20,000 is 40,000, and a CD adds some reserve. The number of measurements per second is called the sampling rate.',
   'Starší telefonní hovory měří hlas jen 8 000krát za sekundu. Proč se v nich pletou s a f?':
-    'Older phone calls measure the voice only 8,000 times per second. Why are s and f easy to confuse on them?',
-  'Liší se hlavně rychlými kmity, které tak řídké měření nezachytí.': 'They differ mostly in fast cycles, which so few measurements cannot capture.',
+    'Older telephone systems measure the voice only 8,000 times per second. Why are s and f easy to confuse on them?',
+  'Chybí rychlé kmity, kterými se liší.': 'The fast cycles that tell them apart are missing.',
   'Telefon ukládá písmena, ne zvuk.': 'The phone stores letters, not sound.',
   'Obě hlásky mají stejné číslo v Knize znaků.': 'Both sounds have the same number in the Book of Characters.',
   'Telefon má málo krystalů na jedno měření.': 'The phone has too few crystals per measurement.',
@@ -103,7 +103,7 @@ export const ACT5: Record<string, string> = {
   '8 000 měření zachytí jen kmity do 4 000 za sekundu. Sykavky s a f se liší hlavně nad touto hranicí.':
     '8,000 measurements capture only cycles up to 4,000 per second. The hissing sounds s and f differ mostly above that limit.',
   'Složku s fotkami JPEG zabalíš do ZIPu a skoro se nezmenší. Proč?': 'You pack a folder of JPEG photos into a ZIP file, and it hardly gets smaller. Why?',
-  'Fotky už zkrácené jsou a opakování v nich nezbylo.': 'The photos are already shortened, and there is no repetition left in them.',
+  'Opakování v nich už nezbylo.': 'There is no repetition left in them.',
   'ZIP umí zkrátit jen text.': 'ZIP can shorten only text.',
   'ZIP je ztrátový a fotky by poškodil.': 'ZIP is lossy and would damage the photos.',
   'Fotky nejsou z krystalů.': 'Photos are not made of crystals.',
@@ -112,10 +112,10 @@ export const ACT5: Record<string, string> = {
     'ZIP shortens anything that repeats, even a picture with large areas of one colour.',
   'ZIP je bezztrátový, po rozbalení je všechno přesně stejné.': 'ZIP is lossless. When you unpack it, everything is exactly the same.',
   'I fotka je řada nul a jedniček. Jen v ní už není co zkrátit.': 'A photo is a row of ones and zeros too. There is just nothing left in it to shorten.',
-  'JPEG při ukládání zahodí, co oko nepozná, a zbytek bezztrátově zkrátí. Podruhé už není co ušetřit.':
-    'When JPEG saves a photo, it throws away what the eye does not notice and shortens the rest without loss. The second time, there is nothing left to save.',
+  'JPEG je ztrátová komprese: zahodí, co oko nepozná, a zbytek bezztrátově zkrátí. Podruhé už není co ušetřit.':
+    'JPEG is lossy compression: it throws away what the eye does not notice and shortens the rest without loss. The second time, there is nothing left to save.',
   'Co znamená oktáva 0100 1000?': 'What does the octave 0100 1000 mean?',
-  'Podle dohody: číslo 72, písmeno H, nebo osm bodů obrazu.': 'It depends on the agreement: the number 72, the letter H, or eight dots of a picture.',
+  'Záleží na dohodě, podle které ji čteš.': 'It depends on the agreement you read it by.',
   'Vždycky písmeno H.': 'Always the letter H.',
   'Vždycky číslo 72.': 'Always the number 72.',
   'Nic, dokud ji někdo nezapíše dvěma glyfy.': 'Nothing, until someone writes it as two glyphs.',
@@ -126,29 +126,21 @@ export const ACT5: Record<string, string> = {
     'It is the number 72 only if you read it by weights. In the book it is a letter, in a picture eight dots.',
   'Glyfy 48 jsou jen kratší zápis týchž krystalů. Co znamenají, neřeknou.':
     'The glyphs 48 are just a shorter way to write the same crystals. They do not say what the crystals mean.',
-  'Krystaly jsou pořád stejné. Význam jim dává dohoda, a tu musí znát ten, kdo zapisuje, i ten, kdo čte.':
-    'The crystals are always the same. An agreement gives them meaning, and both the writer and the reader have to know it.',
-  'Jak se dnes říká knize, ve které má písmeno H číslo 72?': 'What do we call the book in which the letter H has the number 72 today?',
-  'Je to první tabulka, kterou ti v Archivu přeložil Kodex.': 'It is the first table that the Codex translated for you in the Archive.',
-  'RGB jsou tři světla barvy: červené, zelené a modré.': 'RGB stands for the three lights of a colour: red, green and blue.',
-  'JPEG je ztrátová komprese obrázků. Zahodí, co oko nepozná.': 'JPEG is lossy compression for pictures. It throws away what the eye does not notice.',
-  'ZIP je bezztrátová komprese. Písmena jen zapíše kratšeji.': 'ZIP is lossless compression. It only writes the letters in a shorter way.',
-  'ASCII je dohoda o 128 znacích. Dodnes je začátkem sady Unicode, která má znaky všech písem světa.':
-    'ASCII is an agreement on 128 characters. To this day it is the beginning of Unicode, which has the characters of all the world\'s scripts.',
+  'Podle vah je to číslo 72, podle knihy znaků (ASCII) písmeno H, v obrazu osm bodů. Krystaly jsou pořád stejné, význam jim dává dohoda. Dnes se jí říká kódování.':
+    'By its weights it is the number 72, by the book of characters (ASCII) the letter H, in a picture eight dots. The crystals are always the same, and an agreement gives them meaning. Today it is called encoding.',
   'V jedné oktávě se převrátily dva krystaly. Co udělá hlídač?': 'Two crystals in one octave have flipped. What does the guard do?',
-  'Mlčí, chyby si nevšimne.': 'It stays silent and does not notice.',
+  'Mlčí, chyby si nevšimne.': 'It stays silent and notices nothing.',
   'Ozve se dvakrát.': 'It calls out twice.',
   'Ozve se a řekne, které dva to jsou.': 'It calls out and says which two they are.',
   'Vrátí oba krystaly zpátky.': 'It flips both crystals back.',
   'Co udělají dva převrácené krystaly s počtem světel? Je potom sudý, nebo lichý?':
     'What do two flipped crystals do to the number of lights? Is it even or odd afterwards?',
-  'Hlídač nepočítá chyby. Vidí jen, jestli je světel sudý, nebo lichý počet.':
-    'The guard does not count mistakes. It only sees whether the number of lights is even or odd.',
+  'Hlídač nepočítá chyby. Vidí jen, jestli je světel sudý, nebo lichý počet.': 'The guard does not count errors. It only sees whether the number of lights is even or odd.',
   'Hlídač nezná místo ani u jediné chyby. A po dvou chybách je počet zase sudý.':
-    'The guard does not know the place even of a single mistake. And after two mistakes the count is even again.',
-  'Hlídač nic neopravuje, jen hlásí lichý počet. Tady ani ten nenastal.': 'The guard repairs nothing, it only reports an odd count. And here there is not even that.',
-  'Každá chyba změní počet světel o jedno. Po dvou je zase sudý, takže hlídač odhalí jen lichý počet chyb.':
-    'Every mistake changes the number of lights by one. After two it is even again, so a guard finds only an odd number of mistakes.',
+    'The guard does not know the position even of a single error. And after two errors the count is even again.',
+  'Hlídač nic neopravuje, jen hlásí lichý počet. Tady ani ten nenastal.': 'The guard corrects nothing, it only reports an odd count. And here there is not even that.',
+  'Každá chyba změní počet světel o jedno. Po dvou je zase sudý, takže hlídač (paritní bit) odhalí jen lichý počet chyb.':
+    'Every error changes the number of lights by one. After two it is even again, so the guard (parity bit) detects only an odd number of errors.',
   'Ozval se 2. řádek a žádný sloupec. Převrátil se jediný krystal. Který?': 'Row 2 called out, and no column did. A single crystal has flipped. Which one?',
   'Hlídač 2. řádku.': 'The guard of row 2.',
   'První krystal 2. řádku.': 'The first crystal of row 2.',
@@ -159,22 +151,21 @@ export const ACT5: Record<string, string> = {
   'Hlídač 2. sloupce v žádném řádku neleží. Ozval by se 2. sloupec.': 'The guard of column 2 does not lie in any row. Column 2 would call out.',
   'Dá. Každý krystal na desce leží v řádku i ve sloupci, jen hlídač řádku ne.':
     'There is. Every crystal on the board lies in a row and in a column, except the guard of a row.',
-  'Krystaly na desce mají vždy dva hlídače. Když se ozve jediný, převrátil se hlídač a zpráva je v pořádku.':
-    'The crystals on the board always have two guards. When only one calls out, the guard itself has flipped and the message is fine.',
+  'Krystaly na desce mají vždy dva hlídače. Když se ozve jediný, převrátil se hlídač (paritní bit) a zpráva je v pořádku.':
+    'The crystals on the board always have two guards. When only one calls out, the guard itself (the parity bit) has flipped and the message is fine.',
   'Hlídači stojí na místech 1, 2, 4, 8 a tak dál. Kolik jich ohlídá desku s 15 místy?':
-    'Guards stand in places 1, 2, 4, 8 and so on. How many do you need to watch over a board with 15 places?',
-  'Která z míst 1 až 15 jsou mocniny dvou?': 'Which of the places 1 to 15 are powers of two?',
-  'Tři hlídači rozliší jen 2 · 2 · 2 = 8 možností: sedm míst a stav bez chyby.':
-    'Three guards can tell apart only 2 × 2 × 2 = 8 cases: seven places and the case with no mistake.',
+    'Guards stand at positions 1, 2, 4, 8 and so on. How many do you need to watch over a board with 15 positions?',
+  'Která z míst 1 až 15 jsou mocniny dvou?': 'Which of the positions 1 to 15 are powers of two?',
+  'Tři hlídači rozliší jen 2 · 2 · 2 = 8 možností: sedm míst a stav bez chyby.': 'Three guards can tell apart only 2 × 2 × 2 = 8 cases: seven positions and the case with no error.',
   'Osmička je číslo posledního hlídače, ne jejich počet. Hlídači stojí na místech 1, 2, 4 a 8.':
-    'Eight is the number of the last guard, not how many there are. The guards stand in places 1, 2, 4 and 8.',
-  'Patnáct je všech míst. Hlídač stojí jen tam, kde je mocnina dvou.': 'Fifteen is the number of all the places. A guard stands only where there is a power of two.',
+    'Eight is the number of the last guard, not how many there are. The guards stand at positions 1, 2, 4 and 8.',
+  'Patnáct je všech míst. Hlídač stojí jen tam, kde je mocnina dvou.': 'Fifteen is the number of all the positions. A guard stands only where there is a power of two.',
   'Čtyři hlídači mají 2 · 2 · 2 · 2 = 16 kombinací: patnáct míst a „všechno sedí“. Na 11 krystalů zprávy tak stačí 4 hlídači.':
-    'Four guards have 2 × 2 × 2 × 2 = 16 combinations: fifteen places and “everything fits”. So 4 guards are enough for the 11 crystals of the message.',
+    'Four guards have 2 × 2 × 2 × 2 = 16 combinations: fifteen positions and “everything fits”. So 4 guards are enough for the 11 crystals of the message.',
   'Smajlík zabere v UTF-8 čtyři oktávy. Co v nich je?': 'In UTF-8, a smiley takes four octaves. What is in them?',
-  'Číslo, pod kterým smajlík stojí v knize znaků.': 'The number under which the smiley stands in the book of characters.',
+  'Číslo smajlíku v knize znaků.': 'The number of the smiley in the book.',
   'Malý obrázek z bodů.': 'A small picture made of dots.',
-  'Čtyři písmena, ze kterých se smajlík složí.': 'Four letters that make up the smiley.',
+  'Čtyři písmena, ze kterých se smajlík složí.': 'Four letters that together make up the smiley.',
   'Název smajlíku anglicky.': 'The name of the smiley in English.',
   'Co bylo ve dvou oktávách písmene č? Obrázek písmene to nebyl.': 'What was in the two octaves of an accented letter? It was not a picture of the letter.',
   'Obrázek by zabral mnohem víc. Ten má v sobě písmo v zařízení, a proto smajlík vypadá všude trochu jinak.':
@@ -187,7 +178,7 @@ export const ACT5: Record<string, string> = {
     'Unicode gives a number to every character of every script, and to smileys too. UTF-8 writes that number in one to four octaves.',
   'Kódy písmen jsou různě dlouhé a zpráva nemá mezery. Proč ji přesto přečteš jen jedním způsobem?':
     'The codes of the letters have different lengths, and the message has no spaces. Why can you still read it in only one way?',
-  'Žádný kód není začátkem jiného.': 'No code is the beginning of another one.',
+  'Žádný kód není začátkem jiného.': 'No code is the start of another.',
   'Častá písmena mají kratší kód.': 'Frequent letters have shorter codes.',
   'Každé písmeno je ve zprávě jen jednou.': 'Each letter is in the message only once.',
   'Kódy mají dohromady celou oktávu.': 'Together the codes make a whole octave.',
@@ -199,7 +190,7 @@ export const ACT5: Record<string, string> = {
   'Písmena sedí jen na koncích cest. Jakmile k nějakému dojdeš, víš, že kód skončil a začíná další.':
     'Letters sit only at the ends of paths. As soon as you reach one, you know that its code has ended and the next one begins.',
   'Kolik fotek se vejde na disk 256 GB? Která odpověď je odhad, a ne hádání?': 'How many photos fit on a 256 GB disk? Which answer is an estimate and not a guess?',
-  'Fotka má asi 4 MB, takže asi 64 000.': 'A photo has about 4 MB, so about 64,000.',
+  'Fotka má asi 4 MB, takže asi 64 000.': 'A photo is about 4 MB, so about 64,000.',
   'Hodně, určitě přes milion.': 'A lot, surely more than a million.',
   'Přesně 64 000, víc k tomu není co říct.': 'Exactly 64,000, there is nothing more to say.',
   'Kamarád jich má 20 000, takže asi tolik.': 'A friend of mine has 20,000, so about that many.',
@@ -233,8 +224,8 @@ export const ACT5: Record<string, string> = {
   'Krátké zprávě ublíží prasklina víc: po špatném krystalu se strom vydá jinou cestou a rozsype se i zbytek.':
     'A crack hurts a short message more: after one wrong crystal, the tree takes a different path and the rest falls apart too.',
   'Zkrácení ubere, co se opakuje, a hlídači pak přidají jen tolik, kolik je potřeba na opravu. Tak to dělají i skutečné záznamy.':
-    'Shortening removes what repeats, and then guards add only as much as a repair needs. Real records are made this way too.',
-  'Jak se dnes říká číslu, které znamená místo, kde leží něco dalšího?': 'What do we call a number that means the place where something else lies today?',
+    'Shortening removes what repeats, and then guards add only as much as is needed to correct errors. Real records are made this way too.',
+  'Jak se dnes říká číslu, které znamená místo, kde leží něco dalšího?': 'What is the modern name for a number that gives the place of something else?',
   'ukazatel': 'pointer',
   'pixel': 'pixel',
   'bajt': 'byte',
@@ -259,7 +250,7 @@ export const ACT5: Record<string, string> = {
   'Dveře se otevírají. Znak na dveřích jsou čtyři krystaly.': 'The door is opening. The sign on the door is four crystals.',
   'Lumenité takovým znakům říkali glyfy. Jsou na dveřích všech komnat.': 'The Lumenites called such signs glyphs. They are on the doors of all the chambers.',
   'Šestnáct znaků': 'Sixteen Signs',
-  'Šestnáct znaků. Glyf na dveřích komnaty je její číslo.': 'Sixteen Signs. The glyph on the door of a chamber is its number.',
+  'Glyf na dveřích každé komnaty je její číslo.': 'The glyph on the door of every chamber is its number.',
   'Glyfy jsou šestnáctková soustava: číslice 0 až 9 a písmena A až F.': 'Glyphs are the hexadecimal system: the digits 0 to 9 and the letters A to F.',
   'Oktáva se vejde do dvou glyfů. Tak se bajty zapisují dodnes.': 'An octave fits into two glyphs. Bytes are still written that way today.',
   'Jeden glyf': 'One Glyph',
@@ -274,12 +265,13 @@ export const ACT5: Record<string, string> = {
   'Další čtveřice váží víc než devět. Číslice došly, a tak přijdou písmena.': 'The next quartet weighs more than nine. The digits have run out, so letters come next.',
   'A je deset, B jedenáct a tak dál až po F, patnáct.': 'A is ten, B is eleven, and so on up to F, fifteen.',
   'Šestnáct kombinací, šestnáct glyfů. Teď oktáva.': 'Sixteen combinations, sixteen glyphs. Now an octave.',
-  'Rozděl osm krystalů na dvě čtveřice. Každá je jeden glyf.': 'Split the eight crystals into two quartets. Each is one glyph.',
-  'Osm krystalů je oktáva. Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.':
-    'Eight crystals are an octave. The Lumenites wrote it as two glyphs: the left quartet, the right quartet.',
+  'Rozděl osm krystalů (bitů) na dvě čtveřice. Každá je jeden glyf.': 'Split the eight crystals (bits) into two quartets. Each is one glyph.',
+  'Osm krystalů je oktáva (bajt). Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.':
+    'Eight crystals are an octave (byte). The Lumenites wrote it as two glyphs: the left quartet, the right quartet.',
+  'Osm krystalů, a stačily na ně dva glyfy. Krystalům je to jedno, oku ne.': 'Eight crystals, and two glyphs were enough. The crystals do not mind, but the eye does.',
   'Kniha znaků': 'Book of Characters',
-  'Kniha znaků. Tady se Lumenité dohodli, která oktáva je které písmeno.': 'The Book of Characters. Here the Lumenites agreed which octave is which letter.',
-  'Písmeno je číslo, na kterém se lidé dohodli.': 'A letter is a number that people agreed on.',
+  'Tady se Lumenité dohodli, která oktáva je které písmeno.': 'Here the Lumenites agreed which octave is which letter.',
+  'Písmeno je číslo, na kterém se lidé dohodli. Dnešní kniha znaků se jmenuje ASCII.': 'A letter is a number that people agreed on. Today\'s book of characters is called ASCII.',
   'Stejná oktáva může být číslo, nebo písmeno. Krystaly samy to neřeknou.': 'The same octave can be a number or a letter. The crystals alone will not tell you.',
   'Zapsáno bez jediného překlepu.': 'Written without a single typo.',
   'Čtení': 'Reading',
@@ -291,18 +283,16 @@ export const ACT5: Record<string, string> = {
   'Přečti slovo, které svítí ve stěně. Je krátké a dobře ho znám.': 'Read the word that shines in the wall. It is short, and I know it well.',
   'E. V knize stojí v řádku 4 a sloupci 5.': 'E. In the book it is in row 4 and column 5.',
   'Řádek zůstal, změnil se jen sloupec.': 'The row stayed, only the column changed.',
-  'E, C, H, O. To jsem já. Tak mě Lumenité zapsali do krystalů.': 'E, C, H, O. That is me. That is how the Lumenites wrote me in crystals.',
+  'Čtyři čísla z knihy a je z nich mé jméno.': 'Four numbers from the book, and they make my name.',
   'Zápis': 'Writing',
-  'TMA': 'SUN',
   'Najdi znak v knize a rozsviť jeho oktávu.': 'Find the character in the book and light its octave.',
   'Najdi znak v knize. Vlevo od něj je levý glyf, nad ním pravý.': 'Find the character in the book. The left glyph is to its left, the right one above it.',
   'Řádek rozsviť v levé čtveřici, sloupec v pravé. Kniha ukazuje, na který znak krystaly právě míří.':
     'Light the row in the left quartet and the column in the right one. The book shows which character the crystals point to now.',
-  'Teď piš ty. Najdi znak v knize a převeď jeho místo na světlo.': 'Now you write. Find the character in the book and turn its place into light.',
+  'Teď piš ty. Každá police má značku: písmeno a číslici.': 'Now you write. Every shelf has a mark: a letter and a digit.',
   'Číslice jsou také znaky. Všechny stojí v řádku 3.': 'Digits are characters too. They are all in row 3.',
-  'Číslice 7 je v knize 37: řádek 3, sloupec 7.': 'The digit 7 is 37 in the book: row 3, column 7.',
+  'Znak 7 není číslo sedm. V knize stojí pod 37: řádek 3, sloupec 7.': 'The character 7 is not the number seven. In the book it is 37: row 3, column 7.',
   'Velká a malá': 'Capital and Small',
-  'ahoj': 'ahoy',
   'Změň písmeno jediným dotekem.': 'Change the letter with a single touch.',
   'Ve stěně svítí jiná velikost téhož písmene. Změň ji na tu, kterou žádá nápis, jediným dotekem.':
     'The wall shows the same letter in the other size. With a single touch, change it to the one the inscription demands.',
@@ -310,25 +300,24 @@ export const ACT5: Record<string, string> = {
     'Find the capital letter in the book, and then the same small one. What do they have in common, and what not?',
   'Sloupec je stejný, liší se jen řádek. Porovnej levé glyfy: kterou stranu má jeden navíc?':
     'The column is the same, only the row is different. Compare the left glyphs: which extra side does one of them have?',
-  'Velká písmena křičí. Ztiš je, na každé stačí jediný dotek.': 'Capital letters shout. Hush them, a single touch is enough for each one.',
-  'Jediný krystal, třetí zleva.': 'A single crystal, the third from the left.',
-  'Pokaždé tentýž krystal. V knize jsou to dva řádky dolů.': 'The same crystal every time. In the book it is two rows down.',
-  'A teď naopak. Mé jméno začíná velkým písmenem.': 'And now the other way round. My name begins with a capital letter.',
+  'Velká písmena křičí. Ztiš tohle, stačí jediný dotek.': 'Capital letters shout. Hush this one, a single touch is enough.',
+  'Jediný krystal, třetí zleva. A teď naopak: mé jméno začíná velkým písmenem.':
+    'A single crystal, the third from the left. And now the other way round: my name begins with a capital letter.',
+  'Tentýž krystal, a písmeno zase vyrostlo. Díky.': 'The same crystal, and the letter has grown again. Thank you.',
   'Barvy světla': 'Colours of Light',
-  'Barvy světla. Lumenité na ně měli jen tři krystaly: červený, zelený a modrý.':
-    'Colours of Light. The Lumenites had only three crystals for them: a red, a green and a blue one.',
-  'Barva jsou tři čísla. I tohle je jen dohoda.': 'A colour is three numbers. This too is only an agreement.',
+  'Na každou barvu stačila Lumenitům tři světla: červené, zelené a modré. Každé umí svítit slabě i silně.':
+    'For every colour, three lights were enough for the Lumenites: a red, a green and a blue one. Each can be dim or bright.',
+  'Barva jsou tři čísla, dnes se tomu říká RGB. I tohle je jen dohoda.': 'A colour is three numbers, and today this is called RGB. This too is only an agreement.',
   'Stejné tři oktávy by jinde mohly být tři písmena.': 'Somewhere else, the same three octaves could be three letters.',
   'Každá barva na první namíchání.': 'Every colour right on the first mix.',
   'Tip': 'Guess',
   'Podle kódu poznej barvu.': 'Recognise the colour by its code.',
-  'Rozděl kód na tři dvojice glyfů. První je červená, druhá zelená, třetí modrá.':
-    'Split the code into three pairs of glyphs. The first is red, the second green, the third blue.',
+  'Rozděl kód na tři oktávy (bajty) po dvou glyfech. První je červená, druhá zelená, třetí modrá.':
+    'Split the code into three octaves (bytes) of two glyphs each. The first is red, the second green, the third blue.',
   '00 je nic, 88 zhruba půl a FF naplno. Najdi kartu, která sedí ve všech třech.': '00 is none, 88 is about half and FF is full. Find the card that fits in all three.',
   'Každé světlo má svou oktávu, tedy dva glyfy. Zkus barvu uhodnout, než ji uvidíš.':
     'Each light has its own octave, so two glyphs. Try to guess the colour before you see it.',
-  'Nejdřív červená, pak zelená, nakonec modrá.': 'First red, then green, and finally blue.',
-  'Kód barvy čteš. Teď barvu namíchej.': 'You can read a colour code. Now mix the colour.',
+  'Nejdřív červená, pak zelená, nakonec modrá. Teď barvu namíchej.': 'First red, then green, and finally blue. Now mix a colour.',
   'Míchání': 'Mixing',
   'Namíchej barvu třemi světly.': 'Mix the colour from three lights.',
   'Každé světlo má vlastní dva kotouče. Pod nimi je tabulka: nic je 00, naplno FF.': 'Each light has its own two dials. Below them is a table: none is 00, full is FF.',
@@ -337,9 +326,9 @@ export const ACT5: Record<string, string> = {
   'Tři světla se skládají přes sebe. Kde žádné nesvítí, je stín.': 'Three lights fall on top of one another. Where none of them shines, there is shadow.',
   'Žlutá! Červené a zelené světlo dají dohromady žluté.': 'Yellow! Red and green light together make yellow.',
   'Pastelkami by barva ztmavla. Světla se ale sčítají.': 'With crayons, the colour would get darker. But lights add up.',
-  'Některé světlo svítí jinak silně. Projdi je jedno po druhém.': 'One of the lights has a different strength. Check them one by one.',
+  'Jen podle slov, a barva sedí. Takhle ji skládá každá obrazovka.': 'From words alone, and the colour is right. This is how every screen puts it together.',
   'Obrazy ze světla': 'Pictures Made of Light',
-  'Obrazy ze světla. Lumenité kreslili do mřížky, jen celými čtverečky.': 'Pictures Made of Light. The Lumenites drew in a grid, and only in whole squares.',
+  'Lumenité kreslili do mřížky, jen celými čtverečky.': 'The Lumenites drew in a grid, and only in whole squares.',
   'Mezi čtverečky nic není. Obraz se světu jen přibližuje.': 'There is nothing between the squares. A picture only comes close to the world.',
   'A za každé přiblížení se platí místem na polici.': 'And for every step closer, you pay with space on the shelf.',
   'Na polici nezbylo místo nazmar.': 'No space on the shelf was wasted.',
@@ -353,52 +342,56 @@ export const ACT5: Record<string, string> = {
   'Osm oktáv za jedno písmeno. V knize mu stačila jediná.': 'Eight octaves for one letter. In the book, one was enough.',
   'Zjemnění': 'Finer Grid',
   'Zvol mřížku a odstíny, aby se obraz vešel.': 'Choose the grid and the shades so that the picture fits.',
-  'Počítej krystaly: kolik je bodů a kolik krystalů má jeden bod.': 'Count the crystals: how many dots there are, and how many crystals each dot has.',
+  'Počítej krystaly (bity): kolik je bodů a kolik krystalů má jeden bod.': 'Count the crystals (bits): how many dots there are, and how many crystals each dot has.',
   'Porovnej záznam s předlohou. Ztrácejí se tenké čáry, nebo chybějí přechody?':
-    'Compare the record with the original. Are thin lines getting lost, or are the soft changes missing?',
+    'Compare the record with the original. Are thin lines getting lost, or is the smooth shading missing?',
   'Obraz jde zjemnit. Police ale není nekonečná.': 'A picture can be made finer. But the shelf is not endless.',
   'Dvakrát jemnější, čtyřikrát větší. S tím se musí počítat.': 'Twice as fine, four times as big. You have to reckon with that.',
-  'Tenké čáry potřebují jemnou mřížku. Víc než světlo a stín nechtějí.': 'Thin lines need a fine grid. They want nothing more than light and shadow.',
+  'Tenké čáry potřebují jemnou mřížku, tedy vysoké rozlišení. Víc než světlo a stín nechtějí.':
+    'Thin lines need a fine grid, that is a high resolution. They want nothing more than light and shadow.',
   'Dvě cesty': 'Two Ways',
   'Pro každý obraz vyber cestu, která ho ukáže nejvěrněji a vejde se.': 'For each picture, choose the way that shows it most truly and still fits.',
-  'Podívej se na předlohu: jsou v ní hlavně ostré hrany, nebo přechody?': 'Look at the original: does it have mostly sharp edges, or soft changes?',
-  'Hrany chtějí víc bodů, přechody víc krystalů na bod. Obojí naráz se na polici nevejde.':
-    'Edges need more dots, soft changes need more crystals per dot. Both at once will not fit on the shelf.',
+  'Podívej se na předlohu: jsou v ní hlavně ostré hrany, nebo přechody?': 'Look at the original: does it have mostly sharp edges, or smooth shading?',
+  'Hrany chtějí víc bodů (rozlišení), přechody víc krystalů na bod (barevnou hloubku). Obojí naráz se na polici nevejde.':
+    'Edges need more dots (resolution), smooth shading needs more crystals per dot (colour depth). Both at once will not fit on the shelf.',
   'Stejná police, jiný obraz. Bude mu stačit totéž?': 'The same shelf, a different picture. Will the same choice do?',
   'Mlha nemá hrany. Místo bodů chtěla odstíny.': 'Mist has no edges. It wanted shades instead of dots.',
   'Teď už velikost odhaduješ předem. Tak plánovali i Lumenité.': 'Now you judge the size in advance. The Lumenites planned that way too.',
+  'Police je přesně plná a světlo se rozlévá beze švů. Tenhle obraz chtěl odstíny.': 'The shelf is exactly full, and the light spreads without a seam. This picture wanted shades.',
   'Hlas v číslech': 'A Voice in Numbers',
-  'Hlas v číslech. Hlas je vlna a vlnu jde změřit.': 'A Voice in Numbers. A voice is a wave, and a wave can be measured.',
+  'Hlas je vlna a vlnu jde změřit.': 'A voice is a wave, and a wave can be measured.',
   'Mezi měřeními nic není. Srdce si vlnu domyslí.': 'There is nothing between the measurements. The Heart imagines the rest of the wave.',
   'Čím hustší a jemnější měření, tím věrnější hlas a tím plnější police.': 'The denser and finer the measurements, the truer the voice and the fuller the shelf.',
   'Každá výška sedí. Srdce poznalo hlas hned.': 'Every height fits. The Heart knew the voice at once.',
   'Měření': 'Measuring',
   'Změř vlnu a pusť zápis Srdci.': 'Measure the wave and play the record to the Heart.',
-  'Měří se jen uprostřed každého sloupce. Co je mezi nimi, zápis nezachytí.':
-    'You measure only in the middle of each column. The record does not capture what lies between.',
+  'Měří se jen uprostřed každého sloupce. Co je mezi měřeními (vzorky), zápis nezachytí.':
+    'You measure only in the middle of each column. The record does not capture what lies between the measurements (samples).',
   'Najdi, kde vlna protíná střed sloupce, a nastav tam značku.': 'Find where the wave crosses the middle of the column, and set the mark there.',
   'Osm měření, každé třemi krystaly. Nastav výšky a pusť zápis Srdci.': 'Eight measurements, three crystals each. Set the heights and play the record to the Heart.',
   'Slyšíš? Osm čísel a zní to skoro jako hlas.': 'Do you hear it? Eight numbers, and it sounds almost like a voice.',
   'Srdce se zadrhlo. Některá výška nesedí na vlně.': 'The Heart faltered. One of the heights is not on the wave.',
-  'Rychlejší vlna, vyšší tón. Osm měření jí ještě stačilo.': 'A faster wave, a higher tone. Eight measurements were still enough for it.',
   'Kolik měřit': 'How Often to Measure',
   'Zvol, kolikrát hlas změřit a jak jemně.': 'Choose how many times to measure the voice, and how finely.',
-  'Spoj v duchu body měření. Kolikrát čára kmitne?': 'Join the measured dots in your mind. How many times does the line go up and down?',
-  'Rychlá vlna potřebuje hodně měření, pomalá spíš jemné výšky. Spočítej, co se vejde.':
-    'A fast wave needs a lot of measurements, a slow one rather fine heights. Work out what fits.',
-  'Co se stane, když vlna kmitá rychleji, než ji stíháš měřit?': 'What happens when a wave is faster than you can measure it?',
+  'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?': 'Join the measured dots (samples) in your mind. How many times does the line go up and down?',
+  'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.':
+    'Every cycle needs more than two measurements. Only the space that is left on the shelf after that belongs to fine heights.',
+  'Rychlejší vlna, vyšší tón. Co se stane, když kmitá rychleji, než ji stíháš měřit?': 'A faster wave, a higher tone. What happens when it is faster than you can measure?',
   'Z vysokého tónu zbyl hluboký. Zápis lže a nikdo to nepozná.': 'A high tone turned into a low one. The record lies, and no one can tell.',
-  'Rychlá vlna chtěla hodně měření, i když hrubých.': 'The fast wave wanted a lot of measurements, even coarse ones.',
+  'Víc než dvě měření na každý kmit, i když hrubá. Pod tím by rychlá vlna zněla falešně.':
+    'More than two measurements for every cycle, even coarse ones. With fewer, the fast wave would sound false.',
   'Pomalé vlně stačí měřit méně, zato jemně.': 'For a slow wave, fewer measurements are enough, but they must be fine.',
   'Podle glyfů nastav vlnu a pusť ji Srdci.': 'Set the wave from the glyphs and play it to the Heart.',
   'Každý glyf patří jednomu sloupci, zleva doprava.': 'Each glyph belongs to one column, from left to right.',
   'Glyf přečti jako číslo: A je 10, F je 15. Tak vysoko patří značka.': 'Read the glyph as a number: A is 10, F is 15. That is how high the mark belongs.',
   'Tenhle hlas nikdo neslyšel celé věky. Zbyly z něj jen glyfy.': 'No one has heard this voice for ages. All that is left of it is glyphs.',
   'Srdce se zadrhlo. Některá výška nesedí s glyfem.': 'The Heart faltered. One of the heights does not match its glyph.',
+  'Po celých věkách zase zní. A Srdce mu odpovědělo: jeden úder.': 'After whole ages, it sounds again. And the Heart answered it: one beat.',
   'Krátký zápis': 'Short Notation',
-  'Krátký zápis. Police byly plné a Lumenité museli šetřit.': 'Short Notation. The shelves were full, and the Lumenites had to save space.',
-  'Zkrátit zápis jde bez ztráty. Zahodit obsah jde jen jednou.': 'You can shorten the notation without loss. But what you throw away is gone for good.',
-  'Kdo ztrátový obraz ukládá znovu a znovu, pokaždé o kousek přijde.': 'If you save a lossy picture again and again, you lose a little each time.',
+  'Police byly plné a Lumenité museli šetřit.': 'The shelves were full, and the Lumenites had to save space.',
+  'Zkrátit zápis jde bez ztráty. Co se jednou zahodí, už se nevrátí.': 'You can shorten the notation without loss. But what you throw away is gone for good.',
+  'Kdo ztrátový obraz upraví a znovu uloží, pokaždé o kousek přijde. Kopírování mu neublíží.':
+    'If you edit a lossy picture and save it again, you lose a little each time. Copying does it no harm.',
   'Ani jeden krystal navíc.': 'Not one crystal too many.',
   'Zkrátit': 'Shorten',
   'Zapiš řadu krátce, pak podle krátkého zápisu vrať obraz.': 'Write the row in short notation, then use short notation to bring back a picture.',
@@ -407,10 +400,10 @@ export const ACT5: Record<string, string> = {
   'Jdi zleva a počítej body v každém úseku. Řada pod předlohou ukazuje, co tvůj zápis dá.':
     'Go from the left and count the dots in each run. The row under the original shows what your notation gives.',
   'Místo „stín, stín, stín, stín, stín“ stačí říct: pět stínů.': 'Instead of “shadow, shadow, shadow, shadow, shadow” you can just say: five shadows.',
-  'Tři glyfy místo šestnácti bodů a nic nechybí.': 'Three glyphs instead of sixteen dots, and nothing is missing.',
-  'Úseků přibylo a úspora zmizela.': 'There were more runs, and the saving disappeared.',
+  'Dvanáct krystalů místo šestnácti a nic nechybí.': 'Twelve crystals instead of sixteen, and nothing is missing.',
   'Zápis dá jinou řadu. Porovnej obě pod sebou.': 'Your notation gives a different row. Compare the two, one under the other.',
-  'Obraz je zpátky, bod po bodu. Takové zkrácení nic nezahodí.': 'The picture is back, dot by dot. Shortening like this throws nothing away.',
+  'Obraz je zpátky, bod po bodu. Takovému zkrácení se dnes říká bezztrátová komprese.':
+    'The picture is back, dot by dot. Today, shortening like this is called lossless compression.',
   'Zahodit': 'Throw Away',
   'Rozhodni, kdy zkrátit a kdy zahodit.': 'Decide when to shorten and when to throw away.',
   'Krátký zápis šetří jen tam, kde se něco opakuje.': 'Short notation saves space only where something repeats.',
@@ -418,8 +411,10 @@ export const ACT5: Record<string, string> = {
   'Někdy zkrácení nestačí. Pak je potřeba vybrat, co zahodit.': 'Sometimes shortening is not enough. Then you have to choose what to throw away.',
   'Šachovnice se zkrátit nedá. Nic se v ní neopakuje za sebou.': 'A chessboard cannot be shortened. Nothing in it repeats in a row.',
   'Ve slovech se nezahazuje nic.': 'From words, you throw nothing away.',
+  'Jas zůstal, jen barva zhrubla, a oko to sotva pozná. To je ztrátová komprese.':
+    'The brightness stayed, only the colour got coarser, and the eye hardly notices. That is lossy compression.',
   'Poslední zpráva': 'The Last Message',
-  'Poslední zpráva. Leží v nejhlubší polici a nikdo ji ještě nečetl.': 'The Last Message. It lies on the deepest shelf, and no one has read it yet.',
+  'Nejhlubší police Archivu. Leží v ní zpráva, kterou ještě nikdo nečetl.': 'The deepest shelf of the Archive. On it lies a message that no one has read yet.',
   'Srdce se nerozbilo. Došla mu píseň a nikdo už nezapsal další.': 'The Heart did not break. Its song ran out, and no one wrote another.',
   'Ticho. Věky ticha. Tak zněla má první slova a Kodex ti je teď přeloží.':
     'Silence. Ages of silence. Those were my first words, and now the Codex will translate them for you.',
@@ -428,26 +423,24 @@ export const ACT5: Record<string, string> = {
   'Přečti poslední slovo Lumenitů. Každá oktáva je jeden znak z knihy.': 'Read the last word of the Lumenites. Each octave is one character from the book.',
   'Levá čtveřice je řádek knihy, pravá čtveřice sloupec. Malá písmena stojí v řádcích 6 a 7.':
     'The left quartet is the row of the book, the right quartet the column. Small letters are in rows 6 and 7.',
-  'První část zprávy je slovo.': 'The first part of the message is a word.',
-  'Velké Z. Zbytek slova je malými písmeny.': 'Capital S. The rest of the word is in small letters.',
+  'První část zprávy je slovo. Začátek už svítí.': 'The first part of the message is a word. It is a short one.',
+  'Zbytek slova je malými písmeny.': 'Capital S. The rest of the word is in small letters.',
   'Zpívej. Čárku kniha nezná, ale slovo poznáš i bez ní.': 'Sing. It is the last thing they asked for.',
   'Obraz': 'Picture',
-  'Dokresli obraz se čtyřmi barvami a spočítej, kolik zabere.': 'Finish the picture in four colours and work out how much space it takes.',
+  'Dokresli obraz se čtyřmi barvami.': 'Finish the picture in four colours.',
   'Glyf jsou čtyři krystaly, a tedy dva body. Levá dvojice krystalů patří levému bodu.':
     'A glyph is four crystals, and so two dots. The left pair of crystals belongs to the left dot.',
   'Rozepiš glyf na krystaly a rozděl je na dvojice. Barvu dvojice najdeš pod obrazem.':
     'Write the glyph out as crystals and split them into pairs. The colour of each pair is under the picture.',
   'Druhá část je obraz. Čtyři barvy, na každý bod dva krystaly.': 'The second part is a picture. Four colours, two crystals for each dot.',
-  'Tohle chtěli, aby po nich zůstalo.': 'This is what they wanted to leave behind.',
-  'Obraz je celý.': 'The picture is complete.',
+  'Tohle chtěli, aby po nich zůstalo. Stačilo na to šestnáct oktáv (bajtů).': 'This is what they wanted to leave behind. Sixteen octaves (bytes) were enough for it.',
   'Hlas': 'Voice',
   'Podle glyfů nastav vlnu a hlas ulož na polici.': 'Set the wave from the glyphs and store the voice on the shelf.',
   'Každý glyf patří jednomu sloupci, zleva doprava. A je 10, F je 15.': 'Each glyph belongs to one column, from left to right. A is 10, F is 15.',
-  'U police počítej: počet měření krát krystalů na měření, děleno osmi. Rychlá vlna chce hlavně hodně měření.':
-    'For the shelf, work it out: the number of measurements times the crystals per measurement, divided by eight. A fast wave mostly wants a lot of measurements.',
-  'Třetí část je hlas. Zbyla z něj řada glyfů.': 'The third part is a voice. All that is left of it is a row of glyphs.',
-  'Srdce ten hlas zná. Pohnulo se.': 'The Heart knows that voice. It has stirred.',
-  'Archiv záznam nepřijal.': 'The Archive did not accept the record.',
+  'U police počítej: počet měření krát krystalů na měření, děleno osmi. Každý kmit chce víc než dvě měření.':
+    'For the shelf, work it out: the number of measurements times the crystals per measurement, divided by eight. Every cycle needs more than two measurements.',
+  'Třetí část je hlas. Zní mi povědomě.': 'The third part is a voice. It sounds familiar to me.',
+  'Srdce ten hlas zná. Jeden úder, a zase ticho.': 'The Heart knows that voice. One beat, and silence again.',
   'Hlas je na polici.': 'The voice is on the shelf.',
   'Uložení': 'Storing',
   'Ulož zprávu, obraz i hlas tak, aby se vešly a nic důležitého nechybělo.':
@@ -456,10 +449,11 @@ export const ACT5: Record<string, string> = {
     'Add up the octaves of each option and compare them with the shelf. Then ask what the record will lose.',
   'Zbývá uložit všechno tak, aby to našel i ten, kdo přijde po nás.': 'All that is left is to store everything so that whoever comes after us can find it.',
   'Jediný krystal a ze slova je jiné slovo.': 'A single crystal, and the word is a different word.',
+  'Všechno leží na svém místě a zpráva nepřišla ani o písmeno.': 'Everything is in its place, and the message has not lost a single letter.',
   'Hlídač': 'Guard',
   'Nastav hlídače a pak poznej poškozené oktávy.': 'Set the guards, and then recognise the damaged octaves.',
-  'Písmeno v knize potřebuje jen sedm krystalů. Osmý hlídá, aby jich v oktávě svítil sudý počet.':
-    'A letter in the book needs only seven crystals. The eighth makes sure that an even number of them is lit in the octave.',
+  'Písmeno v knize potřebuje jen sedm krystalů. Osmý, hlídač (paritní bit), dohlíží, aby jich v oktávě svítil sudý počet.':
+    'A letter in the book needs only seven crystals. The eighth, the guard (parity bit), makes sure that an even number of them is lit in the octave.',
   'Spočítej, kolik krystalů svítí. Na váhách nezáleží, jen na počtu.': 'Count how many crystals are lit. The weights do not matter, only the count.',
   'Hlubší síně Archivu. Krystaly praskají a pak lžou.': 'The Deeper Halls of the Archive. Crystals crack, and then they lie.',
   'Lumenité proto nechávali osmý krystal hlídat.': 'That is why the Lumenites let the eighth crystal stand guard.',
@@ -467,17 +461,19 @@ export const ACT5: Record<string, string> = {
   'Počet už sudý byl, a tak hlídač mlčel.': 'The count was already even, so the guard stayed silent.',
   'Poškozenou oktávu poznáš, i když nevíš, co v ní stálo.': 'You can tell a damaged octave even if you do not know what was in it.',
   'Někde zůstal lichý počet světel. Spočítej je i s hlídačem.': 'One of the counts is still odd. Count the lights again, and include the guard.',
-  'Jediný krystal navíc a prasklina se prozradí.': 'One extra crystal, and a crack gives itself away.',
-  'Kde přesně je, ale hlídač neví.': 'But the guard does not know exactly where it is.',
+  'Každou prasklinu prozradil lichý počet světel. Stačil na to jediný krystal.': 'An odd number of lights gave every crack away. A single crystal was enough for that.',
+  'Hlídači se dnes říká paritní bit.': 'Today the guard is called a parity bit.',
+  'Že něco prasklo, pozná. Kde přesně, ale neví.': 'It can tell that something has cracked. But it does not know exactly where.',
   'Každá oktáva napoprvé.': 'Every octave right the first time.',
   'Kříž hlídačů': 'Cross of Guards',
   'Najdi převrácený krystal podle hlídačů řádků a sloupců.': 'Find the flipped crystal with the help of the row and column guards.',
-  'Jeden hlídač řekne řádek, druhý sloupec.': 'One guard tells you the row, the other the column.',
+  'Jeden hlídač (paritní bit) řekne řádek, druhý sloupec.': 'One guard (parity bit) tells you the row, the other the column.',
   'Najdi řádek a sloupec s lichým počtem světel. Který krystal leží v obou?': 'Find the row and the column with an odd number of lights. Which crystal lies in both?',
   'Jeden hlídač ví, že je něco špatně. Dva už vědí i kde.': 'One guard knows that something is wrong. Two also know where.',
-  'Tady by chybu poznalo i oko. Příště ne.': 'Here even the eye would spot the mistake. Next time it will not.',
+  'Tady by chybu poznalo i oko. Příště ne.': 'Here even the eye would spot the error. Next time it will not.',
   'Vzor nic neznamenal, a přesto je opravený.': 'The pattern meant nothing, and yet it is repaired.',
-  'Kdo ví, který krystal lže, umí ho i opravit: stačí ho převrátit.': 'If you know which crystal lies, you can repair it too: just flip it.',
+  'Nikdo se neozval, a přesto je krystal zpátky. Stačilo počítat světla.': 'No one called out, and yet the crystal is back. Counting the lights was enough.',
+  'Kdo ví, který krystal lže, umí ho i opravit: stačí ho převrátit.': 'If you know which crystal lies, you can correct it too: just flip it.',
   'Krystal zná jen dva stavy.': 'A crystal knows only two states.',
   'Každá prasklina na první dotek.': 'Every crack on the first touch.',
   'Tři kruhy': 'Three Circles',
@@ -487,18 +483,19 @@ export const ACT5: Record<string, string> = {
     'Which crystal lies in exactly those circles that have an odd count? Try adding up the numbers of the circles.',
   'Tři hlídači a čtyři krystaly zprávy. Kříž by na ně chtěl čtyři.': 'Three guards and four crystals of the message. A cross would need four guards for them.',
   'Každý krystal má jinou sadu kruhů. Podle ní ho poznáš.': 'Every crystal has its own set of circles. That is how you recognise it.',
-  'Sečti čísla kruhů, které se ozvaly. Vyjde místo.': 'Add up the numbers of the circles that called out. The sum is the place.',
+  'Sečti čísla kruhů, které se ozvaly. Vyjde místo.': 'Add up the numbers of the circles that called out. The sum is the position.',
   'Ozval se jediný kruh. Lhal hlídač a zpráva byla v pořádku.': 'Only one circle called out. The guard was lying, and the message was fine.',
   'V některém kruhu zůstal lichý počet světel.': 'One of the circles still has an odd number of lights.',
+  'Kruhy mlčely a součet přesto ukázal na to pravé místo.': 'The circles were silent, and still the sum pointed to the right position.',
   'Hlídači stojí na místech 1, 2 a 4. Jsou to váhy a jejich součet ukáže na prasklinu.':
-    'The guards stand in places 1, 2 and 4. These are weights, and their sum points to the crack.',
-  'Takhle si záznam opraví chybu bez pomoci.': 'This is how a record repairs its own mistake.',
+    'The guards stand at positions 1, 2 and 4. These are weights, and their sum points to the crack.',
+  'Takhle si záznam opraví chybu bez pomoci. Dnes se tomu říká Hammingův kód.': 'This is how a record corrects its own error. Today it is called a Hamming code.',
   'Kruhy sečtené bez jediné chyby.': 'The circles added up without a single mistake.',
   'Háčky a čárky': 'Letters with Accents',
-  'Háčky a čárky. Do první knihy se nevešly, a tak Lumenité napsali další.':
-    'Letters with Accents. They did not fit into the first book, so the Lumenites wrote more books.',
+  'Písmena s háčkem a čárkou se do první knihy nevešla, a tak Lumenité napsali další.': 'Accented letters did not fit into the first book, so the Lumenites wrote more books.',
   'Kniha stačí jedna, když umí odkázat na jinou.': 'One book is enough if it can point to another.',
-  'Rozsypaný text nebývá poškozený. Jen ho někdo čte jinou knihou.': 'Scrambled text is usually not damaged. Someone is just reading it with the wrong book.',
+  'Rozsypaný text nebývá poškozený. Jen ho někdo čte jinou knihou, dnes se řekne jiným kódováním.':
+    'Scrambled text is usually not damaged. Someone is just reading it with the wrong book, today we say the wrong encoding.',
   'Každá oktáva z té správné knihy.': 'Every octave from the right book.',
   'kůň': 'fête',
   'Přečti slovo po oktávách. Glyfy C3, C4 a C5 nejsou znaky: posílají do další knihy.':
@@ -529,7 +526,8 @@ export const ACT5: Record<string, string> = {
     'Compare how many characters stand in place of one accented letter. How many octaves does such a letter have?',
   'Tahle zpráva ležela vedle. Vypadá rozbitě.': 'This message lay nearby. It looks broken.',
   'Oktávy jsou celé. Jen dohoda byla jiná.': 'The octaves are whole. Only the agreement was different.',
-  'Krátké pro časté': 'Short for the Frequent',
+  'Slova jsou zpátky a nezměnila se ani jediná oktáva.': 'The words are back, and not a single octave has changed.',
+  'Krátké pro časté': 'Short Paths for Common Letters',
   'AKRT': 'TASR',
   'KARTA': 'START',
   'AKLSO': 'ENTSO',
@@ -546,8 +544,9 @@ export const ACT5: Record<string, string> = {
   'Teď strom osaď. Ve zprávě se některá písmena opakují víc než jiná.': 'Now place the letters on a tree. Some come up in the message more often than others.',
   'Častá písmena blízko, vzácná daleko.': 'Frequent letters close by, rare ones far away.',
   'Zpráva může být kratší. Které časté písmeno má dlouhou cestu?': 'The message can be shorter. Which frequent letter has a long path?',
+  'Kratší už tahle zpráva nebude. A nechybí v ní ani písmeno.': 'This message will not get any shorter. And not a single letter is missing.',
   'Nic se nezahodilo a zpráva je kratší než v knize.': 'Nothing was thrown away, and the message is shorter than in the book.',
-  'Vzácné písmeno si připlatí, časté ušetří.': 'A rare letter pays extra, a frequent one saves.',
+  'Vzácné písmeno si připlatí, časté ušetří. Dnes se tomu říká Huffmanův kód.': 'A rare letter pays extra, a frequent one saves. Today this is called a Huffman code.',
   'Každé písmeno na svém místě.': 'Every letter in its place.',
   'Kolik se vejde?': 'How Much Fits?',
   'Odhadni, kolik se vejde na disk. Nejdřív vyber, z čeho vycházíš.': 'Estimate how much fits on a disk. First choose your basis.',
@@ -557,9 +556,10 @@ export const ACT5: Record<string, string> = {
   'Police Lumenitů měly desítky oktáv. Ty vaše jich mají miliardy.': 'The shelves of the Lumenites held tens of octaves. Yours hold billions.',
   'Tisíc oktáv je kilobajt, tisíc kilobajtů megabajt, tisíc megabajtů gigabajt.':
     'A thousand octaves are a kilobyte, a thousand kilobytes a megabyte, a thousand megabytes a gigabyte.',
-  'Přesně to nesedí a nemá. Stačí, aby seděl řád.': 'It is not exact, and it does not have to be. It is enough if the size is about right.',
+  'Přesně to nesedí a nemá. Stačí, aby seděl řád.': 'It is not exact, and it does not have to be. It is enough to get the order of magnitude right: thousands, not millions.',
   'Nejdřív jeden kus, potom dělení.': 'First one item, then division.',
   'Začni od jednoho kusu: kolik asi zabere?': 'Start with one item: about how much space does it take?',
+  'Tři odhady a u každého víš proč.': 'Three estimates, and for each one you know why.',
   'Odhad se dá obhájit, hádání ne.': 'You can defend an estimate, but not a guess.',
   'Text je proti obrazu skoro nic.': 'Next to a picture, text is almost nothing.',
   'Každý odhad hned napoprvé.': 'Every estimate right the first time.',
@@ -567,35 +567,38 @@ export const ACT5: Record<string, string> = {
   'SVIT': 'GLOW',
   'RUNA': 'RUNE',
   'Jdi z police na polici podle čísel, která na nich leží.': 'Go from shelf to shelf, following the numbers that lie on them.',
-  'Číslo na mosazném štítku je adresa police. Číslo se šipkou je adresa té další.':
-    'The number on the brass plate is the address of the shelf. The number with an arrow is the address of the next one.',
+  'Číslo na mosazném štítku je adresa police. Číslo se šipkou, odkaz (ukazatel), je adresa té další.':
+    'The number on the brass plate is the address of the shelf. The number with an arrow, the link (pointer), is the address of the next one.',
   'Najdi polici, která má na štítku stejné číslo, jaké leží na té, kde stojíš.':
     'Find the shelf whose plate has the same number as the one lying on the shelf where you stand.',
-  'Police Archivu. Zpráva tu neleží pohromadě.': 'The Shelves of the Archive. Here a message does not lie in one piece.',
+  'Tady zpráva neleží pohromadě. Každé její písmeno je jinde.': 'Here a message does not lie in one piece. Each of its letters is somewhere else.',
   'Číslo už bylo znak i barva. Tady znamená místo.': 'A number has already been a character and a colour. Here it means a place.',
   'Písmena ležela na přeskáčku. Pořadí drží čísla.': 'The letters lay out of order. The numbers keep the order.',
   'Některá police nenese nic než cestu dál. I to je užitečné.': 'Some shelves hold nothing but the way onwards. That is useful too.',
-  'Vložit písmeno znamená přepsat jeden odkaz. Nic se nemusí stěhovat.': 'To insert a letter, you rewrite a single link. Nothing has to move.',
-  'Srdce čte svou píseň stejně: z police na polici.': 'The Heart reads its song in the same way: from shelf to shelf.',
+  'Slovo má o písmeno víc a žádná police se nehnula.': 'The word is one letter longer, and not a single shelf has moved.',
+  'Odkazům se dnes říká ukazatele. Stačí přepsat jediný a pořadí je jiné.': 'Today, links are called pointers. Rewrite a single one, and the order is different.',
+  'Srdce čte svou píseň police za policí. Ale i jemu může číslo říct, kam skočit.': 'The Heart reads its song shelf after shelf. But a number can tell it where to jump, too.',
   'Ani jedna police navíc.': 'Not one shelf too many.',
   'Velká brána Archivu': 'Great Gate of the Archive',
-  'Velká brána Archivu. Za ní leží poslední záznam.': 'The Great Gate of the Archive. Behind it lies the last record.',
+  'Za touhle bránou leží poslední záznam.': 'Behind this gate lies the last record.',
   'Adresa je poškozená, písmena rozházená a jméno chybí.': 'Its address is damaged, its letters are scattered, and its name is missing.',
   'Zář byla poslední archivářka. Četla do krystalů, dokud Srdce tlouklo.': 'Zoë was the last archivist. She read to the crystals for as long as the Heart was beating.',
   'Tenhle hlas je její. Já jsem to, co z něj zbylo.': 'This voice is hers. I am what is left of it.',
-  'Záznam je opravený, zkrácený a na svém místě. Srdci už chybí jen píseň.': 'The record is repaired, shortened and in its place. All the Heart lacks now is a song.',
+  'Záznam je opravený, zkrácený a na svém místě. Teď ho najde každý, kdo zná dohodu.':
+    'The record is repaired, shortened and in its place. Now anyone who knows the agreement can find it.',
   'Celý záznam bez jediné chyby.': 'The whole record without a single mistake.',
-  'Oprava': 'Repair',
-  'Oprav adresu záznamu podle hlídačů tří kruhů.': 'Repair the address of the record with the help of the guards of three circles.',
-  'V každém kruhu má svítit sudý počet krystalů. Který kruh nesedí?': 'Every circle should have an even number of lights. Which circle does not fit?',
-  'Čísla kruhů, které nesedí, dají v součtu místo převráceného krystalu.': 'The numbers of the circles that do not fit add up to the place of the flipped crystal.',
+  'Oprava': 'Correction',
+  'Oprav adresu záznamu podle hlídačů tří kruhů.': 'Correct the address of the record with the help of the guards of three circles.',
+  'V každém kruhu má svítit sudý počet krystalů i s hlídačem (paritním bitem). Který kruh nesedí?':
+    'Every circle should have an even number of lights, with its guard (parity bit) included. Which circle does not fit?',
+  'Čísla kruhů, které nesedí, dají v součtu místo převráceného krystalu.': 'The numbers of the circles that do not fit add up to the position of the flipped crystal.',
   'Nejdřív adresa. Dva glyfy a v každém jedna prasklina.': 'The address comes first. Two glyphs, and a crack in each of them.',
   'Levý glyf je celý.': 'The left glyph is whole.',
   '5C. Tam cesta začíná.': '5C. That is where the path begins.',
   'Cesta': 'Path',
-  'Od opravené adresy jdi po policích a přečti slovo.': 'From the repaired address, go along the shelves and read the word.',
-  'Číslo na štítku je adresa police, číslo se šipkou adresa té další.':
-    'The number on the plate is the address of the shelf, the number with an arrow the address of the next one.',
+  'Od opravené adresy jdi po policích a přečti slovo.': 'From the corrected address, go along the shelves and read the word.',
+  'Číslo na štítku je adresa police, odkaz se šipkou (ukazatel) je adresa té další.':
+    'The number on the plate is the address of the shelf, the link with an arrow (pointer) is the address of the next one.',
   'Na některých policích písmeno není. Jdi po odkazu dál.': 'Some shelves have no letter. Follow the link onwards.',
   'Některé police už nenesou nic než odkaz.': 'Some shelves hold nothing but a link now.',
   'Hlas. Tady celou dobu ležel.': 'Voice. It has been lying here all along.',
@@ -617,20 +620,20 @@ export const ACT5: Record<string, string> = {
   'Záznam je dlouhý a police krátká. Osaď strom.': 'The record is long and the shelf is short. Place the letters on the tree.',
   'Vešel se. Zbývá poslední slovo.': 'It fits. The last word remains.',
   'Záznam může být kratší. Které časté písmeno má dlouhou cestu?': 'The record can be shorter. Which frequent letter has a long path?',
+  'Jsem. Poslední slovo posledního záznamu.': 'Echo. The last word of the last record.',
   'Pod Hlubinou leží Archiv. Lumenité do něj ukládali zprávy, barvy, obrazy i hlasy, všechno světlem a stínem.':
     'Beneath the Depths lies the Archive. In it the Lumenites stored messages, colours, pictures and voices, all in light and shadow.',
   'Glyfy jako číslice, písmena a barvy jako čísla, obraz a zvuk z krystalů, krátký zápis a v Hlubších síních hlídači, kteří chybu najdou i opraví.':
-    'Glyphs as digits, letters and colours as numbers, pictures and sound made of crystals, short notation, and in the Deeper Halls guards that find a mistake and even repair it.',
+    'Glyphs as digits, letters and colours as numbers, pictures and sound made of crystals, short notation, and in the Deeper Halls guards that detect an error and even correct it.',
   'Srdce Observatoře': 'The Heart of the Observatory',
   'Program': 'Program',
   // content/generators5.ts
-  'TMA KOD HRA SAL DAR BOD TEP KRB LUK VZOR': 'SUN KEY DAY ICE RAY GEM VOW MAP STAR DUSK',
   'Kód má tři oktávy: červenou, zelenou a modrou. Která barva to bude?': 'The code has three octaves: red, green and blue. Which colour will it be?',
   '{0}. oktáva patří {1}: {2} znamená {3}, ne {4}.': 'Octave {0} belongs to {1}: {2} means {3}, not {4}.',
   '{0} {1} je {2}': '{0} {1} is {2}',
   'Čti kód po oktávách: {0}.': 'Read the code octave by octave: {0}.',
   'Teď poslepu, jen kódem: {0}. Barvu uvidíš, až ji potvrdíš.': 'Now blind, from the code alone: {0}. You will see the colour after you confirm it.',
-  'Namíchej barvu: {0}.': 'Mix the colour: {0}.',
+  'Namíchej stejnou barvu, jakou má dlaždice.': 'Mix the same colour as the tile.',
   'Dokresli obraz podle glyfů: každý řádek má dvě čtveřice, světlo je rozsvícený bod.':
     'Finish the picture from the glyphs: each row has two quartets, and light is a lit dot.',
   'oktáva': 'octave',
@@ -648,10 +651,10 @@ export const ACT5: Record<string, string> = {
   'To by byl každý čtvereček rozdělený na osm. Rozdělí se na dva krát dva.': 'That would mean every square split into eight. It splits into two by two.',
   'Z každého bodu budou čtyři: 16 · 16 = 256 krystalů, tedy 32 oktáv, čtyřikrát víc.':
     'Every dot becomes four: 16 × 16 = 256 crystals, that is 32 octaves, four times as many.',
-  'Police unese {0} oktáv. Velikost spočítej předem, police ji ukáže až po uložení.':
-    'The shelf holds {0} octaves. Work out the size in advance, the shelf shows it only after you store the record.',
-  'Police unese {0} oktáv. Zvol mřížku a počet krystalů na bod tak, aby byl obraz co nejvěrnější a vešel se.':
-    'The shelf holds {0} octaves. Choose the grid and the number of crystals per dot so that the picture is as true as possible and still fits.',
+  'Police unese {0} oktáv (bajtů). Velikost spočítej předem, police ji ukáže až po uložení.':
+    'The shelf holds {0} octaves (bytes). Work out the size in advance, the shelf shows it only after you store the record.',
+  'Police unese {0} oktáv (bajtů). Zvol mřížku a počet krystalů na bod tak, aby byl obraz co nejvěrnější a vešel se.':
+    'The shelf holds {0} octaves (bytes). Choose the grid and the number of crystals per dot so that the picture is as true as possible and still fits.',
   'Změř vlnu: v každém z osmi měření nastav výšku, kterou vlna prochází středem sloupce.':
     'Measure the wave: for each of the eight measurements, set the height at which the wave crosses the middle of the column.',
   'Teď bez předlohy. Každý glyf je jedna výška od 0 do 15. Nastav podle nich vlnu.':
@@ -669,8 +672,8 @@ export const ACT5: Record<string, string> = {
     'The wave goes up and down {0} times (that is {0} cycles), but the Lumenites measured it only eight times. What will the Heart play?',
   'Měření je míň než dvě na jeden kmit. Spojené body kmitnou jen {0}, a tak zní hlubší tón.':
     'There are fewer than two measurements per cycle. The joined dots go up and down only {0}, and so the tone sounds lower.',
-  'Police unese {0} oktáv. Zvol, kolikrát hlas změřit a jak jemně, aby zněl co nejvěrněji a vešel se.':
-    'The shelf holds {0} octaves. Choose how many times to measure the voice, and how finely, so that it sounds as true as possible and still fits.',
+  'Police unese {0} oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně, aby zněl co nejvěrněji a vešel se.':
+    'The shelf holds {0} octaves (bytes). Choose how many times to measure the voice, and how finely, so that it sounds as true as possible and still fits.',
   'Zapiš řadu krátce: místo bodů napiš, kolik stínů a kolik světel jde za sebou.':
     'Write the row in short notation: instead of the dots, write how many shadows and how many lights there are in a row.',
   'Teď obráceně. Vrať obraz podle krátkého zápisu, tmavé číslo jsou stíny, světlé světla.':
@@ -699,22 +702,17 @@ export const ACT5: Record<string, string> = {
   '192 oktáv': '192 octaves',
   'Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou.': 'It fits, but the edges have fallen apart. Compare the tower and the sun with the original.',
   'Barvu mít po blocích 2 × 2': 'One colour for each 2 × 2 block',
-  '384 oktáv': '384 octaves',
+  'jas 256 + barva 128 = 384 oktáv': 'brightness 256 + colour 128 = 384 octaves',
   'Barevný obraz má 768 oktáv, police unese 400. Co zahodit, aby to bylo poznat co nejmíň?':
     'The colour picture has 768 octaves, and the shelf holds 400. What can you throw away so that it is noticed the least?',
-  'Oko pozná hlavně jas. Když si každý bod nechá svůj jas a jen barvu má společnou s blokem, hrany zůstanou ostré.':
-    'The eye notices brightness most of all. If every dot keeps its own brightness and shares only the colour with its block, the edges stay sharp.',
+  'Oko pozná hlavně jas a ten má každý bod dál svůj: 256 oktáv. Dvě čísla barvy stačí jednou na čtyři body: 2 · 64 = 128. Dohromady 384.':
+    'The eye notices brightness most of all, and every dot keeps its own: 256 octaves. The two numbers for colour are shared by four dots: 2 × 64 = 128. Together 384.',
   'Dokresli obraz podle glyfů. Bod má dva krystaly, takže jeden glyf jsou dva body. Každý dotek bod přebarví na další barvu.':
     'Finish the picture from the glyphs. A dot has two crystals, so one glyph is two dots. Each touch changes the dot to the next colour.',
-  '{0} má {1} × {2} bodů a čtyři barvy. Kolik oktáv na polici zabere?': '{0} has {1} × {2} dots and four colours. How many octaves does it take on the shelf?',
-  'Větší obraz': 'A bigger picture',
-  'Tolik oktáv by stačilo, kdyby měl bod jediný krystal. Čtyři barvy chtějí dva.': 'That would be enough if a dot had only one crystal. Four colours need two.',
-  'Čtyři barvy neznamenají čtyři krystaly. Dva krystaly mají čtyři kombinace.': 'Four colours do not mean four crystals. Two crystals have four combinations.',
-  'Tolik je krystalů. Oktáva jich má osm.': 'That is the number of crystals. An octave has eight of them.',
-  '{0} · {1} = {2} bodů po dvou krystalech je {3} krystalů, tedy {4} : 8 = {5} oktáv.':
-    '{0} × {1} = {2} dots with two crystals each make {3} crystals, that is {4} ÷ 8 = {5} octaves.',
-  'Police unese 8 oktáv. Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.':
-    'The shelf holds 8 octaves. Choose how many times to measure the voice, and how finely. Work out the size in advance, the shelf shows it only after you store the record.',
+  'Police unese 8 oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.':
+    'The shelf holds 8 octaves (bytes). Choose how many times to measure the voice, and how finely. Work out the size in advance, the shelf shows it only after you store the record.',
+  'Z hlasu zbylo osm glyfů. Každý je jedna výška od 0 do 15. Nastav podle nich vlnu a pusť ji Srdci.':
+    'All that is left of the voice is eight glyphs. Each is one height from 0 to 15. Set the wave from them and play it to the Heart.',
   'V obrazu': 'In the picture',
   'Jeden bod bude mít jinou barvu. Co je na obrazu, poznáš dál.': 'One dot will have a different colour. You can still see what is in the picture.',
   'V hlasu': 'In the voice',
@@ -722,7 +720,7 @@ export const ACT5: Record<string, string> = {
   'Ve zprávě': 'In the message',
   'V každém záznamu se převrátil jediný krystal. Kde se tím může změnit smysl?': 'In each record a single crystal has flipped. Where can that change the meaning?',
   'Jiný krystal je v knize jiné písmeno a jiné písmeno může dát jiné slovo. Obraz a hlas drobnou chybu snesou.':
-    'In the book, a different crystal is a different letter, and a different letter can make a different word. A picture and a voice can bear a small mistake.',
+    'In the book, a different crystal is a different letter, and a different letter can make a different word. A picture and a voice can bear a small error.',
   'Zprávu bez každého druhého písmene': 'The message without every second letter',
   'Vejde se, ale z poloviny písmen už zprávu nikdo nesloží. Text se nezahazuje.':
     'It fits, but no one could put the message together from half of its letters. You do not throw text away.',
@@ -739,14 +737,14 @@ export const ACT5: Record<string, string> = {
   'Tyhle oktávy přišly odjinud, první je vždy hlídač. Označ ty, které cestou poškodila prasklina.':
     'These octaves came from elsewhere, and the first crystal is always the guard. Mark the ones that a crack damaged on the way.',
   'Každý řádek i sloupec má hlídače a svítí v něm sudý počet krystalů. Jeden krystal se převrátil. Najdi ho a oprav.':
-    'Every row and every column has a guard, and an even number of its crystals is lit. One crystal has flipped. Find it and repair it.',
+    'Every row and every column has a guard, and an even number of its crystals is lit. One crystal has flipped. Find it and correct it.',
   'Tentokrát se nikdo neozve. Najdi převrácený krystal podle počtu světel v řádcích a sloupcích.':
     'This time no one calls out. Find the flipped crystal by counting the lights in the rows and columns.',
-  'Jeden krystal se převrátil a některé kruhy se ozvaly. Najdi ho a oprav.': 'One crystal has flipped, and some of the circles called out. Find it and repair it.',
+  'Jeden krystal se převrátil a některé kruhy se ozvaly. Najdi ho a oprav.': 'One crystal has flipped, and some of the circles called out. Find it and correct it.',
   'Tentokrát se nikdo neozve. Spočítej světla v kruzích a najdi převrácený krystal.':
     'This time no one calls out. Count the lights in the circles and find the flipped crystal.',
   'V každém kruhu je jeden hlídač, na místech 1, 2 a 4. Nastav hlídače tak, aby v každém kruhu svítil sudý počet krystalů.':
-    'Each circle has one guard, in places 1, 2 and 4. Set the guards so that an even number of crystals is lit in every circle.',
+    'Each circle has one guard, at positions 1, 2 and 4. Set the guards so that an even number of crystals is lit in every circle.',
   'kůň míč síň tůň rýč výš': 'fête rôle kōan Köln tōfu mère',
   'áéíóúý čďě ňřšťůž': 'çèêëïñôöü āēī ōūœ',
   'žlutý kůň|Å¾lutÃ½ kÅ¯Åˆ': 'Köln at night|KÃ¶ln at night',
@@ -781,36 +779,37 @@ export const ACT5: Record<string, string> = {
   'Číslo říká, kolikrát písmeno ve zprávě je. Rozmísti písmena tak, aby byla zpráva co nejkratší.':
     'The number says how many times the letter is in the message. Place the letters so that the message is as short as possible.',
   'Kolik fotek z telefonu se vejde na {0}?': 'How many phone photos fit on {0}?',
-  'Fotka má asi 4 MB': 'A photo has about 4 MB',
-  'Fotka má asi 4 kB': 'A photo has about 4 kB',
+  'Fotka má asi 4 MB': 'A photo is about 4 MB',
+  'Fotka má asi 4 kB': 'A photo is about 4 kB',
   'Do 4 kB se vejdou dvě strany textu. Fotka má miliony bodů.': 'Two pages of text fit into 4 kB. A photo has millions of dots.',
-  'Fotka má asi 4 GB': 'A photo has about 4 GB',
+  'Fotka má asi 4 GB': 'A photo is about 4 GB',
   'Čtyři gigabajty má dlouhý film, ne jeden obrázek.': 'Four gigabytes is a long film, not one picture.',
   '{0} GB je {1} MB a {2} : 4 = {3}.': '{0} GB is {1} MB, and {2} ÷ 4 = {3}.',
   'Kolik hodin hudby se vejde na {0}?': 'How many hours of music fit on {0}?',
-  'Minuta hudby má asi 1 MB': 'A minute of music has about 1 MB',
-  'Minuta hudby má asi 1 kB': 'A minute of music has about 1 kB',
+  'Minuta hudby má asi 1 MB': 'A minute of music takes about 1 MB',
+  'Minuta hudby má asi 1 kB': 'A minute of music takes about 1 kB',
   'Do 1 kB se vejde půl strany textu. Zvuk se měří desetitisíckrát za sekundu.':
     'Half a page of text fits into 1 kB. Sound is measured tens of thousands of times per second.',
-  'Minuta hudby má asi 1 GB': 'A minute of music has about 1 GB',
+  'Minuta hudby má asi 1 GB': 'A minute of music takes about 1 GB',
   'Tolik má asi dvacet minut filmu, a ten nese i obraz.': 'That is about twenty minutes of film, and a film carries pictures too.',
   '{0} GB je {1} MB, tedy {2} minut, a {3} : 60 je asi {4}.': '{0} GB is {1} MB, so {2} minutes, and {3} ÷ 60 is about {4}.',
   'Kolik stran textu se vejde na {0}?': 'How many pages of text fit on {0}?',
-  'Strana textu má asi 2 kB': 'A page of text has about 2 kB',
-  'Strana textu má asi 2 oktávy': 'A page of text has about 2 octaves',
+  'Strana textu má asi 2 kB': 'A page of text takes about 2 kB',
+  'Strana textu má asi 2 oktávy': 'A page of text takes about 2 octaves',
   'Do dvou oktáv se vejdou dvě písmena.': 'Only two letters fit into two octaves.',
-  'Strana textu má asi 2 MB': 'A page of text has about 2 MB',
+  'Strana textu má asi 2 MB': 'A page of text takes about 2 MB',
   'Tolik mají dvě minuty hudby. Strana má jen asi dva tisíce znaků.': 'That is two minutes of music. A page has only about two thousand characters.',
   '{0} GB je {1} kB a {2} : 2 = {3}.': '{0} GB is {1} kB, and {2} ÷ 2 = {3}.',
   'Kolik hodin filmu se vejde na {0}?': 'How many hours of film fit on {0}?',
-  'Hodina filmu má asi 3 GB': 'An hour of film has about 3 GB',
-  'Hodina filmu má asi 3 MB': 'An hour of film has about 3 MB',
+  'Hodina filmu má asi 3 GB': 'An hour of film takes about 3 GB',
+  'Hodina filmu má asi 3 MB': 'An hour of film takes about 3 MB',
   'Tolik mají tři minuty hudby bez obrazu.': 'That is three minutes of music, without any picture.',
-  'Hodina filmu má asi 3 kB': 'An hour of film has about 3 kB',
+  'Hodina filmu má asi 3 kB': 'An hour of film takes about 3 kB',
   'Tolik má strana a půl textu.': 'That is a page and a half of text.',
-  '{0} : 3 je asi {1}.': '{0} ÷ 3 is about {1}.',
+  '{0} GB : 3 GB je asi {1}.': '{0} GB ÷ 3 GB is about {1}.',
+  '{0}, tedy asi {1}': '{0}, so about {1}',
   '{0} Nejdřív vyber, z čeho vycházíš, pak výsledek.': '{0} First choose your basis, then the result.',
-  'disk {0} GB': 'a {0} GB disk',
+  'disk {0} GB': 'a disk of {0} GB',
   'RUNA SVIT ZVON KLID HVOZD BROD STROM PLAMEN': 'RUNE GLOW CHIME CALM STONE FORD STORM FLAME',
   'KOS KLOS|BOK BLOK|HAD HRAD|SUD SOUD|PAK PRAK': 'TIN THIN|BOW BLOW|PAY PLAY|SAY STAY|CAT CHAT',
   'Začni na polici {0}. Někde písmeno není, jen odkaz dál. Přečti slovo.': 'Start on shelf {0}. Some shelves have no letter, only a link onwards. Read the word.',
@@ -828,7 +827,7 @@ export const ACT5: Record<string, string> = {
   'Po písmenu {0} má přijít {1}. Police {2} tedy musí poslat na {3} a ta už posílá na {4}.':
     'After the letter {0} comes {1}. So shelf {2} must send you to {3}, which already sends you to {4}.',
   'Adresa záznamu je poškozená a hlídači mlčí. Spočítej světla v kruzích a oprav její levý glyf.':
-    'The address of the record is damaged, and the guards are silent. Count the lights in the circles and repair its left glyph.',
+    'The address of the record is damaged, and the guards are silent. Count the lights in the circles and correct its left glyph.',
   'Teď pravý glyf adresy.': 'Now the right glyph of the address.',
   'HLAS': 'VOICE',
   'JSEM': 'ECHO',
@@ -860,22 +859,22 @@ export const ACT5: Record<string, string> = {
     'Four octaves have arrived, and each should have an even number of crystals lit. Which one is surely damaged?',
   'Svítí v ní {0} {1}, to je sudý počet. Hlídač mlčí.': 'It has {0} {1} lit, an even number. The guard is silent.',
   'Spočítej v každé oktávě světla i s hlídačem.': 'Count the lights in every octave, and include the guard.',
-  'V oktávě {0} svítí {1} {2}, lichý počet. Jeden krystal se tedy převrátil, hlídač ale neřekne který.':
-    'The octave {0} has {1} {2} lit, an odd number. So one crystal has flipped, but the guard cannot say which.',
+  'V oktávě {0} svítí {1} {2}, lichý počet. Něco se cestou převrátilo, nejspíš jediný krystal. Který, hlídač neřekne.':
+    'The octave {0} has {1} {2} lit, an odd number. Something flipped on the way, most likely a single crystal. The guard cannot say which one.',
   'Kolik hlídačů potřebuje kříž nad deskou, která má {0} × {1} bodů?': 'How many guards does a cross need for a board with {0} × {1} dots?',
   'To jsou jen hlídači řádků. Sloupce potřebují vlastní.': 'Those are only the guards of the rows. The columns need their own.',
   'Tolik je krystalů na desce. Hlídač stačí jeden na řádek a jeden na sloupec.':
     'That is how many crystals are on the board. One guard for each row and one for each column is enough.',
-  'Jeden hlídač na všechny sloupce by neřekl, ve kterém sloupci chyba je.': 'One guard for all the columns could not say which column the mistake is in.',
+  'Jeden hlídač na všechny sloupce by neřekl, ve kterém sloupci chyba je.': 'One guard for all the columns could not say which column the error is in.',
   'Kolik má deska řádků a kolik sloupců?': 'How many rows does the board have, and how many columns?',
   '{0} řádků a {1} sloupců, tedy {2} + {3} = {4} hlídačů na {5} krystalů.': '{0} rows and {1} columns, so {2} + {3} = {4} guards for {5} crystals.',
   'všechny tři kruhy, 1, 2 i 4': 'all three circles, 1, 2 and 4,',
   'kruhy {0}': 'circles {0}',
-  'Místo {0} v kruhu {1} neleží, a ten se ozval.': 'Place {0} does not lie in circle {1}, and that circle called out.',
-  'Místo {0} leží i v kruhu {1}, a ten mlčí.': 'Place {0} also lies in circle {1}, and that circle is silent.',
-  'Ozvou se {0}. Na kterém místě se krystal převrátil?': '{0^} call out. In which place has the crystal flipped?',
+  'Místo {0} v kruhu {1} neleží, a ten se ozval.': 'Position {0} does not lie in circle {1}, and that circle called out.',
+  'Místo {0} leží i v kruhu {1}, a ten mlčí.': 'Position {0} also lies in circle {1}, and that circle is silent.',
+  'Ozvou se {0}. Na kterém místě se krystal převrátil?': '{0^} call out. At which position has the crystal flipped?',
   'Sečti čísla kruhů, které se ozvaly.': 'Add up the numbers of the circles that called out.',
-  '{0} = {1}. Místo {2} leží právě v kruzích, které se ozvaly.': '{0} = {1}. Place {2} lies in exactly the circles that called out.',
+  '{0} = {1}. Místo {2} leží právě v kruzích, které se ozvaly.': '{0} = {1}. Position {2} lies in exactly the circles that called out.',
   'řeka tráva měsíc hvězda kámen stříbro zvíře': 'façade piñata naïve rôle fête señor Noël',
   'Kolik oktáv zabere slovo {0} podle UTF-8?': 'How many octaves does the word {0} take in UTF-8?',
   'Tolik má slovo písmen. Písmeno s háčkem nebo čárkou má ale oktávy dvě.': 'That is how many letters the word has. But an accented letter has two octaves.',
@@ -905,11 +904,11 @@ export const ACT5: Record<string, string> = {
   'Tři krystaly mají jen dvě nejdelší písmena.': 'Only the two longest codes have three crystals.',
   'Sečti délky kódů písmeno po písmenu.': 'Add up the lengths of the codes, letter by letter.',
   '{0} = {1} krystalů. V knize znaků by jich bylo {2} · 8 = {3}.': '{0} = {1} crystals. In the Book of Characters it would be {2} × 8 = {3}.',
-  'Minuta hudby na CD má asi 10 MB. Kolik minut se vejde na disk {0} GB?': 'A minute of music on a CD has about 10 MB. How many minutes fit on a {0} GB disk?',
+  'Minuta hudby na CD má asi 10 MB. Kolik minut se vejde na disk {0} GB?': 'A minute of music on a CD takes about 10 MB. How many minutes fit on a {0} GB disk?',
   'asi {0}': 'about {0}',
   'Tady se násobilo. Kolik desítek megabajtů se vejde do {0} MB, je dělení.': 'This was multiplied. To find how many tens of megabytes fit into {0} MB, you divide.',
   'To platí pro zkrácenou hudbu, kde má minuta 1 MB. Hudba z CD je desetkrát větší.':
-    'That is true for compressed music, where a minute has 1 MB. Music from a CD is ten times bigger.',
+    'That is true for compressed music, where a minute takes 1 MB. Music from a CD is ten times bigger.',
   'Gigabajt má tisíc megabajtů, ne sto.': 'A gigabyte has a thousand megabytes, not a hundred.',
   'Kolik megabajtů má disk {0} GB?': 'How many megabytes does a {0} GB disk have?',
   '{0} GB je {1} MB a {2} : 10 = {3}.': '{0} GB is {1} MB, and {2} ÷ 10 = {3}.',

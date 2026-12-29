@@ -44,8 +44,8 @@ export interface Presentation {
   /**
    * Zkratka, která přeskočí první část smíšené komnaty. „Desku znám“ u zkoumání před deskou zákona
    * (III-2 až III-4): zkoumání jde přeskočit a desku pak hráč píše zpaměti. „Glyfy znám“ u Nápisu
-   * (V-1): kdo glyfy umí z Hlubších síní, jde rovnou na oktávu. S kodex se zkratka nabídne, jen když
-   * je ten záznam Kodexu přeložený.
+   * (V-1): kdo glyfy umí z Hlubších síní, jde rovnou na oktávu, a kdo umí i oktávu, rovnou na otázky.
+   * S kodex se zkratka nabídne, jen když je ten záznam Kodexu přeložený.
    */
   knownBoard?: true | { kodex: string };
   /**

@@ -439,7 +439,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   'V-4': {
     concept: 'Rastrový obraz: rozlišení a barevná hloubka, velikost obrazu, volba podle druhu obrazu',
     notation: 'velikost = šířka · výška · hloubka',
-    quiz: ['velikost obrazu v bajtech z rozlišení a počtu odstínů', 'jak se projeví malá barevná hloubka'],
+    quiz: ['jak se projeví malá barevná hloubka'],
     goals: ['obrazZvuk', 'velikost'],
   },
   'V-5': {
@@ -451,13 +451,13 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   'V-6': {
     concept: 'Bezztrátová komprese (délky úseků, RLE), kdy nepomůže, a ztrátová komprese: co zahodit a kdy to nejde',
     notation: 'AAAAAAAABBBB → 8A4B',
-    quiz: ['zápis řady délkami úseků', 'proč se zkrácené fotky dál nezmenší'],
+    quiz: ['proč se zkrácené fotky dál nezmenší'],
     goals: ['komprese', 'velikost'],
   },
   'V-7': {
     concept: 'Brána: text, obraz a zvuk jako čísla, velikost záznamu a volba, co smí být ztrátové',
     notation: '0100 1000₂ = 72 = H; 8 · 8 · 2 = 128 bitů = 16 bajtů',
-    quiz: ['co znamená bajt bez znalosti kódování', 'moderní jméno znakové tabulky'],
+    quiz: ['co znamená bajt bez znalosti kódování'],
     goals: ['ascii', 'obrazZvuk', 'komprese', 'velikost'],
   },
   'V-8': {

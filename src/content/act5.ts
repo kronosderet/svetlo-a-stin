@@ -1,9 +1,8 @@
 /**
  * Obsah patra V, Archiv Hlasů (kódování): glyfy jako šestnáctkové číslice, písmena, barvy, obraz
- * a zvuk jako čísla a krátký zápis. Stavba po etapách popisuje docs/PATRO-V.md, kap. 9; zatím
- * je hotové celé patro, základní cesta V-0 až V-7 i Hlubší síně V-8 až V-15. Archetypy Oltář s glyfem,
- * Nápis s glyfy a knihou, Mozaika a Léčitel (core/puzzles/),
- * losování z generators5.ts. Do seznamu komnat patro skládá levels.ts. Texty hlídají
+ * a zvuk jako čísla a krátký zápis, v Hlubších síních ochrana, zkrácení a hledání záznamu. Proč je co kde,
+ * popisuje docs/PATRO-V.md, kap. 9. Archetypy Oltář s glyfem, Nápis s glyfy a knihou, Mozaika a Léčitel
+ * (core/puzzles/), losování z generators5.ts. Do seznamu komnat patro skládá levels.ts. Texty hlídají
  * src/tests/floor5Content.test.ts a texts.test.ts, řešitelnost content/levels.test.ts.
  */
 import { qDecoder, qHalfAdder, qMux } from './generators4';
@@ -11,6 +10,7 @@ import {
   aliasTask,
   bookFlip,
   bookRead,
+  bookTail,
   bookWrite,
   circleData,
   decodeWord,
@@ -65,7 +65,6 @@ import {
   messageTask,
   mixTask,
   paintPicture,
-  paletteSize,
   pictureShelf,
   plantTree,
   qAddress,
@@ -73,8 +72,6 @@ import {
   qCodeLength,
   qCrossGuards,
   qOddOctave,
-  qPictureSize,
-  qRunLength,
   qSyndrome,
   qUtfSize,
   runsTask,
@@ -86,6 +83,7 @@ import {
   utfRead,
   utfWrite,
   walkShelves,
+  VOICE_SAY,
   waveLevels,
 } from './generators5';
 import { qByteHex } from './quizzes';
@@ -97,7 +95,7 @@ import type { ActDef, LevelDef, Presentation, QuizQuestion } from './types';
 const qSixteen: QuizQuestion = {
   question: 'Proč mají Lumenité právě šestnáct glyfů?',
   options: [
-    'Čtyři krystaly mají 2⁴ = 16 kombinací a každá dostala svůj glyf.',
+    'Čtyři krystaly mají 2⁴ = 16 kombinací.',
     'Největší číslo, které zapíše čtveřice krystalů, je 16.',
     'Každá strana glyfu má čtyři polohy.',
     'Číslic je deset a písmen šest, a tak to vyšlo.',
@@ -110,13 +108,13 @@ const qSixteen: QuizQuestion = {
     'Strana glyfu má jen dvě polohy jako krystal: svítí, nebo mlčí. Čtyři strany po dvou polohách dají 2 · 2 · 2 · 2 = 16.',
     'Je to obráceně: šestnáct kombinací potřebuje šestnáct znaků. Číslice 0 až 9 jich dají jen deset, proto přišla písmena A až F.',
   ],
-  explain: 'Čtyři krystaly mají 2 · 2 · 2 · 2 = 2⁴ = 16 kombinací, od 0000 do 1111. Každá má svůj glyf, moderně 0 až 9 a A až F.',
+  explain: 'Čtyři krystaly mají 2 · 2 · 2 · 2 = 2⁴ = 16 kombinací, od 0000 do 1111. Každá má svůj glyf, moderně šestnáctkovou číslici: 0 až 9 a A až F.',
 };
 
 /** V-2: který krystal dělí velká a malá písmena. */
 const qCaseCrystal: QuizQuestion = {
   question: 'Znak A je 0100 0001 a znak a je 0110 0001. Jak poznáš malé písmeno od velkého?',
-  options: ['Svítí mu třetí krystal zleva.', 'Svítí mu o řádek níž.', 'Svítí mu pravý krystal.', 'Má všechny krystaly převrácené.'],
+  options: ['Svítí mu třetí krystal zleva.', 'V knize stojí o řádek níž.', 'Svítí mu pravý krystal.', 'Má všechny krystaly převrácené.'],
   correct: 0,
   hint: 'Porovnej obě oktávy krystal po krystalu.',
   why: [
@@ -132,7 +130,7 @@ const qCaseCrystal: QuizQuestion = {
 const qNoHooks: QuizQuestion = {
   question: 'Proč v Knize znaků nenajdeš č ani ř?',
   options: [
-    'Kniha má jen 128 míst a obsadila je anglická písmena, číslice a znaménka.',
+    'Kniha má jen 128 míst a všechna jsou obsazená.',
     'Písmeno s háčkem se do krystalů zapsat nedá.',
     'Písmena s háčky jsou ve sloupcích G až Z.',
     'Háčky se zapisují zvlášť krystalem úplně vpravo.',
@@ -145,13 +143,13 @@ const qNoHooks: QuizQuestion = {
     'Glyf má jen šestnáct podob, 0 až F. Sloupec G v knize není.',
     'Pravý krystal patří ke sloupci a mění znak na sousední: @ na A, B na C.',
   ],
-  explain: 'ASCII má sedm bitů, tedy 2⁷ = 128 znaků, a vzniklo pro angličtinu. České znaky mají čísla ve větší knize, Unicode.',
+  explain: 'ASCII má sedm bitů, tedy 2⁷ = 128 znaků, a vzniklo pro angličtinu: písmena bez háčků, číslice a znaménka. České znaky mají čísla ve větší knize, Unicode.',
 };
 
 /** V-3: kolik barev unesou tři oktávy. */
 const qColorCount: QuizQuestion = {
   question: 'Každá ze tří oktáv barvy má 256 kombinací. Kolik barev dají dohromady?',
-  options: ['256 · 256 · 256, přes 16 milionů', '3 · 256 = 768', '256, oktávy jsou stejné', '24, tolik je krystalů'],
+  options: ['256 · 256 · 256', '3 · 256 = 768', '256, oktávy jsou stejné', '24, tolik je krystalů'],
   correct: 0,
   hint: 'Ke každé z 256 červených můžeš přidat kteroukoli z 256 zelených.',
   why: [
@@ -160,18 +158,18 @@ const qColorCount: QuizQuestion = {
     'Každá oktáva se nastavuje zvlášť, FF 00 00 a 00 FF 00 jsou různé barvy.',
     'Krystalů je dvacet čtyři. Kombinací mají 2²⁴.',
   ],
-  explain: '256 · 256 · 256 = 2²⁴ = 16 777 216. Tolik barev umí běžná obrazovka.',
+  explain: '256 · 256 · 256 = 2²⁴ = 16 777 216, přes šestnáct milionů. Tolik barev umí běžná obrazovka.',
 };
 
 /** V-3: součet červeného a zeleného světla. */
 const qYellow: QuizQuestion = {
   question: 'Jakou barvu má #FFFF00?',
-  options: ['žlutou', 'fialovou', 'hnědou', 'bílou'],
+  options: ['žlutou', 'purpurovou', 'hnědou', 'bílou'],
   correct: 0,
   hint: 'Která dvě světla svítí naplno a které vůbec?',
   why: [
     '',
-    'Fialová vznikne z červené a modré: #FF00FF. Tady modrá nesvítí.',
+    'Purpurová (magenta) vznikne z červené a modré: #FF00FF. Tady modrá nesvítí.',
     'Hnědě by to vyšlo pastelkami. Světla se sčítají, a tak je výsledek jasnější, ne tmavší.',
     'Bílá potřebuje naplno i modrou: #FFFFFF.',
   ],
@@ -181,23 +179,23 @@ const qYellow: QuizQuestion = {
 /** V-4: pruhy místo přechodu. */
 const qBands: QuizQuestion = {
   question: 'Na fotce oblohy jsou místo plynulého přechodu pruhy. Čeho je v záznamu málo?',
-  options: ['odstínů, tedy krystalů na bod', 'bodů, mřížka je moc hrubá', 'oktáv na polici', 'světla, obraz je moc tmavý'],
+  options: ['odstínů na jeden bod', 'bodů, mřížka je moc hrubá', 'oktáv na polici', 'světla, obraz je moc tmavý'],
   correct: 0,
   hint: 'Co by se stalo s přechodem, kdyby bod uměl jen světlo a stín?',
   why: [
     '',
-    'Hrubá mřížka dělá velké čtverečky a rozmazané hrany, ne pruhy.',
+    'Hrubá mřížka (nízké rozlišení) dělá velké čtverečky a rozmazané hrany, ne pruhy.',
     'Police jen říká, kolik se vejde. Pruhy vznikly volbou, co na ni uložit.',
     'I tmavý obraz může mít plynulé přechody, když má dost odstínů.',
   ],
-  explain: 'Málo odstínů znamená, že sousední hodnoty splynou do jedné a mezi pruhy je skok. Pomůže větší barevná hloubka.',
+  explain: 'Málo odstínů znamená, že sousední hodnoty splynou do jedné a mezi pruhy je skok. Pomůže víc krystalů na bod, tedy větší barevná hloubka.',
 };
 
 /** V-5: proč se hudba měří 44 100krát za sekundu. */
 const qSampling: QuizQuestion = {
   question: 'Ucho slyší asi do 20 000 kmitů za sekundu. Proč se hudba na CD měří 44 100krát za sekundu?',
   options: [
-    'Na každý kmit je potřeba víc než dvě měření.',
+    'Každý kmit chce víc než dvě měření.',
     'Čím víc měření, tím je hudba hlasitější.',
     'Každé měření má 44 100 výšek.',
     'Aby se na CD vešlo co nejvíc písniček.',
@@ -210,14 +208,14 @@ const qSampling: QuizQuestion = {
     'Výšky určují krystaly na jedno měření, na CD jich je šestnáct. Tohle číslo říká, jak často se měří.',
     'Je to naopak, víc měření zabere víc místa.',
   ],
-  explain: 'Vlnu zachytí jen záznam, který ji změří víc než dvakrát za kmit. 2 · 20 000 je 40 000, CD přidává rezervu.',
+  explain: 'Vlnu zachytí jen záznam, který ji změří víc než dvakrát za kmit. 2 · 20 000 je 40 000, CD přidává rezervu. Počtu měření za sekundu se říká vzorkovací frekvence.',
 };
 
 /** V-5: s a f v telefonu. */
 const qPhone: QuizQuestion = {
   question: 'Starší telefonní hovory měří hlas jen 8 000krát za sekundu. Proč se v nich pletou s a f?',
   options: [
-    'Liší se hlavně rychlými kmity, které tak řídké měření nezachytí.',
+    'Chybí rychlé kmity, kterými se liší.',
     'Telefon ukládá písmena, ne zvuk.',
     'Obě hlásky mají stejné číslo v Knize znaků.',
     'Telefon má málo krystalů na jedno měření.',
@@ -237,7 +235,7 @@ const qPhone: QuizQuestion = {
 const qZip: QuizQuestion = {
   question: 'Složku s fotkami JPEG zabalíš do ZIPu a skoro se nezmenší. Proč?',
   options: [
-    'Fotky už zkrácené jsou a opakování v nich nezbylo.',
+    'Opakování v nich už nezbylo.',
     'ZIP umí zkrátit jen text.',
     'ZIP je ztrátový a fotky by poškodil.',
     'Fotky nejsou z krystalů.',
@@ -250,13 +248,13 @@ const qZip: QuizQuestion = {
     'ZIP je bezztrátový, po rozbalení je všechno přesně stejné.',
     'I fotka je řada nul a jedniček. Jen v ní už není co zkrátit.',
   ],
-  explain: 'JPEG při ukládání zahodí, co oko nepozná, a zbytek bezztrátově zkrátí. Podruhé už není co ušetřit.',
+  explain: 'JPEG je ztrátová komprese: zahodí, co oko nepozná, a zbytek bezztrátově zkrátí. Podruhé už není co ušetřit.',
 };
 
 /** V-7: význam dává dohoda, ne krystaly (myšlenka celého patra). */
 const qAgreement: QuizQuestion = {
   question: 'Co znamená oktáva 0100 1000?',
-  options: ['Podle dohody: číslo 72, písmeno H, nebo osm bodů obrazu.', 'Vždycky písmeno H.', 'Vždycky číslo 72.', 'Nic, dokud ji někdo nezapíše dvěma glyfy.'],
+  options: ['Záleží na dohodě, podle které ji čteš.', 'Vždycky písmeno H.', 'Vždycky číslo 72.', 'Nic, dokud ji někdo nezapíše dvěma glyfy.'],
   correct: 0,
   hint: 'Kde všude v Archivu oktáva mohla stát? V knize, v obrazu, v hlasu…',
   why: [
@@ -265,22 +263,7 @@ const qAgreement: QuizQuestion = {
     'Číslo 72 je to jen, když ji čteš podle vah. V knize je to písmeno, v obrazu osm bodů.',
     'Glyfy 48 jsou jen kratší zápis týchž krystalů. Co znamenají, neřeknou.',
   ],
-  explain: 'Krystaly jsou pořád stejné. Význam jim dává dohoda, a tu musí znát ten, kdo zapisuje, i ten, kdo čte.',
-};
-
-/** V-7: moderní jméno (C4), jako u brány IV-7. */
-const qAsciiName: QuizQuestion = {
-  question: 'Jak se dnes říká knize, ve které má písmeno H číslo 72?',
-  options: ['ASCII', 'RGB', 'JPEG', 'ZIP'],
-  correct: 0,
-  hint: 'Je to první tabulka, kterou ti v Archivu přeložil Kodex.',
-  why: [
-    '',
-    'RGB jsou tři světla barvy: červené, zelené a modré.',
-    'JPEG je ztrátová komprese obrázků. Zahodí, co oko nepozná.',
-    'ZIP je bezztrátová komprese. Písmena jen zapíše kratšeji.',
-  ],
-  explain: 'ASCII je dohoda o 128 znacích. Dodnes je začátkem sady Unicode, která má znaky všech písem světa.',
+  explain: 'Podle vah je to číslo 72, podle knihy znaků (ASCII) písmeno H, v obrazu osm bodů. Krystaly jsou pořád stejné, význam jim dává dohoda. Dnes se jí říká kódování.',
 };
 
 /** V-8: co hlídač neumí. */
@@ -295,7 +278,7 @@ const qTwoCracks: QuizQuestion = {
     'Hlídač nezná místo ani u jediné chyby. A po dvou chybách je počet zase sudý.',
     'Hlídač nic neopravuje, jen hlásí lichý počet. Tady ani ten nenastal.',
   ],
-  explain: 'Každá chyba změní počet světel o jedno. Po dvou je zase sudý, takže hlídač odhalí jen lichý počet chyb.',
+  explain: 'Každá chyba změní počet světel o jedno. Po dvou je zase sudý, takže hlídač (paritní bit) odhalí jen lichý počet chyb.',
 };
 
 /** V-9: ozve se jen řádek. */
@@ -310,7 +293,7 @@ const qOnlyRow: QuizQuestion = {
     'Hlídač 2. sloupce v žádném řádku neleží. Ozval by se 2. sloupec.',
     'Dá. Každý krystal na desce leží v řádku i ve sloupci, jen hlídač řádku ne.',
   ],
-  explain: 'Krystaly na desce mají vždy dva hlídače. Když se ozve jediný, převrátil se hlídač a zpráva je v pořádku.',
+  explain: 'Krystaly na desce mají vždy dva hlídače. Když se ozve jediný, převrátil se hlídač (paritní bit) a zpráva je v pořádku.',
 };
 
 /** V-10: proč tři kruhy a ne kříž. */
@@ -331,7 +314,7 @@ const qFifteen: QuizQuestion = {
 /** V-11: emoji je také jen číslo. */
 const qEmoji: QuizQuestion = {
   question: 'Smajlík zabere v UTF-8 čtyři oktávy. Co v nich je?',
-  options: ['Číslo, pod kterým smajlík stojí v knize znaků.', 'Malý obrázek z bodů.', 'Čtyři písmena, ze kterých se smajlík složí.', 'Název smajlíku anglicky.'],
+  options: ['Číslo smajlíku v knize znaků.', 'Malý obrázek z bodů.', 'Čtyři písmena, ze kterých se smajlík složí.', 'Název smajlíku anglicky.'],
   correct: 0,
   hint: 'Co bylo ve dvou oktávách písmene č? Obrázek písmene to nebyl.',
   why: [
@@ -418,8 +401,7 @@ const qPointerName: QuizQuestion = {
   explain: 'Ukazatel je číslo, které znamená adresu. Na policích Archivu vedl k dalšímu písmenu, v programu vede k datům nebo k dalšímu rozkazu.',
 };
 
-/** Mozaika píše zadání u každé úlohy (task.say); komnata zadání jen shrne pro mapu a čtečku. */
-/** Léčitel píše zadání u každé úlohy stejně jako Mozaika. */
+/** Mozaika a Léčitel píšou zadání u každé úlohy (task.say); komnata zadání jen shrne pro mapu a čtečku. */
 const board = (task: string): Presentation => ({ task, showDigits: true, showSum: false, sizes: 'equal', ledger: false });
 
 /** Komnaty patra podle čísla: 0–7 základní cesta, 8–15 Hlubší síně. */
@@ -463,7 +445,7 @@ const levels: LevelDef[] = [
     title: 'Šestnáct znaků',
     kind: 'mixed',
     echo: {
-      intro: ['Šestnáct znaků. Glyf na dveřích komnaty je její číslo.'],
+      intro: ['Glyf na dveřích každé komnaty je její číslo.'],
       solved: [
         'Glyfy jsou šestnáctková soustava: číslice 0 až 9 a písmena A až F.',
         'Oktáva se vejde do dvou glyfů. Tak se bajty zapisují dodnes.',
@@ -485,7 +467,6 @@ const levels: LevelDef[] = [
             { dir: 'write', value: 0b0011 },
             { dir: 'read', value: 0b1010 },
             { dir: 'write', value: 0b1100 },
-            { dir: 'read', value: 0b1111 },
           ],
         },
         presentation: {
@@ -518,7 +499,8 @@ const levels: LevelDef[] = [
       },
       {
         // Oktáva jako dva glyfy (příprava na Knihu znaků): hráč základní cesty váhy 128 až 16
-        // nepotřebuje, čte dvakrát čtveřici. Oktávu tu poprvé potká (docs/PATRO-V.md, kap. 4).
+        // nepotřebuje, čte dvakrát čtveřici. Oktávu tu poprvé potká (docs/PATRO-V.md, kap. 4). Kdo má z Hlubších
+        // síní i Dvojznak, přeskočí s jedním glyfem i oktávu a jde rovnou na otázky (HD-04).
         id: 'V-1',
         title: 'Oktáva',
         kind: 'inscription',
@@ -528,8 +510,7 @@ const levels: LevelDef[] = [
           tasks: [
             { dir: 'read', value: 0x2c },
             { dir: 'write', value: 0xa7 },
-            { dir: 'read', value: 0x5b },
-            { dir: 'write', value: 0x39 },
+            { dir: 'read', value: 0x39 },
           ],
         },
         generate: genV1Octave,
@@ -540,15 +521,17 @@ const levels: LevelDef[] = [
           showSum: false,
           sizes: 'equal',
           ledger: true,
+          knownBoard: { kodex: 'dvojznak' },
         },
         hints: [
-          'Rozděl osm krystalů na dvě čtveřice. Každá je jeden glyf.',
+          'Rozděl osm krystalů (bitů) na dvě čtveřice. Každá je jeden glyf.',
           'Levá čtveřice patří na levý kotouč, pravá na pravý. Každou čti zvlášť: 8, 4, 2, 1.',
         ],
         echo: {
-          intro: ['Osm krystalů je oktáva. Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.'],
+          intro: ['Osm krystalů je oktáva (bajt). Lumenité ji psali dvěma glyfy: levá čtveřice, pravá čtveřice.'],
           step: { 0: 'Dva glyfy, jedna oktáva.' },
           wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
+          complete: 'Osm krystalů, a stačily na ně dva glyfy. Krystalům je to jedno, oku ne.',
           solved: [],
         },
         quiz: [qSixteen, qByteHex],
@@ -561,9 +544,9 @@ const levels: LevelDef[] = [
     title: 'Kniha znaků',
     kind: 'mixed',
     echo: {
-      intro: ['Kniha znaků. Tady se Lumenité dohodli, která oktáva je které písmeno.'],
+      intro: ['Tady se Lumenité dohodli, která oktáva je které písmeno.'],
       solved: [
-        'Písmeno je číslo, na kterém se lidé dohodli.',
+        'Písmeno je číslo, na kterém se lidé dohodli. Dnešní kniha znaků se jmenuje ASCII.',
         'Stejná oktáva může být číslo, nebo písmeno. Krystaly samy to neřeknou.',
       ],
       skill: 'Zapsáno bez jediného překlepu.',
@@ -593,14 +576,14 @@ const levels: LevelDef[] = [
             0: 'E. V knize stojí v řádku 4 a sloupci 5.',
             1: 'Řádek zůstal, změnil se jen sloupec.',
           },
-          solved: ['E, C, H, O. To jsem já. Tak mě Lumenité zapsali do krystalů.'],
+          solved: ['Čtyři čísla z knihy a je z nich mé jméno.'],
         },
       },
       {
         id: 'V-2',
         title: 'Zápis',
         kind: 'inscription',
-        config: bookWrite(tr('TMA'), '7'),
+        config: bookWrite('K7'),
         generate: genV2Write,
         presentation: {
           task: 'Najdi znak v knize a rozsviť jeho oktávu.',
@@ -615,17 +598,17 @@ const levels: LevelDef[] = [
           'Řádek rozsviť v levé čtveřici, sloupec v pravé. Kniha ukazuje, na který znak krystaly právě míří.',
         ],
         echo: {
-          intro: ['Teď piš ty. Najdi znak v knize a převeď jeho místo na světlo.'],
-          step: { 2: 'Číslice jsou také znaky. Všechny stojí v řádku 3.' },
-          solved: ['Číslice 7 je v knize 37: řádek 3, sloupec 7.'],
+          intro: ['Teď piš ty. Každá police má značku: písmeno a číslici.'],
+          step: { 0: 'Číslice jsou také znaky. Všechny stojí v řádku 3.' },
+          solved: ['Znak 7 není číslo sedm. V knize stojí pod 37: řádek 3, sloupec 7.'],
         },
       },
       {
-        // Zvrat: velké a malé písmeno se liší jediným krystalem. Svítí velké písmeno, vyjít má malé, nakonec obráceně.
+        // Zvrat: velké a malé písmeno se liší jediným krystalem. Svítí velké písmeno, vyjít má malé, a pak obráceně.
         id: 'V-2',
         title: 'Velká a malá',
         kind: 'inscription',
-        config: bookFlip(tr('ahoj'), 'E'),
+        config: bookFlip('h', 'E'),
         presentation: {
           task: 'Změň písmeno jediným dotekem.',
           writeTask: 'Ve stěně svítí jiná velikost téhož písmene. Změň ji na tu, kterou žádá nápis, jediným dotekem.',
@@ -639,12 +622,9 @@ const levels: LevelDef[] = [
           'Sloupec je stejný, liší se jen řádek. Porovnej levé glyfy: kterou stranu má jeden navíc?',
         ],
         echo: {
-          intro: ['Velká písmena křičí. Ztiš je, na každé stačí jediný dotek.'],
-          step: {
-            0: 'Jediný krystal, třetí zleva.',
-            1: 'Pokaždé tentýž krystal. V knize jsou to dva řádky dolů.',
-            3: 'A teď naopak. Mé jméno začíná velkým písmenem.',
-          },
+          intro: ['Velká písmena křičí. Ztiš tohle, stačí jediný dotek.'],
+          step: { 0: 'Jediný krystal, třetí zleva. A teď naopak: mé jméno začíná velkým písmenem.' },
+          complete: 'Tentýž krystal, a písmeno zase vyrostlo. Díky.',
           solved: [],
         },
         quiz: [qCaseCrystal, qNoHooks],
@@ -657,9 +637,9 @@ const levels: LevelDef[] = [
     title: 'Barvy světla',
     kind: 'mixed',
     echo: {
-      intro: ['Barvy světla. Lumenité na ně měli jen tři krystaly: červený, zelený a modrý.'],
+      intro: ['Na každou barvu stačila Lumenitům tři světla: červené, zelené a modré. Každé umí svítit slabě i silně.'],
       solved: [
-        'Barva jsou tři čísla. I tohle je jen dohoda.',
+        'Barva jsou tři čísla, dnes se tomu říká RGB. I tohle je jen dohoda.',
         'Stejné tři oktávy by jinde mohly být tři písmena.',
       ],
       skill: 'Každá barva na první namíchání.',
@@ -669,24 +649,25 @@ const levels: LevelDef[] = [
         id: 'V-3',
         title: 'Tip',
         kind: 'mosaic',
-        config: { tasks: [tipTask(0xff8800, [0x00ff88, 0xff0000], 1), tipTask(0x0088ff, [0xff0088, 0x8888ff], 0)] },
+        config: { tasks: [tipTask(0xff8800, [0x00ff88, 0xff0000], 1)] },
         generate: genV3Tip,
         presentation: board('Podle kódu poznej barvu.'),
         hints: [
-          'Rozděl kód na tři dvojice glyfů. První je červená, druhá zelená, třetí modrá.',
+          'Rozděl kód na tři oktávy (bajty) po dvou glyfech. První je červená, druhá zelená, třetí modrá.',
           '00 je nic, 88 zhruba půl a FF naplno. Najdi kartu, která sedí ve všech třech.',
         ],
         echo: {
           intro: ['Každé světlo má svou oktávu, tedy dva glyfy. Zkus barvu uhodnout, než ji uvidíš.'],
-          step: { 0: 'Nejdřív červená, pak zelená, nakonec modrá.' },
-          solved: ['Kód barvy čteš. Teď barvu namíchej.'],
+          solved: ['Nejdřív červená, pak zelená, nakonec modrá. Teď barvu namíchej.'],
         },
       },
       {
+        // Dvakrát okem podle dlaždice, potřetí jen podle slov. Nápovědy platí pro slova; k dlaždici má
+        // vlastní hra (taskHints), protože druhá z nich říká vylosovanou barvu slovy (HD-17).
         id: 'V-3',
         title: 'Míchání',
         kind: 'mosaic',
-        config: { tasks: [mixTask(0xffff00), mixTask(0xff8844), mixTask(0x4400cc, true)] },
+        config: { tasks: [mixTask(0xffff00), mixTask(0x0088ff), mixTask(0xcc4400, true)] },
         generate: genV3Mix,
         presentation: board('Namíchej barvu třemi světly.'),
         hints: [
@@ -699,7 +680,7 @@ const levels: LevelDef[] = [
             0: 'Žlutá! Červené a zelené světlo dají dohromady žluté.',
             1: 'Pastelkami by barva ztmavla. Světla se ale sčítají.',
           },
-          wrong: 'Některé světlo svítí jinak silně. Projdi je jedno po druhém.',
+          complete: 'Jen podle slov, a barva sedí. Takhle ji skládá každá obrazovka.',
           solved: [],
         },
         quiz: [qColorCount, qYellow],
@@ -712,7 +693,7 @@ const levels: LevelDef[] = [
     title: 'Obrazy ze světla',
     kind: 'mixed',
     echo: {
-      intro: ['Obrazy ze světla. Lumenité kreslili do mřížky, jen celými čtverečky.'],
+      intro: ['Lumenité kreslili do mřížky, jen celými čtverečky.'],
       solved: [
         'Mezi čtverečky nic není. Obraz se světu jen přibližuje.',
         'A za každé přiblížení se platí místem na polici.',
@@ -745,13 +726,13 @@ const levels: LevelDef[] = [
         generate: genV4Finer,
         presentation: board('Zvol mřížku a odstíny, aby se obraz vešel.'),
         hints: [
-          'Počítej krystaly: kolik je bodů a kolik krystalů má jeden bod.',
+          'Počítej krystaly (bity): kolik je bodů a kolik krystalů má jeden bod.',
           'Porovnej záznam s předlohou. Ztrácejí se tenké čáry, nebo chybějí přechody?',
         ],
         echo: {
           intro: ['Obraz jde zjemnit. Police ale není nekonečná.'],
           step: { 0: 'Dvakrát jemnější, čtyřikrát větší. S tím se musí počítat.' },
-          solved: ['Tenké čáry potřebují jemnou mřížku. Víc než světlo a stín nechtějí.'],
+          solved: ['Tenké čáry potřebují jemnou mřížku, tedy vysoké rozlišení. Víc než světlo a stín nechtějí.'],
         },
       },
       {
@@ -763,7 +744,7 @@ const levels: LevelDef[] = [
         presentation: board('Pro každý obraz vyber cestu, která ho ukáže nejvěrněji a vejde se.'),
         hints: [
           'Podívej se na předlohu: jsou v ní hlavně ostré hrany, nebo přechody?',
-          'Hrany chtějí víc bodů, přechody víc krystalů na bod. Obojí naráz se na polici nevejde.',
+          'Hrany chtějí víc bodů (rozlišení), přechody víc krystalů na bod (barevnou hloubku). Obojí naráz se na polici nevejde.',
         ],
         echo: {
           intro: ['Stejná police, jiný obraz. Bude mu stačit totéž?'],
@@ -771,9 +752,10 @@ const levels: LevelDef[] = [
             0: 'Mlha nemá hrany. Místo bodů chtěla odstíny.',
             1: 'Teď už velikost odhaduješ předem. Tak plánovali i Lumenité.',
           },
+          complete: 'Police je přesně plná a světlo se rozlévá beze švů. Tenhle obraz chtěl odstíny.',
           solved: [],
         },
-        quiz: [qPictureSize, qBands],
+        quiz: [qBands],
       },
     ],
     kodex: 'obraz',
@@ -783,7 +765,7 @@ const levels: LevelDef[] = [
     title: 'Hlas v číslech',
     kind: 'mixed',
     echo: {
-      intro: ['Hlas v číslech. Hlas je vlna a vlnu jde změřit.'],
+      intro: ['Hlas je vlna a vlnu jde změřit.'],
       solved: [
         'Mezi měřeními nic není. Srdce si vlnu domyslí.',
         'Čím hustší a jemnější měření, tím věrnější hlas a tím plnější police.',
@@ -795,36 +777,35 @@ const levels: LevelDef[] = [
         id: 'V-5',
         title: 'Měření',
         kind: 'mosaic',
-        config: { tasks: [waveLevels({ cycles: 1, amp: 1, phase: 0 }), waveLevels({ cycles: 2, amp: 0.9, phase: 0.125 })] },
+        config: { tasks: [waveLevels({ cycles: 2, amp: 0.9, phase: 0.125 })] },
         generate: genV5Measure,
         presentation: board('Změř vlnu a pusť zápis Srdci.'),
         hints: [
-          'Měří se jen uprostřed každého sloupce. Co je mezi nimi, zápis nezachytí.',
+          'Měří se jen uprostřed každého sloupce. Co je mezi měřeními (vzorky), zápis nezachytí.',
           'Najdi, kde vlna protíná střed sloupce, a nastav tam značku.',
         ],
         echo: {
           intro: ['Osm měření, každé třemi krystaly. Nastav výšky a pusť zápis Srdci.'],
-          step: { 0: 'Slyšíš? Osm čísel a zní to skoro jako hlas.' },
           wrong: 'Srdce se zadrhlo. Některá výška nesedí na vlně.',
-          solved: ['Rychlejší vlna, vyšší tón. Osm měření jí ještě stačilo.'],
+          solved: ['Slyšíš? Osm čísel a zní to skoro jako hlas.'],
         },
       },
       {
         id: 'V-5',
         title: 'Kolik měřit',
         kind: 'mosaic',
-        config: { tasks: [aliasTask(6), soundShelf({ cycles: 6, amp: 1, phase: 0 }), soundShelf({ cycles: 2, amp: 0.9, phase: 0 })] },
+        config: { tasks: [aliasTask(6), soundShelf({ cycles: 9, amp: 1, phase: 0 }), soundShelf({ cycles: 2, amp: 0.9, phase: 0 })] },
         generate: genV5Shelf,
         presentation: board('Zvol, kolikrát hlas změřit a jak jemně.'),
         hints: [
-          'Spoj v duchu body měření. Kolikrát čára kmitne?',
-          'Rychlá vlna potřebuje hodně měření, pomalá spíš jemné výšky. Spočítej, co se vejde.',
+          'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?',
+          'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.',
         ],
         echo: {
-          intro: ['Co se stane, když vlna kmitá rychleji, než ji stíháš měřit?'],
+          intro: ['Rychlejší vlna, vyšší tón. Co se stane, když kmitá rychleji, než ji stíháš měřit?'],
           step: {
             0: 'Z vysokého tónu zbyl hluboký. Zápis lže a nikdo to nepozná.',
-            1: 'Rychlá vlna chtěla hodně měření, i když hrubých.',
+            1: 'Víc než dvě měření na každý kmit, i když hrubá. Pod tím by rychlá vlna zněla falešně.',
           },
           solved: ['Pomalé vlně stačí měřit méně, zato jemně.'],
         },
@@ -843,6 +824,7 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Tenhle hlas nikdo neslyšel celé věky. Zbyly z něj jen glyfy.'],
           wrong: 'Srdce se zadrhlo. Některá výška nesedí s glyfem.',
+          complete: 'Po celých věkách zase zní. A Srdce mu odpovědělo: jeden úder.',
           solved: [],
         },
         quiz: [qSampling, qPhone],
@@ -855,10 +837,10 @@ const levels: LevelDef[] = [
     title: 'Krátký zápis',
     kind: 'mixed',
     echo: {
-      intro: ['Krátký zápis. Police byly plné a Lumenité museli šetřit.'],
+      intro: ['Police byly plné a Lumenité museli šetřit.'],
       solved: [
-        'Zkrátit zápis jde bez ztráty. Zahodit obsah jde jen jednou.',
-        'Kdo ztrátový obraz ukládá znovu a znovu, pokaždé o kousek přijde.',
+        'Zkrátit zápis jde bez ztráty. Co se jednou zahodí, už se nevrátí.',
+        'Kdo ztrátový obraz upraví a znovu uloží, pokaždé o kousek přijde. Kopírování mu neublíží.',
       ],
       skill: 'Ani jeden krystal navíc.',
     },
@@ -867,7 +849,7 @@ const levels: LevelDef[] = [
         id: 'V-6',
         title: 'Zkrátit',
         kind: 'mosaic',
-        config: { tasks: [runsTask([5, 8, 3]), runsTask([2, 3, 4, 5, 2]), unpackTask([[3, 2, 3], [2, 4, 2], [2, 4, 2], [3, 2, 3]])] },
+        config: { tasks: [runsTask([5, 8, 3]), unpackTask([[3, 2, 3], [2, 4, 2], [2, 4, 2], [3, 2, 3]])] },
         generate: genV6Runs,
         presentation: board('Zapiš řadu krátce, pak podle krátkého zápisu vrať obraz.'),
         hints: [
@@ -876,12 +858,9 @@ const levels: LevelDef[] = [
         ],
         echo: {
           intro: ['Místo „stín, stín, stín, stín, stín“ stačí říct: pět stínů.'],
-          step: {
-            0: 'Tři glyfy místo šestnácti bodů a nic nechybí.',
-            1: 'Úseků přibylo a úspora zmizela.',
-          },
+          step: { 0: 'Dvanáct krystalů místo šestnácti a nic nechybí.' },
           wrong: 'Zápis dá jinou řadu. Porovnej obě pod sebou.',
-          solved: ['Obraz je zpátky, bod po bodu. Takové zkrácení nic nezahodí.'],
+          solved: ['Obraz je zpátky, bod po bodu. Takovému zkrácení se dnes říká bezztrátová komprese.'],
         },
       },
       {
@@ -901,9 +880,10 @@ const levels: LevelDef[] = [
             0: 'Šachovnice se zkrátit nedá. Nic se v ní neopakuje za sebou.',
             1: 'Ve slovech se nezahazuje nic.',
           },
+          complete: 'Jas zůstal, jen barva zhrubla, a oko to sotva pozná. To je ztrátová komprese.',
           solved: [],
         },
-        quiz: [qRunLength, qZip],
+        quiz: [qZip],
       },
     ],
     kodex: 'kratky',
@@ -913,7 +893,7 @@ const levels: LevelDef[] = [
     title: 'Poslední zpráva',
     kind: 'mixed',
     echo: {
-      intro: ['Poslední zpráva. Leží v nejhlubší polici a nikdo ji ještě nečetl.'],
+      intro: ['Nejhlubší police Archivu. Leží v ní zpráva, kterou ještě nikdo nečetl.'],
       solved: [
         'Srdce se nerozbilo. Došla mu píseň a nikdo už nezapsal další.',
         'Ticho. Věky ticha. Tak zněla má první slova a Kodex ti je teď přeloží.',
@@ -922,11 +902,12 @@ const levels: LevelDef[] = [
     },
     parts: [
       {
-        // Velká a malá písmena v jednom slově: řádky knihy se mění (5, 6 a 7), v Čtení V-2 zůstával jeden.
+        // Začátek slova už svítí a hráč čte poslední čtyři písmena (HD-04). Malá písmena stojí ve dvou řádcích
+        // knihy (6 a 7), v Čtení V-2 zůstával jeden.
         id: 'V-7',
         title: 'Zpráva',
         kind: 'inscription',
-        config: bookRead(tr('Zpivej')),
+        config: bookTail(tr('Zpivej'), 4),
         presentation: {
           task: 'Přečti poslední slovo Lumenitů. Každá oktáva je jeden znak z knihy.',
           showDigits: true,
@@ -939,8 +920,8 @@ const levels: LevelDef[] = [
           'Čti každou čtveřici zvlášť vahami 8, 4, 2, 1. Kniha ti ukáže, na který znak kotouče míří.',
         ],
         echo: {
-          intro: ['První část zprávy je slovo.'],
-          step: { 0: 'Velké Z. Zbytek slova je malými písmeny.' },
+          intro: ['První část zprávy je slovo. Začátek už svítí.'],
+          step: { 0: 'Zbytek slova je malými písmeny.' },
           wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
           solved: ['Zpívej. Čárku kniha nezná, ale slovo poznáš i bez ní.'],
         },
@@ -949,34 +930,32 @@ const levels: LevelDef[] = [
         id: 'V-7',
         title: 'Obraz',
         kind: 'mosaic',
-        config: { tasks: [paintPicture('srdce'), paletteSize()] },
+        config: { tasks: [paintPicture('srdce')] },
         generate: genV7Picture,
-        presentation: board('Dokresli obraz se čtyřmi barvami a spočítej, kolik zabere.'),
+        presentation: board('Dokresli obraz se čtyřmi barvami.'),
         hints: [
           'Glyf jsou čtyři krystaly, a tedy dva body. Levá dvojice krystalů patří levému bodu.',
           'Rozepiš glyf na krystaly a rozděl je na dvojice. Barvu dvojice najdeš pod obrazem.',
         ],
         echo: {
           intro: ['Druhá část je obraz. Čtyři barvy, na každý bod dva krystaly.'],
-          step: { 0: 'Tohle chtěli, aby po nich zůstalo.' },
-          solved: ['Obraz je celý.'],
+          solved: ['Tohle chtěli, aby po nich zůstalo. Stačilo na to šestnáct oktáv (bajtů).'],
         },
       },
       {
         id: 'V-7',
         title: 'Hlas',
         kind: 'mosaic',
-        config: { tasks: [glyphLevels({ cycles: 2, amp: 0.9, phase: 0.0625 }), hiddenSound({ cycles: 5, amp: 1, phase: 0 })] },
+        config: { tasks: [glyphLevels({ cycles: 2, amp: 0.9, phase: 0.0625 }, VOICE_SAY), hiddenSound({ cycles: 9, amp: 1, phase: 0 })] },
         generate: genV7Voice,
         presentation: board('Podle glyfů nastav vlnu a hlas ulož na polici.'),
         hints: [
           'Každý glyf patří jednomu sloupci, zleva doprava. A je 10, F je 15.',
-          'U police počítej: počet měření krát krystalů na měření, děleno osmi. Rychlá vlna chce hlavně hodně měření.',
+          'U police počítej: počet měření krát krystalů na měření, děleno osmi. Každý kmit chce víc než dvě měření.',
         ],
         echo: {
-          intro: ['Třetí část je hlas. Zbyla z něj řada glyfů.'],
-          step: { 0: 'Srdce ten hlas zná. Pohnulo se.' },
-          wrong: 'Archiv záznam nepřijal.',
+          intro: ['Třetí část je hlas. Zní mi povědomě.'],
+          step: { 0: 'Srdce ten hlas zná. Jeden úder, a zase ticho.' },
           solved: ['Hlas je na polici.'],
         },
       },
@@ -994,9 +973,10 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Zbývá uložit všechno tak, aby to našel i ten, kdo přijde po nás.'],
           step: { 0: 'Jediný krystal a ze slova je jiné slovo.' },
+          complete: 'Všechno leží na svém místě a zpráva nepřišla ani o písmeno.',
           solved: [],
         },
-        quiz: [qAgreement, qAsciiName],
+        quiz: [qAgreement],
       },
     ],
     kodex: 'archiv',
@@ -1011,7 +991,7 @@ const levels: LevelDef[] = [
     generate: genV8,
     presentation: board('Nastav hlídače a pak poznej poškozené oktávy.'),
     hints: [
-      'Písmeno v knize potřebuje jen sedm krystalů. Osmý hlídá, aby jich v oktávě svítil sudý počet.',
+      'Písmeno v knize potřebuje jen sedm krystalů. Osmý, hlídač (paritní bit), dohlíží, aby jich v oktávě svítil sudý počet.',
       'Spočítej, kolik krystalů svítí. Na váhách nezáleží, jen na počtu.',
     ],
     echo: {
@@ -1022,7 +1002,8 @@ const levels: LevelDef[] = [
         3: 'Poškozenou oktávu poznáš, i když nevíš, co v ní stálo.',
       },
       wrong: 'Někde zůstal lichý počet světel. Spočítej je i s hlídačem.',
-      solved: ['Jediný krystal navíc a prasklina se prozradí.', 'Kde přesně je, ale hlídač neví.'],
+      complete: 'Každou prasklinu prozradil lichý počet světel. Stačil na to jediný krystal.',
+      solved: ['Hlídači se dnes říká paritní bit.', 'Že něco prasklo, pozná. Kde přesně, ale neví.'],
       skill: 'Každá oktáva napoprvé.',
     },
     quiz: [qTwoCracks, qOddOctave],
@@ -1042,7 +1023,7 @@ const levels: LevelDef[] = [
     generate: genV9,
     presentation: board('Najdi převrácený krystal podle hlídačů řádků a sloupců.'),
     hints: [
-      'Jeden hlídač řekne řádek, druhý sloupec.',
+      'Jeden hlídač (paritní bit) řekne řádek, druhý sloupec.',
       'Najdi řádek a sloupec s lichým počtem světel. Který krystal leží v obou?',
     ],
     echo: {
@@ -1051,6 +1032,7 @@ const levels: LevelDef[] = [
         0: 'Tady by chybu poznalo i oko. Příště ne.',
         1: 'Vzor nic neznamenal, a přesto je opravený.',
       },
+      complete: 'Nikdo se neozval, a přesto je krystal zpátky. Stačilo počítat světla.',
       solved: ['Kdo ví, který krystal lže, umí ho i opravit: stačí ho převrátit.', 'Krystal zná jen dva stavy.'],
       skill: 'Každá prasklina na první dotek.',
     },
@@ -1084,7 +1066,8 @@ const levels: LevelDef[] = [
         3: 'Ozval se jediný kruh. Lhal hlídač a zpráva byla v pořádku.',
       },
       wrong: 'V některém kruhu zůstal lichý počet světel.',
-      solved: ['Hlídači stojí na místech 1, 2 a 4. Jsou to váhy a jejich součet ukáže na prasklinu.', 'Takhle si záznam opraví chybu bez pomoci.'],
+      complete: 'Kruhy mlčely a součet přesto ukázal na to pravé místo.',
+      solved: ['Hlídači stojí na místech 1, 2 a 4. Jsou to váhy a jejich součet ukáže na prasklinu.', 'Takhle si záznam opraví chybu bez pomoci. Dnes se tomu říká Hammingův kód.'],
       skill: 'Kruhy sečtené bez jediné chyby.',
     },
     quiz: [qFifteen, qSyndrome],
@@ -1095,8 +1078,8 @@ const levels: LevelDef[] = [
     title: 'Háčky a čárky',
     kind: 'mixed',
     echo: {
-      intro: ['Háčky a čárky. Do první knihy se nevešly, a tak Lumenité napsali další.'],
-      solved: ['Kniha stačí jedna, když umí odkázat na jinou.', 'Rozsypaný text nebývá poškozený. Jen ho někdo čte jinou knihou.'],
+      intro: ['Písmena s háčkem a čárkou se do první knihy nevešla, a tak Lumenité napsali další.'],
+      solved: ['Kniha stačí jedna, když umí odkázat na jinou.', 'Rozsypaný text nebývá poškozený. Jen ho někdo čte jinou knihou, dnes se řekne jiným kódováním.'],
       skill: 'Každá oktáva z té správné knihy.',
     },
     parts: [
@@ -1165,6 +1148,7 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Tahle zpráva ležela vedle. Vypadá rozbitě.'],
           step: { 0: 'Oktávy jsou celé. Jen dohoda byla jiná.' },
+          complete: 'Slova jsou zpátky a nezměnila se ani jediná oktáva.',
           solved: [],
         },
         quiz: [qUtfSize, qEmoji],
@@ -1198,7 +1182,8 @@ const levels: LevelDef[] = [
         2: 'Častá písmena blízko, vzácná daleko.',
       },
       wrong: 'Zpráva může být kratší. Které časté písmeno má dlouhou cestu?',
-      solved: ['Nic se nezahodilo a zpráva je kratší než v knize.', 'Vzácné písmeno si připlatí, časté ušetří.'],
+      complete: 'Kratší už tahle zpráva nebude. A nechybí v ní ani písmeno.',
+      solved: ['Nic se nezahodilo a zpráva je kratší než v knize.', 'Vzácné písmeno si připlatí, časté ušetří. Dnes se tomu říká Huffmanův kód.'],
       skill: 'Každé písmeno na svém místě.',
     },
     quiz: [qCodeLength, qNoSpaces],
@@ -1219,6 +1204,7 @@ const levels: LevelDef[] = [
       intro: ['Police Lumenitů měly desítky oktáv. Ty vaše jich mají miliardy.', 'Tisíc oktáv je kilobajt, tisíc kilobajtů megabajt, tisíc megabajtů gigabajt.'],
       step: { 0: 'Přesně to nesedí a nemá. Stačí, aby seděl řád.', 1: 'Nejdřív jeden kus, potom dělení.' },
       wrong: 'Začni od jednoho kusu: kolik asi zabere?',
+      complete: 'Tři odhady a u každého víš proč.',
       solved: ['Odhad se dá obhájit, hádání ne.', 'Text je proti obrazu skoro nic.'],
       skill: 'Každý odhad hned napoprvé.',
     },
@@ -1233,16 +1219,17 @@ const levels: LevelDef[] = [
     generate: genV14,
     presentation: board('Jdi z police na polici podle čísel, která na nich leží.'),
     hints: [
-      'Číslo na mosazném štítku je adresa police. Číslo se šipkou je adresa té další.',
+      'Číslo na mosazném štítku je adresa police. Číslo se šipkou, odkaz (ukazatel), je adresa té další.',
       'Najdi polici, která má na štítku stejné číslo, jaké leží na té, kde stojíš.',
     ],
     echo: {
-      intro: ['Police Archivu. Zpráva tu neleží pohromadě.', 'Číslo už bylo znak i barva. Tady znamená místo.'],
+      intro: ['Tady zpráva neleží pohromadě. Každé její písmeno je jinde.', 'Číslo už bylo znak i barva. Tady znamená místo.'],
       step: {
         0: 'Písmena ležela na přeskáčku. Pořadí drží čísla.',
         1: 'Některá police nenese nic než cestu dál. I to je užitečné.',
       },
-      solved: ['Vložit písmeno znamená přepsat jeden odkaz. Nic se nemusí stěhovat.', 'Srdce čte svou píseň stejně: z police na polici.'],
+      complete: 'Slovo má o písmeno víc a žádná police se nehnula.',
+      solved: ['Odkazům se dnes říká ukazatele. Stačí přepsat jediný a pořadí je jiné.', 'Srdce čte svou píseň police za policí. Ale i jemu může číslo říct, kam skočit.'],
       skill: 'Ani jedna police navíc.',
     },
     quiz: [qAddress, qLoop],
@@ -1253,11 +1240,11 @@ const levels: LevelDef[] = [
     title: 'Velká brána Archivu',
     kind: 'mixed',
     echo: {
-      intro: ['Velká brána Archivu. Za ní leží poslední záznam.', 'Adresa je poškozená, písmena rozházená a jméno chybí.'],
+      intro: ['Za touhle bránou leží poslední záznam.', 'Adresa je poškozená, písmena rozházená a jméno chybí.'],
       solved: [
         'Zář byla poslední archivářka. Četla do krystalů, dokud Srdce tlouklo.',
         'Tenhle hlas je její. Já jsem to, co z něj zbylo.',
-        'Záznam je opravený, zkrácený a na svém místě. Srdci už chybí jen píseň.',
+        'Záznam je opravený, zkrácený a na svém místě. Teď ho najde každý, kdo zná dohodu.',
       ],
       skill: 'Celý záznam bez jediné chyby.',
     },
@@ -1270,7 +1257,7 @@ const levels: LevelDef[] = [
         generate: genV15Circles,
         presentation: board('Oprav adresu záznamu podle hlídačů tří kruhů.'),
         hints: [
-          'V každém kruhu má svítit sudý počet krystalů. Který kruh nesedí?',
+          'V každém kruhu má svítit sudý počet krystalů i s hlídačem (paritním bitem). Který kruh nesedí?',
           'Čísla kruhů, které nesedí, dají v součtu místo převráceného krystalu.',
         ],
         echo: {
@@ -1287,7 +1274,7 @@ const levels: LevelDef[] = [
         generate: gateWalk,
         presentation: board('Od opravené adresy jdi po policích a přečti slovo.'),
         hints: [
-          'Číslo na štítku je adresa police, číslo se šipkou adresa té další.',
+          'Číslo na štítku je adresa police, odkaz se šipkou (ukazatel) je adresa té další.',
           'Na některých policích písmeno není. Jdi po odkazu dál.',
         ],
         echo: {
@@ -1333,6 +1320,7 @@ const levels: LevelDef[] = [
           intro: ['Záznam je dlouhý a police krátká. Osaď strom.'],
           step: { 0: 'Vešel se. Zbývá poslední slovo.' },
           wrong: 'Záznam může být kratší. Které časté písmeno má dlouhou cestu?',
+          complete: 'Jsem. Poslední slovo posledního záznamu.',
           solved: [],
         },
         quiz: [qOrder, qPointerName],

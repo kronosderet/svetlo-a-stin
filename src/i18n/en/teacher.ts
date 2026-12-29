@@ -221,7 +221,6 @@ export const TEACHER: Record<string, string> = {
   'Rastrový obraz: rozlišení a barevná hloubka, velikost obrazu, volba podle druhu obrazu':
     'Raster images: resolution and colour depth, image size, choosing by the kind of image',
   'velikost = šířka · výška · hloubka': 'size = width × height × depth',
-  'velikost obrazu v bajtech z rozlišení a počtu odstínů': 'the size of an image in bytes from its resolution and number of shades',
   'jak se projeví malá barevná hloubka': 'what low colour depth looks like',
   'Digitalizace zvuku: vzorkovací frekvence, bitová hloubka a zkreslení při řídkém vzorkování (aliasing)':
     'Digitising sound: sampling rate, bit depth, and the distortion caused by sampling too rarely (aliasing)',
@@ -231,25 +230,23 @@ export const TEACHER: Record<string, string> = {
   'Bezztrátová komprese (délky úseků, RLE), kdy nepomůže, a ztrátová komprese: co zahodit a kdy to nejde':
     'Lossless compression (run lengths, RLE) and when it does not help; lossy compression: what to throw away and when not to',
   'AAAAAAAABBBB → 8A4B': 'AAAAAAAABBBB → 8A4B',
-  'zápis řady délkami úseků': 'writing a row as run lengths',
   'proč se zkrácené fotky dál nezmenší': 'why compressed photos do not get any smaller',
   'Brána: text, obraz a zvuk jako čísla, velikost záznamu a volba, co smí být ztrátové':
     'Gate: text, images and sound as numbers, the size of a record, and choosing what may be lossy',
   '0100 1000₂ = 72 = H; 8 · 8 · 2 = 128 bitů = 16 bajtů': '0100 1000₂ = 72 = H; 8 × 8 × 2 = 128 bits = 16 bytes',
   'co znamená bajt bez znalosti kódování': 'what a byte means if you do not know the encoding',
-  'moderní jméno znakové tabulky': 'the modern name of the table of characters',
   'Paritní bit: doplnění na sudý počet jedniček a odhalení jedné chyby': 'Parity bit: making the number of ones even, and detecting one error',
   'co paritní bit udělá po dvou chybách': 'what a parity bit does after two errors',
   'poškozený bajt podle počtu jedniček': 'a damaged byte recognised by its number of ones',
-  'Dvourozměrná parita: místo jedné chyby z řádku a sloupce a její oprava': 'Two-dimensional parity: the place of one error from its row and column, and its correction',
+  'Dvourozměrná parita: místo jedné chyby z řádku a sloupce a její oprava': 'Two-dimensional parity: the position of one error from its row and column, and its correction',
   'n · n bitů, 2n paritních bitů': 'n × n bits, 2n parity bits',
   'chyba v samotném paritním bitu': 'an error in the parity bit itself',
   'počet paritních bitů pro desku n · n': 'the number of parity bits for an n × n board',
   'Hammingův kód (7,4): tři paritní bity najdou a opraví jednu chybu ze sedmi míst':
     'The Hamming code (7,4): three parity bits find and correct one error among seven places',
-  'místo chyby = součet vah, které nesedí; 1 + 4 = 5': 'place of the error = sum of the weights that do not fit; 1 + 4 = 5',
+  'místo chyby = součet vah, které nesedí; 1 + 4 = 5': 'position of the error = sum of the weights that do not fit; 1 + 4 = 5',
   'počet paritních bitů pro 15 míst': 'the number of parity bits for 15 places',
-  'místo chyby podle kruhů, které se ozvaly': 'the place of an error from the circles that called out',
+  'místo chyby podle kruhů, které se ozvaly': 'the position of an error from the circles that called out',
   'Unicode a UTF-8: písmeno s diakritikou má dva bajty, text čtený jinou znakovou sadou':
     'Unicode and UTF-8: a letter with a diacritic has two bytes; text read with a different character set',
   'r = 72₁₆; ř = C5 99₁₆': 'e = 65₁₆; ê = C3 AA₁₆',

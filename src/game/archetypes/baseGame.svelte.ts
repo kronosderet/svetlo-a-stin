@@ -216,6 +216,9 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
    * Brána patra: po ukázce kroku přidá na konec části jednu podobnou losovanou úlohu, ať si hráč
    * hned zkusí totéž bez ukázky. Nápovědy na ní zůstávají (nápověda je vždy dostupná), další
    * zkouška navíc ale už nepřibude. Komnaty bez generátoru nebo bez seznamu úloh se nemění.
+   * Mozaika a Léčitel ji přidají i po chybné volbě v rozhodnutí, které by šlo proklikat (retry, DD-09).
+   * Kde by los dal totéž nebo kus příběhu, bere se ze zásoby zadání (spare). Úloha nese značku extra,
+   * ať ji obsluha komnaty pozná, až na ni dojde.
    */
   protected addExtraTask(): boolean {
     const level = this.level as PuzzleLevel;
@@ -223,9 +226,13 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     const config = level.config as { tasks?: object[] };
     if (!Array.isArray(config.tasks)) return false;
     const generate = level.generate;
-    const extra = extraTaskFor(config.tasks, () => (generate(Math.random) as { tasks?: object[] }).tasks ?? [], this.step);
+    const draw = (): object[] => {
+      const drawn = generate(Math.random) as { tasks?: object[]; spare?: object[] };
+      return drawn.spare ?? drawn.tasks ?? [];
+    };
+    const extra = extraTaskFor(config.tasks, draw, this.step);
     if (!extra) return false;
-    const longer = { ...config, tasks: [...config.tasks, extra] } as L['config'];
+    const longer = { ...config, tasks: [...config.tasks, { ...extra, extra: true }] } as L['config'];
     this.level = { ...this.level, config: longer };
     this.par = this.#parOf(longer);
     this.extraAdded = true;
@@ -257,20 +264,20 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     }
   }
 
+  /** Hráč hádanku přeskočil zkratkou. */
+  #skipped = false;
+
   /**
-   * Přeskočená část smíšené komnaty („Desku znám“): hotová bez tahů i ideálu, takže pečeť přesnosti
-   * neubere ani nepřidá. Nápovědy, které hráč v části vzal, se počítají dál.
+   * Přeskočená část smíšené komnaty („Desku znám“, „Glyfy znám“): hotová bez tahů i ideálu, takže pečeť
+   * přesnosti neubere ani nepřidá. Nápovědy, které hráč v části vzal, se počítají dál a kvíz mu zůstane.
    */
   skip(): void {
     if (this.phase !== 'play') return;
     clearTimeout(this.#holdTimer);
     this.holding = false;
     this.showSolved();
-    const base = { moves: 0, par: 0, hintsUsed: this.hintsUsed, stepHints: this.stepHints, quizMistakes: 0 };
-    const result: LevelResult = { ...base, seals: sealsOf(base) };
-    this.result = result;
-    this.phase = 'solved';
-    this.emit({ kind: 'solved', result });
+    this.#skipped = true;
+    this.solve();
   }
 
   /** Podrží splněný krok na očích; potomek mezitím nepřijímá tahy. */
@@ -306,8 +313,8 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
   /** Spočítá pečetě, přejde do fáze solved a pošle výsledek (zápis do postupu udělá obrazovka). */
   #finish(): void {
     const base = {
-      moves: this.moves,
-      par: this.par,
+      moves: this.#skipped ? 0 : this.moves,
+      par: this.#skipped ? 0 : this.par,
       hintsUsed: this.hintsUsed,
       stepHints: this.stepHints,
       quizMistakes: this.quizMistakes,
