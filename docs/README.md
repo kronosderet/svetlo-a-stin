@@ -29,7 +29,8 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 |---|---|
 | [PLAYTEST.md](PLAYTEST.md) | playtesty tří modelových žáků (patra I až IV) a playtest se třídou 24. 11. 2026 (kap. 11) |
 | [RECENZE.md](RECENZE.md) | souhrn recenze verze 0.4.2: didaktik, kurikulista a herní kritik ve všech 64 komnatách |
-| [recenze/](recenze/) | podrobné recenze po recenzentech a patrech (`didaktik-I.md` až `kurikulista-IV.md`) |
+| [RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md) | recenze celé hry s Finále z 29. 12. 2026, česky i anglicky: didaktik, herní designér a kodérský specialista, ověřené vysoké nálezy, balíky oprav a otázky k rozhodnutí |
+| [recenze/](recenze/) | podrobné recenze po recenzentech a patrech (`didaktik-I.md` až `kurikulista-IV.md`) a k recenzi celé hry (`cela-hra-*.md`) |
 
 ## Kódy v komentářích
 
