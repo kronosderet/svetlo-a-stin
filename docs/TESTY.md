@@ -7,8 +7,10 @@ Testy běží ve Vitestu (`vitest.config.ts`) v prostředí Node, bez prohlíže
 - **Hru tak, jak ji hráč hraje:** herní třídy (`src/game/archetypes/*.svelte.ts`) se hrají přímo,
   i s runami Svelte. Test „hraj jen podle ukázky kroku“ projde každou komnatu jen podle nápovědy
   a společný test textů pošle události přes obsluhu komnaty (`src/ui/screens/level/*.ts`) a zapíše,
-  co řekne Echo a co uslyší čtečka. Komponenty se vykreslují na serveru (`svelte/server`), ať jde
-  ověřit popisky pro čtečku, pořadí tabulátoru a velikost dotykových ploch.
+  co řekne Echo a co uslyší čtečka. Náhodný hráč zkouší každou komnatu bez plánu a pak ji podle
+  ukázky kroku dohraje, takže najde i stavy, na které nikdo nepomyslel. Komponenty se vykreslují na
+  serveru (`svelte/server`), ať jde ověřit popisky pro čtečku, pořadí tabulátoru a velikost
+  dotykových ploch.
 - **Obsah:** texty podle slovníčku (PLAN.md, kap. 2.3, pravidla v `src/content/textRules.ts`), kvízy
   s vysvětlením u každé špatné možnosti, Kodex k tisku, karta pro učitele a části README, které
   musí říkat totéž co hra.
@@ -29,8 +31,9 @@ npm run check                              # typová kontrola (svelte-check), CI
 ```
 
 `npm test -- src/tests/texts.test.ts` funguje stejně jako `npx vitest run …`. Nejdéle běží
-`src/tests/stepHintPlaythrough.test.ts` a `src/tests/texts.test.ts`: odehrají každou komnatu,
-losované i přes víc semínek.
+`src/tests/stepHintPlaythrough.test.ts`, `src/tests/texts.test.ts` a `src/tests/randomPlay.test.ts`:
+odehrají každou komnatu, losované i přes víc semínek. Když randomPlay selže, hláška řekne komnatu, část
+a semínko; s vyšším `SEEDS` v hlavičce souboru jde pustit důkladnější kontrola (500 semínek trvá asi minutu).
 
 ## Kam patří nový test
 
@@ -59,6 +62,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/core/puzzles/gate.test.ts` | runy, Brána (zkoumání, vkládání run, točité kameny Prapečeti) a Deska zákona | |
 | `src/core/puzzles/healer.test.ts` | Léčitel: každá jediná prasklina se ozve jinak, dvě v oktávě se skryjí, co je tah a co chyba, volná hra, jména krystalů | |
 | `src/core/puzzles/inscription.test.ts` | Nápis: čtení, zápis, kotouče, ideál, plynoucí nápis, glyfy, typické chyby čtení | |
+| `src/core/puzzles/machine.test.ts` | Dílna, úlohy s cíli: ze všech dosažitelných stavů vede ukázka kroku dál, žádný cíl neplatí předem a kdyby platil, splní se hned (KS-02) | |
 | `src/core/puzzles/mask.test.ts` | Maska: operace s maskou a klíč, který zůstává v masce | |
 | `src/core/puzzles/mosaic.test.ts` | Mozaika: co je tah a co chyba, dohrání podle nápovědy na ideál, glyfy řádku, krátký zápis, nejvěrnější záznam na polici, cesta po adresách, strom kódů, odhad; předlohy obrazu, zvuku a barev (`core/media.ts`) | |
 | `src/core/puzzles/tide.test.ts` | Příliv: páky, nejkratší cesty, průběh zkoušek, Váhy Osudu, převrácení (doplněk), tip na kotouči | |
@@ -84,6 +88,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/game/teacher/pin.test.ts` | SHA-256 a ověření PINu učitelského režimu | `src/game/pin.test.ts` |
 | `src/game/words/cascadeWords.test.ts` | hlášky Kaskády bez krystalů přenosu a vysvětlení, proč se krystal nerozsvítil | `src/game/cascadeWords.test.ts` |
 | `src/game/words/text.test.ts` | česká sazba, indexy a šipky, předložky v/ve a s/se před číslem, skloňování podle počtu, nečitelná slova, zápis verze hry | `src/game/text.test.ts` |
+| `src/ui/gate/hitAreas.test.ts` | točité kameny v Bráně a Dílně: plochy pro prst (44 px) a myš (24 px) se při žádném měřítku nepřekrývají, na těsné desce je pod ní volba zdrojů (KS-10) | |
 | `src/ui/machine/layout.test.ts` | desky Dílny: prvky ani popisky se nepřekrývají | |
 
 ### Celá hra a patra (`src/tests/`)
@@ -91,6 +96,8 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | Soubor | Co hlídá | Původ |
 |---|---|---|
 | `src/tests/stepHintPlaythrough.test.ts` | každá komnata a část jde dohrát jen podle ukázek kroku, od startu i z typické chyby, losované přes víc semínek; každý stisk dá jeden krok (R2); třetí nápověda jen tam, kde ukázka nemá větu (A0, A8) | `src/content/v044ukazka.test.ts` (0.4.4) |
+| `src/tests/randomPlay.test.ts` | náhodný hráč: každá část komnaty nejdřív náhodnými tahy, nápovědami, Zpět a pauzami, pak jen podle ukázky kroku a nakonec volná hra; pád, uvíznutí, ukázka beze slov, klesající tahy, výsledek dvakrát, tah po dohrání, hláška po odchodu (KS-24) | |
+| `src/tests/floors14Voice.test.ts` | hlas Echa v patrech I až IV: představení na desce I-0, replika před každým kvízem, Srdce v patře IV mlčí a po IV-7 jednou udeří, úvody nezačínají jménem komnaty (HD-05, HD-06, HD-12, HD-22, HD-26) | |
 | `src/tests/texts.test.ts` | společný test textů: zadání, nápovědy, repliky, kvízy, Kodex, Strážce schodů, karty pater, hlášky a ukázky kroku po odehrání každé části i texty komponent; zakázané obraty, záměny ze slovníčku, značky × a ÷, odkazy jen na komnaty na cestě hráče, why u kvízů | `src/content/texty.test.ts` (0.4.5) |
 | `src/tests/english.test.ts` | anglická verze: data, kvízy, celá hra podle ukázky kroku, desky a obrazovky bez českého slova, id a postup stejné v obou jazycích | |
 | `src/tests/englishRooms.test.ts` | komnaty s anglickými slovy: znovu celá kontrola dat a řešitelnosti (`levels.test.ts`) v angličtině a podmínky slov patra V | |
@@ -124,4 +131,5 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/finaleContent.test.ts` | Finále: krátké patro s bránou F-3, zadání podle návrhu, kdy hráč uvidí rozkazy Ticho a Znovu, věty po chybě, zpěv písně v čase, klávesnice, volná hra | |
 
 Společného hráče pro testy (odehraje část podle ukázky kroku a zapíše všechny hlášky) mají
-`src/tests/texts.test.ts` a `src/tests/english.test.ts` v `src/tests/playRoom.ts`.
+`src/tests/texts.test.ts` a `src/tests/english.test.ts` v `src/tests/playRoom.ts`. Je tam i náhodný hráč
+(`wander`) pro `src/tests/randomPlay.test.ts`: nový archetyp potřebuje řádek v `anyMove`.

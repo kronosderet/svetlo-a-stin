@@ -11,6 +11,9 @@ import { FINGER_PX, MOUSE_PX, cramped, hitAreas, type Area, type Spot } from './
 import * as gate from './layout';
 import * as machine from '../machine/layout';
 import SeatPick from './SeatPick.svelte';
+import { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
+import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
+import type { GateLevel, MachineLevel } from '../../content/types';
 
 /** Desky s točitými kameny: kde kameny stojí a co jejich plochy nesmí zakrýt. */
 const BOARDS: { name: string; kind: 'gate' | 'machine'; spots: Spot[]; blocks: Area[] }[] = [];
@@ -86,6 +89,38 @@ describe('plochy točitých kamenů', () => {
 });
 
 describe('volba zdrojů pod deskou', () => {
+  const part = (id: string, title: string) => partsOf(LEVELS.find((l) => l.id === id)!).find((p) => p.title === title)!;
+
+  it('nastaví přesně zvolený zdroj, i po vyřešení, a není to tah', () => {
+    const nand = new GateGame(part('III-11', 'Prapečeť') as GateLevel, () => {});
+    const mul = new MachineGame(part('IV-14', 'Násobicí stroj') as MachineLevel, () => {});
+    for (const [g, key, source] of [
+      [nand, 'n1:1', 'B'],
+      [mul, 'h1:0', 'p11'],
+    ] as const) {
+      g.chooseWire(key, source);
+      expect(g.state.wires[key]).toBe(source);
+      g.chooseWire(key, 'nic takového');
+      expect(g.state.wires[key]).toBe(source);
+      // Dotek na kámen dál točí dokola.
+      g.cycleWire(key);
+      expect(g.state.wires[key]).not.toBe(source);
+      expect(g.moves).toBe(0);
+      g.skip();
+      expect(g.free).toBe(true);
+      g.chooseWire(key, source);
+      expect(g.state.wires[key]).toBe(source);
+      expect(g.moves).toBe(0);
+    }
+  });
+
+  it('listuje kameny v pořadí na desce, zleva doprava a shora dolů', () => {
+    const m = (part('IV-14', 'Násobicí stroj') as MachineLevel).config.tasks[0].machine;
+    expect(machine.seatOrder(m).map((s) => s.key)).toEqual(['h1:0', 'h1:1', 'h2:0', 'h2:1']);
+    const chain = (part('IV-3', 'Řetěz sčítaček') as MachineLevel).config.tasks[2].machine;
+    expect(machine.seatOrder(chain).map((s) => s.owner)).toEqual(['fa2', 'fa1', 'fa0']);
+  });
+
   it('řekne, který kámen točí, a zvolený zdroj i ukázku kroku ohlásí čtečce', () => {
     const html = render(SeatPick, {
       props: {

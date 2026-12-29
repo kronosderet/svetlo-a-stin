@@ -484,7 +484,7 @@ const levels: LevelDef[] = [
     title: 'Brána Zahrady',
     kind: 'mixed',
     echo: {
-      intro: ['Bránu zarostly runy. Projde jen ten, kdo je zná a umí je skládat.', 'Tři zkoušky: deska, kameny a závoj.'],
+      intro: ['Bránu obrostly runy. Projde jen ten, kdo je zná a umí je skládat.', 'Tři zkoušky: deska, kameny a závoj.'],
       solved: [
         'Brána Zahrady se otevírá. Runy už mluví tvou řečí.',
         'Na dveřích se rozsvítila čtvrtá strana glyfu. Hlubší síně Zahrady se probouzejí.',

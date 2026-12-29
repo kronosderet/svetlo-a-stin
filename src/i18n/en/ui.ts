@@ -248,7 +248,7 @@ export const UI: Record<string, string> = {
   'Runa {0}': 'Rune {0}',
   'Točitý kámen {0}. vstupu runy {1}: {2}{3}. Dotykem pootočíš.': 'Turning stone at input {0} of rune {1}: {2}{3}. Touch to turn it.',
   '{0}. vstup runy {1}': 'input {0} of rune {1}',
-  'Odkud teče světlo do točitého kamene': 'Where light flows to the turning stone from',
+  'Odkud teče světlo do točitého kamene': 'Source of light for the turning stone',
   'Točitý kámen {0} z {1}': 'Turning stone {0} of {1}',
   'Předchozí točitý kámen': 'Previous turning stone',
   'Další točitý kámen': 'Next turning stone',

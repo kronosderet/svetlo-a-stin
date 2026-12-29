@@ -237,7 +237,7 @@ export const ACT3: Record<string, string> = {
   'Obraceč obrátí výsledek celého Rozcestí, proto ¬ stojí před závorkou: ¬(A ∨ B). To je Zavřené rozcestí, moderně NOR, „ani A, ani B“.':
     'The Reverser reverses the result of the whole Crossroads, so ¬ stands before the bracket: ¬(A ∨ B). That is the Closed Crossroads, in modern terms NOR, “neither A nor B”.',
   'Brána Zahrady': 'Gate of the Garden',
-  'Bránu zarostly runy. Projde jen ten, kdo je zná a umí je skládat.': 'Runes have grown over the gate. Only those who know them and can combine them may pass.',
+  'Bránu obrostly runy. Projde jen ten, kdo je zná a umí je skládat.': 'Runes have grown over the gate. Only those who know them and can combine them may pass.',
   'Tři zkoušky: deska, kameny a závoj.': 'Three trials: the tablet, the stones and the veil.',
   'Brána Zahrady se otevírá. Runy už mluví tvou řečí.': 'The Gate of the Garden is opening. The runes speak your language now.',
   'Na dveřích se rozsvítila čtvrtá strana glyfu. Hlubší síně Zahrady se probouzejí.':
