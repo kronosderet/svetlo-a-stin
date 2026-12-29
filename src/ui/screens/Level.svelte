@@ -65,6 +65,7 @@
   import { onMosaic } from './level/mosaicEvents';
   import { onSong } from './level/songEvents';
   import { commonKey, puzzleKey } from './level/keys';
+  import { catchFocus } from '../actions';
   import { dockTop, freeView, scrollNeeded, scrollPage } from '../reveal';
   import { tr } from '../../i18n';
 
@@ -222,7 +223,9 @@
       if (echoPlace === 'bubble' && document.documentElement.scrollHeight > innerHeight + 2) tight = true;
     };
     const ro = new ResizeObserver(check);
-    if (stageEl) ro.observe(stageEl);
+    // Hlídá se i celá komnata: dlouhá nápověda zvedne bublinu a scéna, která už nemá kam ustoupit, svou
+    // velikost nezmění. Bublina by pak zakryla tlačítko pod hádankou (V-5 anglicky).
+    for (const el of [stageEl, stageEl?.parentElement]) if (el) ro.observe(el);
     addEventListener('resize', change);
     return () => {
       ro.disconnect();
@@ -508,6 +511,9 @@
         game = createGame();
         // Kvíz si vezme fokus sám, úvod části, kterou hráč umí, nezazní.
         if (through) return game.skip();
+        // Tlačítko, kterým část skončila, zmizelo s deskou. Fokus dostane jméno nové části hned nad ní:
+        // Tab pokračuje prvním prvkem desky, Enter dál potvrzuje a zadání přečte čtečce jen hlášení níž.
+        tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));
         // Závěr části (i replika kroku před ním) často nese hlavní myšlenku („Stejná deska… Zrcadlo!“):
         // úvod další části se za něj jen přidá a Echo na něj přejde samo, až jde závěr přečíst
         // (vypisování a čtení). Kdo mezitím listoval dál sám, má na aktuální replice čas od začátku.
@@ -778,10 +784,9 @@
   let titleEl: HTMLElement | undefined = $state();
   // Zaměřené tlačítko staré obrazovky zmizelo s ní a fokus spadl na <body>: čtečka by o nové komnatě
   // nic neřekla a Tab by začal od začátku stránky. Hádanka, která si fokus vzala sama, ho nechá.
-  onMount(() => {
-    const active = document.activeElement;
-    if (!active || active === document.body) titleEl?.focus({ preventScroll: true });
-  });
+  onMount(() => catchFocus(titleEl));
+  /** Přehled částí smíšené komnaty: jméno nové části dostane fokus, když ho přechod mezi částmi vzal. */
+  let trialsEl: HTMLElement | undefined = $state();
 
   /**
    * Klávesy komnaty: nejdřív klávesy hádanky (./level/keys.ts), pak společné Enter (k výsledku),
@@ -847,9 +852,9 @@
 
   {#if parts.length > 1}
     <!-- Smíšená brána: kolik zkoušek je za hráčem a kolik před ním -->
-    <ol class="trials" aria-label={tr('Zkoušky brány')}>
+    <ol class="trials" aria-label={tr('Zkoušky brány')} bind:this={trialsEl}>
       {#each parts as p, k (k)}
-        <li class:done={ready || k < partIndex || (k === partIndex && game.phase === 'solved')} class:now={k === partIndex}>
+        <li class:done={ready || k < partIndex || (k === partIndex && game.phase === 'solved')} class:now={k === partIndex} tabindex="-1">
           <span class="dot" aria-hidden="true"></span>
           <span>{k + 1}. {p.title}</span>
         </li>
@@ -1005,8 +1010,9 @@
     text-overflow: ellipsis;
     max-width: 100%;
   }
-  /* Fokus na nadpisu je jen pro čtečku a klávesnici, rámeček nepotřebuje. */
-  h1:focus {
+  /* Fokus na nadpisu a na jménu části je jen pro čtečku a klávesnici, rámeček nepotřebuje. */
+  h1:focus,
+  .trials li:focus {
     outline: none;
   }
   .code {
@@ -1225,7 +1231,15 @@
       padding-bottom: 3px;
     }
     .actionbar .btn {
+      position: relative;
       min-height: 38px;
+    }
+    /* Dotyková plocha 44 px: tlačítko má 38 px (uvnitř rámečku 36) a plocha přesáhne o 3 px do okrajů trámu
+       nad ním a pod ním. Do stran neroste, sousedy tak nepřekryje. */
+    .actionbar .btn::before {
+      content: '';
+      position: absolute;
+      inset: -4px -1px;
     }
     /* Echo mluví z trámu: Zpět a Znovu mu uvolní místo, popisky zůstanou čtečce (jako .label-xs v app.css). */
     .echo-beam {

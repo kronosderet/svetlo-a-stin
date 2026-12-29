@@ -5,7 +5,7 @@
  *   Hláška po chybném potvrzení řekne, kolik posunů dělení chce a kolik krystalů má miska zbytku,
  *   podíl ne. Ukázka kroku na cíli řekne, že stačí potvrdit, a zvýrazní Potvrdit.
  * - E7 (okamžitá část): krystal přenosu a vypínač kopie v Kaskádě mají dotykovou plochu aspoň
- *   44 × 44 px (H-II-24), vzhled zůstává.
+ *   44 × 44 px (H-II-24), vzhled zůstává. K tomu II-10 na telefonu: hodnoty kopií se vejdou na desku.
  * Původně v047priliv.test.ts (verze 0.4.7, F2 a E7 v docs/PLAN-OPRAV.md).
  */
 import { render } from 'svelte/server';
@@ -17,6 +17,7 @@ import { Echo } from '../game/echo.svelte.ts';
 import { settledHint } from '../game/words/settledHint';
 import { tideStep } from '../game/words/stepWords';
 import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
+import cascadeSource from '../ui/cascade/Cascade.svelte?raw';
 import sparkSource from '../ui/cascade/Spark.svelte?raw';
 import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
 import { puzzleKey } from '../ui/screens/level/keys';
@@ -435,6 +436,20 @@ describe('E7: dotykové plochy Kaskády', () => {
     expect(spark).toContain('height: 40px;');
     // Plocha nesmí brát dotyky pod sebou: nemá pointer-events none, ale ani pozadí.
     expect(before).not.toMatch(/background|pointer-events/);
+  });
+
+  it('II-10 na 360 px: vypínače, šest sloupců i hodnoty („5 · 4“) se vejdou na desku', () => {
+    const phone = cascadeSource.slice(cascadeSource.indexOf('@media (max-width: 420px)'));
+    const board = rule(phone, '.board.wide');
+    const num = (name: string) => Number(new RegExp(`${name}:[^;]*?(\\d+)px`).exec(board)![1]);
+    // Stránka má okraje 16 px, deska rámeček 1 px a po stranách odsazení 4 px (telefon do 560 px).
+    const inside = 360 - 32 + num('width') - 2 - 8;
+    const smallest = Number(/\.grid\.tall \{\s*--cell: clamp\((\d+)px/.exec(cascadeSource)![1]);
+    // Nejširší hodnota („7 × 4“ v angličtině) má v prohlížeči i s odsazením do 38 px.
+    expect(num('--switch-w') + 6 * smallest + 38).toBeLessThanOrEqual(inside);
+    expect(num('--value-min')).toBe(0);
+    expect(cascadeSource).toContain("pick ? 'var(--switch-w, 48px)' : '28px'");
+    expect(cascadeSource).toContain('class="board stone" class:wide={pick && values}');
   });
 });
 

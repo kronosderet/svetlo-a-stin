@@ -3,7 +3,8 @@
  * a nad hotovou úlohou mlčí (HD-05, HD-06), proužek a trám nic neutají (HD-01), kvíz a vysvětlení zůstanou
  * v obraze (HD-02), nápověda během pauzy nic nestojí (KS-06), podržené klávesy (KS-07), jméno pro učitele
  * (KS-08), okna nad sebou (KS-09), časovače po odchodu (KS-13), fokus v kvízu (KS-16), česká klávesnice
- * (KS-18), skloňování v Kodexu (KS-19) a kontrast tlumeného textu (KS-21). Rozložení samo změřit nejde
+ * (KS-18), skloňování v Kodexu (KS-19) a kontrast tlumeného textu (KS-21). Dál fokus při přechodu mezi
+ * částmi smíšené komnaty a dotykové plochy lamp Desky zákona a tlačítek na trámu. Rozložení samo změřit nejde
  * (testy běží bez prohlížeče), hlídá se výpočet posunu a chování, na kterém stojí.
  */
 import { render } from 'svelte/server';
@@ -33,7 +34,7 @@ import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
 import { Echo, EchoReader } from '../game/echo.svelte.ts';
 import { ui } from '../game/nav.svelte.ts';
 import { progress } from '../game/progress/progress.svelte.ts';
-import { isTopModal, modal } from '../ui/actions';
+import { catchFocus, isTopModal, modal } from '../ui/actions';
 import Quiz from '../ui/altar/Quiz.svelte';
 import EchoBubble from '../ui/EchoBubble.svelte';
 import KodexPanel from '../ui/KodexPanel.svelte';
@@ -232,6 +233,88 @@ describe('posun stránky ke kvízu (HD-02)', () => {
     expect(workshopSrc).toContain("class:asked={game.phase === 'quiz'}");
     const phone = workshopSrc.slice(workshopSrc.indexOf('@media (max-height: 500px) and (orientation: landscape)'));
     expect(/\.bench\.asked \{\s*flex: 1 0 \d+%;/.test(phone)).toBe(true);
+  });
+});
+
+describe('vysoká bublina Echa nezakryje tlačítko pod hádankou', () => {
+  it('místo pro Echo se přeměří i po delší nápovědě, která scénu nezmenší', () => {
+    // Scéna, která už nemá kam ustoupit, velikost nezmění: povyroste celá komnata (.level, rodič scény).
+    expect(levelSrc).toContain('for (const el of [stageEl, stageEl?.parentElement]) if (el) ro.observe(el);');
+    expect(levelSrc).toMatch(/<div class="level"[\s\S]*?\n  <div class="stage" bind:this=\{stageEl\}/);
+    expect(/\n  \.level \{([^}]*)\}/.exec(levelSrc)![1]).toContain('min-height: 100dvh');
+  });
+});
+
+describe('dotykové plochy: vzhled zůstává, plocha má 44 px', () => {
+  /** Pravidla selektoru v kusu stylu. */
+  const rule = (css: string, selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  const px = (css: string, name: string) => Number(new RegExp(`[\\s;{]${name}: (-?\\d+)px`).exec(css)![1]);
+
+  it('lampa Desky zákona: na šířku sloupec, na výšku řádek s mezerou, takže se sousedé nepřekryjí', () => {
+    const area = rule(deskSrc, 'button.cell::before');
+    expect(px(area, 'width')).toBe(44);
+    expect(area).toContain('height: calc(var(--row) + 2px);');
+    expect(px(rule(deskSrc, '\n  .desk'), 'gap')).toBe(2);
+    expect(rule(deskSrc, '\n  .drow')).toContain('grid-auto-columns: 44px;');
+    expect(rule(deskSrc, '\n  .drow')).toContain('min-height: var(--row);');
+    // Prstem má plochu celých 44 px, a to na každé výšce okna (silnější selektor než úsporné řádky).
+    const touch = deskSrc.slice(deskSrc.indexOf('@media (pointer: coarse) {'));
+    expect(px(rule(touch, '.fill .desk'), '--row') + 2).toBe(44);
+    expect(deskSrc).toContain('<div class="side" class:fill>');
+    // Lampa sama se nezvětšila.
+    expect(px(rule(deskSrc, '\n  .cell'), 'width')).toBe(30);
+  });
+
+  it('tlačítka na trámu telefonu na šířku: plocha přesáhne jen do okrajů trámu nad a pod nimi', () => {
+    const phone = levelSrc.slice(levelSrc.indexOf('/* Telefon na šířku: tenká hlavička i trám'));
+    const seen = px(rule(phone, '.actionbar .btn'), 'min-height');
+    const [, up, side] = /inset: -(\d+)px -(\d+)px;/.exec(rule(phone, '.actionbar .btn::before'))!.map(Number);
+    // inset se počítá od vnitřku rámečku (1 px).
+    expect(seen - 2 + 2 * up).toBe(44);
+    expect(side).toBe(1);
+    expect(up - 1).toBeLessThanOrEqual(px(rule(phone, '.actionbar'), 'padding-top'));
+    expect(rule(phone, '.actionbar .btn')).toContain('position: relative;');
+  });
+});
+
+describe('fokus při přechodu mezi částmi smíšené komnaty', () => {
+  const setup = () => {
+    const doc = { body: {}, activeElement: null as unknown };
+    vi.stubGlobal('document', doc);
+    const focus = vi.fn();
+    return { doc, focus, part: { focus } as unknown as HTMLElement };
+  };
+
+  it('fokus spadlý na stránku dostane nová část a stránka se neposune; kdo fokus má, tomu zůstane', () => {
+    const { doc, focus, part } = setup();
+    doc.activeElement = doc.body;
+    catchFocus(part);
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    doc.activeElement = null;
+    catchFocus(part);
+    expect(focus).toHaveBeenCalledTimes(2);
+    // Kvíz, tlačítko na trámu nebo otevřený Kodex.
+    doc.activeElement = {};
+    catchFocus(part);
+    expect(focus).toHaveBeenCalledTimes(2);
+    doc.activeElement = doc.body;
+    expect(() => catchFocus(undefined)).not.toThrow();
+  });
+
+  it('komnata ho dá jménu části hned nad deskou: není to pole ani tlačítko a zadání zazní jen z hlášení', () => {
+    expect(levelSrc).toContain("tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));");
+    const trials = /<ol class="trials"[\s\S]*?<\/ol>/.exec(levelSrc)![0];
+    expect(trials).toContain('bind:this={trialsEl}');
+    expect(trials).toMatch(/<li [^>]*class:now=\{k === partIndex\} tabindex="-1">/);
+    expect(trials).toContain('{k + 1}. {p.title}');
+    expect(trials).not.toContain('task');
+    // Mezi přehledem částí a deskou nic zaměřitelného není: Tab pokračuje prvním prvkem desky.
+    const between = levelSrc.slice(levelSrc.indexOf('</ol>'), levelSrc.indexOf('<div class="stage"'));
+    expect(between).not.toMatch(/<(button|a|input)\b|tabindex/);
   });
 });
 

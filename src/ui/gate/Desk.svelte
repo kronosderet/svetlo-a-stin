@@ -131,7 +131,7 @@
       </div>
     {/key}
 
-    <div class="side">
+    <div class="side" class:fill>
       <p class="side-title carved">{tr('Deska zákona')}</p>
       <p class="desk-note">{tr('Vyber řádek a obvod ukáže jeho kombinaci.')}</p>
       <!-- Jen pro čtečku: hlášení vybraného řádku (sayRow). -->
@@ -287,6 +287,8 @@
     color: var(--text-muted);
   }
   .desk {
+    /* Výška řádku. S mezerou pod ním je to i výška dotykové plochy lampy (.cell::before). */
+    --row: 40px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -302,7 +304,7 @@
     grid-auto-columns: 44px;
     align-items: center;
     justify-items: center;
-    min-height: 40px;
+    min-height: var(--row);
     border-radius: 6px;
   }
   /* Číslo řádku: malé a tlumené, ať neruší čtení vstupů. */
@@ -361,6 +363,7 @@
     color: var(--lumen);
   }
   .cell {
+    position: relative;
     display: block;
     width: 30px;
     height: 30px;
@@ -370,6 +373,17 @@
     background: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
     cursor: pointer;
+  }
+  /* Dotyková plocha: celá šířka sloupce a výška řádku i s mezerou, takže se sousední lampy nepřekryjí.
+     Vzhled lampy se nemění. */
+  button.cell::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: calc(var(--row) + 2px);
+    transform: translate(-50%, -50%);
   }
   .cell:disabled,
   .cell.static {
@@ -436,8 +450,8 @@
     .board-wrap {
       padding: 6px 0 18px;
     }
-    .drow {
-      min-height: 32px;
+    .desk {
+      --row: 32px;
     }
     .pick {
       gap: 4px;
@@ -447,6 +461,28 @@
     }
     .side {
       gap: 8px;
+    }
+  }
+  /* Pro prst jsou řádky s lampami k rozsvícení tak vysoké, aby plocha lampy měla 44 × 44 px. */
+  @media (pointer: coarse) {
+    .fill .desk {
+      --row: 42px;
+    }
+  }
+  /* Telefon: o co řádky povyrostly, to uspoří okraje kolem nich, ať Potvrdit neklesne pod trám. */
+  @media (pointer: coarse) and (max-width: 560px), (pointer: coarse) and (max-height: 500px) {
+    .side.fill {
+      gap: 4px;
+    }
+    .fill .desk-note {
+      margin: -4px 0 0;
+      line-height: 1.3;
+    }
+    .fill .desk {
+      padding-block: 4px;
+    }
+    .fill .drow.head {
+      min-height: 20px;
     }
   }
   /* Menší políčka jen pro myš: na dotykové obrazovce zůstávají velká pro prst. */

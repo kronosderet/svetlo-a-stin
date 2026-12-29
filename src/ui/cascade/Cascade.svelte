@@ -116,7 +116,7 @@
   const rResult = $derived(rRule + 1);
   /** Šířky sloupců mřížky: znaménko (s vypínači kopií širší), přepad, krystaly, desítkové hodnoty. */
   const template = $derived(
-    `${pick ? '48px' : '28px'} ${spout ? 'var(--cell) ' : ''}repeat(${width}, var(--cell))${values ? ' minmax(56px, auto)' : ''}`,
+    `${pick ? 'var(--switch-w, 48px)' : '28px'} ${spout ? 'var(--cell) ' : ''}repeat(${width}, var(--cell))${values ? ' minmax(var(--value-min, 56px), auto)' : ''}`,
   );
 
   /** Sloupec mřížky pro bit i (nejvyšší vlevo). Bit width je přepad: stojí nad žlabem vlevo od nádoby. */
@@ -357,7 +357,7 @@
       {/key}
     {/if}
 
-    <div class="board stone">
+    <div class="board stone" class:wide={pick && values}>
       <p class="visually-hidden" aria-live="polite">{description}</p>
       <div
         class="grid"
@@ -1048,6 +1048,22 @@
       padding: 12px 4px 8px;
     }
     .sign {
+      font-size: var(--fs-lg);
+    }
+  }
+  /* Malý telefon: šest sloupců s vypínači kopií a hodnotami (II-10) potřebuje víc než šířku stránky bez
+     okrajů. Deska přes okraje přesáhne a krajní sloupce se zúží, ať nic nevyčnívá z kamene. */
+  @media (max-width: 420px) {
+    .board.wide {
+      --switch-w: 40px;
+      --value-min: 0px;
+      width: calc(100% + 24px);
+    }
+    .wide .value {
+      padding-left: 4px;
+      font-size: var(--fs-sm);
+    }
+    .wide .value.live {
       font-size: var(--fs-lg);
     }
   }

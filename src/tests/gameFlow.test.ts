@@ -20,6 +20,7 @@ import LevelComplete from '../ui/altar/LevelComplete.svelte';
 import MapScreen from '../ui/screens/MapScreen.svelte';
 import Title from '../ui/screens/Title.svelte';
 import Epilogue from '../ui/song/Epilogue.svelte';
+import epilogueSrc from '../ui/song/Epilogue.svelte?raw';
 import { EPILOGUE, GOLD_LINES, THREADS, floorTally, goldOf, totalTally } from '../content/ending';
 import { KODEX } from '../content/kodex';
 import {
@@ -293,6 +294,17 @@ describe('konec hry: epilog', () => {
     progress.levels = doneSet(LEVELS.map((l) => l.id));
     expect(screen(3).text).toContain('Hlubší síně 8 / 8 · 8 pečetí');
     expect(screen(3).text).not.toContain('které ještě mlčí');
+  });
+
+  it('mizející epilog už nic nemění: dotek ani úder Srdce nepracují se starými hodnotami', () => {
+    // Zavřít jde jen přes leave(), které mizení ohlásí dřív, než ho rodič spustí.
+    expect(epilogueSrc).toMatch(/function leave\(how: \(\) => void\) \{\s*leaving = true;\s*how\(\);/);
+    expect(epilogueSrc).not.toMatch(/onclick=\{on(Map|Back)\}|\(onBack \?\? onMap\)\(\)/);
+    expect(epilogueSrc.match(/leave\(on(Map|Back)/g)).toHaveLength(3);
+    expect(epilogueSrc).toMatch(/function show\(next: number\) \{\s*if \(leaving\) return;/);
+    expect(epilogueSrc).toMatch(/setInterval\(\(\) => \{\s*if \(leaving\) return;/);
+    // Kdo ho během mizení otevře znovu, tomu tlačítka fungují.
+    expect(epilogueSrc).toContain('onintrostart={() => (leaving = false)}');
   });
 
   it('mapa Finále: za poslední komnatou stojí hráčova píseň a otevře epilog znovu (HD-11)', () => {
