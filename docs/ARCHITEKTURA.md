@@ -224,7 +224,7 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   verze odmítne. `src/game/progress/progressLink.svelte.ts` v Edge a Chrome drží spojení se
   souborem, který si hráč vybral, a po každém uložení ho doplní, i když komnatu dohrála jiná karta.
   Jinde se soubor stáhne. Spojení platí do zavření stránky a skončí i tehdy, když postup v jiné kartě
-  někdo smaže nebo nahradí.
+  někdo smaže nebo nahradí, a to i uprostřed ukládání.
 - **Nová pole** v postupu jsou vždy volitelná: starší soubor se načte a starší verze hry pole
   přeskočí.
 
@@ -266,7 +266,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   patra (`drawWorksheet` v `teacher.ts`). U losovaných otázek s číselnou odpovědí student píše výpočet
   a výsledek sám, možnosti mají jen ostatní. Která otázka to je, se pozná z tvaru správné odpovědi;
   losovaná otázka, která se ptá na jednu z možností („Které z těchto čísel…“), patří do `NEEDS_OPTIONS`.
-  V záhlaví je slovníček patra (`WORDS`) a u Finále Kniha rozkazů. Nové patro potřebuje vlastní slovníček.
+  Co komnata učí úlohami a v kvízu se na to neptá, ale na papír to patří, je v `PAPER`. V záhlaví je
+  slovníček patra (`WORDS`), který neprozradí odpověď ani vylučováním, a u Finále Kniha rozkazů. Nové
+  patro potřebuje vlastní slovníček.
 - **Přehled třídy** (`src/ui/screens/TeacherScreen.svelte`) čte soubory s postupem, které učitel
   přetáhne nebo vybere, i celou složku. Čtení a zařazení do přehledu je v
   `src/game/teacher/classFiles.ts`: každý soubor se čte zvlášť, znovu nahraný soubor nahradí svou starší

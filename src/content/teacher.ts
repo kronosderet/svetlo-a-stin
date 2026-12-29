@@ -9,7 +9,7 @@
  * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/tests/teacher.test.ts.
  * Data jsou tu, ne v act1.ts až act6.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
  */
-import { qOddOctave } from './generators5';
+import { qOddOctave, qPictureSize, qRunLength } from './generators5';
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
 import { qDivisible, qOdd } from './quizzes';
 import { seeded, shuffleOptions, shuffled, type Rng } from '../core/random';
@@ -591,8 +591,14 @@ export function worksheetRooms(act: ActDef, scope: WorksheetScope): LevelDef[] {
   return scope === 'basic' ? basicRooms(act) : scope === 'deep' ? advancedRooms(act) : act.levels;
 }
 
-/** Otázky z kvízů komnat, každá jen jednou (stejný generátor bývá ve víc komnatách). */
-const itemsIn = (levels: LevelDef[]): QuizItem[] => [...new Set(levels.flatMap(quizOf))];
+/**
+ * Otázky, které na list patří, i kdyby je kvíz komnaty neměl: velikost obrazu a krátký zápis učí Archiv
+ * úlohami, takže v komnatě je kvíz opakovat nemusí. Na papíře je student spočítat má (DD-11).
+ */
+const PAPER: Record<string, QuizItem[]> = localize({ 'V-4': [qPictureSize], 'V-6': [qRunLength] });
+
+/** Otázky komnat na list, každá jen jednou (stejný generátor bývá ve víc komnatách). */
+const itemsIn = (levels: LevelDef[]): QuizItem[] => [...new Set(levels.flatMap((l) => [...quizOf(l), ...(PAPER[l.id] ?? [])]))];
 
 /** Odkud list bere otázky: id komnat s kvízem. */
 export const worksheetSources = (act: ActDef, scope: WorksheetScope): string[] =>
@@ -662,7 +668,7 @@ const WORDS: Record<string, { basic: string[]; deep: string[] }> = localize({
     deep: ['oktáva = bajt (osm bitů)', 'čtveřice = čtyři bity (půlbajt)', 'glyf = šestnáctková číslice', 'tichý krok = krok v Grayově kódu'],
   },
   II: {
-    basic: ['krystal = bit', 'světlo = 1, stín = 0', 'sloupec = řád', 'předání doleva = přenos (carry)', 'nádoba = pevný počet bitů (registr)', 'co se do nádoby nevejde = přetečení (overflow)'],
+    basic: ['krystal = bit', 'světlo = 1, stín = 0', 'sloupec = řád', 'předání doleva = přenos (carry)', 'nádoba = pevný počet bitů', 'co se do nádoby nevejde = přetečení (overflow)'],
     deep: ['doplněk = dvojkový doplněk', 'kopie = částečný součin', 'zdvojit, rozpůlit = posun o jedno místo'],
   },
   III: {
@@ -740,15 +746,27 @@ const WORDS: Record<string, { basic: string[]; deep: string[] }> = localize({
   },
 });
 
-/** Dvojice slovníčku pro zvolenou část patra. Dnešní jméno, na které se některá otázka listu ptá, vynechá. */
+/**
+ * Dvojice slovníčku pro zvolenou část patra. Dnešní jméno, na které se některá otázka listu ptá, vynechá, a vynechá
+ * i jména tolika dalších možností, aby správná nezbyla jako jediná, kterou slovníček nevysvětluje.
+ */
 export function worksheetWords(act: ActDef, scope: WorksheetScope, questions: readonly WorksheetQuestion[]): string[] {
   const words = WORDS[act.numeral] ?? { basic: [], deep: [] };
-  const answers = questions.filter((q) => !q.written).map((q) => q.options[q.correct].toLowerCase());
   // Hlubší síně stojí na základu patra, jejich list proto dostane i jeho slova.
-  return [...words.basic, ...(scope === 'basic' ? [] : words.deep)].filter((pair) => {
-    const modern = pair.split(' = ').slice(1).join(' = ').toLowerCase();
-    return !answers.some((a) => /\p{L}{3}/u.test(a) && modern.includes(a));
-  });
+  const pairs = [...words.basic, ...(scope === 'basic' ? [] : words.deep)];
+  const hidden = new Set<string>();
+  /** Dvojice, které možnost vysvětlují. Krátké možnosti (čísla, písmena) žádné jméno nenesou. */
+  const naming = (option: string) =>
+    /\p{L}{3}/u.test(option) ? pairs.filter((pair) => !hidden.has(pair) && pair.split(' = ').slice(1).join(' = ').toLowerCase().includes(option.toLowerCase())) : [];
+  for (const q of questions.filter((x) => !x.written)) {
+    const answer = naming(q.options[q.correct]);
+    if (answer.length === 0) continue;
+    for (const pair of answer) hidden.add(pair);
+    // Zůstat smí nejvýš jedno jméno špatné možnosti, a to nejzákladnější (slovníček začíná krystalem a oktávou).
+    const others = q.options.flatMap(naming).sort((a, b) => pairs.indexOf(a) - pairs.indexOf(b));
+    for (const pair of others.slice(1)) hidden.add(pair);
+  }
+  return pairs.filter((pair) => !hidden.has(pair));
 }
 
 /** Potřebuje list Knihu rozkazů? Otázky Finále se ptají na oktávy, které jinak přečte jen hra. */

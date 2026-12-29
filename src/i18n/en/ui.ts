@@ -13,6 +13,8 @@ export const UI: Record<string, string> = {
   'Do souboru se už nedaří ukládat. Ulož postup znovu.': 'Saving to the file no longer works. Save your progress again.',
   'Postup v jiné kartě někdo smazal nebo načetl ze souboru. Do souboru {0} se už neukládá.':
     'In another tab, the progress was deleted or loaded from a file. It is no longer saved to the file {0}.',
+  'Postup mezitím patří někomu jinému. Do souboru {0} se neukládá.':
+    'The progress now belongs to someone else. It is not being saved to the file {0}.',
   'Uloženo do souboru {0}. Po každé komnatě se postup do souboru doplní sám.':
     'Saved to the file {0}. Your progress will be added to it after every chamber.',
   'Soubor se nepodařilo uložit.': 'The file could not be saved.',
@@ -531,7 +533,7 @@ export const UI: Record<string, string> = {
   'Jiná čísla': 'New numbers',
   'Které komnaty list pokrývá': 'Which chambers the worksheet covers',
   '{0}: pracovní list': '{0}: worksheet',
-  'Pokrývá {0}. Otázky jsou z kvízů komnat {1}.': 'Covers {0}. The questions come from the quizzes of chambers {1}.',
+  'Pokrývá {0}. Otázky patří ke komnatám {1}.': 'Covers {0}. The questions belong to chambers {1}.',
   'Jméno:': 'Name:',
   'Třída:': 'Class:',
   'Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.': 'No game, just a pencil. Circle one answer to each question.',

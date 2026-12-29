@@ -52,6 +52,11 @@ let handle: FileHandle | null = null;
 let pending: FileHandle | null = null;
 /** Zápisy jdou po sobě, ať se dva rychlé zápisy do souboru nepřekryjí. */
 let queue: Promise<void> = Promise.resolve();
+/**
+ * Přibude, kdykoli postup začne patřit někomu jinému (smazání, načtení souboru, i v jiné kartě). Uložení, které
+ * čeká na okno prohlížeče nebo na pomalý disk, podle toho pozná, že soubor už k postupu nepatří.
+ */
+let owner = 0;
 
 /** Okno s výběrem souborů (showSaveFilePicker a showOpenFilePicker mají jen Edge a Chrome). */
 const pickers = (): PickerWindow => window as PickerWindow;
@@ -90,16 +95,17 @@ onProgressSaved(() => {
   queue = queue
     .then(() => writeTo(h, text))
     .catch(() => {
-      if (handle === h) unlinkFile();
+      if (handle === h) detach();
       say(tr('Do souboru se už nedaří ukládat. Ulož postup znovu.'), true);
     });
 });
 
 // Postup teď patří jinému hráči: do souboru toho předchozího se nesmí dostat.
 onProgressReplaced(() => {
+  owner++;
   const name = handle?.name;
   if (!name && !pending) return;
-  unlinkFile();
+  detach();
   if (name) say(tr`Postup v jiné kartě někdo smazal nebo načetl ze souboru. Do souboru ${name} se už neukládá.`, true);
 });
 
@@ -107,9 +113,12 @@ onProgressReplaced(() => {
 export async function saveToFile(): Promise<void> {
   const showSave = pickers().showSaveFilePicker;
   if (typeof showSave === 'function') {
+    const before = owner;
     try {
       const h = await showSave.call(window, { suggestedName: fileNameFor(progress.name), types: TYPES });
+      if (owner !== before) return notYours(h);
       await writeTo(h);
+      if (owner !== before) return notYours(h);
       link(h);
       say(tr`Uloženo do souboru ${h.name}. Po každé komnatě se postup do souboru doplní sám.`);
     } catch (e) {
@@ -183,13 +192,16 @@ async function loadText(text: string): Promise<boolean> {
 export async function keepSavingToLoaded(): Promise<void> {
   const h = pending;
   if (!h) return;
+  const before = owner;
   try {
     const state = await h.requestPermission?.({ mode: 'readwrite' });
+    if (owner !== before) return notYours(h);
     if (state && state !== 'granted') {
       say(tr('Bez povolení zápisu do souboru ukládat nejde.'), true);
       return;
     }
     await writeTo(h);
+    if (owner !== before) return notYours(h);
     link(h);
     say(tr`Postup se teď průběžně ukládá do souboru ${h.name}.`);
   } catch {
@@ -197,8 +209,19 @@ export async function keepSavingToLoaded(): Promise<void> {
   }
 }
 
+/** Postup dostal nového majitele, než se uložení stihlo dokončit: soubor zůstane tomu předchozímu. */
+function notYours(h: FileHandle): void {
+  say(tr`Postup mezitím patří někomu jinému. Do souboru ${h.name} se neukládá.`, true);
+}
+
 /** Odpojí soubor (třeba při smazání postupu, aby se další hráč nezapsal do cizího souboru). */
 export function unlinkFile(): void {
+  owner++;
+  detach();
+}
+
+/** Zapomene spojený i čekající soubor. Postup dál patří témuž hráči. */
+function detach(): void {
   handle = null;
   pending = null;
   fileLink.name = null;

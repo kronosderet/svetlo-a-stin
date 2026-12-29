@@ -306,7 +306,7 @@ export const TEACHER: Record<string, string> = {
   'tichý krok = krok v Grayově kódu': 'silent step = a step in Gray code',
   'sloupec = řád': 'column = place',
   'předání doleva = přenos (carry)': 'passing on to the left = carry',
-  'nádoba = pevný počet bitů (registr)': 'vessel = a fixed number of bits (register)',
+  'nádoba = pevný počet bitů': 'vessel = a fixed number of bits',
   'co se do nádoby nevejde = přetečení (overflow)': 'what does not fit into the vessel = overflow',
   'doplněk = dvojkový doplněk': 'complement = two\'s complement',
   'kopie = částečný součin': 'copy = partial product',

@@ -1,5 +1,5 @@
 <!--
-  Pracovní list patra k tisku (učitelský režim): osm otázek z kvízů komnat, řádek na jméno a třídu,
+  Pracovní list patra k tisku (učitelský režim): osm otázek ke komnatám, řádek na jméno a třídu,
   slovníček patra a na konci klíč odpovědí. Pevné otázky mají možnosti a) až f), u losovaných číselných
   je místo na výpočet a odpověď. K listu Finále patří Kniha rozkazů. Přepínač nahoře vybere rozsah
   (základní cesta, Hlubší síně, obojí), tlačítko Jiná čísla vylosuje novou variantu. Prop act: index
@@ -100,7 +100,7 @@
     <p class="eyebrow">{tr('Světlo & Stín')} · {floorName(act)} · {act.theme} · {tr`varianta ${variant}`}</p>
     <h1>{tr`${act.title}: pracovní list`}</h1>
     <p class="covers">
-      {tr`Pokrývá ${covers[scope]}. Otázky jsou z kvízů komnat ${sources.join(', ')}.`}
+      {tr`Pokrývá ${covers[scope]}. Otázky patří ke komnatám ${sources.join(', ')}.`}
     </p>
     <p class="who">{tr('Jméno:')} <span class="line"></span> {tr('Třída:')} <span class="line short"></span></p>
     {#if words.length}
@@ -146,7 +146,8 @@
         {#each questions as q, k (k)}
           <li>
             {#if q.written}<strong><Rich text={q.options[q.correct]} /></strong>{:else}<strong>{LETTERS[q.correct]})</strong> <Rich text={q.options[q.correct]} />{/if}
-            · <Rich text={q.explain} />
+            <!-- Na vlastním řádku: „16 · 8 · 8 = 64 bodů“ by se četlo jako součin. -->
+            <span class="because"><Rich text={q.explain} /></span>
           </li>
         {/each}
       </ol>
@@ -332,6 +333,10 @@
   }
   .key li {
     margin: 0 0 6px;
+    break-inside: avoid;
+  }
+  .because {
+    display: block;
   }
   @media (max-width: 560px) {
     .options {

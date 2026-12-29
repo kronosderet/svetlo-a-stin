@@ -317,11 +317,13 @@ describe('smazání a načtení souboru: druhá karta starý postup nevrátí', 
 
 describe('tři karty', () => {
   it('v jakémkoli pořadí zápisů a událostí se nic neztratí a karty se shodnou', async () => {
+    // Karty se otevřou jednou (načtení modulu je pomalé), každý scénář začne smazaným postupem.
+    const cls = [await openTab(), await openTab(), await openTab()];
     // Jednoduchý generátor pořadí: 60 různých scénářů po 24 krocích.
     for (let seed = 1; seed <= 60; seed++) {
-      store = new Map();
-      tabs = [];
-      const cls = [await openTab(), await openTab(), await openTab()];
+      act(cls[seed % 3], (g) => g.resetProgress());
+      settle();
+      expect(cls.map((t) => rooms(now(t)).length)).toEqual([0, 0, 0]);
       let x = seed * 7919;
       const next = (n: number) => ((x = (x * 48271) % 2147483647) % n);
       const done = new Set<string>();
@@ -418,6 +420,25 @@ describe('jiná verze hry a nedostupné úložiště', () => {
     agree();
     expect(rooms(stored())).toEqual(['I-0']);
     expect(stored().stats['I-0']).toMatchObject({ entered: 3, solved: 1, extra: 2 });
+  });
+
+  it('přepsaný postup, který nejde hned vrátit do úložiště, se později nepřičte podruhé', async () => {
+    const a = await openTab();
+    act(a, (g) => g.recordEntry('I-0'));
+    const old = store.get(KEY)!;
+    act(a, (g) => g.recordEntry('I-0'));
+    act(a, (g) => g.recordEntry('I-0'));
+    const whole = store.get(KEY)!;
+    // Jiná karta zapíše starší stav a místo je zrovna plné, takže ho karta A nemá jak opravit.
+    full = true;
+    store.set(KEY, old);
+    a.inbox.push({ key: KEY });
+    settle();
+    expect(now(a).stats['I-0'].entered).toBe(3);
+    full = false;
+    store.set(KEY, whole);
+    act(a, (g) => g.recordEntry('I-1'));
+    expect(stored().stats['I-0'].entered).toBe(3);
   });
 
   it('vyčištěné nebo poškozené úložiště kartu o postup nepřipraví', async () => {

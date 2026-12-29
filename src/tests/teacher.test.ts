@@ -236,6 +236,18 @@ describe('DD-11 pracovní list: co student píše sám', () => {
     }
   });
 
+  it('velikost obrazu a krátký zápis chce list i tehdy, když se na ně kvíz komnaty neptá', () => {
+    // Komnaty V-4 a V-6 je učí úlohami, v kvízu je opakovat nemusí. Učitel je na papíře potřebuje dál.
+    const act: ActDef = { ...ACTS[floor('V')], levels: [room('V-1', [fixed('Z1')]), room('V-4', [fixed('Z4')]), room('V-6', [fixed('Z6')]), room('V-8', [fixed('H8')])] };
+    for (let s = 1; s <= 20; s++) {
+      const v = written(drawWorksheet(act, 'basic', 8, seeded(s)));
+      expect(v.some((q) => q.includes('Kolik oktáv zabere')), v.join()).toBe(true);
+      expect(v.some((q) => q.startsWith('Jak krátce zapíšeš')), v.join()).toBe(true);
+    }
+    // Do Hlubších síní nepatří.
+    expect(written(drawWorksheet(act, 'deep', 8, seeded(1)))).toEqual([]);
+  });
+
   it('otázky, které se píšou, nevytlačí ty s možnostmi, když jich má patro dost', () => {
     for (let s = 1; s <= 60; s++) {
       const qs = drawWorksheet(ACTS[floor('V')], 'basic', 8, seeded(s));
@@ -254,8 +266,15 @@ describe('DD-11 pracovní list: co student píše sám', () => {
       for (const q of qs.filter((x) => /Jak se dnes říká/u.test(x.question))) {
         const answer = q.options[q.correct].toLowerCase();
         expect(words.some((w) => w.toLowerCase().includes(answer)), `${q.question} ${words.join()}`).toBe(false);
+        // Ani vylučováním: aspoň dvě špatné možnosti slovníček taky nevysvětluje.
+        const open = q.options.filter((o) => !words.some((w) => w.split(' = ')[1].toLowerCase().includes(o.toLowerCase())));
+        expect(open.length, `${q.options.join()} ${words.join()}`).toBeGreaterThanOrEqual(3);
       }
     });
+    // Oktávu list vysvětluje dál, i když se ptá na ukazatel a jedna z možností je bajt.
+    const pointer = drawWorksheet(ACTS[floor('V')], 'deep', 40, seeded(1)).filter((q) => q.options.includes('ukazatel'));
+    expect(pointer).toHaveLength(1);
+    expect(worksheetWords(ACTS[floor('V')], 'deep', pointer)).toContain('oktáva = bajt (osm bitů)');
     // Bez té otázky dvojice na listu je.
     expect(worksheetWords(ACTS[floor('IV')], 'basic', [])).toContain('výhybka = multiplexor');
     for (const a of ACTS) for (const w of worksheetWords(a, 'all', [])) expect(forbiddenIn(w), w).toEqual([]);
@@ -270,6 +289,9 @@ describe('DD-11 pracovní list: co student píše sám', () => {
       expect(lists + lines, a.numeral).toBe(8);
       expect(lines, a.numeral).toBeGreaterThan(0);
       expect((key.match(/<li/g) ?? []).length, a.numeral).toBe(8);
+      // Mezi odpovědí a vysvětlením nesmí stát tečka násobení („16 · 8 · 8 = 64 bodů“).
+      expect((key.match(/class="because/g) ?? []).length, a.numeral).toBe(8);
+      expect(key.replace(/<[^>]*>/g, '|'), a.numeral).not.toMatch(/\|\s*·\s*\|/);
       expect(html, a.numeral).toContain('Slovníček:');
       expect(html.includes('Kniha rozkazů</h3>'), a.numeral).toBe(a.numeral === 'F');
       expect(needsCommandBook(a, 'basic')).toBe(a.numeral === 'F');
