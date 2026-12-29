@@ -329,7 +329,7 @@ const levels: LevelDef[] = [
           'Kombinace jsou čtyři. Lampa svítí ve dvou z nich. Co mají společného?',
         ],
         echo: {
-          intro: ['V Řetězech byla Rovnost Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?'],
+          intro: ['V Řetězech tvořily Rovnost dvě runy, Výluka a za ní Obraceč. Tady je to jeden kámen. Kdy svítí?'],
           found: { 2: 'Jedno světlo a jeden stín: lampa mlčí.' },
           solved: ['Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka (XOR), moderně XNOR.'],
         },
@@ -706,7 +706,7 @@ const levels: LevelDef[] = [
       intro: ['Srdce Observatoře kdysi utichlo, ale jeho tep tu zůstal. Paměť se mění jen v jeho rytmu.'],
       solved: [
         'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.',
-        'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.',
+        'V počítači přijde takový tep miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.',
       ],
       skill: 'Brána tepu napoprvé, ani jeden tep navíc.',
     },

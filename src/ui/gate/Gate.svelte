@@ -93,6 +93,7 @@
   let wrapEl: HTMLElement | undefined = $state();
   $effect(() => {
     if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
+    if (hl && 'node' in hl) showInside(wrapEl, '.hl');
   });
   const nodeNo = (id: string) => circuit.nodes.findIndex((g) => g.id === id) + 1;
   const seatPlace = $derived(seat ? tr`${Number(seat.key.split(':')[1]) + 1}. vstup runy ${nodeNo(seat.node)}` : '');
@@ -459,6 +460,18 @@
     }
     .trow {
       min-height: 26px;
+    }
+  }
+  /* Nízké okno školního počítače, úloha s předlohou (III-14): runy vedle Zkoušky, ať není pod trámem. */
+  @media (min-width: 900px) and (min-height: 501px) and (max-height: 820px) {
+    .bench.with-ref + .side {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: 6px 24px;
+    }
+    .bench.with-ref + .side .side-title {
+      flex-basis: 100%;
+      text-align: center;
     }
   }
   /* Nabídka run pod deskou (kámen s mnoha runami), stejná jako výběr run na Desce zákona. */

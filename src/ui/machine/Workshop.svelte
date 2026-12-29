@@ -77,6 +77,7 @@
   let wrapEl: HTMLElement | undefined = $state();
   $effect(() => {
     if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
+    if (hl && 'node' in hl) showInside(wrapEl, '.hl');
   });
   /** Dotek na točitý kámen: pootočí se a nabídka pod deskou patří jemu. */
   function onSocket(key: string) {

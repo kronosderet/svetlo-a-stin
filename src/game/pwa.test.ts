@@ -21,7 +21,7 @@ beforeEach(async () => {
   reloads = 0;
   sw.activated = 0;
   vi.stubGlobal('window', { isSecureContext: true, scrollTo: () => {} });
-  vi.stubGlobal('navigator', { serviceWorker: {}, userAgent: '', platform: '', maxTouchPoints: 0, onLine: true });
+  vi.stubGlobal('navigator', { serviceWorker: { controller: {} }, userAgent: '', platform: '', maxTouchPoints: 0, onLine: true });
   vi.stubGlobal('location', { protocol: 'https:', reload: () => reloads++ });
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {} }));
   vi.stubGlobal('addEventListener', () => {});
@@ -62,6 +62,16 @@ it('karta, ve které hráč novou verzi potvrdil, se načte hned', () => {
   expect([sw.activated, reloads]).toEqual([1, 0]);
   sw.options!.onNeedReload();
   expect(reloads).toBe(1);
+});
+
+it('první návštěva: stránku service worker neřídí a o převzetí se nedozví, načte se proto sama', () => {
+  vi.useFakeTimers();
+  (navigator.serviceWorker as { controller: unknown }).controller = null;
+  pwa.applyUpdate();
+  expect([sw.activated, reloads]).toEqual([1, 0]);
+  vi.advanceTimersByTime(1500);
+  expect(reloads).toBe(1);
+  vi.useRealTimers();
 });
 
 it('tlačítko Načíst funguje i v kartě, kterou jiná předběhla', () => {

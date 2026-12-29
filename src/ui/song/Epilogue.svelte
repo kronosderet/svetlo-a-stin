@@ -596,5 +596,9 @@
     .stage {
       --heart: 150px;
     }
+    /* Věty Echa před Srdcem: pod ním by byly celé pod ohybem a hráč by je přešel. */
+    .quote {
+      order: -1;
+    }
   }
 </style>

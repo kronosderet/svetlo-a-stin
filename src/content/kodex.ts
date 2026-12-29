@@ -662,7 +662,7 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Klopné obvody RS a D, hodiny, registry a posuvné registry, čítač, odčítání doplňkem, násobička a ALU s multiplexorem. Obvody s pamětí jsou sekvenční, obvody bez paměti kombinační. Registry, hodiny, čítač a ALU tvoří jádro procesoru. Chybí řadič: ten čte program a podle kódu operace říká ALU, co má spočítat.',
     formula: 'registry + hodiny + ALU + řadič = procesor',
-    today: 'Srdci Observatoře zbývá dát program, posloupnost kódů operací, a řadič, který ho bude číst.',
+    today: 'K Srdci Observatoře patří ještě program, posloupnost kódů operací, a řadič, který ho čte.',
   },
   // Patro V: Archiv Hlasů (znak patra 64). V-1 přeloží záznam 'glyf' z I-13.
   {

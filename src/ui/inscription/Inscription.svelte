@@ -451,7 +451,13 @@
       grid-column: 2;
       grid-row: 3;
     }
+    /* Vyřešený zápis: propojené kotouče stojí pod kolem s číslem, ne přes ně. */
+    .writes .main > .reader {
+      grid-row: 4;
+    }
+    /* contain: delší text porovnání (hlavně anglický) sloupec neroztáhne a krystaly zůstanou na obraze. */
     .compare {
+      contain: inline-size;
       grid-column: 2;
       grid-row: 4;
       width: min(360px, 100%);
@@ -459,6 +465,12 @@
     }
     .keys {
       margin: 0;
+    }
+  }
+  /* Menší tablet na šířku a zúžené okno: vedle knihy by se nápis nevešel, stojí pod ním jako na tabletu na výšku. */
+  @media (min-width: 900px) and (max-width: 1100px) and (max-height: 820px) {
+    .inscription.with-book {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 880px) {

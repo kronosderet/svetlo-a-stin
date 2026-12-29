@@ -114,7 +114,11 @@ export function applyUpdate() {
   asked = true;
   // Novou verzi už spustila jiná karta: stačí načíst stránku.
   if (pwa.stale) location.reload();
-  else void reloadToUpdate?.();
+  else {
+    void reloadToUpdate?.();
+    // První návštěva: stránku ještě service worker neřídí, o převzetí se nedozví a sama by se nenačetla.
+    if (!navigator.serviceWorker?.controller) setTimeout(() => location.reload(), 1000);
+  }
 }
 
 /**

@@ -97,7 +97,7 @@ export function tipTask(value: number, others: readonly [number, number], at: 0 
 /** Namíchat barvu okem podle dlaždice; blind = jen podle slov a barva se ukáže až po potvrzení. */
 export const mixTask = (value: number, blind = false): MixTask => ({
   mode: 'mix',
-  say: blind ? tr`Teď poslepu, jen kódem: ${colorWords(value)}. Barvu uvidíš, až ji potvrdíš.` : 'Namíchej stejnou barvu, jakou má dlaždice.',
+  say: blind ? tr`Teď poslepu, jen podle slov: ${colorWords(value)}. Barvu uvidíš, až ji potvrdíš.` : 'Namíchej stejnou barvu, jakou má dlaždice.',
   value,
   ...(blind ? { blind } : {}),
 });
@@ -162,10 +162,10 @@ export const drawLetter = (letter: string): DrawTask => ({
 });
 
 /** Odhad velikosti: kolik oktáv zabere mřížka. */
-const sizeTip = (say: string, right: number, wrong: readonly (readonly [number, string])[], because: string, at: number): ChoiceTask => {
+const sizeTip = (say: string, right: number, wrong: readonly (readonly [number, string])[], because: string, at: number, hints: readonly [string, string]): ChoiceTask => {
   const options = wrong.map(([n, why]) => ({ label: octaveCount(n), why }));
   options.splice(at, 0, { label: octaveCount(right), why: '' });
-  return { mode: 'choice', say, options, correct: at, because };
+  return { mode: 'choice', say, options, correct: at, because, hints };
 };
 const octaveCount = (n: number): string => `${n} ${plural(n, 'oktáva', 'oktávy', 'oktáv')}`;
 
@@ -181,6 +181,7 @@ export const firstSize = (at = 1): ChoiceTask =>
     ],
     '8 · 8 = 64 krystalů a oktáva jich má osm, takže 64 : 8 = 8 oktáv.',
     at,
+    ['Spočítej body celé mřížky. Na každý je jeden krystal (bit).', 'Oktáva (bajt) je osm krystalů. Kolikrát se osm vejde do počtu všech bodů?'],
   );
 
 /** Dvakrát jemnější mřížka zabere čtyřikrát víc. */
@@ -195,6 +196,7 @@ export const finerSize = (at = 2): ChoiceTask =>
     ],
     'Z každého bodu budou čtyři: 16 · 16 = 256 krystalů, tedy 32 oktáv, čtyřikrát víc.',
     at,
+    ['Počítej krystaly (bity): kolik je bodů a kolik krystalů má jeden bod.', 'Dvakrát jemnější je mřížka na šířku i na výšku. Na kolik menších se rozdělí každý bod?'],
   );
 
 const SHARP_16: readonly SceneId[] = ['runa', 'klic', 'hvezda'];
@@ -241,6 +243,7 @@ export const glyphLevels = (wave: Wave, say = 'Teď bez předlohy. Každý glyf 
   levels: 16,
   target: measure(wave, 8, 16),
   beat: true,
+  hints: ['Každý glyf patří jednomu sloupci, zleva doprava.', 'Glyf přečti jako číslo: A je 10, F je 15. Tak vysoko patří značka.'],
 });
 /** Málo měření: vlna, která kmitne častěji než jednou za dvě měření, zní níž. */
 export const aliasTask = (cycles: 5 | 6 | 7, at = 1): ChoiceTask => {
@@ -271,8 +274,12 @@ export const soundShelf = (wave: Wave, capacity = 8): ShelfTask => ({
 
 /** Začátek vlny po osminách kmitu, ať měření padnou na různé výšky. */
 const phase = (rng: Rng): number => int(rng, 0, 7) / 8;
+/**
+ * Začátek je o šestnáctinu kmitu posunutý a vlna plně silná: v žádném sloupci tak neprochází uprostřed mezi dvěma
+ * výškami, kde by o správné výšce rozhodlo zaokrouhlení, a ne oko hráče.
+ */
 export const genV5Measure = (rng: Rng): MosaicConfig => ({
-  tasks: [until(() => waveLevels({ cycles: pick(rng, [1, 2]), amp: pick(rng, [0.8, 0.9, 1]), phase: phase(rng) }), (t) => new Set(t.target).size >= 3)],
+  tasks: [until(() => waveLevels({ cycles: pick(rng, [1, 2]), amp: 1, phase: phase(rng) + 1 / 16 }), (t) => new Set(t.target).size >= 3)],
 });
 /**
  * Rychlá vlna na polici: 9 nebo 10 kmitů, takže 16 měření podle pravidla komnaty (víc než dvě na kmit) nestačí
@@ -420,6 +427,10 @@ export const hiddenSound = (wave: Wave): ShelfTask => ({
   ...soundShelf(wave),
   say: 'Police unese 8 oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.',
   hidden: true,
+  hints: [
+    'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.',
+    'U police počítej: počet měření krát krystalů na měření, děleno osmi. Každý kmit chce víc než dvě měření.',
+  ],
 });
 
 /** Jediný převrácený krystal: obraz a hlas to snesou, zpráva ne. */
@@ -435,6 +446,10 @@ export const flippedCrystal = (at = 0): ChoiceTask => {
     options,
     correct: at,
     because: 'Jiný krystal je v knize jiné písmeno a jiné písmeno může dát jiné slovo. Obraz a hlas drobnou chybu snesou.',
+    hints: [
+      'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.',
+      'Převrať v duchu jeden krystal v písmenu, v jednom bodu a v jednom měření. Co se změní na něco jiného a co jen trochu ujede?',
+    ],
   };
 };
 
@@ -676,6 +691,10 @@ export const decodeWord = (letters: string, text: string, first = false): Decode
       : 'Větší strom, zase bez mezer. Přečti zprávu.',
     codes: [...letters].map((char, k) => ({ char, code: codes[k] })),
     text,
+    hints: [
+      'Písmena sedí jen na koncích cest. Jakmile k nějakému dojdeš, začni znovu od kořene.',
+      'Při čtení začni u kořene, stín vede vlevo a světlo vpravo. Za každým písmenem začni znovu.',
+    ],
   };
 };
 /** Rozmístit písmena: counts jsou počty písmen, order začátek (které písmeno sedí na kterém listu). */
@@ -688,6 +707,10 @@ export const plantTree = (letters: string, counts: readonly number[], order: rea
   letters: [...letters].map((char, k) => ({ char, count: counts[k] })),
   order: [...order],
   ...(hidden ? { hidden } : {}),
+  hints: [
+    'Časté písmeno patří na krátkou cestu, vzácné na dlouhou.',
+    'Každé písmeno zabere tolik krystalů, kolik má cesta k němu, a to pokaždé, když ve zprávě je. Které má mít cestu nejkratší?',
+  ],
 });
 /** Klesající počty písmen, pro které je tvar stromu na desce nejlepší možný: kratší zprávu nedá ani Huffmanův strom. */
 const drawCounts = (rng: Rng, size: 4 | 5): number[] =>
@@ -911,7 +934,7 @@ export function qRunLength(rng: Rng): QuizQuestion {
   const [a, b, c] = until(() => [int(rng, 2, 9), int(rng, 2, 9), int(rng, 2, 9)], (n) => new Set(n).size === 3);
   const text = 'A'.repeat(a) + 'B'.repeat(b) + 'C'.repeat(c);
   return make(
-    tr`Jak krátce zapíšeš ${text}?`,
+    tr`Jak krátce zapíšeš ${text}? Vzor: AAAB je 3A1B.`,
     `${a}A${b}B${c}C`,
     [
       ['ABC', 'Počty se ztratily. Z ABC už původní řadu nikdo nevrátí.'],

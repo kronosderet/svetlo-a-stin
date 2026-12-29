@@ -84,7 +84,7 @@ export function sum(code: number, from: number): string {
   const to = strike(code, from);
   switch (opOf(code)) {
     case 'set':
-      return tr`Srdce drží ${n}, ať drželo cokoli`;
+      return tr`Srdce bude držet ${n}, ať drží cokoli`;
     case 'add':
       return from + n > HEART_MAX ? tr`${from} + ${n} = ${from + n}, do čtyř krystalů se z toho vejde jen ${to}` : `${from} + ${n} = ${to}`;
     case 'double': {
@@ -327,8 +327,8 @@ export function songResult(task: SongTask, lines: readonly number[] | null): str
       return `${commandName(task.code)}: ${sum(task.code, task.start)}.`;
     case 'write':
       return tr`Všechny rozkazy vedou k ${task.goal}.`;
+    // Co Srdce drží, už řekla událost úderu: čtečka by to slyšela dvakrát.
     case 'beat':
-      return heartWords(task.goal);
     case 'why':
       return '';
     case 'short':

@@ -23,7 +23,7 @@ import { SongGame } from '../game/archetypes/songGame.svelte.ts';
 import { LAYOUT } from '../game/progress/migrate';
 import { unlockedIn } from '../game/progress/unlock';
 import { settings } from '../game/settings.svelte.ts';
-import { commandName, songOffer, songSize, songWrong } from '../game/words/songWords';
+import { commandName, songOffer, songResult, songSize, songWrong } from '../game/words/songWords';
 import type { LevelCtx } from '../ui/screens/level/context';
 import { puzzleKey } from '../ui/screens/level/keys';
 import { onSong } from '../ui/screens/level/songEvents';
@@ -186,6 +186,13 @@ describe('zadání podle návrhu', () => {
       const ends = from.map((h) => finalOf(run(t.lines, h), h));
       expect(new Set(ends).size, `${op} ${count}`).toBe(ends.length);
       expect(ends[0], `${op} ${count}: od ${from[0]}`).not.toBe(0);
+      // Druhý začátek nesmí přetéct: zdvojení od jiného čísla než jedničky by osminásobek nepotvrdilo.
+      if (op === 'double') expect(from.map((h) => finalOf(run(t.lines, h), h) / h)).toEqual(from.map(() => 2 ** count));
+      // Co nápověda říká o Vlož: nějakých začátků se trefí víc, ale nikdy všech.
+      if (op !== 'add') {
+        expect(t.hints![1]).toContain('Vlož by nevyšlo od každého čísla.');
+        expect(new Set(Array.from({ length: 16 }, (_, h) => finalOf(run(t.lines, h), h))).size).toBeGreaterThan(1);
+      }
     }
     // „Přičti 3, 4krát“ by se četlo jako dvě čísla vedle sebe.
     expect(shortTask(0x23, 4).say).toContain('Přičti 3, a to čtyřikrát za sebou.');
@@ -235,7 +242,14 @@ describe('zadání podle návrhu', () => {
     for (let s = 1; s <= 60; s++) {
       const q = typeof last === 'function' ? last(seeded(s)) : last;
       expect(q.options[q.correct]).toBe('Výluka');
+      // Když svítí jediný vstup, svítí i Rozcestí a Zlomené pouto: bez „jen když“ by platily i ony.
+      expect(q.question).toBe('Která runa svítí, jen když svítí právě jeden vstup?');
     }
+  });
+
+  it('F-0: co Srdce drží, uslyší čtečka po posledním úderu jednou', () => {
+    // Stav Srdce ohlásí úder sám (onSong, beat). Hlášení o splněné úloze přijde ve stejné chvíli, a tak ho neopakuje.
+    for (const t of tasks('F-0')) expect(songResult(t, null)).toBe('');
   });
 
   it('kvízy Finále neprozrazuje délka odpovědi, česky ani anglicky (DD-03)', () => {
@@ -250,7 +264,7 @@ describe('zadání podle návrhu', () => {
   it('anglická ukázka kroku u zápisu rozkazu se vejde do dvou řádků bubliny (HD-03)', () => {
     // Na 1366 × 650 by třetí řádek (nad 170 znaků) zakryl tlačítko Udeř. Měřeno v prohlížeči.
     const fill = (key: string, ...v: (string | number)[]) => EN[key].replace(/\{(\d)\^?\}/g, (_, k) => String(v[Number(k)]));
-    const reason = fill('Srdce drží {0}, ať drželo cokoli', 12);
+    const reason = fill('Srdce bude držet {0}, ať drží cokoli', 12);
     const step = fill('Srdce drží {0} a má držet {1}. Vede tam třeba {2}: {3}. V knize je to {4}.', 6, 12, fill('Vlož {0}', 'C'), reason, '1C');
     expect(`${step} ${fill('{0} čtveřice má být {1}. Zvýrazněný krystal {2}.', EN['Pravá'], '1100', 'Put out')}`.length).toBeLessThanOrEqual(168);
   });

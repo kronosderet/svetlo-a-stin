@@ -147,7 +147,7 @@ export const ACT4: Record<string, string> = {
   'Přepínej krystaly po jednom a sleduj lampu.': 'Flip the crystals one at a time and watch the lamp.',
   'Kombinace jsou čtyři. Lampa svítí ve dvou z nich. Co mají společného?':
     'There are four combinations. The lamp is lit in two of them. What do they have in common?',
-  'V Řetězech byla Rovnost Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?':
+  'V Řetězech tvořily Rovnost dvě runy, Výluka a za ní Obraceč. Tady je to jeden kámen. Kdy svítí?':
     'In Chains, the Equality was an Exclusion followed by a Reverser. Here it is one stone. When is it lit?',
   'Jedno světlo a jeden stín: lampa mlčí.': 'One light and one shadow: the lamp is dark.',
   'Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka (XOR), moderně XNOR.':
@@ -337,8 +337,8 @@ export const ACT4: Record<string, string> = {
     'The Heart of the Observatory fell silent long ago, but its pulse has stayed here. Memory changes only in its rhythm.',
   'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.':
     'The pulsed resonator changes only at the moment of a pulse. Today it is called a D flip-flop.',
-  'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.':
-    'In a computer, such a heart beats billions of times a second. It is called the clock signal, or just the clock.',
+  'V počítači přijde takový tep miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.':
+    'In a computer, such a pulse comes billions of times a second. It is called the clock signal, or just the clock.',
   'Brána tepu napoprvé, ani jeden tep navíc.': 'The pulse gate on the first try, and not one pulse too many.',
   'Brána tepu': 'Pulse Gate',
   'Natoč točité kameny tak, aby si ozvěna zapamatovala D jen ve chvíli, kdy svítí T. Pak spusť Zkoušku.':

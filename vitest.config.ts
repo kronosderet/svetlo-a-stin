@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // Odehrát patro trvá na vytíženém stroji i přes výchozích 5 s a nasazení by zastavila náhoda, ne chyba.
+    testTimeout: 30_000,
     // Test kontrastu (roomUi.test.ts) čte barvy z app.css, ostatní styly testy nepotřebují.
     css: { include: [/app\.css/] },
   },

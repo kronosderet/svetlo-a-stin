@@ -247,9 +247,9 @@ export const TEACHER: Record<string, string> = {
   'chyba v samotném paritním bitu': 'an error in the parity bit itself',
   'počet paritních bitů pro desku n · n': 'the number of parity bits for an n × n board',
   'Hammingův kód (7,4): tři paritní bity najdou a opraví jednu chybu ze sedmi míst':
-    'The Hamming code (7,4): three parity bits find and correct one error among seven places',
+    'The Hamming code (7,4): three parity bits find and correct one error among seven positions',
   'místo chyby = součet vah, které nesedí; 1 + 4 = 5': 'position of the error = sum of the weights that do not fit; 1 + 4 = 5',
-  'počet paritních bitů pro 15 míst': 'the number of parity bits for 15 places',
+  'počet paritních bitů pro 15 míst': 'the number of parity bits for 15 positions',
   'místo chyby podle kruhů, které se ozvaly': 'the position of an error from the circles that called out',
   'Unicode a UTF-8: písmeno s diakritikou má dva bajty, text čtený jinou znakovou sadou':
     'Unicode and UTF-8: a letter with a diacritic has two bytes; text read with a different character set',

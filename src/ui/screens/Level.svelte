@@ -271,7 +271,11 @@
     rotateTip = false;
     clearTimeout(tipTimer);
     tick().then(() => {
-      if (!matchMedia(PHONE_LANDSCAPE).matches) return showControls(true);
+      if (!matchMedia(PHONE_LANDSCAPE).matches) {
+        // Kvíz uprostřed komnaty (F-3) nechal stránku posunutou dolů: další část začíná zadáním.
+        scrollPage(Math.min(0, stageEl?.getBoundingClientRect().top ?? 0), true);
+        return showControls(true);
+      }
       stageEl?.scrollIntoView({ block: 'start', behavior: 'instant' });
       const content = stageEl?.firstElementChild?.getBoundingClientRect();
       const bar = document.querySelector('.actionbar')?.getBoundingClientRect();
@@ -896,7 +900,7 @@
     <div class="echo-row" class:strip={echoPlace === 'strip'} data-dock>{@render voice()}</div>
   {/if}
 
-  <footer class="actionbar wood" data-dock>
+  <footer class="actionbar wood" class:crowded={canKnow && !!shortcut} data-dock>
     <button type="button" class="btn btn-ghost" onclick={() => game.undo()} disabled={!game.canUndo} title={tr('Zpět (Ctrl+Z)')}>
       <Icon name="undo" /> <span class="label-xs">{tr('Zpět')}</span>
     </button>
@@ -1241,17 +1245,31 @@
       padding: 0 12px;
     }
   }
-  /* Úzký displej: název komnaty se zalomí do dvou řádků místo useknutí. */
-  @media (max-width: 560px) {
+  /* Úzký displej: název komnaty se zalomí místo useknutí. Na telefonu na šířku zůstává jeden řádek, výšku potřebuje hádanka. */
+  @media (max-width: 820px) and (min-height: 501px) {
     h1 {
       font-size: clamp(var(--fs-md), 4.6vw, var(--fs-xl));
       line-height: 1.15;
       white-space: normal;
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
     }
+  }
+  /* Trám se zkratkou („Desku znám“, „Glyfy znám“) má o tlačítko víc: popisky Zpět a Začít znovu zůstanou jen čtečce. */
+  @media (max-width: 620px) {
+    .crowded .label-xs {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 560px) {
     .actionbar {
       gap: 6px;
     }
@@ -1262,6 +1280,17 @@
     .actionbar::before,
     .actionbar::after {
       display: none;
+    }
+    .actionbar.crowded {
+      gap: 4px;
+      padding-inline: 4px;
+    }
+    .actionbar.crowded .btn {
+      min-width: 44px;
+      padding: 0 7px;
+    }
+    .actionbar.crowded .spacer {
+      margin: 0 -4px;
     }
   }
 </style>

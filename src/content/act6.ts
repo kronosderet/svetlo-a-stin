@@ -122,7 +122,7 @@ const levels: LevelDef[] = [
       ],
     },
     presentation: board('Udeř řádky písně tak, aby Srdce drželo číslo ze zadání.'),
-    hints: ['Sleduj číslo pod krystaly před úderem a po něm.', 'Jdi od cíle zpátky: ze kterého čísla se na něj dá dostat jedním úderem?'],
+    hints: ['Sleduj číslo nad krystaly před úderem a po něm.', 'Jdi od cíle zpátky: ze kterého čísla se na něj dá dostat jedním úderem?'],
     echo: {
       intro: ['Srdce Observatoře. Čtyři krystaly a jediný řádek písně.', 'Udeř.'],
       step: {

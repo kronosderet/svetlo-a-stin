@@ -21,6 +21,8 @@ interface TaskBase {
   say: string;
   /** Srdce hlas pozná a po splnění úlohy jednou udeří (V-5 a V-7). */
   beat?: true;
+  /** Vlastní nápovědy (1. a 2. stisk), když část skládá různé druhy úloh; jinak platí nápovědy části. */
+  hints?: readonly [string, string];
   /** Úloha, kterou brána přidala na konec části (značku dává BaseGame.addExtraTask). */
   extra?: true;
 }

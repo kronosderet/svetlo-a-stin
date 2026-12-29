@@ -77,9 +77,13 @@ export class MosaicGame extends BaseGame<MosaicLevel> {
     return h && mosaicStep(this.view.task, this.state, h);
   }
 
-  /** Míchání okem má vlastní nápovědy: druhá řekne barvu slovy, a ta je podle losu (jinak platí nápovědy komnaty). */
+  /**
+   * Nápovědy úlohy, když je má: v části s více druhy úloh by nápovědy části radily k jiné úloze. Míchání okem je
+   * skládá: druhá řekne barvu slovy, a ta je podle losu. Jinak platí nápovědy komnaty.
+   */
   get taskHints(): readonly (string | undefined)[] | null {
     const task = this.view.task;
+    if (task.hints) return task.hints;
     return task.mode === 'mix' && !task.blind ? [MIX_LOOK, mixHint(task)] : null;
   }
 

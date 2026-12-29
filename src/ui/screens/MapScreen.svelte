@@ -507,6 +507,9 @@
   }
   /* Přepínač pater: záložky vlepené do mapy */
   .floors {
+    /* Nad kompasem: ten jinak leží přes poslední záložku a bere jí dotek. */
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: center;
     gap: 8px;
@@ -792,12 +795,6 @@
     .stats .sep {
       display: none;
     }
-    .floors {
-      gap: 6px;
-    }
-    .floor {
-      padding: 0 12px;
-    }
     .compass {
       display: none;
     }
@@ -805,11 +802,10 @@
       font-size: var(--fs-base);
     }
   }
-  /* Malý telefon: na liště jen ikony, záložky pater jen římskou číslicí. */
-  @media (max-width: 420px) {
-    .spacer-xs {
-      display: block;
-      flex: 1;
+  /* Telefon a menší tablet: šest záložek se slovem „Patro“ by přeteklo přes kraj mapy, stačí římská číslice. */
+  @media (max-width: 819px) {
+    .floors {
+      gap: 6px;
     }
     .floor {
       min-width: 48px;
@@ -821,6 +817,22 @@
     }
     .floor .short {
       display: inline;
+    }
+  }
+  /* Malý telefon: na liště jen ikony, razítko u komnaty užší, ať nezakryje konec názvu. */
+  @media (max-width: 420px) {
+    .spacer-xs {
+      display: block;
+      flex: 1;
+    }
+    .node-btn {
+      gap: 10px;
+      padding-right: 6px;
+    }
+    .go {
+      padding: 3px 6px;
+      font-size: var(--fs-xs);
+      letter-spacing: 0.04em;
     }
   }
 </style>

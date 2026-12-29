@@ -38,7 +38,7 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       ctx.failFx('.healer .bench');
       const why = healerWrong(task, state);
       ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong ? level.echo.wrong : why]);
-      ctx.announce(tr`Deska nepřijata. ${why}`);
+      ctx.announce(tr`Hlídači desku nepřijali. ${why}`);
       break;
     }
     case 'step': {

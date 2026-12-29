@@ -142,7 +142,7 @@ export function decodeWrong(task: DecodeTask, st: MosaicState, leaf: number): st
   const { char, code } = task.codes[leaf];
   const rest = codeStream(task).slice(codeStream(task, decoded(task, st.trail)).length);
   const k = [...code].findIndex((c, i) => c !== rest[i]);
-  return tr`K písmenu ${char} vede ${pathWords(code)}. ${k + 1}. krystal ale ${rest[k] === '1' ? tr('svítí, vede doprava') : tr('mlčí, vede doleva')}.`;
+  return tr`K písmenu ${char} vede cesta ${pathWords(code)}. ${k + 1}. krystal ale ${rest[k] === '1' ? tr('svítí, vede doprava') : tr('mlčí, vede doleva')}.`;
 }
 /** Písmeno na stromu pro čtečku: „písmeno E, ve zprávě 9krát, cesta dlouhá 2“. */
 export const leafWords = (task: PlantTask, order: readonly number[], leaf: number): string => {
@@ -155,7 +155,7 @@ function plantStep(task: PlantTask, st: MosaicState, leaf: number): string {
 }
 /** Kolik krystalů by strom ještě ušetřil. */
 const plantWrong = (task: PlantTask, st: MosaicState): string =>
-  tr`Zpráva má ${krystaly(plantCost(task, st.trail))}, jde to o ${plantCost(task, st.trail) - plantBest(task)} kratší. Které časté písmeno má zbytečně dlouhou cestu?`;
+  tr`Zpráva má ${krystaly(plantCost(task, st.trail))}, může být o ${plantCost(task, st.trail) - plantBest(task)} kratší. Které časté písmeno má zbytečně dlouhou cestu?`;
 /** Proč odhad neprošel: nejdřív základ, pak řád výsledku. */
 function estimateWrong(task: EstimateTask, st: MosaicState): string {
   if (st.size !== task.base) return tr`Základ nesedí. ${task.bases[st.size]?.why ?? ''}`.trim();

@@ -400,8 +400,8 @@ export const KODEX: Record<string, string> = {
   'Klopné obvody RS a D, hodiny, registry a posuvné registry, čítač, odčítání doplňkem, násobička a ALU s multiplexorem. Obvody s pamětí jsou sekvenční, obvody bez paměti kombinační. Registry, hodiny, čítač a ALU tvoří jádro procesoru. Chybí řadič: ten čte program a podle kódu operace říká ALU, co má spočítat.':
     'The RS latch and the D flip-flop, the clock, registers and shift registers, the counter, subtraction with the complement, the multiplier, and the ALU with its multiplexer. Circuits with memory are sequential, circuits without memory are combinational. Registers, the clock, the counter and the ALU form the core of a processor. The control unit is still missing: it reads the program and uses the opcode to tell the ALU what to work out.',
   'registry + hodiny + ALU + řadič = procesor': 'registers + clock + ALU + control unit = processor',
-  'Srdci Observatoře zbývá dát program, posloupnost kódů operací, a řadič, který ho bude číst.':
-    'All the Heart of the Observatory still needs is a program, a sequence of opcodes, and a control unit to read it.',
+  'K Srdci Observatoře patří ještě program, posloupnost kódů operací, a řadič, který ho čte.':
+    'Two more things belong to the Heart of the Observatory: a program, which is a sequence of opcodes, and a control unit that reads it.',
   // content/kodex.ts
   'Osm krystalů v řadě. Když svítí všechny, oktáva váží dvě stě padesát pět.':
     'Eight crystals in a row. With every one lit, an octave weighs two hundred and fifty-five.',

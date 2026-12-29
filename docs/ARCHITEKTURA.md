@@ -108,7 +108,7 @@ Klávesy hádanky (číslice na kotouče, šipky na páky, Enter na potvrzení a
 `puzzleKey()` v `src/ui/screens/level/keys.ts`.
 
 Hra se vytváří v `Level.svelte` (`createGame()`) při každém vstupu do komnaty. `App.svelte` obaluje
-komnatu blokem `{#key}`, takže nový pokus (Znovu) postaví komnatu od nuly, s novou hrou a novým
+komnatu blokem `{#key}`, takže nový pokus (Začít znovu) postaví komnatu od nuly, s novou hrou a novým
 losem.
 
 ## 3. Archetypy
@@ -244,7 +244,7 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   `shuffled`, `until` (losuje, dokud výsledek nesplní podmínku), `sequence` a `shuffleOptions`
   (zamíchá možnosti kvízu).
 - **Komnaty na procvičování a zkoušky** mají v datech `generate: (rng) => config`. Při každém vstupu
-  i po Znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
+  i po Začít znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
   Generátory jsou v `src/content/generatorsN.ts`, jeden soubor na patro (Finále má `generators6.ts`).
 - **Kvízy** mohou mít místo pevné otázky generátor `(rng) => QuizQuestion` (`src/content/quizzes.ts`).
   Herní třída ho zavolá při vstupu a možnosti zamíchá.
@@ -359,7 +359,8 @@ většinu z nich.
    klávesy v `src/ui/screens/level/keys.ts`, v `Level.svelte` větve v `createGame()`, `handle()`,
    `bitsOf()` a ve vykreslení desky.
 6. **Testy celé hry:** `createGame`, `look`, `act`, `spoil` a `finish` v
-   `src/tests/stepHintPlaythrough.test.ts`, stejné větve v `src/tests/texts.test.ts` a kontroly
+   `src/tests/stepHintPlaythrough.test.ts`, stejné větve v `src/tests/playRoom.ts` (společný hráč
+   testů texts, english a randomPlay), vykreslení desky v `board()` v `src/tests/english.test.ts` a kontroly
    archetypu v `puzzleChecks()` v `src/content/levels.test.ts`.
 7. **Přístupnost:** popisky pro čtečku (`aria-label`), hlášení po tahu, ovládání klávesnicí, dotykové
    cíle aspoň 44 px. Komponenty jdou vykreslit v testu přes `svelte/server`

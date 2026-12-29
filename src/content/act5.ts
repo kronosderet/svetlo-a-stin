@@ -939,7 +939,9 @@ const levels: LevelDef[] = [
         ],
         echo: {
           intro: ['Druhá část je obraz. Čtyři barvy, na každý bod dva krystaly.'],
-          solved: ['Tohle chtěli, aby po nich zůstalo. Stačilo na to šestnáct oktáv (bajtů).'],
+          // Věta o srdci patří k úloze se srdcem: po ukázce kroku přijde na konec části ještě jiný obraz (HD-21).
+          step: { 0: 'Tohle chtěli, aby po nich zůstalo.' },
+          solved: ['Na celý obraz stačilo šestnáct oktáv (bajtů).'],
         },
       },
       {
@@ -1262,8 +1264,8 @@ const levels: LevelDef[] = [
         ],
         echo: {
           intro: ['Nejdřív adresa. Dva glyfy a v každém jedna prasklina.'],
-          step: { 0: 'Levý glyf je celý.' },
-          solved: ['5C. Tam cesta začíná.'],
+          step: { 0: 'Levý glyf je celý.', 1: '5C. Tam cesta začíná.' },
+          solved: ['Adresa je opravená.'],
         },
       },
       {
@@ -1318,9 +1320,9 @@ const levels: LevelDef[] = [
         ],
         echo: {
           intro: ['Záznam je dlouhý a police krátká. Osaď strom.'],
-          step: { 0: 'Vešel se. Zbývá poslední slovo.' },
+          step: { 0: 'Vešel se. Zbývá poslední slovo.', 1: 'Jsem. Poslední slovo posledního záznamu.' },
           wrong: 'Záznam může být kratší. Které časté písmeno má dlouhou cestu?',
-          complete: 'Jsem. Poslední slovo posledního záznamu.',
+          complete: 'Dál už v záznamu nic není.',
           solved: [],
         },
         quiz: [qOrder, qPointerName],

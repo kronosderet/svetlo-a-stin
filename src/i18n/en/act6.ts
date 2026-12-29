@@ -73,7 +73,7 @@ export const ACT6: Record<string, string> = {
   'Tentýž řádek. Ať Srdce drží 9.': 'The same line. Make the Heart hold 9.',
   'Teď jsou řádky dva. Srdce drží 7, má držet 5.': 'Now there are two lines. The Heart holds 7, it should hold 5.',
   'Udeř řádky písně tak, aby Srdce drželo číslo ze zadání.': 'Strike the lines of the song so that the Heart holds the number in the task.',
-  'Sleduj číslo pod krystaly před úderem a po něm.': 'Watch the number next to the crystals before the beat and after it.',
+  'Sleduj číslo nad krystaly před úderem a po něm.': 'Watch the number above the crystals before the beat and after it.',
   'Jdi od cíle zpátky: ze kterého čísla se na něj dá dostat jedním úderem?': 'Work back from the goal: from which number can you reach it in one beat?',
   'Srdce Observatoře. Čtyři krystaly a jediný řádek písně.': 'The Heart of the Observatory. Four crystals and a single line of a song.',
   'Udeř.': 'Strike it.',
@@ -143,14 +143,14 @@ export const ACT6: Record<string, string> = {
   'Projdi píseň v hlavě od nuly a pak od jiného čísla. O kolik se hodnota změní dohromady?':
     'Go through the song in your head from zero and then from another number. By how much does the value change in total?',
   'Vlož by vyšlo jen od nuly. Hledej rozkaz, který vždycky přidá stejně.': 'Load would only work from zero. Look for a command that always adds the same amount.',
-  'Projdi píseň v hlavě od jedničky a pak od jiného čísla. Kolikrát se hodnota zvětší dohromady?':
-    'Go through the song in your head from 1 and then from another number. How many times bigger is the result?',
-  'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí zdvojit i víckrát naráz: říká to pravý glyf.':
-    'Load would only work from one number. The same machine can double several times at once: the right glyph says how many.',
+  'Projdi píseň v hlavě od jedničky. Kolikrát se hodnota zvětší dohromady?':
+    'Go through the song in your head from 1. How many times bigger is the result?',
+  'Vlož by nevyšlo od každého čísla. Stejný stroj umí zdvojit i víckrát naráz: říká to pravý glyf.':
+    'Load would not work from every number. The same machine can double several times at once: the right glyph says how many.',
   'Projdi píseň v hlavě od osmičky a pak od čtyřky. Co s číslem udělá celá píseň dohromady?':
     'Go through the song in your head from 8 and then from 4. What does the whole song do to the number?',
-  'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí rozpůlit i víckrát naráz: říká to pravý glyf.':
-    'Load would only work from one number. The same machine can halve several times at once: the right glyph says how many.',
+  'Vlož by nevyšlo od každého čísla. Stejný stroj umí rozpůlit i víckrát naráz: říká to pravý glyf.':
+    'Load would not work from every number. The same machine can halve several times at once: the right glyph says how many.',
 
   // F-3
   'Zpěv Srdce': 'Song of the Heart',
@@ -192,6 +192,7 @@ export const ACT6: Record<string, string> = {
   'Světlo, stín, světlo, stín. A žádné Ticho na konci.': 'Light, shadow, light, shadow. And no Silence at the end.',
   'Srdce tluče. Píseň, kterou zpívá, je tvoje.': 'The Heart is beating. The song it sings is yours.',
   'Nic víc v ní není: jen světlo, stín a dohoda, jak je číst.': 'There is nothing more in it: just light, shadow and an agreement on how to read them.',
+  'Nic víc v té písni není: jen světlo, stín a dohoda, jak je číst.': 'There is nothing more in that song: just light, shadow and an agreement on how to read them.',
   'Dva řádky. Kratší píseň, která střídá světlo a stín, neexistuje.': 'Two lines. There is no shorter song in which light and shadow take turns.',
 
   // Karta patra

@@ -535,6 +535,37 @@ describe('V-3 až V-6: záznam čísly', () => {
       }
     }
   });
+
+  it('měření vlny: v žádném sloupci neprochází uprostřed mezi dvěma výškami, kde by rozhodlo zaokrouhlení', () => {
+    const tasks = [...SEEDS.flatMap((s) => genV5Measure(seeded(s)).tasks), ...partsOf(getLevel('V-5')!).flatMap((p) => (p as MosaicLevel).config.tasks)] as LevelsTask[];
+    const waves = tasks.filter((t) => t.mode === 'levels' && t.wave);
+    expect(waves.length).toBeGreaterThan(SEEDS.length);
+    for (const t of waves) {
+      for (let k = 0; k < 8; k++) {
+        const v = waveAt(t.wave!, k / 8) * (t.levels - 1);
+        expect(Math.abs(v - Math.floor(v) - 0.5), `${JSON.stringify(t.wave)}, ${k + 1}. sloupec`).toBeGreaterThan(0.15);
+      }
+    }
+  });
+
+  it('nápovědy radí k úloze na obrazovce, ne k jiné úloze téže části', () => {
+    // Část s více druhy úloh: každá úloha má vlastní nápovědy, nebo je má část celé na ni (jediná bez vlastních).
+    for (const level of ACT_V.levels) {
+      for (const p of partsOf(level)) {
+        if (p.kind !== 'mosaic') continue;
+        for (const config of [p.config, ...(p.generate ? [1, 2, 3].map((s) => p.generate!(seeded(s))) : [])]) {
+          const bare = new Set(config.tasks.filter((t) => !t.hints && !(t.mode === 'mix' && !t.blind)).map((t) => t.mode));
+          if (!['V-4', 'V-7', 'V-12', 'V-15'].includes(level.id)) continue;
+          expect(bare.size, `${level.id} ${p.title}: ${[...bare].join(', ')}`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    // Hra je opravdu podá: otázka na velikost mřížky neradí, jak číst glyf.
+    const game = new MosaicGame(part<MosaicLevel>('V-4', 0), () => {});
+    expect(game.taskHints).toBeNull();
+    const size = part<MosaicLevel>('V-4', 0).config.tasks[1];
+    expect(size.hints?.[0]).toContain('body celé mřížky');
+  });
 });
 
 describe('V-7 Poslední zpráva', () => {

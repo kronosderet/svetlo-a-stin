@@ -10,7 +10,7 @@ import { tr } from '../i18n';
 /** Epilog po obrazovkách: Srdce a věž, slova Lumenitů s dnešními jmény, poslední věta Echa. */
 export const EPILOGUE = {
   title: tr('Srdce zpívá'),
-  heart: [tr('Srdce tluče tvou píseň a Observatoř se rozsvěcuje, patro po patru.'), tr('Nic víc v ní není: jen světlo, stín a dohoda, jak je číst.')],
+  heart: [tr('Srdce tluče tvou píseň a Observatoř se rozsvěcuje, patro po patru.'), tr('Nic víc v té písni není: jen světlo, stín a dohoda, jak je číst.')],
   /** Jen pro píseň o dvou řádcích, kratší opravdu není (ověřeno výpočtem v core/puzzles/song.test.ts). */
   shortest: tr('Dva řádky. Kratší píseň, která střídá světlo a stín, neexistuje.'),
   wordsTitle: tr('Slova Lumenitů'),

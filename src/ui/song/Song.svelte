@@ -82,11 +82,21 @@
     });
   });
 
+  /** Nová úloha začíná zadáním: stránka posunutá k možnostem nebo ke kvízu by ho nechala nad horním okrajem. */
+  let taskEl: HTMLElement | undefined = $state();
+  $effect(() => {
+    void task;
+    tick().then(() => {
+      const top = taskEl?.getBoundingClientRect().top ?? 0;
+      if (top < 0) scrollBy({ top: top - 8, behavior: 'instant' });
+    });
+  });
+
   /** Zkusit kratší: tlačítka rozhodnutí zmizí, fokus přejde na první úpravu, která píseň zkrátí. */
   let dropBtn: HTMLButtonElement | undefined = $state();
   function shorter() {
     game.shorter();
-    tick().then(() => dropBtn?.focus({ preventScroll: true }));
+    tick().then(() => dropBtn?.focus());
   }
 
   // Deska zmizela (odchod z komnaty, další část): nedoznělá píseň nesmí hrát dál.
@@ -98,7 +108,7 @@
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
 
-  <header class="task">
+  <header class="task" bind:this={taskEl}>
     {#key task}
       <p class="task-text carved" in:fly={{ y: -8, duration: 260 * m }}><Rich text={task.say} /></p>
     {/key}

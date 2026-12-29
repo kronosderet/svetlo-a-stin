@@ -157,8 +157,8 @@ const COUNT: Record<number, string> = { 2: tr('dvakrát'), 3: tr('třikrát'), 4
 /** F-2: čím začít u zkracované písně. Půlení chce čísla, od kterých něco zbude a pokaždé něco jiného. */
 const SHORT_HINTS: Partial<Record<Op, [string, string]>> = {
   add: ['Projdi píseň v hlavě od nuly a pak od jiného čísla. O kolik se hodnota změní dohromady?', 'Vlož by vyšlo jen od nuly. Hledej rozkaz, který vždycky přidá stejně.'],
-  double: ['Projdi píseň v hlavě od jedničky a pak od jiného čísla. Kolikrát se hodnota zvětší dohromady?', 'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí zdvojit i víckrát naráz: říká to pravý glyf.'],
-  halve: ['Projdi píseň v hlavě od osmičky a pak od čtyřky. Co s číslem udělá celá píseň dohromady?', 'Vlož by vyšlo jen od jednoho čísla. Stejný stroj umí rozpůlit i víckrát naráz: říká to pravý glyf.'],
+  double: ['Projdi píseň v hlavě od jedničky. Kolikrát se hodnota zvětší dohromady?', 'Vlož by nevyšlo od každého čísla. Stejný stroj umí zdvojit i víckrát naráz: říká to pravý glyf.'],
+  halve: ['Projdi píseň v hlavě od osmičky a pak od čtyřky. Co s číslem udělá celá píseň dohromady?', 'Vlož by nevyšlo od každého čísla. Stejný stroj umí rozpůlit i víckrát naráz: říká to pravý glyf.'],
 };
 /** F-2: count stejných řádků jedním. */
 export const shortTask = (code: number, count: number): ShortTask => ({

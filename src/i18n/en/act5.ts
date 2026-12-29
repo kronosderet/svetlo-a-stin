@@ -345,6 +345,13 @@ export const ACT5: Record<string, string> = {
   'Osm oktáv za jedno písmeno. V knize mu stačila jediná.': 'Eight octaves for one letter. In the book, one was enough.',
   'Zjemnění': 'Finer Grid',
   'Zvol mřížku a odstíny, aby se obraz vešel.': 'Choose the grid and the shades so that the picture fits.',
+  'Spočítej body celé mřížky. Na každý je jeden krystal (bit).': 'Count the dots of the whole grid. Each one takes one crystal (bit).',
+  'Oktáva (bajt) je osm krystalů. Kolikrát se osm vejde do počtu všech bodů?':
+    'An octave (byte) is eight crystals. How many times does eight go into the number of all the dots?',
+  'Dvakrát jemnější je mřížka na šířku i na výšku. Na kolik menších se rozdělí každý bod?':
+    'The grid is twice as fine in both width and height. How many smaller dots does each dot split into?',
+  'Převrať v duchu jeden krystal v písmenu, v jednom bodu a v jednom měření. Co se změní na něco jiného a co jen trochu ujede?':
+    'In your mind, flip one crystal in a letter, in one dot and in one measurement. What turns into something else, and what is only slightly off?',
   'Počítej krystaly (bity): kolik je bodů a kolik krystalů má jeden bod.': 'Count the crystals (bits): how many dots there are, and how many crystals each dot has.',
   'Porovnej záznam s předlohou. Ztrácejí se tenké čáry, nebo chybějí přechody?':
     'Compare the record with the original. Are thin lines getting lost, or is the smooth shading missing?',
@@ -436,7 +443,8 @@ export const ACT5: Record<string, string> = {
   'Rozepiš glyf na krystaly a rozděl je na dvojice. Barvu dvojice najdeš pod obrazem.':
     'Write the glyph out as crystals and split them into pairs. The colour of each pair is under the picture.',
   'Druhá část je obraz. Čtyři barvy, na každý bod dva krystaly.': 'The second part is a picture. Four colours, two crystals for each dot.',
-  'Tohle chtěli, aby po nich zůstalo. Stačilo na to šestnáct oktáv (bajtů).': 'This is what they wanted to leave behind. Sixteen octaves (bytes) were enough for it.',
+  'Tohle chtěli, aby po nich zůstalo.': 'This is what they wanted to leave behind.',
+  'Na celý obraz stačilo šestnáct oktáv (bajtů).': 'Sixteen octaves (bytes) were enough for the whole picture.',
   'Hlas': 'Voice',
   'Podle glyfů nastav vlnu a hlas ulož na polici.': 'Set the wave from the glyphs and store the voice on the shelf.',
   'Každý glyf patří jednomu sloupci, zleva doprava. A je 10, F je 15.': 'Each glyph belongs to one column, from left to right. A is 10, F is 15.',
@@ -598,6 +606,7 @@ export const ACT5: Record<string, string> = {
   'Nejdřív adresa. Dva glyfy a v každém jedna prasklina.': 'The address comes first. Two glyphs, and a crack in each of them.',
   'Levý glyf je celý.': 'The left glyph is whole.',
   '5C. Tam cesta začíná.': '5C. That is where the path begins.',
+  'Adresa je opravená.': 'The address is repaired.',
   'Cesta': 'Path',
   'Od opravené adresy jdi po policích a přečti slovo.': 'From the corrected address, go along the shelves and read the word.',
   'Číslo na štítku je adresa police, odkaz se šipkou (ukazatel) je adresa té další.':
@@ -624,6 +633,7 @@ export const ACT5: Record<string, string> = {
   'Vešel se. Zbývá poslední slovo.': 'It fits. The last word remains.',
   'Záznam může být kratší. Které časté písmeno má dlouhou cestu?': 'The record can be shorter. Which frequent letter has a long path?',
   'Jsem. Poslední slovo posledního záznamu.': 'Echo. The last word of the last record.',
+  'Dál už v záznamu nic není.': 'There is nothing more in the record.',
   'Pod Hlubinou leží Archiv. Lumenité do něj ukládali zprávy, barvy, obrazy i hlasy, všechno světlem a stínem.':
     'Beneath the Depths lies the Archive. In it the Lumenites stored messages, colours, pictures and voices, all in light and shadow.',
   'Glyfy jako číslice, písmena a barvy jako čísla, obraz a zvuk z krystalů, krátký zápis a v Hlubších síních hlídači, kteří chybu najdou i opraví.':
@@ -635,7 +645,7 @@ export const ACT5: Record<string, string> = {
   '{0}. oktáva patří {1}: {2} znamená {3}, ne {4}.': 'Octave {0} belongs to {1}: {2} means {3}, not {4}.',
   '{0} {1} je {2}': '{0} {1} is {2}',
   'Čti kód po oktávách: {0}.': 'Read the code octave by octave: {0}.',
-  'Teď poslepu, jen kódem: {0}. Barvu uvidíš, až ji potvrdíš.': 'Now blind, from the code alone: {0}. You will see the colour after you confirm it.',
+  'Teď poslepu, jen podle slov: {0}. Barvu uvidíš, až ji potvrdíš.': 'Now blind, from words alone: {0}. You will see the colour after you confirm it.',
   'Namíchej stejnou barvu, jakou má dlaždice.': 'Mix the same colour as the tile.',
   'Dokresli obraz podle glyfů: každý řádek má dvě čtveřice, světlo je rozsvícený bod.':
     'Finish the picture from the glyphs: each row has two quartets, and light is a lit dot.',
@@ -849,7 +859,7 @@ export const ACT5: Record<string, string> = {
   'Kolik krystalů chce {0} {1}? A kolik je bodů?': 'How many crystals do {0} {1} need? And how many dots are there?',
   '{0} · {1} = {2} bodů po {3} krystalech je {4} krystalů, tedy {5} : 8 = {6} oktáv.':
     '{0} × {1} = {2} dots with {3} crystals each make {4} crystals, that is {5} ÷ 8 = {6} octaves.',
-  'Jak krátce zapíšeš {0}?': 'How do you write {0} in short notation?',
+  'Jak krátce zapíšeš {0}? Vzor: AAAB je 3A1B.': 'How do you write {0} in short notation? Example: AAAB is 3A1B.',
   'Počty se ztratily. Z ABC už původní řadu nikdo nevrátí.': 'The counts are lost. No one can bring the original row back from ABC.',
   'A je za sebou {0}, B {1}. Počty jsou prohozené.': 'There are {0} As in a row and {1} Bs. The counts are swapped.',
   'Jen celková délka nestačí. Není z ní poznat, kde který úsek končí.': 'The total length alone is not enough. It does not say where each run ends.',

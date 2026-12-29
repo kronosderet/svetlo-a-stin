@@ -15,7 +15,7 @@ export const WORDS: Record<string, string> = {
   'obrátí světlo ve stín a stín ve světlo': 'turns light into shadow and shadow into light',
   'svítí, jen když svítí oba vstupy': 'is lit only when both inputs are lit',
   'svítí, když svítí aspoň jeden vstup': 'is lit when at least one input is lit',
-  'svítí, když svítí právě jeden vstup': 'is lit when exactly one input is lit',
+  'svítí, jen když svítí právě jeden vstup': 'is lit only when exactly one input is lit',
   'mlčí, jen když svítí oba vstupy': 'is dark only when both inputs are lit',
   'svítí, jen když oba vstupy mlčí': 'is lit only when both inputs are dark',
   'svítí, když jsou oba vstupy stejné': 'is lit when both inputs are the same',
@@ -505,6 +505,7 @@ export const WORDS: Record<string, string> = {
   'Řádek {0} nesedí. Pusť v duchu světlo obvodem krok za krokem: co dorazí k lampě?':
     'Row {0} is wrong. In your mind, send light through the circuit step by step: what reaches the lamp?',
   'Deska nepřijata. {0}': 'Tablet not accepted. {0}',
+  'Hlídači desku nepřijali. {0}': 'Board not accepted. {0}',
   'Ano, pod závojem je {0}.': 'Yes, under the veil is the {0}.',
   'Deska přijata.': 'Tablet accepted.',
   'Deska přijata. Je tu další.': 'Tablet accepted. Here is another one.',
@@ -717,11 +718,11 @@ export const WORDS: Record<string, string> = {
   '{0}: {1} vede {2} a tam je písmeno {3}. Dotkni se zvýrazněného písmene.': '{0}: {1} leads {2}, and there you find the letter {3}. Touch the highlighted letter.',
   'Znovu od kořene': 'From the root again',
   'Od kořene': 'From the root',
-  'K písmenu {0} vede {1}. {2}. krystal ale {3}.': 'The way to the letter {0} is {1}. But crystal {2} {3}.',
+  'K písmenu {0} vede cesta {1}. {2}. krystal ale {3}.': 'The way to the letter {0} is {1}. But crystal {2} {3}.',
   'písmeno {0}, ve zprávě {1}, kód {2}': 'letter {0}, {1} in the message, code {2}',
   '{0} je ve zprávě častěji ({1}) než {2} ({3}), a přitom nemá kratší kód. Posuň zvýrazněné písmeno blíž ke kořeni.':
     '{0} comes up more often in the message ({1}) than {2} ({3}), yet its code is not shorter. Move the highlighted letter closer to the root.',
-  'Zpráva má {0}, jde to o {1} kratší. Které časté písmeno má zbytečně dlouhou cestu?':
+  'Zpráva má {0}, může být o {1} kratší. Které časté písmeno má zbytečně dlouhou cestu?':
     'The message takes {0}, and it could be {1} shorter. Which frequent letter has a path that is too long?',
   'Základ nesedí. {0}': 'The basis is wrong. {0}',
   'Základ sedí, výsledek má být {0}. Počítej po tisících: 1 GB je 1000 MB.': 'The basis is right, but the result should be {0}. Count in thousands: 1 GB is 1,000 MB.',
@@ -805,8 +806,8 @@ export const WORDS: Record<string, string> = {
   'Přičti {0}': 'Add {0}',
   'Výluka {0}': 'Exclusion {0}',
   'Znovu od řádku {0}': 'Again from line {0}',
-  'neznámý rozkaz': 'unknown command',
-  'Srdce drží {0}, ať drželo cokoli': 'the Heart holds {0}, whatever it held before',
+  'neznámý rozkaz': 'an unknown command',
+  'Srdce bude držet {0}, ať drží cokoli': 'the Heart will hold {0}, whatever it holds now',
   '{0} + {1} = {2}, do čtyř krystalů se z toho vejde jen {3}': '{0} + {1} = {2}, only {3} of it fits into four crystals',
   '{0} · {1} = {2}, do čtyř krystalů se z toho vejde jen {3}': '{0} × {1} = {2}, only {3} of it fits into four crystals',
   '{0} : {1} = {2}, zbytek vypadne': '{0} ÷ {1} = {2}, the remainder falls out',
