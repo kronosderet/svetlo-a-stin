@@ -108,6 +108,10 @@ describe('volba zdrojů pod deskou', () => {
       expect(g.state.wires[key]).not.toBe(source);
       expect(g.moves).toBe(0);
       g.skip();
+      while (g.phase === 'quiz') {
+        g.answer(g.question!.correct);
+        g.continueQuiz();
+      }
       expect(g.free).toBe(true);
       g.chooseWire(key, source);
       expect(g.state.wires[key]).toBe(source);

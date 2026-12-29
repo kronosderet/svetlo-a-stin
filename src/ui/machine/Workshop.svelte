@@ -363,17 +363,22 @@
             {tr('Od tmy')}
           </button>
         {/if}
-        {#if game.phase === 'play'}
-          <button
-            type="button"
-            class="btn btn-primary btn-lg"
-            class:hl={game.hintTest}
-            aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
-            onclick={() => game.test()}
-            disabled={!game.playing}>{tr('Zkouška')}</button
-          >
+        {#if seat || game.phase === 'play'}
+          <!-- Telefon na šířku: Zkouška a volba zdrojů drží u spodního kraje panelu, posouvá se jen zadání nad nimi. -->
+          <div class="side-dock">
+            {#if seat}<div class="side-pick">{@render seatChoice(true)}</div>{/if}
+            {#if game.phase === 'play'}
+              <button
+                type="button"
+                class="btn btn-primary btn-lg"
+                class:hl={game.hintTest}
+                aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
+                onclick={() => game.test()}
+                disabled={!game.playing}>{tr('Zkouška')}</button
+              >
+            {/if}
+          </div>
         {/if}
-        {#if seat}<div class="side-pick">{@render seatChoice(true)}</div>{/if}
       </div>
     {/if}
   </div>
@@ -795,6 +800,9 @@
   .bench-pick {
     width: 100%;
   }
+  .side-dock {
+    display: contents;
+  }
   @media (max-height: 500px) and (orientation: landscape) {
     .workshop {
       gap: 4px;
@@ -826,9 +834,16 @@
     .bench-pick {
       display: none;
     }
-    /* Volba zdrojů zůstane na očích, i když se zadání a tabulka nad ní posouvají. */
+    /* Zkouška a volba zdrojů zůstanou na očích, i když se zadání a tabulka nad nimi posouvají. */
     .side-pick {
       display: block;
+      width: 100%;
+    }
+    .side-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       position: sticky;
       bottom: 0;
       z-index: 2;
@@ -866,7 +881,7 @@
       padding: 0;
     }
     .side :global(.btn-lg) {
-      min-height: 42px;
+      min-height: 44px;
     }
   }
 </style>
