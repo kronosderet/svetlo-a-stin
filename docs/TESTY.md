@@ -80,6 +80,10 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/game/extraTask.test.ts` | zkouška navíc v bráně: stejný druh úlohy, ne opakování, najde se u každé úlohy každé brány s losováním | |
 | `src/game/progress/migrate.test.ts` | převod uloženého postupu mezi rozvrženími komnat (z nejstaršího, do rozvržení 4 a 5, postup z novější verze beze změny) | `src/game/migrate.test.ts` |
 | `src/game/progress/progressFile.test.ts` | soubor s postupem: zápis a čtení, jméno a statistiky, značka formátu, soubor z novější verze | `src/game/progressFile.test.ts` |
+| `src/game/progress/tabs.test.ts` | postup ve více kartách: nic se neztratí ani nesečte dvakrát v žádném pořadí zápisů a událostí, smazaný a načtený postup druhá karta nevrátí, starší a novější verze hry, plné úložiště | |
+| `src/game/progress/progressLink.test.ts` | spojený soubor s postupem: doplní i komnatu z jiné karty, postup dalšího hráče se do něj nedostane | |
+| `src/game/pwa.test.ts` | nová verze ve více kartách: rozehranou komnatu v jiné kartě nepřeruší | |
+| `src/game/teacher/classFiles.test.ts` | soubory třídy: stejně pojmenované soubory, znovu nahraný student, přetažená složka, nečitelný soubor, student beze jména | |
 | `src/game/teacher/classOverview.test.ts` | přehled třídy: hotové komnaty po patrech, další komnata na základní cestě, kde se třída zasekla | `src/game/classOverview.test.ts` |
 | `src/game/teacher/pin.test.ts` | SHA-256 a ověření PINu učitelského režimu | `src/game/pin.test.ts` |
 | `src/game/words/cascadeWords.test.ts` | hlášky Kaskády bez krystalů přenosu a vysvětlení, proč se krystal nerozsvítil | `src/game/cascadeWords.test.ts` |
@@ -96,7 +100,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/englishRooms.test.ts` | komnaty s anglickými slovy: znovu celá kontrola dat a řešitelnosti (`levels.test.ts`) v angličtině a podmínky slov patra V | |
 | `src/i18n/dictionary.test.ts` | anglický slovník: každý text ze zdrojů má překlad, nic navíc, v kódu není text mimo `tr()`, místa šablon sedí | |
 | `src/tests/gameFlow.test.ts` | tok hry: vítězná deska po velké bráně, epilog po poslední komnatě, glyf záznamu Kodexu = glyf komnaty (D1, D2) | `src/content/v046tok.test.ts` (0.4.6) |
-| `src/tests/teacher.test.ts` | učitel a postup: Strážce schodů v postupu, přehled třídy, pracovní list, karta patra pro učitele u každé komnaty (D3 až D6) | `src/game/v046ucitel.test.ts` (0.4.6) |
+| `src/tests/teacher.test.ts` | učitel a postup: Strážce schodů v postupu, přehled třídy, pracovní list (i co student píše sám, slovníček a Kniha rozkazů), karta patra pro učitele u každé komnaty (D3 až D6) | `src/game/v046ucitel.test.ts` (0.4.6) |
 | `src/tests/screenReaderFloors12.test.ts` | čtečka v patrech I a II: číslování krystalů zprava, vzory slovy, strany glyfů, zadání při přechodu části (E1, E2) | `src/game/v046ctecka12.test.ts` (0.4.6) |
 | `src/tests/screenReaderFloors34.test.ts` | čtečka a dotyk v patrech III a IV: popisky, pořadí tabulátoru, živé oblasti (E3 až E6) | `src/content/v046ctecka34.test.ts` (0.4.6) |
 | `src/tests/playtestUi.test.ts` | rozhraní podle playtestu se třídou: vítězná deska po bráně, přehled třídy podle podílu žáků, odhad času na kartě patra a v tabulce v README | `src/game/v047rozhrani.test.ts` (0.4.7) |

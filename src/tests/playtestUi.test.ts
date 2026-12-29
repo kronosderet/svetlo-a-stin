@@ -324,6 +324,27 @@ describe('karta patra: odhad času podle playtestu', () => {
     expect(readme).toContain('Čas patra I vychází z playtestu');
   });
 
+  it('minuty a vyučovací hodiny stojí na každé kartě zvlášť a README uvádí stejná čísla (DD-10)', () => {
+    /** „asi 60 až 90 minut, dvě vyučovací hodiny…“: rozsah minut, za ním počet hodin. */
+    const minutes = (text: string) => /^asi (\d+) až (\d+) minut, .*?vyučovací hodin/.exec(text)?.slice(1).map(Number);
+    /** Samotné „hodina“ znamenalo jednou 45 a jindy 60 minut. */
+    const bare = (text: string) => [...text.matchAll(/(\S+ )?hodin\p{L}*/gu)].map((m) => m[0]).filter((t) => !t.startsWith('vyučovací '));
+    for (const act of ACTS) {
+      const card = TEACHER_FLOORS[act.numeral];
+      const row = readme.split(/\r?\n/).find((l) => l.startsWith(act.numeral === 'F' ? '| Finále ' : `| ${act.numeral} `))!;
+      expect(bare(row), act.numeral).toEqual([]);
+      for (const text of [card.basic, ...(advancedRooms(act).length ? [card.deep] : [])]) {
+        const [from, to] = minutes(text) ?? [];
+        expect(to, `${act.numeral}: ${text}`).toBeGreaterThan(from);
+        // Rozsah, podle kterého jde plánovat (III dřív slibovalo 12 až 45 minut).
+        expect(to / from, `${act.numeral}: ${text}`).toBeLessThan(2.5);
+        expect(row, act.numeral).toContain(`asi ${from} až ${to} minut`);
+        expect(bare(text), act.numeral).toEqual([]);
+      }
+    }
+    expect(TEACHER_FLOORS.V.basic).toContain('dvě vyučovací hodiny: V-0 až V-3 a V-4 až V-7');
+  });
+
   it('karta i README říkají o Hlubších síních totéž co docs/PLAYTEST.md: 12 z 18 pokračovalo, 10 z nich je prošlo', () => {
     // Kontrola 0.4.7: „12 z 18 stihlo i většinu Hlubších síní“ neplatilo, většinu jich prošlo 10 z těch 12.
     expect(playtest).toMatch(/12 z 18 po bráně I-7 pokračovalo do Hlubších síní patra I a deset z nich je prošlo celé nebo skoro\s+celé/);

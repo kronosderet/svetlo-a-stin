@@ -126,6 +126,16 @@ export function parseProgress(text: string, levelIds: string[], kodexIds: string
   };
 }
 
+/** Kdy hra soubor uložila (ISO čas z obalu), nebo prázdný text, když tam platný čas není. */
+export function savedAt(text: string): string {
+  try {
+    const time = (JSON.parse(text) as { ulozeno?: unknown }).ulozeno;
+    return typeof time === 'string' && !Number.isNaN(Date.parse(time)) ? time : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Obsahuje postup `a` všechno, co je v `b` (každou komnatu a pečeť)? */
 export function covers(a: ProgressData, b: ProgressData): boolean {
   return Object.entries(b.levels).every(([id, rec]) => {
