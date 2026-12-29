@@ -702,7 +702,8 @@ const levels: LevelDef[] = [
     title: 'Tep Srdce',
     kind: 'mixed',
     echo: {
-      intro: ['Srdce Observatoře mlčí, ale tady po něm zůstal tep. Paměť se mění jen v jeho rytmu.'],
+      // „Kdysi utichlo“ platí i pro toho, kdo přijde do Hlubších síní až po Finále, kde Srdce zase tluče.
+      intro: ['Srdce Observatoře kdysi utichlo, ale jeho tep tu zůstal. Paměť se mění jen v jeho rytmu.'],
       solved: [
         'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.',
         'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.',
@@ -1117,7 +1118,7 @@ const levels: LevelDef[] = [
     title: 'Velká brána Hlubiny',
     kind: 'mixed',
     echo: {
-      intro: ['Srdce Observatoře mlčí, ale jeho stroje znáš.', 'Brána chce totéž, co má ono: paměť, tep a runy v jednom.'],
+      intro: ['Srdce Observatoře kdysi utichlo, ale jeho stroje znáš.', 'Brána chce totéž, co má ono: paměť, tep a runy v jednom.'],
       solved: [
         'Velká brána Hlubiny je otevřená.',
         'Volič operace teď i sčítá a lampa přenos hlásí vyšší řád. Takhle vypadá skutečná aritmeticko-logická jednotka (ALU), jen má víc operací a víc krystalů.',

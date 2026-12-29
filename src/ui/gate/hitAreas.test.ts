@@ -11,6 +11,7 @@ import { FINGER_PX, MOUSE_PX, cramped, hitAreas, type Area, type Spot } from './
 import * as gate from './layout';
 import * as machine from '../machine/layout';
 import SeatPick from './SeatPick.svelte';
+import { SeatTurn } from './seatTurn.svelte.ts';
 import { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
 import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
 import type { GateLevel, MachineLevel } from '../../content/types';
@@ -119,6 +120,16 @@ describe('volba zdrojů pod deskou', () => {
     expect(machine.seatOrder(m).map((s) => s.key)).toEqual(['h1:0', 'h1:1', 'h2:0', 'h2:1']);
     const chain = (part('IV-3', 'Řetěz sčítaček') as MachineLevel).config.tasks[2].machine;
     expect(machine.seatOrder(chain).map((s) => s.owner)).toEqual(['fa2', 'fa1', 'fa0']);
+  });
+
+  it('v nové úloze začíná od prvního kamene, i když se kameny jmenují stejně', () => {
+    const [first, second] = (part('IV-6', 'Rozdělovač') as MachineLevel).config.tasks;
+    const turn = new SeatTurn();
+    expect(turn.in(first)).toBeNull();
+    turn.pick(first, 'd3:1');
+    expect(turn.in(first)).toBe('d3:1');
+    expect(machine.seatOrder(second.machine).map((s) => s.key)).toContain('d3:1');
+    expect(turn.in(second)).toBeNull();
   });
 
   it('řekne, který kámen točí, a zvolený zdroj i ukázku kroku ohlásí čtečce', () => {

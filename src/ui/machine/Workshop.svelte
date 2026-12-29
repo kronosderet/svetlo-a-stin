@@ -12,6 +12,7 @@
   import { fly } from 'svelte/transition';
   import MachineBoard from './MachineBoard.svelte';
   import SeatPick from '../gate/SeatPick.svelte';
+  import { SeatTurn } from '../gate/seatTurn.svelte.ts';
   import MiniPattern from '../MiniPattern.svelte';
   import Icon from '../Icon.svelte';
   import Pips from '../Pips.svelte';
@@ -64,12 +65,13 @@
    */
   const seats = $derived(task.mode === 'build' ? seatOrder(machine) : []);
   let cramped = $state(false);
-  let turning: string | null = $state(null);
+  const turn = new SeatTurn();
+  const turning = $derived(turn.in(task));
   const seatAt = $derived(Math.max(0, seats.findIndex((s) => s.key === turning)));
   const seat = $derived(cramped && (game.phase === 'play' || game.free) ? (seats[seatAt] ?? null) : null);
   const hintSeat = $derived(hl && 'socket' in hl ? hl.socket : null);
   $effect(() => {
-    if (hintSeat) turning = hintSeat;
+    if (hintSeat) turn.pick(task, hintSeat);
   });
   /** Obal desky: na úzkém displeji se posune ke kameni, který nabídka nebo ukázka kroku právě ukazuje. */
   let wrapEl: HTMLElement | undefined = $state();
@@ -78,7 +80,7 @@
   });
   /** Dotek na točitý kámen: pootočí se a nabídka pod deskou patří jemu. */
   function onSocket(key: string) {
-    turning = key;
+    turn.pick(task, key);
     game.cycleWire(key);
   }
   const hlPulse = $derived(!!game.hintTarget && 'pulse' in game.hintTarget);
@@ -181,7 +183,7 @@
         hint={h && 'socket' in h && h.socket === seat.key ? h.source : null}
         disabled={!touch}
         {compact}
-        onStep={(d) => (turning = seats[(seatAt + d + seats.length) % seats.length].key)}
+        onStep={(d) => turn.pick(task, seats[(seatAt + d + seats.length) % seats.length].key)}
         onPick={(source) => game.chooseWire(seat.key, source)}
       />
     {/if}

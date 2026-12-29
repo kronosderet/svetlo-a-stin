@@ -52,7 +52,12 @@ describe('HD-12 a HD-22: Srdce v patře IV mlčí', () => {
       expect(t).not.toMatch(/Srdce( Observatoře)? tluče|tluče Srdce/);
       expect(t).not.toMatch(/[Nn]ejhlubší/);
     }
-    for (const id of ['IV-0', 'IV-9', 'IV-15']) expect(getLevel(id)!.echo.intro.join(' '), id).toMatch(/Srdce Observatoře,? mlčí/);
+    expect(getLevel('IV-0')!.echo.intro.join(' ')).toMatch(/Srdce Observatoře, mlčí/);
+    // Do Hlubších síní zve i epilog, a po něm už Srdce tluče: věta musí platit před Finále i po něm.
+    for (const id of ['IV-9', 'IV-15']) {
+      expect(getLevel(id)!.echo.intro.join(' '), id).toMatch(/Srdce Observatoře kdysi utichlo/);
+      expect(getLevel(id)!.echo.intro.join(' '), id).not.toMatch(/mlčí/);
+    }
   });
   it('úder zazní právě tam, kde závěr zve k poslechu', () => {
     for (const l of ROOMS) {

@@ -72,8 +72,8 @@ export class MachineGame extends BaseGame<MachineLevel> {
   readonly kind = 'machine';
 
   state: MachineState = $state(initMachine());
-  /** Splněný stroj, který během pauzy po splněné úloze zůstává vidět. */
-  held: MachineView | null = $state(null);
+  /** Splněný stroj, který během pauzy po splněné úloze zůstává vidět. Raw ze stejného důvodu jako v Bráně (gateGame). */
+  held: MachineView | null = $state.raw(null);
   /** Roste s každým tepem (animace srdce). */
   beats = $state(0);
 

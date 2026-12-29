@@ -279,7 +279,7 @@
     margin: 0;
   }
   .letter.blank {
-    color: var(--stone-400);
+    color: var(--text-muted);
     text-shadow: none;
   }
   .letter {

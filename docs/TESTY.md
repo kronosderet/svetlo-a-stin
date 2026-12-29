@@ -88,7 +88,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/game/teacher/pin.test.ts` | SHA-256 a ověření PINu učitelského režimu | `src/game/pin.test.ts` |
 | `src/game/words/cascadeWords.test.ts` | hlášky Kaskády bez krystalů přenosu a vysvětlení, proč se krystal nerozsvítil | `src/game/cascadeWords.test.ts` |
 | `src/game/words/text.test.ts` | česká sazba, indexy a šipky, předložky v/ve a s/se před číslem, skloňování podle počtu, nečitelná slova, zápis verze hry | `src/game/text.test.ts` |
-| `src/ui/gate/hitAreas.test.ts` | točité kameny v Bráně a Dílně: plochy pro prst (44 px) a myš (24 px) se při žádném měřítku nepřekrývají, na těsné desce je pod ní volba zdrojů (KS-10) | |
+| `src/ui/gate/hitAreas.test.ts` | točité kameny v Bráně a Dílně: plochy pro prst (44 px) a myš (24 px) se při žádném měřítku nepřekrývají, na těsné desce je pod ní volba zdrojů a v nové úloze začíná od prvního kamene (KS-10) | |
 | `src/ui/machine/layout.test.ts` | desky Dílny: prvky ani popisky se nepřekrývají | |
 
 ### Celá hra a patra (`src/tests/`)

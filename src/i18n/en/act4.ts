@@ -333,8 +333,8 @@ export const ACT4: Record<string, string> = {
   'Když vstupy mlčí, kruh drží poslední stav. Právě proto je ozvěna paměť.':
     'When the inputs are dark, the ring holds its last state. That is exactly why the resonator is memory.',
   'Tep Srdce': 'Pulse of the Heart',
-  'Srdce Observatoře mlčí, ale tady po něm zůstal tep. Paměť se mění jen v jeho rytmu.':
-    'The Heart of the Observatory is silent, but its pulse has stayed here. Memory changes only in its rhythm.',
+  'Srdce Observatoře kdysi utichlo, ale jeho tep tu zůstal. Paměť se mění jen v jeho rytmu.':
+    'The Heart of the Observatory fell silent long ago, but its pulse has stayed here. Memory changes only in its rhythm.',
   'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.':
     'The pulsed resonator changes only at the moment of a pulse. Today it is called a D flip-flop.',
   'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.':
@@ -551,7 +551,7 @@ export const ACT4: Record<string, string> = {
   'Každý krystal A se násobí s každým krystalem B.': 'Each A crystal is multiplied by each B crystal.',
   'Každý krystal A s každým krystalem B: 3 · 3 = 9 kopií.': 'Each A crystal with each B crystal: 3 × 3 = 9 copies.',
   'Velká brána Hlubiny': 'Great Gate of the Depths',
-  'Srdce Observatoře mlčí, ale jeho stroje znáš.': 'The Heart of the Observatory is silent, but you know its machines.',
+  'Srdce Observatoře kdysi utichlo, ale jeho stroje znáš.': 'The Heart of the Observatory fell silent long ago, but you know its machines.',
   'Brána chce totéž, co má ono: paměť, tep a runy v jednom.': 'The gate wants what the Heart has: memory, pulse and runes in one.',
   'Velká brána Hlubiny je otevřená.': 'The Great Gate of the Depths is open.',
   'Volič operace teď i sčítá a lampa přenos hlásí vyšší řád. Takhle vypadá skutečná aritmeticko-logická jednotka (ALU), jen má víc operací a víc krystalů.':

@@ -58,8 +58,11 @@ export class GateGame extends BaseGame<GateLevel> {
   readonly kind = 'gate';
 
   state: GateState = $state(initGate());
-  /** Otevřený obvod, který během pauzy po splněné úloze zůstává vidět. */
-  held: GateView | null = $state(null);
+  /**
+   * Otevřený obvod, který během pauzy po splněné úloze zůstává vidět. Raw: úloha v něm je tatáž jako v zadání,
+   * jinak by ji deska brala za novou a hotový obvod by se na začátku pauzy postavil znovu.
+   */
+  held: GateView | null = $state.raw(null);
 
   constructor(level: GateLevel, emit: (e: GameEvent) => void) {
     super(level, computePar, emit);
