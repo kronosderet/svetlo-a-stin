@@ -3,7 +3,7 @@ export const ACT6: Record<string, string> = {
   // Kvízy
   'Na polici leží oktáva 0011 0001. Přečte ji Archiv podle knihy znaků i Srdce podle knihy rozkazů. Co z ní vyjde?':
     'The octave 0011 0001 lies on a shelf. The Archive reads it with the Book of Characters, the Heart with the Book of Commands. What do they get?',
-  'Archivu znak 1, Srdci rozkaz Zdvoj.': 'The Archive the character 1, the Heart Double.',
+  'Archivu znak 1, Srdci rozkaz Zdvoj.': 'The Archive gets the character 1, the Heart gets Double.',
   'Oběma číslo 49, protože krystaly jsou stejné.': 'Both get the number 49, because the crystals are the same.',
   'Oběma znak 1.': 'Both get the character 1.',
   'Archivu nic, rozkazy číst neumí.': 'The Archive gets nothing, it cannot read commands.',

@@ -247,6 +247,14 @@ describe('zadání podle návrhu', () => {
     }
   });
 
+  it('anglická ukázka kroku u zápisu rozkazu se vejde do dvou řádků bubliny (HD-03)', () => {
+    // Na 1366 × 650 by třetí řádek (nad 170 znaků) zakryl tlačítko Udeř. Měřeno v prohlížeči.
+    const fill = (key: string, ...v: (string | number)[]) => EN[key].replace(/\{(\d)\^?\}/g, (_, k) => String(v[Number(k)]));
+    const reason = fill('Srdce drží {0}, ať drželo cokoli', 12);
+    const step = fill('Srdce drží {0} a má držet {1}. Vede tam třeba {2}: {3}. V knize je to {4}.', 6, 12, fill('Vlož {0}', 'C'), reason, '1C');
+    expect(`${step} ${fill('{0} čtveřice má být {1}. Zvýrazněný krystal {2}.', EN['Pravá'], '1100', 'Put out')}`.length).toBeLessThanOrEqual(168);
+  });
+
   it('moderní jméno zazní v komnatě, ne jen v Kodexu (DD-02)', () => {
     const said = (id: string) => JSON.stringify([getLevel(id), partsOf(getLevel(id)!).map((p) => p.quiz)]);
     for (const [id, re] of [['F-0', /registr/], ['F-1', /instrukce/], ['F-1', /operační kód/], ['F-1', /\(XOR\)/], ['F-2', /program/], ['F-3', /skok/], ['F-3', /smyčka/]] as const) expect(said(id), id).toMatch(re);
@@ -303,6 +311,30 @@ describe('co hra prozradí a kdy', () => {
     expect(g.playback).toBeNull();
     expect(board(g)).toContain('Řádky jsou ve špatném pořadí.');
     expect(g.moves).toBe(0);
+  });
+
+  it('F-3: po špatné možnosti zůstane fokus na ní, podruhé už nic nestojí', () => {
+    const g = at('F-3', 0);
+    g.sing();
+    vi.advanceTimersByTime(4500);
+    g.pick(2);
+    const options = [...render(Song, { props: { game: g, pulse: 0 } }).body.matchAll(/<button[^>]*class="option[^>]*>/g)].map((m) => m[0]);
+    expect(options.map((o) => / aria-disabled="true"/.test(o))).toEqual([false, false, true, false]);
+    // Vypnuté tlačítko by o fokus přišlo a klávesnice by začínala od začátku stránky.
+    expect(options.filter((o) => / disabled/.test(o))).toEqual([]);
+    g.pick(2);
+    expect([g.moves, g.state.mistakes]).toEqual([1, 1]);
+  });
+
+  it('F-3: prázdná vlastní píseň nesvítí jako řádek, na kterém Srdce přestalo', () => {
+    const g = at('F-3', 2);
+    const lit = () => (render(Song, { props: { game: g, pulse: 0 } }).body.match(/class="line[^"]* now[ "]/g) ?? []).length;
+    expect(lit()).toBe(0);
+    for (const bit of [0, 1, 2, 3, 4, 6]) g.toggle(bit);
+    expect(lit()).toBe(0);
+    g.sing();
+    vi.advanceTimersByTime(4000);
+    expect(lit()).toBe(1);
   });
 });
 
@@ -476,6 +508,28 @@ describe('zpěv v čase', () => {
     vi.advanceTimersByTime(8000);
     expect(events).toHaveLength(n);
     expect(g.playback).toBeNull();
+  });
+
+  it('epilog utne píseň, kterou si hráč pustil ve volné hře: dvě melodie nezní přes sebe', () => {
+    const events: GameEvent[] = [];
+    const g = at('F-3', 2, (e) => events.push(e));
+    g.addLine();
+    [0x5f, 0x61].forEach((code, k) => {
+      if (g.state.at !== k) g.select(k);
+      for (let bit = 0; bit < 8; bit++) if ((code >> bit) & 1) g.toggle(bit);
+    });
+    g.sing();
+    vi.advanceTimersByTime(6000);
+    expect(g.free).toBe(true);
+    g.sing();
+    vi.advanceTimersByTime(700);
+    expect(g.playback).not.toBeNull();
+    g.stop();
+    const n = events.length;
+    vi.advanceTimersByTime(6000);
+    expect(events).toHaveLength(n);
+    // Po návratu z epilogu si hráč může hrát dál.
+    expect([g.free, g.ready]).toEqual([true, true]);
   });
 });
 

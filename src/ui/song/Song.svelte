@@ -48,7 +48,8 @@
   const heart = $derived(song ? (beat?.heart ?? 0) : board.heart);
   /** Zvýrazněný řádek: ten, který zní, a když píseň dozní, ten, na kterém Srdce přestalo (má-li ho píseň). */
   const now = $derived.by(() => {
-    const stop = song && game.beats >= songLength(song) ? song.stop : null;
+    // Bez jediného úderu se ještě nezpívalo: nová vlastní píseň (samé Ticho) by jinak svítila hned.
+    const stop = song && game.beats > 0 && game.beats >= songLength(song) ? song.stop : null;
     return stop !== null && songOn(task, board)?.[stop] !== undefined ? stop : (beat?.line ?? -1);
   });
   const goal = $derived(task.mode === 'beat' || task.mode === 'write' || task.mode === 'order' ? task.goal : null);
@@ -61,6 +62,25 @@
   const light = $derived(ACTS[ACTS.length - 1].levels.filter((l) => progress.levels[l.id]).length);
   /** Možnosti (proč Srdce utichlo) se otevřou, až píseň zazní, a stojí na místě knihy. */
   const answers = $derived(task.mode === 'why' && (board.shown > 0 || view.done));
+
+  /**
+   * Co se po dozpívání nově objeví (možnosti, rozhodnutí o délce), je na telefonu pod trámem. Stránka se
+   * posune jen o tolik, kolik chybí, ať zůstane vidět i konec písně nad tím.
+   */
+  let answersEl: HTMLElement | undefined = $state();
+  let actionsEl: HTMLElement | undefined = $state();
+  const fresh = $derived(!game.playing ? undefined : game.offered ? actionsEl : answers ? answersEl : undefined);
+  $effect(() => {
+    const el = fresh;
+    if (!el) return;
+    tick().then(() => {
+      const box = el.getBoundingClientRect();
+      // data-dock: co všechno drží nad spodním okrajem (trám, případně Echo nad ním).
+      const dock = Math.min(innerHeight, ...[...document.querySelectorAll('.actionbar, [data-dock]')].map((d) => d.getBoundingClientRect().top));
+      const by = Math.min(box.bottom + 10 - dock, box.top - 10);
+      if (by > 0) scrollBy({ top: by, behavior: settings.reducedMotion ? 'instant' : 'smooth' });
+    });
+  });
 
   /** Zkusit kratší: tlačítka rozhodnutí zmizí, fokus přejde na první úpravu, která píseň zkrátí. */
   let dropBtn: HTMLButtonElement | undefined = $state();
@@ -167,10 +187,11 @@
     {/if}
 
     {#if answers && task.mode === 'why'}
-      <div class="col options">
+      <!-- Zkoušená možnost je jen aria-disabled (hra ji sama nepřijme): fokus po chybě zůstane na ní, jako v kvízu. -->
+      <div class="col options" bind:this={answersEl}>
         {#each task.options as o, k (k)}
           {@const marked = !!hint && 'option' in hint && hint.option === k}
-          <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:highlight={marked} disabled={!game.playing || board.tried.includes(k)} onclick={() => game.pick(k)}>
+          <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:highlight={marked} disabled={!game.playing} aria-disabled={board.tried.includes(k) ? 'true' : undefined} onclick={() => game.pick(k)}>
             <span class="label">{o.label}</span>
             {#if board.tried.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
             {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
@@ -190,7 +211,7 @@
 </div>
 
 {#snippet actions()}
-  <div class="actions">
+  <div class="actions" bind:this={actionsEl}>
     {#if game.offered}
       <!-- Přijatá píseň, která jde zkrátit: rozhoduje hráč. Enter stiskne tlačítko s fokusem. -->
       <button type="button" class="btn btn-lg btn-primary" class:highlight={!!hint && 'shorter' in hint} onclick={shorter} use:autofocus>{tr('Zkusit kratší')}</button>
@@ -411,6 +432,10 @@
   .dial {
     border-radius: 16px;
   }
+  /* Šipky kotouče na šířku prstu: na výšku tu na ně místo je. */
+  .dial :global(.nudge) {
+    height: 44px;
+  }
   .options {
     align-items: stretch;
     gap: 8px;
@@ -427,10 +452,11 @@
     text-align: left;
     cursor: pointer;
   }
-  .option:hover:not(:disabled) {
+  .option:hover:not(:disabled, [aria-disabled='true']) {
     border-color: var(--lumen);
   }
-  .option:disabled {
+  .option:disabled,
+  .option[aria-disabled='true'] {
     cursor: default;
   }
   .option.wrong {

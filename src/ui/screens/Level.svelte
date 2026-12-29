@@ -625,7 +625,8 @@
         // z desky se do ní hráč může vrátit a dál v ní zkoušet.
         finished[partIndex] = game;
         ready = true;
-        announce(tr`Komnata otevřena. ${solvedLines.map((t) => plainText(t, known)).join(' ')}`);
+        // Závěr hry řekne i čtečce až epilog, tady by zazněl podruhé a jen jí.
+        announce(tr`Komnata otevřena. ${ending ? '' : solvedLines.map((t) => plainText(t, known)).join(' ')}`);
         resultTimer = setTimeout(autoResult, ending ? END_DELAY_MS : settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
         break;
       }
@@ -655,6 +656,8 @@
   function openResult() {
     clearTimeout(resultTimer);
     if (!result || showComplete) return;
+    // Píseň puštěná ve volné hře by zněla dál pod epilogem, který zpívá svou.
+    if (game.kind === 'song') game.stop();
     showComplete = true;
     sound.playReveal();
   }

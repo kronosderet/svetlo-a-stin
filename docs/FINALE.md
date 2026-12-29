@@ -200,7 +200,8 @@ Kódy DD, HD a KS jsou nálezy z [RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md).
 - **Srdce je kruhový stroj** (HD-10): osm čelistí kolem čtyř krystalů se s úderem sevře a s každou dohranou komnatou
   Finále se dvě rozsvítí. Velikost řídí proměnná `--heart` podle výšky okna.
 - **Rozložení** (HD-03, HD-20): na počítači tři sloupce, čtveřice vedle sebe, kotouč s tlačítkem mezi oktávou
-  a knihou. Na telefonu na výšku je v F-1 naráz číslo Srdce, rozkaz, kotouč i Udeř.
+  a knihou. Na telefonu na výšku je v F-1 naráz číslo Srdce, rozkaz, kotouč i Udeř. Co se po dozpívání objeví pod
+  trámem (možnosti v F-3, volba u delší písně), k tomu se stránka posune sama.
 - **F-0, třetí úloha** (HD-15) je teď Přičti 3 a Rozpul ze 7 na 5. Se Zdvoj vedla ze špatného pořadí krátká oklika
   vždycky: 2 · (s + a) je totéž co 2 · s + a + a. S Rozpul stojí špatný začátek ještě čtyři údery, uvíznout nejde a po
   delší cestě Echo řekne, že stačí dva.

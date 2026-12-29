@@ -142,6 +142,10 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
     // Obrazovka komnaty se na serveru nedohraje: hledá se ve zdroji, co se po vyřešení ukáže.
     const shown = levelSrc.slice(levelSrc.indexOf('{#if showComplete'));
     expect(shown).toMatch(/^\{#if showComplete && ending\}\s*<Epilogue song=\{ownSong\}[^\n]*onBack=\{backToRoom\} \/>\s*\{:else if showComplete && result\}\s*<LevelComplete/);
+    // Píseň puštěná ve volné hře nesmí znít dál pod epilogem a závěr hry neslyší čtečka dvakrát.
+    const open = levelSrc.slice(levelSrc.indexOf('function openResult()'));
+    expect(open.slice(0, open.indexOf('showComplete = true'))).toContain("if (game.kind === 'song') game.stop();");
+    expect(levelSrc).toContain("Komnata otevřena. ${ending ? '' : solvedLines");
   });
 
   it('odbočka sama: skupina pojmenovaná větou, tlačítko s textem', () => {

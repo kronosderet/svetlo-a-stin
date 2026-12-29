@@ -806,7 +806,7 @@ export const WORDS: Record<string, string> = {
   'Levá': 'left',
   'Pravá': 'right',
   'Srdce drží {0} a má držet {1}. Vede tam třeba {2}: {3}. V knize je to {4}.':
-    'The Heart holds {0} and should hold {1}. One way is {2}: {3}. In the book it is {4}.',
+    'One way from {0} to {1} is {2}: {3}. In the book it is {4}.',
   'Všechny řádky dohromady udělají totéž co {0}. V knize je to {1}.': 'All the lines together do the same as {0}. In the book it is {1}.',
   'Řádek {0} má být {1}, v knize {2}.': 'Line {0} should be {1}, in the book {2}.',
   'Aby píseň začala od začátku, má poslední řádek být {0}, v knize {1}.':
