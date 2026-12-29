@@ -252,6 +252,8 @@
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     padding: 18px 22px 22px;
+    /* Tmavší kámen: okno je samý drobný text a na světlých zrnech by popisy zanikaly. */
+    background-color: var(--stone-800);
   }
   .name-row label {
     display: flex;

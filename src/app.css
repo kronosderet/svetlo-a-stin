@@ -35,7 +35,9 @@
   --line: rgba(201, 162, 74, 0.28);
   --line-strong: rgba(201, 162, 74, 0.55);
   --text: #f0e7d4;
-  --text-muted: #c9b99d;
+  /* Tlumený text: na tesaném kameni i na dřevě aspoň 4,5 : 1. Struktura kámen zesvětluje, rozhoduje proto
+     změřená barva pod písmem (až #64594a), ne --stone-700. Hlídá src/tests/roomUi.test.ts. */
+  --text-muted: #dfd1b7;
   --lumen: #f2c14e;
   --lumen-glow: #ffd98a;
   --lumen-ink: #1f1405;

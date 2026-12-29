@@ -44,7 +44,7 @@
   import { HealerGame } from '../../game/archetypes/healerGame.svelte.ts';
   import { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
   import { SongGame } from '../../game/archetypes/songGame.svelte.ts';
-  import { Echo } from '../../game/echo.svelte.ts';
+  import { Echo, EchoReader } from '../../game/echo.svelte.ts';
   import { browse } from '../../game/browse.svelte.ts';
   import { FX, fxState } from '../../game/fx.svelte.ts';
   import { DOOR_OPEN_MS, doors, enterThroughDoors } from '../../game/doors.svelte.ts';
@@ -64,7 +64,7 @@
   import { onHealer } from './level/healerEvents';
   import { onMosaic } from './level/mosaicEvents';
   import { onSong } from './level/songEvents';
-  import { puzzleKey } from './level/keys';
+  import { commonKey, puzzleKey } from './level/keys';
   import { dockTop, freeView, scrollNeeded, scrollPage } from '../reveal';
   import { tr } from '../../i18n';
 
@@ -142,14 +142,14 @@
   let wobble = $state(0);
   /** Pauza mezi splněnou částí smíšené brány a další hádankou. */
   let partTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Po přechodu části: Echo samo přejde od závěru části k úvodu další, až se závěr dá přečíst. */
-  let readTimer: ReturnType<typeof setTimeout> | undefined;
 
   const echo = new Echo();
   /** Slova, která Kodex už přeložil, čtečka přečte. */
   const known = (key: string) => progress.kodex.includes(key);
   // Repliky Echa slyší i čtečka obrazovky: každou, která se objeví v bublině (bublina sama je jen pro oko).
   echo.onLine = (line) => announce(plainText(line, known));
+  /** Úvod komnaty, závěr části i replika posledního kroku: další věty přicházejí samy, dokud hráč nehraje. */
+  const reader = new EchoReader(echo, (line) => plainText(line).length, () => ui.kodexOpen || ui.settingsOpen || document.hidden);
 
   /**
    * Uvíznutí: kdo v úloze dvakrát chybuje, tomu se rozzáří tlačítko nápovědy (náznak nic nestojí).
@@ -308,7 +308,7 @@
     level: () => game.level,
     bits: () => bits,
     echo,
-    readOn: () => readOn(echo.serial, echo.lines.length - 1),
+    readOn: () => reader.read(),
     announce,
     words,
     failFx,
@@ -414,39 +414,19 @@
   }
 
   // Vstup do komnaty: úvod Echa (smíšená brána nejdřív svůj, pak úvod první části) a zápis pokusu
-  // do postupu (přehled třídy počítá vstupy). Další věty úvodu přicházejí samy, dokud hráč nezačne hrát;
-  // čtení začíná, až se rozjedou dveře.
+  // do postupu (přehled třídy počítá vstupy). Čtení úvodu začíná, až se rozjedou dveře.
   echo.say(room.kind === 'mixed' ? [...room.echo.intro, ...level.echo.intro] : level.echo.intro);
-  readOn(echo.serial, echo.lines.length - 1, doors.phase === 'idle' ? 0 : -DOOR_OPEN_MS);
+  reader.read(doors.phase === 'idle' ? 0 : -DOOR_OPEN_MS);
   recordEntry(room.id);
 
   // Úklid časovačů při odchodu, ať nic nedoběhne do další obrazovky.
   $effect(() => () => {
     clearTimeout(partTimer);
-    clearTimeout(readTimer);
+    reader.stop();
     clearTimeout(tipTimer);
     clearTimeout(resultTimer);
     game.dispose();
   });
-
-  /**
-   * Echo samo přejde na další repliku, až jde ta současná přečíst (vypisování a čtení zhruba 75 ms
-   * na znak, aspoň 3 s), a tak dál až k replice s pořadím until. Zastaví ho klik na dál, nová replika
-   * a první tah hráče (handle): kdo už hraje, bublinu nečte a zbytek na něj počká. Pod Kodexem,
-   * Nastavením a na skryté kartě Echo čeká. elapsed: kolik času na čtení už uběhlo (záporně přidá).
-   */
-  function readOn(serial: number, until: number, elapsed = 0) {
-    clearTimeout(readTimer);
-    if (echo.index >= until) return;
-    const ms = Math.max(3000, plainText(echo.current ?? '').length * 75) - elapsed;
-    const step = () => {
-      if (echo.serial !== serial || !echo.hasMore) return;
-      if (ui.kodexOpen || ui.settingsOpen || document.hidden) return void (readTimer = setTimeout(step, 1000));
-      echo.next();
-      readOn(echo.serial, until);
-    };
-    readTimer = setTimeout(step, Math.max(0, ms));
-  }
 
   /**
    * Zkratka přes první část smíšené komnaty (příznak knownBoard). „Desku znám“ (III-2 až III-4): kdo
@@ -491,8 +471,6 @@
     if (done.length) echo.follow(done);
     const topic = echo.topic;
     const doneSerial = echo.serial;
-    /** Odkud v replikách začne úvod další části. */
-    const until = echo.lines.length;
     const said = Date.now();
     pulse += 1;
     sound.playGrind(0.8);
@@ -519,8 +497,11 @@
         // (vypisování a čtení). Kdo mezitím listoval dál sám, má na aktuální replice čas od začátku.
         if ((kept || done.length) && echo.topic === topic) {
           echo.add(level.echo.intro);
-          readOn(echo.serial, until, echo.serial === doneSerial ? Date.now() - said : 0);
-        } else echo.say(level.echo.intro);
+          reader.read(echo.serial === doneSerial ? Date.now() - said : 0);
+        } else {
+          echo.say(level.echo.intro);
+          reader.read();
+        }
         // Zadání podle první úlohy části, jako nad deskou (Oktáva začíná zápisem, H-I-19).
         announce(tr`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${presentedTask(level)}`);
       },
@@ -606,8 +587,8 @@
    * události (nápověda, kvíz, vyřešení části nebo komnaty) zpracuje komnata sama.
    */
   function handle(e: GameEvent) {
-    // Tah hráče: Echo přestane listovat úvodem samo.
-    if ('event' in e) clearTimeout(readTimer);
+    // Tah hráče: Echo přestane listovat úvodem samo, kdo už hraje, bublinu nečte.
+    if ('event' in e) reader.stop();
     watchSlips(e);
     switch (e.kind) {
       case 'altar':
@@ -796,13 +777,11 @@
       openResult();
       return;
     }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+    const common = commonKey(ev);
+    if (common === 'undo') {
       ev.preventDefault();
       game.undo();
-    } else if (plain && ev.key.toLowerCase() === 'h' && !ev.repeat) {
-      // Podržené H by vzalo všechny tři nápovědy najednou, i s pečetí odvahy.
-      game.useHint();
-    }
+    } else if (common === 'hint') game.useHint();
   }
 </script>
 

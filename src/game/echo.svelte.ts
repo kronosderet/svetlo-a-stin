@@ -92,3 +92,55 @@ export class Echo {
     queueMicrotask(() => (this.fresh = false));
   }
 }
+
+/** Kolik ms dostane hráč na znak repliky (vypsání i přečtení) a nejméně na celou repliku. */
+const READ_MS_PER_CHAR = 75;
+const READ_MIN_MS = 3000;
+/** Jak často se čtení, které čeká, zeptá, jestli už smí dál. */
+const PAUSE_CHECK_MS = 1000;
+
+/**
+ * Echo mluví dál samo: na další repliku přejde, až jde ta současná přečíst. Bez toho by úvod čekal na
+ * tlačítko dál a hráč, který začne hned hrát, by z něj viděl jen první větu. Čtení skončí klikem na dál
+ * nebo novou replikou (mění echo.serial) a voláním stop(), když hráč začne hrát.
+ */
+export class EchoReader {
+  readonly #echo: Echo;
+  /** Délka repliky tak, jak ji hráč čte (nečitelná slova bez značek). */
+  readonly #lengthOf: (line: string) => number;
+  /** Bublina teď není vidět (Kodex, Nastavení, jiná karta): čtení počká. */
+  readonly #paused: () => boolean;
+  #timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(echo: Echo, lengthOf: (line: string) => number, paused: () => boolean = () => false) {
+    this.#echo = echo;
+    this.#lengthOf = lengthOf;
+    this.#paused = paused;
+  }
+
+  /**
+   * Projde všechny repliky, které na hráče čekají. elapsed: kolik času na čtení současné repliky už
+   * uběhlo; záporné číslo čas přidá (dveře se teprve otevírají).
+   */
+  read(elapsed = 0): void {
+    this.stop();
+    if (!this.#echo.hasMore) return;
+    const serial = this.#echo.serial;
+    const ms = Math.max(READ_MIN_MS, this.#lengthOf(this.#echo.current ?? '') * READ_MS_PER_CHAR) - elapsed;
+    const step = () => {
+      if (this.#echo.serial !== serial || !this.#echo.hasMore) return;
+      if (this.#paused()) {
+        this.#timer = setTimeout(step, PAUSE_CHECK_MS);
+        return;
+      }
+      this.#echo.next();
+      this.read();
+    };
+    this.#timer = setTimeout(step, Math.max(0, ms));
+  }
+
+  /** Hráč začal hrát nebo odešel: zbylé repliky počkají na tlačítko dál. */
+  stop(): void {
+    clearTimeout(this.#timer);
+  }
+}

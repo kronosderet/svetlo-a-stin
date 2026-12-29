@@ -310,6 +310,10 @@
   .drow.head .rowno {
     font-family: var(--font-mono);
   }
+  /* Vybraný řádek má světlejší podklad, na něm by tlumené číslo zaniklo (KS-21). */
+  .drow.now .rowno {
+    color: var(--text);
+  }
   .drow.head {
     min-height: 26px;
     font-family: var(--font-display);

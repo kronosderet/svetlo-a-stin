@@ -1,7 +1,7 @@
 /**
  * Klávesy hádanek v komnatě: číslice na kotoučích Nápisu a tipu Přílivu, šipky a znaménka pro páky,
  * T pro tep Srdce a Enter, který potvrdí nebo spustí Zkoušku, jen když fokus nestojí na tlačítku
- * vybraném klávesnicí (to si Enter stiskne samo). Společné klávesy (Ctrl+Z, H) řeší Level.svelte.
+ * vybraném klávesnicí (to si Enter stiskne samo). Společné klávesy všech komnat (Ctrl+Z, H) pozná commonKey.
  * Páky a tep jsou počítané tahy, proto platí jen nový stisk, ne podržená klávesa.
  */
 import type { TideOp } from '../../../core/puzzles/tide';
@@ -41,6 +41,16 @@ export function digitKey(ev: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey'>): 
   if (/^[0-9]$/.test(ev.key)) return Number(ev.key);
   const top = ev.shiftKey ? null : /^Digit([0-9])$/.exec(ev.code);
   return top ? Number(top[1]) : null;
+}
+
+/**
+ * Společná klávesa komnaty: Ctrl+Z = Zpět, H = Nápověda, jinak null. Podržené H neplatí: vzalo by všechny
+ * tři nápovědy najednou, i s pečetí odvahy.
+ */
+export function commonKey(ev: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'repeat'>): 'undo' | 'hint' | null {
+  const key = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && key === 'z') return 'undo';
+  return key === 'h' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.repeat ? 'hint' : null;
 }
 
 /** Klávesy hádanky (kotouče, potvrzení, páky). Vrací true, když klávesu zpracovala. */
