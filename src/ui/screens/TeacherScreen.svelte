@@ -1,6 +1,6 @@
 <!--
   Přehled třídy (učitelský režim): učitel přetáhne nebo vybere soubory s postupem od studentů
-  a obrazovka z nich sestaví dvě tabulky. Studenti: postup po patrech, pečetě, další komnata
+  (i celou složku, čtení a zařazení souborů je v src/game/teacher/classFiles.ts) a obrazovka z nich sestaví dvě tabulky. Studenti: postup po patrech, pečetě, další komnata
   základní cesty, ukázky kroku a výsledky Strážce schodů. Komnaty: kolik studentů prošlo,
   nedokončilo, opakovalo, chtělo ukázku kroku nebo šlo nad ideál; komnaty s potížemi se zvýrazní
   (pravidla a výpočty jsou v src/game/teacher/classOverview.ts). Soubory se čtou jen v paměti
@@ -22,17 +22,21 @@
     troubleNotes,
     type Student,
   } from '../../game/teacher/classOverview';
+  import { addStudents, droppedFiles, labelsOf, pickedFiles, readStudents, type Found } from '../../game/teacher/classFiles';
   import { go } from '../../game/nav.svelte.ts';
-  import { parseProgress } from '../../game/progress/progressFile';
   import type { StairsResult } from '../../game/progress/roomStats';
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/words/text';
   import { lang, tr } from '../../i18n';
 
   /** Načtení studenti, seřazení podle jména; jen v paměti, po odchodu z obrazovky zmizí. */
-  let students: Student[] = $state([]);
+  let students: Student[] = $state.raw([]);
+  /** Jméno do tabulky a u stejných jmen i čím se liší. */
+  const labels = $derived(labelsOf(students));
   /** Soubory, které nešly přečíst, s důvodem (z posledního nahrání). */
-  let problems: string[] = $state([]);
+  let problems: string[] = $state.raw([]);
+  /** Co se při posledním nahrání nahradilo a co v přehledu zůstalo vedle sebe. */
+  let notes: string[] = $state.raw([]);
   /** Nad místem pro soubory se právě něco táhne (zvýraznění). */
   let dragging = $state(false);
   /** Skrytý výběr souborů, otevírá ho tlačítko Vybrat soubory. */
@@ -58,36 +62,41 @@
       .join(' · '),
   );
 
-  /**
-   * Přečte soubory s postupem a přidá studenty. Jméno bere ze souboru, jinak z názvu souboru
-   * (bez výchozí předpony, kterou dává hra). Chybné soubory přeskočí a vypíše proč.
-   */
-  async function addFiles(files: FileList | File[]) {
-    const fresh: Student[] = [];
-    const errors: string[] = [];
-    for (const file of Array.from(files)) {
-      const r = parseProgress(
-        await file.text(),
-        LEVELS.map((l) => l.id),
-        KODEX.map((k) => k.id),
-      );
-      if (!r.ok) {
-        errors.push(`${file.name}: ${r.reason}`);
-        continue;
-      }
-      const name = r.data.name || file.name.replace(/\.json$/i, '').replace(/^Svetlo-a-Stin-postup-?/, '') || file.name;
-      fresh.push({ name, file: file.name, data: r.data });
-    }
-    // Stejný soubor nahraný podruhé nahradí ten předchozí.
-    const files_ = new Set(fresh.map((s) => s.file));
-    students = [...students.filter((s) => !files_.has(s.file)), ...fresh].sort((a, b) => a.name.localeCompare(b.name, lang));
-    problems = errors;
+  /** Přečte soubory a zařadí studenty do přehledu. Nečitelné soubory vypíše a ostatní načte. */
+  async function add(found: Found | Promise<Found>) {
+    const { files, problems: lost } = await found;
+    const read = await readStudents(
+      files,
+      LEVELS.map((l) => l.id),
+      KODEX.map((k) => k.id),
+    );
+    const { students: next, replaced, kept, twins } = addStudents(students, read.students);
+    students = next;
+    problems = [...lost, ...read.problems];
+    notes = [
+      ...(replaced.length ? [tr`Nahrazeno novějším souborem: ${replaced.join(', ')}.`] : []),
+      ...(kept.length ? [tr`V přehledu zůstal novější soubor, než je přidaný: ${kept.join(', ')}.`] : []),
+      ...twins.map((name) => tr`${name}: soubor se stejným jménem nese jiný postup, v přehledu jsou oba.`),
+    ];
   }
 
   function onDrop(e: DragEvent) {
     e.preventDefault();
     dragging = false;
-    if (e.dataTransfer?.files.length) addFiles(e.dataTransfer.files);
+    if (e.dataTransfer) add(droppedFiles(e.dataTransfer));
+  }
+
+  function onPick(e: Event & { currentTarget: HTMLInputElement }) {
+    const el = e.currentTarget;
+    if (el.files?.length) add(pickedFiles(el.files));
+    // Vyprázdnit, aby šel stejný soubor vybrat znovu (jinak change nepřijde).
+    el.value = '';
+  }
+
+  function clear() {
+    students = [];
+    problems = [];
+    notes = [];
   }
 </script>
 
@@ -132,13 +141,17 @@
           accept=".json,application/json"
           multiple
           tabindex="-1"
-          onchange={(e) => e.currentTarget.files && addFiles(e.currentTarget.files)}
+          onchange={onPick}
         />
         {#if students.length}
-          <button type="button" class="btn btn-ghost" onclick={() => (students = [])}>{tr('Vymazat seznam')}</button>
+          <button type="button" class="btn btn-ghost" onclick={clear}>{tr('Vymazat seznam')}</button>
         {/if}
       </div>
-      {#each problems as p (p)}<p class="problem" role="status">{p}</p>{/each}
+      <!-- Jedna živá oblast, která na stránce stojí předem: čtečka jinak nové hlášení přeskočí. -->
+      <div class="report" role="status">
+        {#each problems as p, k (k)}<p class="problem">{p}</p>{/each}
+        {#each notes as n, k (k)}<p class="taken">{n}</p>{/each}
+      </div>
 
       {#if students.length}
         <h2>{tr('Studenti')} <span class="count">({students.length})</span></h2>
@@ -159,10 +172,13 @@
               </tr>
             </thead>
             <tbody>
-              {#each students as s (s.file)}
+              <!-- Klíčem je student sám: název souboru mají všichni beze jména stejný. -->
+              {#each students as s, k (s)}
                 {@const here = nextBasicRoom(s, BASIC_PATH)}
                 <tr>
-                  <th scope="row" title={s.file}>{s.name}</th>
+                  <th scope="row" title={s.path ?? s.file}>
+                    {labels[k].name}{#if labels[k].note}<span class="sub from">{labels[k].note}</span>{/if}
+                  </th>
                   {#each ACTS as a (a.numeral)}
                     {@const f = floorProgress(s, a)}
                     <td class:full={f.basic === f.basicTotal}>{f.basic}/{f.basicTotal}{f.deepTotal ? ` · ${f.deep}/${f.deepTotal}` : ''}</td>
@@ -297,10 +313,16 @@
     border-color: var(--ink-red);
     background: rgba(143, 47, 23, 0.06);
   }
-  .problem {
+  .report p {
     margin: 8px 0 0;
-    color: var(--ink-red);
     font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
+  }
+  .problem {
+    color: var(--ink-red);
+  }
+  .taken {
+    color: var(--ink-muted);
   }
   .scroll {
     overflow-x: auto;
@@ -334,6 +356,14 @@
   }
   tbody th {
     font-weight: 700;
+  }
+  /* Soubor pod stejným jménem: dlouhá cesta se zalomí, tabulku neroztáhne. */
+  .from {
+    width: 26ch;
+    font-weight: 400;
+    color: var(--ink-muted);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   td.full {
     color: #2f6b3a;

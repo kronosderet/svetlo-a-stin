@@ -20,8 +20,8 @@ src/
   game/        reaktivní stav (Svelte 5 runy) a texty skládané z dat
     archetypes/  herní třídy: BaseGame a jedna třída na archetyp
     words/       hlášky, ukázky kroku, sazba
-    progress/    postup, statistiky komnat, převod rozvržení, soubor s postupem, odemykání
-    teacher/     PIN učitelského režimu a přehled třídy
+    progress/    postup, statistiky komnat, slučování karet, převod rozvržení, soubor s postupem, odemykání
+    teacher/     PIN učitelského režimu, čtení souborů třídy a přehled třídy
   ui/          komponenty a obrazovky (Svelte 5, SVG)
     screens/     obrazovky; screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
@@ -200,20 +200,31 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 
 - **Kde:** `src/game/progress/progress.svelte.ts`. Postup je `$state` uložený v `localStorage`
   prohlížeče (klíč `svetlo-stin.progress.v1`). Obsahuje pečetě komnat, statistiky, výsledky Strážce
-  schodů (`stairs`), jméno pro učitele, přeložené a viděné záznamy Kodexu a číslo rozvržení komnat.
-  Nastavení je zvlášť v `src/game/settings.svelte.ts`.
+  schodů (`stairs`), jméno pro učitele, přeložené a viděné záznamy Kodexu, píseň z poslední komnaty
+  (`song`) a číslo rozvržení komnat. Nastavení je zvlášť v `src/game/settings.svelte.ts`.
+- **Více karet:** hra otevřená dvakrát (dvě karty, nebo karta a nainstalovaná hra) má jedno úložiště.
+  Karta si proto pamatuje poslední společný stav (`base`), před každou změnou převezme, co zapsaly
+  ostatní (`sync()`), a cizí zápis převezme i na událost `storage`. Slučuje `src/game/progress/merge.ts`:
+  komnaty, pečetě a Kodex se sjednotí, k počtům se přičte jen vlastní přírůstek, u jména a písně platí
+  novější změna. Smazání postupu a načtení souboru se neslučují: změní značku období (klíč
+  `svetlo-stin.progress.epoch`, zapisuje se před postupem) a ostatní karty podle ní svůj starý postup
+  zahodí a odpojí soubor předchozího hráče. Postup měňte jen funkcemi z `progress.svelte.ts` (uvnitř
+  `change()` nebo `replace()`), přímý zápis do `progress` by sloučení obešel.
 - **Odemykání:** `src/game/progress/unlock.ts`. Základní cesta se otevírá po jedné komnatě napříč
   patry, Hlubší síně patra po jeho bráně a pak zase po jedné. Hotová komnata je vždy otevřená.
   Učitelský režim otevře všechno.
-- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` (dnes 6) říká, jak jsou komnaty
-  očíslované. Když se komnaty přečíslují, přibude krok převodu a postup v prohlížeči i v souboru se
-  převede sám. S patrem V se `LAYOUT` zvýšil na 6 i bez přečíslování: starší verze soubor
-  odmítne, místo aby komnaty, které nezná, zahodila (PLAN.md, kap. 11.6).
+- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` říká, jak jsou komnaty očíslované.
+  Současné číslo i co které znamenalo je v komentáři u `LAYOUT`, tady se nepíše, aby nezastaralo. Když
+  se komnaty přečíslují, přibude krok převodu a postup v prohlížeči i v souboru se převede sám. S novým
+  patrem se `LAYOUT` zvyšuje i bez přečíslování (patro V, Finále): starší verze soubor odmítne, místo
+  aby komnaty, které nezná, zahodila (PLAN.md, kap. 11.6). Postup z novějšího rozvržení se v prohlížeči
+  nepřevádí ani neslučuje, jen převezme.
 - **Soubor s postupem:** `src/game/progress/progressFile.ts` zapisuje a kontroluje soubor JSON
   (značka formátu `svetlo-a-stin-postup-2`), ponechá jen známé komnaty a záznamy a soubor z novější
   verze odmítne. `src/game/progress/progressLink.svelte.ts` v Edge a Chrome drží spojení se
-  souborem, který si hráč vybral, a po každém uložení ho doplní. Jinde se soubor stáhne. Spojení
-  platí do zavření stránky.
+  souborem, který si hráč vybral, a po každém uložení ho doplní, i když komnatu dohrála jiná karta.
+  Jinde se soubor stáhne. Spojení platí do zavření stránky a skončí i tehdy, když postup v jiné kartě
+  někdo smaže nebo nahradí, a to i uprostřed ukládání.
 - **Nová pole** v postupu jsou vždy volitelná: starší soubor se načte a starší verze hry pole
   přeskočí.
 
@@ -225,7 +236,7 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   (zamíchá možnosti kvízu).
 - **Komnaty na procvičování a zkoušky** mají v datech `generate: (rng) => config`. Při každém vstupu
   i po Znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
-  Generátory jsou v `src/content/generators1.ts` až `generators5.ts`, jeden soubor na patro.
+  Generátory jsou v `src/content/generatorsN.ts`, jeden soubor na patro (Finále má `generators6.ts`).
 - **Kvízy** mohou mít místo pevné otázky generátor `(rng) => QuizQuestion` (`src/content/quizzes.ts`).
   Herní třída ho zavolá při vstupu a možnosti zamíchá.
 - **Proč některé úlohy zůstávají pevné:** generátor musí držet stejné podmínky jako ručně vybraná
@@ -249,12 +260,20 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **Shrnutí patra** (`src/ui/screens/SummaryScreen.svelte`) tiskne zákony patra. V učitelském režimu
   přidá kartu patra pro učitele z `src/content/teacher.ts` (`TEACHER_ROOMS`, `TEACHER_FLOORS`):
   nový pojem, formální zápis a co ověřuje kvíz u každé komnaty, odhad času a cíle patra. Tabulka
-  „Patra pro učitele“ v README říká totéž.
+  „Patra pro učitele“ v README říká totéž. Čas se píše všude stejně: minuty a zvlášť počet
+  vyučovacích hodin (`src/tests/playtestUi.test.ts`).
 - **Pracovní list** (`src/ui/screens/WorksheetScreen.svelte`) losuje otázky z kvízů zvolené části
-  patra (`drawWorksheet` v `teacher.ts`).
-- **Přehled třídy** (`src/ui/screens/TeacherScreen.svelte`, logika v
-  `src/game/teacher/classOverview.ts`) čte soubory s postupem, které učitel přetáhne. Všechno se
-  počítá v paměti stránky a nic se neodesílá.
+  patra (`drawWorksheet` v `teacher.ts`). U losovaných otázek s číselnou odpovědí student píše výpočet
+  a výsledek sám, možnosti mají jen ostatní. Která otázka to je, se pozná z tvaru správné odpovědi;
+  losovaná otázka, která se ptá na jednu z možností („Které z těchto čísel…“), patří do `NEEDS_OPTIONS`.
+  Co komnata učí úlohami a v kvízu se na to neptá, ale na papír to patří, je v `PAPER`. V záhlaví je
+  slovníček patra (`WORDS`), který neprozradí odpověď ani vylučováním, a u Finále Kniha rozkazů. Nové
+  patro potřebuje vlastní slovníček.
+- **Přehled třídy** (`src/ui/screens/TeacherScreen.svelte`) čte soubory s postupem, které učitel
+  přetáhne nebo vybere, i celou složku. Čtení a zařazení do přehledu je v
+  `src/game/teacher/classFiles.ts`: každý soubor se čte zvlášť, znovu nahraný soubor nahradí svou starší
+  podobu a cizí postup pod stejným názvem zůstane vedle. Výpočty jsou v
+  `src/game/teacher/classOverview.ts`. Všechno se počítá v paměti stránky a nic se neodesílá.
 - **Učitelský režim** se zapíná PINem v Nastavení. V kódu je jen otisk PINu
   (`src/game/teacher/pin.ts`), PIN posílá učitelům autor. Nejde o zabezpečení, jen o pojistku,
   aby si žáci režim nezapnuli sami.
@@ -266,7 +285,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **Webová aplikace:** `npm run build` sestaví `dist/` s relativními cestami (`base: './'`), takže
   hra běží v kořeni domény i v podsložce. `vite-plugin-pwa` přidá manifest a service worker, který
   uloží celou hru (skripty, styly a latinková písma) do zařízení. Nová verze se nenačte sama:
-  `src/game/pwa.svelte.ts` a `src/ui/UpdateToast.svelte` ji nabídnou mimo komnatu. Licence
+  `src/game/pwa.svelte.ts` a `src/ui/UpdateToast.svelte` ji nabídnou mimo komnatu. Service worker se
+  přepne ve všech kartách naráz. Karta, ve které hráč novou verzi potvrdil, se načte hned, ostatní až
+  na mapě nebo na úvodní obrazovce (karta se spojeným souborem jen nabídne načtení). Licence
   přibalených knihoven a písem jdou do `licence-knihoven.md`.
 - **Verze hry** je v `package.json`. Vite ji předá jako `__APP_VERSION__` a `versionLabel()`
   v `src/content/about.ts` ji ukáže bez pomlčky a bez nulové opravy (`0.5.0-beta` jako „0.5 beta“, `0.4.9-alpha` jako „0.4.9 alpha“).
@@ -299,7 +320,8 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 6. **Učitel:** záznam v `TEACHER_ROOMS` v `src/content/teacher.ts`. Chybějící záznam najde
    `src/tests/teacher.test.ts`.
 7. **Přečíslování:** když se mění čísla existujících komnat, zvyšte `LAYOUT` a přidejte krok převodu
-   v `src/game/progress/migrate.ts` s testem v `migrate.test.ts`.
+   v `src/game/progress/migrate.ts` s testem v `migrate.test.ts`. Co číslo znamená, dopište do
+   komentáře u `LAYOUT`.
 8. **Texty:** podle slovníčku v PLAN.md, kap. 2.3 a pravidel v [CONTRIBUTING.md](../CONTRIBUTING.md).
    Text smí jmenovat jen komnaty a záznamy, které hráč na cestě už potkal.
 9. **Testy:** `npm test`. Komnatu samy projdou `src/content/levels.test.ts` (platná data, řešení

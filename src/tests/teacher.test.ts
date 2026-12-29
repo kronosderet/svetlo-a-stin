@@ -2,11 +2,13 @@
  * Podklady pro učitele a postup (docs/PLAN-OPRAV.md, D3 až D6):
  * - D3 výsledek Strážce schodů v postupu a v souboru s postupem, slučování opakovaných průchodů;
  * - D4 přehled třídy: rozehraná komnata není zaseknutá, výsledky Strážce po patrech;
- * - D5 pracovní list pro základní cestu, Hlubší síně, nebo obojí;
+ * - D5 pracovní list pro základní cestu, Hlubší síně, nebo obojí; otázky, u kterých student odpověď píše,
+ *   slovníček patra a Kniha rozkazů k listu Finále (DD-11);
  * - D6 karta patra pro učitele: záznam u každé komnaty, kvíz podle skutečného kvízu, šablona pro patro V.
  * Původně v046ucitel.test.ts (verze 0.4.6, D3 až D6 v docs/PLAN-OPRAV.md).
  */
-import { describe, expect, it } from 'vitest';
+import { render } from 'svelte/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACTS, BASIC_PATH, LEVELS, ROOMS_PER_FLOOR, getLevel, hasBasicPath, hasDeepHalls } from '../content/levels';
 import { seeded } from '../core/random';
 import {
@@ -17,11 +19,15 @@ import {
   deepOnlyGoals,
   drawWorksheet,
   goalsIn,
+  needsCommandBook,
   quizOf,
   worksheetRooms,
   worksheetSources,
+  worksheetWords,
   type TeacherRoom,
+  type WorksheetQuestion,
 } from '../content/teacher';
+import WorksheetScreen from '../ui/screens/WorksheetScreen.svelte';
 import { forbiddenIn, signsIn } from '../content/textRules';
 import type { ActDef, LevelDef, QuizItem, QuizQuestion } from '../content/types';
 import { isTroublesome, roomSummaries, stairsOf, stairsSummary, type Student } from '../game/teacher/classOverview';
@@ -195,6 +201,121 @@ describe('D5 pracovní list s přepínačem', () => {
         expect(qs.length, `${a.numeral} ${scope}`).toBeGreaterThan(0);
         expect(new Set(texts(qs)).size).toBe(qs.length);
         for (const q of qs) expect(q.options[q.correct]).toBeDefined();
+      }
+    }
+  });
+});
+
+describe('DD-11 pracovní list: co student píše sám', () => {
+  const floor = (numeral: string) => ACTS.findIndex((a) => a.numeral === numeral);
+  const scopesOf = (a: ActDef) => (hasDeepHalls(a) ? (['basic', 'deep', 'all'] as const) : (['basic'] as const));
+  /** Listy všech pater a rozsahů přes mnoho losů. */
+  const sheets = (seeds: number, run: (a: ActDef, scope: 'basic' | 'deep' | 'all', qs: WorksheetQuestion[]) => void) => {
+    for (const a of ACTS) for (const scope of scopesOf(a)) for (let s = 1; s <= seeds; s++) run(a, scope, drawWorksheet(a, scope, 8, seeded(s)));
+  };
+  const written = (qs: WorksheetQuestion[]) => qs.filter((q) => q.written).map((q) => q.question);
+
+  it('bez možností jde jen otázka, která se na ně neodvolává a má jednoznačnou odpověď', () => {
+    sheets(60, (a, scope, qs) => {
+      for (const q of qs.filter((x) => x.written)) {
+        const at = `${a.numeral} ${scope}: ${q.question}`;
+        expect(q.question, at).not.toMatch(/z těchto|Kter[éáý] (dvě|číslo|z |je )/u);
+        // Odpověď je číslo nebo zápis, ne věta: sedí podle ní i klíč pro učitele.
+        expect(q.options[q.correct], at).toMatch(/^(asi )?[\dA-Z₂₁₆ →(),.]+$/u);
+      }
+    });
+  });
+
+  it('list Archivu vždy chce převod na glyfy, velikost obrazu a krátký zápis, Finále výsledek programu', () => {
+    for (let s = 1; s <= 100; s++) {
+      const v = written(drawWorksheet(ACTS[floor('V')], 'basic', 8, seeded(s)));
+      expect(v.some((q) => q.includes('dvěma glyfy')), v.join()).toBe(true);
+      expect(v.some((q) => q.includes('Kolik oktáv zabere')), v.join()).toBe(true);
+      expect(v.some((q) => q.startsWith('Jak krátce zapíšeš')), v.join()).toBe(true);
+      expect(written(drawWorksheet(ACTS[floor('F')], 'basic', 8, seeded(s))).some((q) => q.startsWith('Píseň má řádky'))).toBe(true);
+    }
+  });
+
+  it('velikost obrazu a krátký zápis chce list i tehdy, když se na ně kvíz komnaty neptá', () => {
+    // Komnaty V-4 a V-6 je učí úlohami, v kvízu je opakovat nemusí. Učitel je na papíře potřebuje dál.
+    const act: ActDef = { ...ACTS[floor('V')], levels: [room('V-1', [fixed('Z1')]), room('V-4', [fixed('Z4')]), room('V-6', [fixed('Z6')]), room('V-8', [fixed('H8')])] };
+    for (let s = 1; s <= 20; s++) {
+      const v = written(drawWorksheet(act, 'basic', 8, seeded(s)));
+      expect(v.some((q) => q.includes('Kolik oktáv zabere')), v.join()).toBe(true);
+      expect(v.some((q) => q.startsWith('Jak krátce zapíšeš')), v.join()).toBe(true);
+    }
+    // Do Hlubších síní nepatří.
+    expect(written(drawWorksheet(act, 'deep', 8, seeded(1)))).toEqual([]);
+  });
+
+  it('otázky, které se píšou, nevytlačí ty s možnostmi, když jich má patro dost', () => {
+    for (let s = 1; s <= 60; s++) {
+      const qs = drawWorksheet(ACTS[floor('V')], 'basic', 8, seeded(s));
+      expect(qs).toHaveLength(8);
+      expect(qs.filter((q) => !q.written).length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('slovníček má každé patro a neprozradí jméno, na které se list ptá', () => {
+    expect(worksheetWords(ACTS[floor('V')], 'basic', [])).toEqual(expect.arrayContaining(['krystal = bit', 'oktáva = bajt (osm bitů)', 'mřížka = rozlišení']));
+    sheets(60, (a, scope, qs) => {
+      const words = worksheetWords(a, scope, qs);
+      expect(words.length, a.numeral).toBeGreaterThan(3);
+      expect(new Set(words).size).toBe(words.length);
+      for (const w of words) expect(w).toMatch(/^[^=]+ = .+$/u);
+      for (const q of qs.filter((x) => /Jak se dnes říká/u.test(x.question))) {
+        const answer = q.options[q.correct].toLowerCase();
+        expect(words.some((w) => w.toLowerCase().includes(answer)), `${q.question} ${words.join()}`).toBe(false);
+        // Ani vylučováním: aspoň dvě špatné možnosti slovníček taky nevysvětluje.
+        const open = q.options.filter((o) => !words.some((w) => w.split(' = ')[1].toLowerCase().includes(o.toLowerCase())));
+        expect(open.length, `${q.options.join()} ${words.join()}`).toBeGreaterThanOrEqual(3);
+      }
+    });
+    // Oktávu list vysvětluje dál, i když se ptá na ukazatel a jedna z možností je bajt.
+    const pointer = drawWorksheet(ACTS[floor('V')], 'deep', 40, seeded(1)).filter((q) => q.options.includes('ukazatel'));
+    expect(pointer).toHaveLength(1);
+    expect(worksheetWords(ACTS[floor('V')], 'deep', pointer)).toContain('oktáva = bajt (osm bitů)');
+    // Bez té otázky dvojice na listu je.
+    expect(worksheetWords(ACTS[floor('IV')], 'basic', [])).toContain('výhybka = multiplexor');
+    for (const a of ACTS) for (const w of worksheetWords(a, 'all', [])) expect(forbiddenIn(w), w).toEqual([]);
+  });
+
+  it('vytištěný list: linky místo možností, klíč s odpovědí a Kniha rozkazů jen u Finále', () => {
+    for (const a of ACTS) {
+      const html = render(WorksheetScreen, { props: { act: ACTS.indexOf(a) } }).body;
+      const [sheet, key] = html.split('class="key');
+      const lists = (sheet.match(/class="options/g) ?? []).length;
+      const lines = (sheet.match(/class="write/g) ?? []).length;
+      expect(lists + lines, a.numeral).toBe(8);
+      expect(lines, a.numeral).toBeGreaterThan(0);
+      expect((key.match(/<li/g) ?? []).length, a.numeral).toBe(8);
+      // Mezi odpovědí a vysvětlením nesmí stát tečka násobení („16 · 8 · 8 = 64 bodů“).
+      expect((key.match(/class="because/g) ?? []).length, a.numeral).toBe(8);
+      expect(key.replace(/<[^>]*>/g, '|'), a.numeral).not.toMatch(/\|\s*·\s*\|/);
+      expect(html, a.numeral).toContain('Slovníček:');
+      expect(html.includes('Kniha rozkazů</h3>'), a.numeral).toBe(a.numeral === 'F');
+      expect(needsCommandBook(a, 'basic')).toBe(a.numeral === 'F');
+    }
+  });
+
+  afterEach(() => {
+    delete (globalThis as { __LANG__?: string }).__LANG__;
+    vi.resetModules();
+  });
+  it('anglický list se ptá stejně: tytéž otázky se píšou a tytéž mají možnosti', async () => {
+    (globalThis as { __LANG__?: string }).__LANG__ = 'en';
+    vi.resetModules();
+    const en = await import('../content/teacher');
+    const acts = (await import('../content/levels')).ACTS;
+    for (const [k, a] of ACTS.entries()) {
+      for (const scope of scopesOf(a)) {
+        for (let s = 1; s <= 20; s++) {
+          const cs = drawWorksheet(a, scope, 8, seeded(s)).map((q) => q.written);
+          expect(en.drawWorksheet(acts[k], scope, 8, seeded(s)).map((q) => q.written), `${a.numeral} ${scope} ${s}`).toEqual(cs);
+        }
+        const words = en.worksheetWords(acts[k], scope, []);
+        expect(words).toHaveLength(worksheetWords(a, scope, []).length);
+        for (const w of words) expect(w).toMatch(/^[^=]+ = .+$/u);
       }
     }
   });

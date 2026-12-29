@@ -1,15 +1,19 @@
 <!--
-  Pracovní list patra k tisku (učitelský režim): osm otázek s možnostmi a) až f) z kvízů komnat,
-  řádek na jméno a třídu a na konci klíč odpovědí. Přepínač nahoře vybere rozsah (základní cesta,
-  Hlubší síně, obojí), tlačítko Jiná čísla vylosuje novou variantu. Prop act: index patra v ACTS.
+  Pracovní list patra k tisku (učitelský režim): osm otázek ke komnatám, řádek na jméno a třídu,
+  slovníček patra a na konci klíč odpovědí. Pevné otázky mají možnosti a) až f), u losovaných číselných
+  je místo na výpočet a odpověď. K listu Finále patří Kniha rozkazů. Přepínač nahoře vybere rozsah
+  (základní cesta, Hlubší síně, obojí), tlačítko Jiná čísla vylosuje novou variantu. Prop act: index
+  patra v ACTS.
   Otevírá ji tlačítko Pracovní list na mapě; losování otázek je v src/content/teacher.ts.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
+  import CommandBook from '../song/CommandBook.svelte';
   import { ACTS, GATE, GREAT_GATE, floorName, gateOf, hasDeepHalls } from '../../content/levels';
-  import { WORKSHEET_SCOPES, drawWorksheet, worksheetSources, type WorksheetScope } from '../../content/teacher';
+  import { WORKSHEET_SCOPES, drawWorksheet, needsCommandBook, worksheetSources, worksheetWords, type WorksheetScope } from '../../content/teacher';
+  import { OPS } from '../../core/puzzles/song';
   import { go } from '../../game/nav.svelte.ts';
   import { tr } from '../../i18n';
 
@@ -41,6 +45,16 @@
   let variant = $state(1);
   /** Komnaty, z jejichž kvízů otázky jsou. */
   const sources = $derived(worksheetSources(act, scope));
+  /** Slovníček v záhlaví: slova hry a jejich dnešní jména. */
+  const words = $derived(worksheetWords(act, scope, questions));
+  /** Pokyn podle toho, jaké otázky se vylosovaly. */
+  const task = $derived(
+    questions.every((q) => q.written)
+      ? tr('Bez hry, jen s tužkou. Ke každé otázce napiš výpočet a odpověď.')
+      : questions.some((q) => q.written)
+        ? tr('Bez hry, jen s tužkou. Kde jsou možnosti, zakroužkuj jednu. Jinde napiš výpočet a odpověď.')
+        : tr('Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.'),
+  );
 
   /** Nový los otázek ve stejném rozsahu (Jiná čísla). */
   function another() {
@@ -86,23 +100,42 @@
     <p class="eyebrow">{tr('Světlo & Stín')} · {floorName(act)} · {act.theme} · {tr`varianta ${variant}`}</p>
     <h1>{tr`${act.title}: pracovní list`}</h1>
     <p class="covers">
-      {tr`Pokrývá ${covers[scope]}. Otázky jsou z kvízů komnat ${sources.join(', ')}.`}
+      {tr`Pokrývá ${covers[scope]}. Otázky patří ke komnatám ${sources.join(', ')}.`}
     </p>
     <p class="who">{tr('Jméno:')} <span class="line"></span> {tr('Třída:')} <span class="line short"></span></p>
-    <p class="note">{tr('Bez hry, jen s tužkou. U každé otázky zakroužkuj jednu odpověď.')}</p>
+    {#if words.length}
+      <p class="words"><strong>{tr('Slovníček:')}</strong> {#each words as w, k (w)}<span class="pair">{w}{k + 1 < words.length ? ' · ' : ''}</span>{/each}</p>
+    {/if}
+    {#if needsCommandBook(act, scope)}
+      <div class="commands">
+        <CommandBook ops={OPS} />
+        <p class="note">{tr('n je pravý glyf rozkazu.')}</p>
+      </div>
+    {/if}
 
     {#if questions.length === 0}
       <p class="note">{tr('Tahle část patra zatím kvíz nemá.')}</p>
+    {:else}
+      <p class="note">{task}</p>
     {/if}
     <ol class="questions">
       {#each questions as q, k (k)}
         <li>
           <p class="q"><Rich text={q.question} /></p>
-          <ol class="options" class:long={q.options.some((o) => o.length > 10)}>
-            {#each q.options as opt, j (j)}
-              <li><span class="letter">{LETTERS[j]})</span> <Rich text={opt} /></li>
-            {/each}
-          </ol>
+          {#if q.written}
+            <!-- Linky jen pro tužku, čtečka je přeskočí. -->
+            <div class="write">
+              <span>{tr('Výpočet:')}</span><span class="rule" aria-hidden="true"></span>
+              <span class="rule next" aria-hidden="true"></span>
+              <span>{tr('Odpověď:')}</span><span class="rule" aria-hidden="true"></span>
+            </div>
+          {:else}
+            <ol class="options" class:long={q.options.some((o) => o.length > 10)}>
+              {#each q.options as opt, j (j)}
+                <li><span class="letter">{LETTERS[j]})</span> <Rich text={opt} /></li>
+              {/each}
+            </ol>
+          {/if}
         </li>
       {/each}
     </ol>
@@ -111,7 +144,11 @@
       <h2>{tr`Klíč pro učitele · ${WORKSHEET_SCOPES.find((s) => s.id === scope)?.label} · varianta ${variant}`}</h2>
       <ol>
         {#each questions as q, k (k)}
-          <li><strong>{LETTERS[q.correct]})</strong> <Rich text={q.options[q.correct]} /> · <Rich text={q.explain} /></li>
+          <li>
+            {#if q.written}<strong><Rich text={q.options[q.correct]} /></strong>{:else}<strong>{LETTERS[q.correct]})</strong> <Rich text={q.options[q.correct]} />{/if}
+            <!-- Na vlastním řádku: „16 · 8 · 8 = 64 bodů“ by se četlo jako součin. -->
+            <span class="because"><Rich text={q.explain} /></span>
+          </li>
         {/each}
       </ol>
     </section>
@@ -203,6 +240,44 @@
     color: var(--ink-muted);
     font-style: italic;
   }
+  .words {
+    margin: 12px 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(92, 74, 51, 0.35);
+    border-radius: 4px;
+    font-size: var(--fs-sm);
+  }
+  /* Dvojice se nezalomí uprostřed: rovnítko patří k oběma slovům. */
+  .pair {
+    display: inline-block;
+    white-space: pre;
+  }
+  .commands {
+    margin: 12px 0;
+    break-inside: avoid;
+  }
+  /* Kniha z komnaty leží na listu přes celou šířku, ve dvou sloupcích a bez stínů: šetří místo na papíře. */
+  .commands :global(.book) {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid rgba(92, 74, 51, 0.35);
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  @media (min-width: 561px) {
+    .commands :global(.book dl) {
+      columns: 2;
+      column-gap: 24px;
+    }
+    .commands :global(.book dl div) {
+      break-inside: avoid;
+    }
+  }
+  .commands .note {
+    margin: 4px 0 0;
+    font-size: var(--fs-sm);
+  }
   .questions {
     margin: 0;
     padding-left: 1.4em;
@@ -230,6 +305,22 @@
   .letter {
     font-weight: 700;
   }
+  /* Dvě linky na výpočet a jedna na odpověď, tak vysoké, aby se do nich dalo psát rukou. */
+  .write {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: end;
+    gap: 0 10px;
+    font-size: var(--fs-sm);
+    color: var(--ink-muted);
+  }
+  .rule {
+    height: 30px;
+    border-bottom: 1px solid var(--ink-muted);
+  }
+  .rule.next {
+    grid-column: 2;
+  }
   .key {
     margin-top: 28px;
     padding-top: 12px;
@@ -242,10 +333,20 @@
   }
   .key li {
     margin: 0 0 6px;
+    break-inside: avoid;
+  }
+  .because {
+    display: block;
   }
   @media (max-width: 560px) {
     .options {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Na telefonu by se vedle nadpisu tlačítko Tisknout nevešlo. Co je to za stránku, říká list sám. */
+    .place {
+      flex: 1 1 0;
+      overflow: hidden;
+      font-size: 0;
     }
   }
   @media print {

@@ -80,6 +80,10 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/game/extraTask.test.ts` | zkouška navíc v bráně: stejný druh úlohy, ne opakování, najde se u každé úlohy každé brány s losováním | |
 | `src/game/progress/migrate.test.ts` | převod uloženého postupu mezi rozvrženími komnat (z nejstaršího, do rozvržení 4 a 5, postup z novější verze beze změny) | `src/game/migrate.test.ts` |
 | `src/game/progress/progressFile.test.ts` | soubor s postupem: zápis a čtení, jméno a statistiky, značka formátu, soubor z novější verze | `src/game/progressFile.test.ts` |
+| `src/game/progress/tabs.test.ts` | postup ve více kartách: nic se neztratí ani nesečte dvakrát v žádném pořadí zápisů a událostí, smazaný a načtený postup druhá karta nevrátí, starší a novější verze hry, plné úložiště | |
+| `src/game/progress/progressLink.test.ts` | spojený soubor s postupem: doplní i komnatu z jiné karty, postup dalšího hráče se do něj nedostane, ani když ukládání čeká na okno prohlížeče nebo na disk | |
+| `src/game/pwa.test.ts` | nová verze ve více kartách: rozehranou komnatu v jiné kartě nepřeruší | |
+| `src/game/teacher/classFiles.test.ts` | soubory třídy: stejně pojmenované soubory, znovu nahraný student, přetažená složka, nečitelný soubor, student beze jména | |
 | `src/game/teacher/classOverview.test.ts` | přehled třídy: hotové komnaty po patrech, další komnata na základní cestě, kde se třída zasekla | `src/game/classOverview.test.ts` |
 | `src/game/teacher/pin.test.ts` | SHA-256 a ověření PINu učitelského režimu | `src/game/pin.test.ts` |
 | `src/game/words/cascadeWords.test.ts` | hlášky Kaskády bez krystalů přenosu a vysvětlení, proč se krystal nerozsvítil | `src/game/cascadeWords.test.ts` |

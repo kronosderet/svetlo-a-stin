@@ -3,3 +3,9 @@ dist
 *.log
 .DS_Store
 release
+
+# Postupy žáků z playtestů: jména do veřejného repozitáře nepatří.
+gameplaytest saves/
+
+# Pracovní složky souběžných úprav (git worktree).
+.claude/wt/
