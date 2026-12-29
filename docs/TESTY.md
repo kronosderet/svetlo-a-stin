@@ -1,6 +1,7 @@
 # Testy
 
-Testy běží ve Vitestu (`vitest.config.ts`) v prostředí Node, bez prohlížeče. Hlídají tři věci:
+Testy běží ve Vitestu (`vitest.config.ts`) v prostředí Node, bez prohlížeče. Co prohlížeč potřebuje, hlídá
+[průchod v prohlížeči](#průchod-v-prohlížeči), který se pouští ručně před vydáním. Testy hlídají tři věci:
 
 - **Logiku:** jádro archetypů (`src/core/`) počítá správně, ideální počet tahů sedí a každá komnata
   jde vyřešit.
@@ -35,6 +36,44 @@ npm run check                              # typová kontrola (svelte-check), CI
 odehrají každou komnatu, losované i přes víc semínek. Když randomPlay selže, hláška řekne komnatu, část
 a semínko; s vyšším `SEEDS` v hlavičce souboru jde pustit důkladnější kontrola (500 semínek trvá asi minutu).
 
+## Průchod v prohlížeči
+
+```bash
+npm run pruchod                 # celý průchod, asi minuta
+npm run pruchod -- okna mapa    # jen průchody, které mají v názvu okna nebo mapa
+```
+
+Testy ve Vitestu vykreslují komponenty na serveru: nespouštějí efekty, neznají rozměry ani fokus a nic
+neukážou z konzole. `scripts/pruchod.mjs` proto hru sestaví, podá ji vlastním serverem na volném portu a projde
+ji v nainstalovaném Edge nebo Chrome bez okna, skutečnými kliknutími, dotyky a klávesami. Nic se neinstaluje.
+
+**Kdy ho pustit:** před každým vydáním a po větší změně rozložení, oken, časovačů nebo obrazovky komnaty. V CI
+neběží.
+
+| Průchod | Co hlídá |
+|---|---|
+| komnaty | česky i anglicky, na počítači 1366 × 768 i telefonu 360 × 740: titul, mapa všech pater a vstup do každé komnaty; žádná chyba ani varování v konzoli, nic nepřetéká do strany, Echo je vidět |
+| mapa | šířky 360, 430, 568, 768, 1024 a 1366 px, nový i dohraný postup: každá záložka patra je na obraze i na pergamenu a dotek v jejím středu patří jí |
+| okna | Kodex, Nastavení a epilog (i Kodex nad epilogem): fokus je po otevření uvnitř, Tab ani Shift+Tab neuteče, Escape okno zavře a vrátí fokus na tlačítko, které ho otevřelo |
+| odchod uprostřed děje | odchod uprostřed písně, přitékání, pauzy, před hláškou o chybě a před vítěznou deskou: na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
+| hra | jedna komnata z každého archetypu (`ARCHETYPES`) dohraná podle ukázky kroku až k vítězné desce na počítači, I-7 dotyky na telefonu; v I-1 i cesta z desky zpátky do komnaty a dveřmi do další |
+| hra F-3 | na telefonu 375 × 667 začíná každá úloha zadáním na obraze, i po kvízu uprostřed komnaty |
+
+Skript skončí kódem 0, nebo 1 s výpisem, co neprošlo a kde. Losování má pevné semínko (`SEED`), takže stejná
+chyba přijde při každém spuštění. Polovina komnat se projde ve vývojovém sestavení, protože varování Svelte píše
+do konzole jen ono. Prohlížeč na neobvyklém místě mu ukáže proměnná `BROWSER_PATH`. Prohlížeč, server i dočasnou
+složku po sobě skript uklidí i po chybě a po Ctrl+C.
+
+**Co nehlídá:** vzhled (obrázky neporovnává), Firefox a Safari, čtečku obrazovky, tisk, schody, Shrnutí patra
+a obrazovky učitele, hru bez internetu a nabídku nové verze, telefon na šířku uvnitř komnat a plynulost na pomalém
+počítači. Komnaty mimo `ARCHETYPES` jen otevře, nehraje je: to dělají testy `stepHintPlaythrough` a `randomPlay`.
+Píseň a přitékání zastavuje při odchodu deska i `game.dispose()`, takže odebrání jedné z těch dvou pojistek na nich
+poznat není. Odebrání `game.dispose()` ohlásí zkoušky v III-13 a I-7, kde druhá pojistka není.
+
+Nový archetyp potřebuje řádek v `ARCHETYPES`, bez něj průchod skončí chybou. Zvýrazněný prvek ukázky kroku musí
+být tlačítko se třídou `highlight` nebo `hl` a potvrzení `.btn-primary`, jinak ho průchod nenajde
+(`scripts/pruchod/inPage.mjs`).
+
 ## Kam patří nový test
 
 - Test jednoho modulu vedle modulu: `src/core/puzzles/tide.ts` → `src/core/puzzles/tide.test.ts`.
@@ -42,6 +81,7 @@ a semínko; s vyšším `SEEDS` v hlavičce souboru jde pustit důkladnější k
   `screenReaderFloors34`), ne podle verze.
 - Hlavička v češtině: verze, položka plánu (třeba F2 z PLAN-OPRAV.md nebo nález recenze H-II-05)
   a co test hlídá.
+- Co jde poznat jen v prohlížeči (rozložení, fokus, úklid po odchodu), do `scripts/pruchod.mjs`.
 - Kódy jako F2, R2 nebo D-I-07 vysvětluje oddíl Kódy v komentářích v [README.md](README.md).
 
 ## Všechny testy
