@@ -336,7 +336,7 @@
     gap: 9px;
     min-height: 100%;
     max-height: 60dvh;
-    padding: 3px 0 3px 9px;
+    padding: 3px 8px 3px 9px;
     overflow: hidden auto;
     line-height: var(--row);
     box-shadow:
@@ -396,7 +396,7 @@
     float: none;
     width: 56px;
     min-height: 44px;
-    margin: -3px 0;
+    margin: -3px -8px -3px 0;
     padding: 0 4px;
   }
   .reopen.compact {

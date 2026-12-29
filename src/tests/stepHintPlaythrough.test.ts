@@ -1128,6 +1128,7 @@ describe('Kontrola 0.4.4: nálezy kontrolorů', () => {
     const button = levelSource.slice(levelSource.indexOf('class="btn btn-ghost hint-btn"'), levelSource.indexOf('title="Nápověda (H)"'));
     expect(button).toContain("disabled={game.phase !== 'play'}");
     expect(button).not.toMatch(/(?<!aria-)disabled=\{[^}]*hintLevel/);
-    expect(button).toContain("aria-disabled={game.hintLevel >= 3 ? 'true' : undefined}");
+    // Od 0.6 beta i během pauzy, písně a přitékání (KS-06), stejným způsobem.
+    expect(button).toContain("aria-disabled={game.phase === 'play' && (game.holding || game.hintLevel >= 3) ? 'true' : undefined}");
   });
 });

@@ -54,7 +54,11 @@ aplikace (`pwa.svelte.ts`).
 **`src/ui/`** kreslí. Obrazovky jsou v `ui/screens/` (titul, mapa, komnata, schody, Shrnutí patra,
 přehled třídy, pracovní list), desky archetypů v `ui/altar/`, `ui/inscription/`, `ui/cascade/`,
 `ui/tide/`, `ui/gate/`, `ui/machine/`, `ui/mosaic/`, `ui/healer/` a `ui/song/` (tam je i epilog). Společné prvky (krystal, bublina Echa, Kodex, Nastavení,
-pečeť, vrstva efektů) leží přímo v `ui/`.
+pečeť, vrstva efektů) leží přímo v `ui/`. Kde Echo mluví, rozhodne `Level.svelte` podle místa: volná bublina
+nad trámem jen tam, kde se hádanka celá vejde, jinak přímo na trámu (nízké okno počítače, telefon na šířku)
+nebo v proužku o dvou řádcích nad ním (telefon na výšku). Prvky, které drží dole přes obsah, mají atribut
+`data-dock`; `ui/reveal.ts` podle nich posouvá kvíz a hlavní tlačítko úlohy do obrazu. Okna přes hru
+(`role="dialog"`) používají akci `modal` z `ui/actions.ts`: drží Tab uvnitř, vrátí fokus a ví, které leží nahoře.
 
 **Vstup:** `index.html` načte `src/main.ts`. Ten načte písma a `app.css`, připojí `App.svelte`
 a zapne českou sazbu `typoCz` nad celým dokumentem (předložky a čísla nezůstanou na konci řádku).
@@ -93,7 +97,8 @@ Příklad: hráč v Přílivu (II-6) sklopí páku posunu vlevo.
    `src/ui/screens/level/context.ts`.
 7. **Hlášení:** `announce()` v `Level.svelte` sebere všechna hlášení z jedné chvíle, `mergeSpeech()`
    z nich udělá jeden text bez opakování a ten jde do živé oblasti `aria-live="polite"`. Každá
-   replika, která se objeví v bublině Echa, jde čtečce také.
+   replika, která se objeví v bublině Echa, jde čtečce také. Dalšími větami úvodu listuje `EchoReader`
+   sám, dokud hráč neudělá první tah.
 8. **Výsledek:** po poslední části přijde událost `solved`. `Level.svelte` sečte výsledky částí
    (`combineResults`), zapíše je do postupu (`recordResult`), přeloží záznam Kodexu a ukáže
    vítěznou desku s pečetěmi (`src/ui/altar/LevelComplete.svelte`).
@@ -165,6 +170,8 @@ Jak to běží (`BaseGame.useHint()`):
   Další krok ukáže až další stisk a započítá se znovu (třeba `TideGame.pull()`:
   `if (shown === op) this.hintLevel = 2`). Splněná úloha vrací stupeň na 0. Rozhodnutí R2 je
   v [PLAN-OPRAV.md](PLAN-OPRAV.md), kap. 3.1.
+- **Během pauzy** (splněný krok, znějící píseň, přitékání; `holding`) nápověda nic neukáže ani nezapočítá
+  a tlačítko je `aria-disabled`.
 - **Hotová deska (`settledHint`):** když deska sedí a chybí jen potvrzení nebo Zkouška, třetí stisk
   nic neukáže ani nezapočítá. Hra jen řekne, co zbývá („Všechno sedí. Stačí potvrdit.“), a stupeň
   zůstane na 2. Texty jsou v `src/game/words/settledHint.ts`.
