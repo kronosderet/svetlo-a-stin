@@ -19,7 +19,7 @@ import type { SongEvent, SongState } from '../../core/puzzles/song';
 import type { PuzzleLevel, QuizQuestion } from '../../content/types';
 import { shuffleOptions } from '../../core/random';
 import { isGateRoom } from '../../content/levels';
-import { extraTaskFor } from '../extraTask';
+import { extraPool, extraTaskFor } from '../extraTask';
 import { settings } from '../settings.svelte.ts';
 import { settledHint as settledFor } from '../words/settledHint';
 
@@ -226,11 +226,7 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     const config = level.config as { tasks?: object[] };
     if (!Array.isArray(config.tasks)) return false;
     const generate = level.generate;
-    const draw = (): object[] => {
-      const drawn = generate(Math.random) as { tasks?: object[]; spare?: object[] };
-      return drawn.spare ?? drawn.tasks ?? [];
-    };
-    const extra = extraTaskFor(config.tasks, draw, this.step);
+    const extra = extraTaskFor(config.tasks, () => extraPool(generate(Math.random)), this.step);
     if (!extra) return false;
     const longer = { ...config, tasks: [...config.tasks, { ...extra, extra: true }] } as L['config'];
     this.level = { ...this.level, config: longer };

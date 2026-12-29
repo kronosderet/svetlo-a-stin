@@ -17,6 +17,12 @@ function kindOf(task: AnyTask): string {
   return t.dir ?? t.op ?? t.kind ?? t.mode ?? '';
 }
 
+/** Z čeho se zkouška navíc bere: ze zásoby zadání (spare), má-li ji komnata, jinak z vylosovaných úloh. */
+export function extraPool(config: unknown): AnyTask[] {
+  const { tasks, spare } = config as { tasks?: AnyTask[]; spare?: AnyTask[] };
+  return spare ?? tasks ?? [];
+}
+
 /** Podle čeho je úloha nová: u volby z možností rozhoduje zadání, přeházené možnosti z ní novou nedělají. */
 const keyOf = (task: AnyTask): string => {
   const t = task as { mode?: string; say?: string };

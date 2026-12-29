@@ -104,10 +104,16 @@ Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české sl
 | Kniha znaků, znak | Book of Characters, character |
 | znak na dveřích | sign on the door |
 | police, uložit na polici, záznam | shelf, store on the shelf, record |
+| značka police | mark |
 | mřížka, bod, odstín | grid, dot, shade |
+| přechod (v obrazu) | smooth shading |
+| dlaždice, tvoje světlo | tile, your light |
+| purpurová | magenta (ne purple) |
 | měření, kmit | measurement, cycle (goes up and down) |
 | krátký zápis, úsek | short notation, run |
 | hlídač, ozvat se | guard, call out |
+| chyba (v datech), odhalit, opravit | error, detect, correct (mistake jen o hráči, repair jen v řeči Echa) |
+| místo (krystalu v kruzích, chyby) | position |
 | prasklina, převrátit se | crack, flip |
 | odkaz (na knihu, na polici) | link |
 | rejstřík | index |
@@ -172,7 +178,7 @@ Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české sl
 | V-1 Šestnáct znaků | Sixteen Signs | V-9 Kříž hlídačů | Cross of Guards |
 | V-2 Kniha znaků | Book of Characters | V-10 Tři kruhy | Three Circles |
 | V-3 Barvy světla | Colours of Light | V-11 Háčky a čárky | Letters with Accents |
-| V-4 Obrazy ze světla | Pictures Made of Light | V-12 Krátké pro časté | Short for the Frequent |
+| V-4 Obrazy ze světla | Pictures Made of Light | V-12 Krátké pro časté | Short Paths for Common Letters |
 | V-5 Hlas v číslech | A Voice in Numbers | V-13 Kolik se vejde? | How Much Fits? |
 | V-6 Krátký zápis | Short Notation | V-14 Police Archivu | Shelves of the Archive |
 | V-7 Poslední zpráva | The Last Message | V-15 Velká brána Archivu | Great Gate of the Archive |

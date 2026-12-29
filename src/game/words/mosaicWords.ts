@@ -64,6 +64,8 @@ export const STRENGTHS: readonly { value: number; name: string }[] = LIGHT_LEVEL
 export const strengthName = (v: number): string => STRENGTHS.find((s) => s.value === nearestLevel(v))!.name;
 /** Barva slovy: „červená naplno, zelená půl, modrá nic“. */
 export const colorWords = (color: number): string => CHANNELS.map((c, k) => `${c.name} ${strengthName(channelOf(color, k))}`).join(', ');
+/** Míchání okem: první nápověda, postup. */
+export const MIX_LOOK = tr('Měň jedno světlo po druhém a sleduj, jestli se tvoje barva dlaždici blíží. Tabulka pod kotouči ukazuje pět sil.');
 /** Míchání okem: druhá nápověda, barva dlaždice slovy. Totéž řekne tlačítko Popsat slovy, bez nápovědy. */
 export const mixHint = (task: MixTask): string => tr`Barva slovy: ${colorWords(task.value)}. Tabulka pod kotouči řekne, který kód ke které síle patří.`;
 /** Zadání úlohy pro čtečku: dlaždici s barvou nevidí, a tak ji slyší slovy (barva nesmí být jediný nosič informace). */

@@ -53,7 +53,7 @@ import { ACTS, actOf, getLevel, hasBasicPath, hasDeepHalls, isAdvanced, partsOf 
 import { KODEX } from '../content/kodex';
 import { CASE_BIT, charName, charOf, codeOf } from '../core/ascii';
 import { LIGHT_LEVELS, channelOf, measure, nearestLevel, waveAt, waveError, type Wave } from '../core/media';
-import { bestShelf, codeStream, huffmanCost, isRight, initMosaic, lettersOn, plantBest, plantCost, runLengths, walkPath, type ChoiceTask, type DecodeTask, type DrawTask, type EstimateTask, type LevelsTask, type MixTask, type PlantTask, type RunsTask, type ShelfTask, type WalkTask } from '../core/puzzles/mosaic';
+import { bestShelf, codeStream, huffmanCost, isRight, initMosaic, lettersOn, octavesOf, plantBest, plantCost, runLengths, walkPath, type ChoiceTask, type DecodeTask, type DrawTask, type EstimateTask, type LevelsTask, type MixTask, type PlantTask, type RunsTask, type ShelfTask, type WalkTask } from '../core/puzzles/mosaic';
 import { damaged, type FindTask, type SortTask } from '../core/puzzles/healer';
 import { bookSpot } from '../core/puzzles/inscription';
 import { INDEX, bytesOf, charOnPage, isLead } from '../core/utf8';
@@ -416,6 +416,8 @@ describe('V-3 až V-6: záznam čísly', () => {
       const [soft, sharp, soft2] = genV4Shelves(seeded(s)).tasks as ShelfTask[];
       // Po prvním obrazu mluví Echo o mlze.
       expect(soft.record).toEqual({ kind: 'picture', scene: 'mesic' });
+      // Závěr říká „police je přesně plná“.
+      expect(octavesOf(soft2.record, soft2.sizes[bestShelf(soft2).size], soft2.depths[bestShelf(soft2).depth])).toBe(soft2.capacity);
       expect(soft.depths[bestShelf(soft).depth]).toBeGreaterThan(1);
       expect(sharp.sizes[bestShelf(sharp).size]).toBe(32);
       expect(sharp.depths[bestShelf(sharp).depth]).toBe(1);

@@ -23,7 +23,7 @@ import {
 import { channelOf } from '../../core/media';
 import type { MosaicLevel } from '../../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
-import { mixHint, mosaicStep } from '../words/mosaicWords';
+import { MIX_LOOK, mixHint, mosaicStep } from '../words/mosaicWords';
 
 /** Co deska právě ukazuje: během pauzy splněná úloha, jinak rozpracovaná. */
 export interface MosaicView {
@@ -77,10 +77,10 @@ export class MosaicGame extends BaseGame<MosaicLevel> {
     return h && mosaicStep(this.view.task, this.state, h);
   }
 
-  /** Míchání okem: druhá nápověda řekne barvu slovy, a ta je podle losu (jinak platí nápovědy komnaty). */
+  /** Míchání okem má vlastní nápovědy: druhá řekne barvu slovy, a ta je podle losu (jinak platí nápovědy komnaty). */
   get taskHints(): readonly (string | undefined)[] | null {
     const task = this.view.task;
-    return task.mode === 'mix' && !task.blind ? [this.level.hints[0], mixHint(task)] : null;
+    return task.mode === 'mix' && !task.blind ? [MIX_LOOK, mixHint(task)] : null;
   }
 
   get canUndo(): boolean {

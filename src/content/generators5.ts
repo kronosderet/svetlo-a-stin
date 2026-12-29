@@ -885,7 +885,7 @@ export const genV15Tree = (rng: Rng): MosaicConfig => gateTree(shuffled(rng, [..
 
 // --- Kvízy patra V ---
 
-/** Velikost obrazu v oktávách. V-4 totéž učí úlohami, a tak se v kvízu neptá; hodí se na papír (docs/PATRO-V.md, kap. 9). */
+/** Velikost obrazu v oktávách. V-4 totéž učí úlohami, a tak ji kvíz nemá (HD-18); je tu pro pracovní list (DD-11). */
 export function qPictureSize(rng: Rng): QuizQuestion {
   const size = pick(rng, [8, 16]);
   const depth = pick(rng, [2, 4]);
@@ -904,7 +904,7 @@ export function qPictureSize(rng: Rng): QuizQuestion {
   );
 }
 
-/** Krátký zápis řady písmen. V-6 totéž učí úlohami, a tak se v kvízu neptá; hodí se na papír (docs/PATRO-V.md, kap. 9). */
+/** Krátký zápis řady písmen. V-6 totéž učí úlohami, a tak ho kvíz nemá (HD-18); je tu pro pracovní list (DD-11). */
 export function qRunLength(rng: Rng): QuizQuestion {
   const [a, b, c] = until(() => [int(rng, 2, 9), int(rng, 2, 9), int(rng, 2, 9)], (n) => new Set(n).size === 3);
   const text = 'A'.repeat(a) + 'B'.repeat(b) + 'C'.repeat(c);

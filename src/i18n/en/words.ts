@@ -697,6 +697,8 @@ export const WORDS: Record<string, string> = {
   'Obraz je samý přechod a chce hlavně odstíny.': 'The picture is all smooth shading and mostly needs shades.',
   '{0} na bod: {1}': '{0} per dot: {1}',
   '{0} na měření: {1}': '{0} per measurement: {1}',
+  'Měň jedno světlo po druhém a sleduj, jestli se tvoje barva dlaždici blíží. Tabulka pod kotouči ukazuje pět sil.':
+    'Change one light at a time and watch whether your colour gets closer to the tile. The table below the dials shows five strengths.',
   'Barva slovy: {0}. Tabulka pod kotouči řekne, který kód ke které síle patří.': 'The colour in words: {0}. The table below the dials shows which code belongs to which strength.',
   '{0} Barva dlaždice: {1}.': '{0} The colour of the tile: {1}.',
   'Vlna kmitne {0}krát, takže chce víc než {1} měření (vzorků). Až pak se ptej na jemné výšky.':
