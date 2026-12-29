@@ -313,7 +313,7 @@ const levels: LevelDef[] = [
     title: 'Strážce shody',
     kind: 'mixed',
     echo: {
-      intro: ['Strážce shody. Stroj, který pozná dvě stejná čísla.'],
+      intro: ['Jsou dvě čísla stejná? Tenhle stroj to pozná naráz.'],
       solved: ['Strážce shody hlídá každý sloupec zvlášť. Dnes se mu říká porovnávač, odborně komparátor.', 'Počítač takhle pozná třeba správné heslo.'],
       skill: 'Zkoumání bez opakování, stavba napoprvé.',
     },
@@ -329,7 +329,7 @@ const levels: LevelDef[] = [
           'Kombinace jsou čtyři. Lampa svítí ve dvou z nich. Co mají společného?',
         ],
         echo: {
-          intro: ['Rovnost. V Řetězech to byla Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?'],
+          intro: ['V Řetězech byla Rovnost Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?'],
           found: { 2: 'Jedno světlo a jeden stín: lampa mlčí.' },
           solved: ['Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka (XOR), moderně XNOR.'],
         },
@@ -378,7 +378,7 @@ const levels: LevelDef[] = [
     title: 'Výhybka',
     kind: 'mixed',
     echo: {
-      intro: ['Výhybka. Volič V určuje, kterou cestou světlo poteče.'],
+      intro: ['Dvě cesty a jedna lampa. Volič V určuje, kterou cestou světlo poteče.'],
       solved: [
         'Volič rozhoduje, kterou cestou teče světlo.',
         'Inženýři výhybce říkají multiplexor. Takhle si procesor vybírá, s čím bude počítat.',
@@ -487,7 +487,7 @@ const levels: LevelDef[] = [
       'Lampa 3 chce oba krystaly ve světle, lampa 0 oba ve stínu. Stín obrátí Obraceč (NOT): Pouto (AND) pak bere světlo z něj.',
     ],
     echo: {
-      intro: ['Rozdělovač. Dva krystaly, čtyři lampy.', 'Každé číslo od 0 do 3 má rozsvítit jinou lampu.'],
+      intro: ['Dva krystaly, čtyři lampy.', 'Každé číslo od 0 do 3 má rozsvítit jinou lampu.'],
       step: {
         0: 'Lampa 0 chce dvakrát stín, lampa 3 dvakrát světlo.',
         1: 'Každé číslo má svou lampu.',
@@ -523,14 +523,15 @@ const levels: LevelDef[] = [
     title: 'Brána Hlubiny',
     kind: 'mixed',
     echo: {
-      intro: ['Brána Hlubiny. Tři zkoušky, každá s jiným strojem.'],
+      intro: ['Brána je složená z toho, co už umíš postavit. Tři zkoušky, každá s jiným strojem.'],
       solved: [
         'Brána Hlubiny je otevřená.',
         'Sčítačka, výhybka (multiplexor), rozdělovač (dekodér) a porovnávač. Z takových součástek je složený každý počítač.',
         // Konec základní cesty patra: Srdce, které v IV-0 mlčelo, je složené ze stejných součástek
-        // a poprvé se pohne. V IV-9 a IV-15 už tluče.
+        // a jednou udeří (beat: úder je i slyšet). Pak mlčí až do Finále, v IV-9 a IV-15 zbyl jen jeho tep.
         'Srdce Observatoře také. Poslouchej: jeden úder, pak zase ticho.',
       ],
+      beat: true,
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
     parts: [
@@ -576,7 +577,7 @@ const levels: LevelDef[] = [
         presentation: bench('Třetí zkouška: vlož runy tak, aby lampa svítila podle svého jména.'),
         // Úloha má vlastní nápovědy podle vylosovaného jména lampy (taskHints).
         hints: compareHints(false),
-        echo: { intro: ['Třetí zkouška: porovnávač.'], solved: [] },
+        echo: { intro: ['Třetí zkouška: porovnávač.'], complete: 'Brána tě pustila třikrát. Teď se dvakrát zeptá.', solved: [] },
         // Druhá otázka se ptá na moderní jméno (C4, K-IV-13): součástky patra už Kodex přeložil.
         quiz: [
           qChainSum,
@@ -642,7 +643,7 @@ const levels: LevelDef[] = [
           'Obě Zavřená rozcestí (NOR) si vracejí světlo do kruhu. Když vstupy mlčí, kruh drží, co v něm bylo.',
         ],
         echo: {
-          intro: ['Ozvěna. Dvě runy, které si navzájem vracejí světlo.'],
+          intro: ['Dvě runy si tu navzájem vracejí světlo, jako ozvěna.'],
           found: {
             1: 'Lampa svítí.',
             2: 'S zhaslo, a lampa svítí dál. Stroj si pamatuje.',
@@ -701,9 +702,9 @@ const levels: LevelDef[] = [
     title: 'Tep Srdce',
     kind: 'mixed',
     echo: {
-      intro: ['Srdce Observatoře tluče. Paměť se tu mění jen v rytmu tepu.'],
+      intro: ['Srdce Observatoře mlčí, ale tady po něm zůstal tep. Paměť se mění jen v jeho rytmu.'],
       solved: [
-        'Ozvěna s tepem se mění jen v rytmu Srdce. Dnes se jí říká klopný obvod D.',
+        'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.',
         'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.',
       ],
       skill: 'Brána tepu napoprvé, ani jeden tep navíc.',
@@ -776,6 +777,7 @@ const levels: LevelDef[] = [
             2: 'D zhaslo, lampa svítí dál. Mění se jen při tepu.',
             3: 'Další tep převzal stín.',
           },
+          complete: 'D svítí a ozvěna si toho nevšimla. Zatím.',
           solved: [],
         },
         quiz: [
@@ -803,7 +805,7 @@ const levels: LevelDef[] = [
     title: 'Řada ozvěn',
     kind: 'mixed',
     echo: {
-      intro: ['Řada ozvěn. Tři ozvěny s tepem nad sebou drží celé číslo.'],
+      intro: ['Jedna ozvěna udrží jedno světlo. Řada ozvěn udrží celé číslo.'],
       solved: [
         'Posun o patro výš násobí dvěma, jako páka ×2 v Přílivu.',
         'Řadě ozvěn se dnes říká registr. Když číslo posouvá, je to posuvný registr.',
@@ -891,7 +893,7 @@ const levels: LevelDef[] = [
     title: 'Počítadlo hvězd',
     kind: 'mixed',
     echo: {
-      intro: ['Počítadlo hvězd. Lumenité jím počítali noci na obloze.'],
+      intro: ['Lumenité tu počítali hvězdy. S každým tepem přibude jedna.'],
       solved: [
         'Ozvěny s tepem (klopné obvody D) drží číslo, sčítačky k němu přičtou jedna a tep uloží nový součet.',
         'Dnes je to čítač. Počítá kroky programu i sekundy v hodinkách.',
@@ -969,7 +971,7 @@ const levels: LevelDef[] = [
     hints: subtractHints('invert'),
     echo: {
       intro: [
-        'Odčítačka. Sčítačky umí jen přičítat, a přesto z nich jde odčítat.',
+        'Sčítačky umí jen přičítat, a přesto z nich jde odčítat.',
         'Tři krystaly počítají dokola: po 7 přijde 0. Odečíst 1 je tu totéž jako přičíst 7.',
       ],
       step: {
@@ -1032,7 +1034,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Volič operace. Čtyři runy, tři výhybky a kód, který vybere, co se spočítá.',
+        'Čtyři runy, tři výhybky a kód, který vybere, co se spočítá.',
         'Výhybka je tu zabalená do jednoho kamene, stejně jako sčítačka v Řetězu sčítaček.',
       ],
       step: {
@@ -1087,8 +1089,9 @@ const levels: LevelDef[] = [
       'Lampa s váhou 2 dostane součet dvou prostředních Pout (AND) ze sčítačky 5. Přenos sčítačky 5 a horní Pouto sečte sčítačka 6: dají lampy 4 a 8.',
     ],
     echo: {
-      intro: ['Násobicí stroj. Násobí se kopiemi a sčítáním: kopie udělají Pouta, sečtou je sčítačky.'],
+      intro: ['Násobí se tu kopiemi a sčítáním: kopie udělají Pouta, sečtou je sčítačky.'],
       wrong: 'Součin nesedí. Nastav příklad, kde se stroj plete, a sleduj, které kopie se sčítají.',
+      complete: 'Stroj násobí a žádnou násobilku nezná.',
       solved: ['Kopie sečtené podle vah. Tak se násobí i na papíře.', 'Stejně násobí procesor, jen s mnohem víc sloupci. Takovému stroji se dnes říká násobička.'],
       skill: 'Napoprvé.',
     },
@@ -1114,7 +1117,7 @@ const levels: LevelDef[] = [
     title: 'Velká brána Hlubiny',
     kind: 'mixed',
     echo: {
-      intro: ['Velká brána Hlubiny. Za ní tluče Srdce Observatoře.', 'Brána chce stroje, jaké má Srdce: paměť, tep a runy v jednom.'],
+      intro: ['Srdce Observatoře mlčí, ale jeho stroje znáš.', 'Brána chce totéž, co má ono: paměť, tep a runy v jednom.'],
       solved: [
         'Velká brána Hlubiny je otevřená.',
         'Volič operace teď i sčítá a lampa přenos hlásí vyšší řád. Takhle vypadá skutečná aritmeticko-logická jednotka (ALU), jen má víc operací a víc krystalů.',
@@ -1200,7 +1203,7 @@ export const ACT_IV: ActDef = {
   theme: 'Obvody a paměť',
   glyphBase: 48,
   levels,
-  lore: 'Nejhlubší patro. Z run tu Lumenité stavěli stroje, které počítají a pamatují si. Největší z nich, Srdce Observatoře, už dlouho mlčí.',
+  lore: 'Patro hluboko pod Zahradou. Z run tu Lumenité stavěli stroje, které počítají a pamatují si. Největší z nich, Srdce Observatoře, už dlouho mlčí.',
   preview: 'Sčítačky z run, porovnávač, výhybka, rozdělovač a v Hlubších síních paměť a tep.',
   // Strážce schodů (C9, D-IV-19): sčítání s přenosem místo počtu řádků desky. Na něm stojí
   // sčítačky IV-1 až IV-3 a kvíz brány, naposledy se opakovalo na schodech do III.

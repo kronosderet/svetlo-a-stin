@@ -123,8 +123,8 @@ export const WORDS: Record<string, string> = {
   '{0} sloupci zprava nemáš z čeho brát. Půjčené světlo tu váží dvě: {1}.':
     '{0} column from the right you have nothing to take from. A borrowed light weighs two here: {1}.',
   '{0} sloupci zprava {1}.': '{0} column from the right, {1}.',
-  'zbude jedno světlo': 'one light is left',
-  'nezbude nic': 'nothing is left',
+  'zbude jedno světlo': 'one light remains',
+  'nezbude nic': 'nothing remains',
   'Ve sloupci vpravo se slila dvě světla. Kolik dohromady váží a který krystal váží stejně?':
     'Two lights met in the column to the right. How much do they weigh together, and which crystal weighs the same?',
   'Ve sloupci vpravo se slila dvě světla. Dohromady váží {0}, tolik jako krystal {1} sloupci zprava. Rozsviť tento krystal.':
@@ -146,33 +146,33 @@ export const WORDS: Record<string, string> = {
   '{0} žádné světlo není. Krystal výsledku nemá z čeho svítit.': '{0} there is no light. The result crystal has no light to shine with.',
   '{0} není od čeho odečítat. Bez výpůjčky ze sloupce vlevo tu žádné světlo nebude.':
     '{0} there is nothing to subtract from. Without a loan from the column to the left there will be no light here.',
-  '{0} spodní řada odečte jediné světlo. Na výsledek nezbylo nic.': '{0} the bottom row takes away the only light. Nothing is left for the result.',
+  '{0} spodní řada odečte jediné světlo. Na výsledek nezbylo nic.': '{0} the bottom row takes away the only light. Nothing remains for the result.',
   'Jediné volné světlo {0} sloupce zprava už je půjčené sousedovi vpravo.':
     'The only free light of the {0} column from the right is already on loan to its neighbour on the right.',
   ' Sloupec si nejdřív musí půjčit od souseda vlevo.': ' The column must first borrow from its neighbour on the left.',
   '{0} není co půjčit.{1}': '{0} there is nothing to lend.{1}',
-  '{0} spodní řada odečte jediné světlo. Půjčit už není co.{1}': '{0} the bottom row takes away the only light. There is nothing left to lend.{1}',
+  '{0} spodní řada odečte jediné světlo. Půjčit už není co.{1}': '{0} the bottom row takes away the only light. There is no other light to lend.{1}',
   'Jediné volné světlo {0} sloupce zprava už sjelo do krystalu výsledku. Půjčit už není co.':
-    'The only free light of the {0} column from the right has already dropped into the result crystal. There is nothing left to lend.',
+    'The only free light of the {0} column from the right has already dropped into the result crystal. There is no other light to lend.',
   'Do přepadu přetéká jen dvojice světel z nejlevějšího sloupce.': 'Only a pair of lights from the leftmost column overflows into the spillway.',
   'Do krystalu přenosu přetéká dvojice světel ze sloupce vpravo.': 'A pair of lights from the column to the right overflows into the carry crystal.',
   '{0} {1} už ale čtyři světla odtekla o dvě místa dál a na dvojici nezbývá.':
-    '{0} {1} four lights have already flowed two places on, so there is no pair left.',
+    '{0} {1} four lights have already flowed two places on, so no pair remains.',
   '{0} {1} už ale jedno světlo sjelo dolů do krystalu výsledku a na dvojici nezbývá.':
-    '{0} {1} one light has already dropped down into the result crystal, so there is no pair left.',
+    '{0} {1} one light has already dropped down into the result crystal, so no pair remains.',
   '{0} {1} už dvě volná světla nezbyla.': '{0} {1} there are no longer two free lights.',
   'Přenos o dvě místa dostane čtyři světla ze sloupce o dvě místa vpravo.':
     'The carry by two places takes four lights from the column two places to the right.',
   '{0} {1} už čtyři volná světla nezbyla.': '{0} {1} there are no longer four free lights.',
   '{0} už všechna světla odtekla nahoru do přenosu. Dolů nezbylo nic.':
-    '{0} all the lights have already flowed up into the carry. Nothing is left to drop down.',
+    '{0} all the lights have already flowed up into the carry. Nothing remains to drop down.',
   'Do {0} sloupce zprava zatím nic nepřiteklo.': 'Nothing has flowed into the {0} column from the right yet.',
   '{0} Světlo sem přinese přenos ze sloupce vpravo: nejdřív rozsviť krystal přenosu nad tímto sloupcem.':
     '{0} The carry from the column to the right brings light here: first light the carry crystal above this column.',
   '{0} Světlo sem přinese přenos o dvě místa: nejdřív rozsviť horní krystal přenosu nad tímto sloupcem.':
     '{0} The carry by two places brings light here: first light the upper carry crystal above this column.',
   'Obě světla {0} sloupce zprava už přetekla do sloupce vlevo. Dolů nezbylo nic.':
-    'Both lights of the {0} column from the right have already overflowed into the column to the left. Nothing is left to drop down.',
+    'Both lights of the {0} column from the right have already overflowed into the column to the left. Nothing remains to drop down.',
   '{0} žádné světlo není. Přitéct sem může jen dvojice světel ze sloupce vpravo, a ta tam není.':
     '{0} there is no light. Only a pair of lights from the column to the right can flow in here, and there is no pair there.',
   '{0} žádné světlo není. Přitéct sem může jen celá dvojice ze sloupce vpravo, a tam už jedno světlo sjelo dolů do krystalu výsledku.':
