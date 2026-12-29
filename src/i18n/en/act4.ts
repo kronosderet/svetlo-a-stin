@@ -185,7 +185,7 @@ export const ACT4: Record<string, string> = {
   'Volič': 'Selector',
   'Rozsviť lampu krystalem A.': 'Light the lamp with crystal A.',
   'Rozsviť volič V. Co udělá lampa?': 'Light the selector V. What does the lamp do?',
-  'Rozsviť lampu znovu. Volič ať svítí dál.': 'Light the lamp again. Keep the selector lit.',
+  'Rozsviť lampu znovu. Krystaly A a V ať přitom svítí.': 'Light the lamp again while both A and V are lit.',
   'Zhasni A. Svítí lampa pořád?': 'Put out A. Is the lamp still lit?',
   'Splň cíle stroje. Sleduj, kterou cestou teče světlo.': 'Meet the goals of the machine. Watch which path the light takes.',
   'Přepínej krystaly a sleduj, které Pouto (AND) propouští světlo.': 'Flip the crystals and watch which Bond (AND) lets the light through.',

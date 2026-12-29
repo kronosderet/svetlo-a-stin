@@ -46,12 +46,20 @@ export function onMachine(ctx: LevelCtx, ev: MachineEvent, state: MachineState):
       break;
     }
     case 'goal': {
+      const line = level.echo.found?.[ev.index + 1];
+      const next = task.goals?.[ev.index + 1];
+      const then = next ? tr` Další cíl: ${next.say}` : '';
+      if (ev.already) {
+        // Další cíl platil už teď: Echo to řekne za replikou předchozího cíle, ať ji nepřepíše.
+        ctx.echo.follow([line ?? tr('I další cíl už platí.')]);
+        ctx.readOn();
+        ctx.announce(tr`I další cíl už platí.${then}`);
+        break;
+      }
       sound.playChime();
       ctx.stepFx('.goal.just', '.machine');
-      const line = level.echo.found?.[ev.index + 1];
       if (line) ctx.echo.say([line]);
-      const next = task.goals?.[ev.index + 1];
-      ctx.announce(tr`Cíl splněn.${next ? tr` Další cíl: ${next.say}` : ''}`);
+      ctx.announce(tr`Cíl splněn.${then}`);
       break;
     }
     case 'rune':

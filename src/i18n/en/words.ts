@@ -533,6 +533,8 @@ export const WORDS: Record<string, string> = {
   'Tep. {0}.': 'Pulse. {0^}.',
   'Cíl splněn.{0}': 'Goal met.{0}',
   ' Další cíl: {0}': ' Next goal: {0}',
+  'I další cíl už platí.': 'The next goal is already met, too.',
+  'I další cíl už platí.{0}': 'The next goal is already met, too.{0}',
   'Točitý kámen {0}: světlo teče {1}.': 'Turning stone {0}: light flows {1}.',
   'Brána se nepohnula. {0}': 'The gate did not move. {0}',
   'Od tmy: vstupy i paměť zhasly. {0}.': 'From Dark: the inputs and the memory are out. {0^}.',

@@ -407,9 +407,10 @@ const levels: LevelDef[] = [
                   inputs: { A: 1, B: 0, V: 1 },
                 },
                 {
-                  say: 'Rozsviť lampu znovu. Volič ať svítí dál.',
+                  // A musí svítit: jinak by poslední cíl („Zhasni A“) platil dřív, než na něj dojde (KS-02).
+                  say: 'Rozsviť lampu znovu. Krystaly A a V ať přitom svítí.',
                   lamps: { q: 1 },
-                  inputs: { V: 1 },
+                  inputs: { A: 1, V: 1 },
                 },
                 {
                   say: 'Zhasni A. Svítí lampa pořád?',

@@ -195,6 +195,10 @@
     width: min(100%, 640px);
     padding: 12px 18px;
     border-radius: 14px;
+    /* Tmavší kámen pod řadami: popisky a nuly mají i na světlých místech textury aspoň 4,5 : 1 (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.4),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .mrow {
     display: grid;

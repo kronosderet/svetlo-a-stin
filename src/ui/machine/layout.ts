@@ -2,13 +2,18 @@
  * Rozměry prvků na desce Dílny (v pixelech při měřítku 1). Používá je deska i test,
  * který hlídá, že se prvky žádného stroje nepřekrývají.
  */
-import { LIGHT, PARTS, SHADOW, stoneNo, type Machine, type MachineNode } from '../../core/puzzles/machine';
+import { LIGHT, PARTS, SHADOW, arityOf, lampKey, slotNodes, sockets, stoneNo, type Machine, type MachineInput, type MachineLamp, type MachineNode, type Socket } from '../../core/puzzles/machine';
 import { tr } from '../../i18n';
 
 /** Jednotka mřížky: souřadnice v obsahu jsou v násobcích G. */
 export const G = 40;
 /** Rozestup kolíků součástky. */
 export const PIN = 26;
+/**
+ * Rozestup dvou kolíků, před kterými stojí oběma točitý kámen (rozdělovač, násobička). Na nejmenší desce
+ * počítače (měřítko 0,7) z něj zbude 25 px: každý kámen má vlastní plochu pro myš (KS-10, gate/hitAreas.ts).
+ */
+export const SEAT_PIN = 36;
 
 /**
  * Rozměry součástky. Sloupec (sčítačka jako v Kaskádě) má pevnou velikost, jinak výška roste
@@ -23,6 +28,52 @@ export function partSize(g: MachineNode): { w: number; h: number } {
 /** Rozměry kamene na desce: součástka podle partSize, kámen s runou 68 × 68. */
 export function nodeSize(g: MachineNode): { w: number; h: number } {
   return g.part ? partSize(g) : { w: 68, h: 68 };
+}
+
+/** Kolík: bod na okraji prvku a směr (nx, ny), kterým z něj vodič vychází nebo do něj vchází. */
+export type PinPos = { x: number; y: number; nx: number; ny: number };
+
+/** Kámen se dvěma vstupy, oba s točitým kamenem: kolíky mají rozestup SEAT_PIN. */
+const bothTurn = (g: MachineNode): boolean => g.in.length === 2 && g.in.every(Array.isArray);
+
+/**
+ * Vstupní kolík k (bez posunu frameOf). Součástka má kolíky podél levé strany v pořadí PARTS (sloupec: A a B
+ * nahoře, přenos zprava); kámen vlevo, s turn down nahoře, dvouvstupá runa má dva kolíky kousek od sebe.
+ */
+export function pinIn(g: MachineNode, k: number): PinPos {
+  const x = g.x * G;
+  const y = g.y * G;
+  if (g.part) {
+    const { w, h } = partSize(g);
+    if (g.turn === 'column') return k < 2 ? { x: x + (k === 0 ? -24 : 24), y: y - h / 2, nx: 0, ny: -1 } : { x: x + w / 2, y, nx: 1, ny: 0 };
+    const m = PARTS[g.part].ins.length;
+    return { x: x - w / 2, y: y + (k - (m - 1) / 2) * (bothTurn(g) ? SEAT_PIN : PIN), nx: -1, ny: 0 };
+  }
+  const half = bothTurn(g) ? SEAT_PIN / 2 : 16;
+  const off = arityOf(g) === 2 ? (k === 0 ? -half : half) : 0;
+  return g.turn === 'down' ? { x: x + off, y: y - 34, nx: 0, ny: -1 } : { x: x - 34, y: y + off, nx: -1, ny: 0 };
+}
+
+/** Kolík lampy na straně, odkud do ní světlo přitéká (from), bez posunu frameOf. */
+export function pinLamp(l: MachineLamp): PinPos {
+  const x = l.x * G;
+  const y = l.y * G;
+  if (l.from === 'top') return { x, y: y - 24, nx: 0, ny: -1 };
+  if (l.from === 'bottom') return { x, y: y + 24, nx: 0, ny: 1 };
+  return { x: x - 24, y, nx: -1, ny: 0 };
+}
+
+/** Točitý kámen stojí tolik px před svým kolíkem. */
+const SEAT_GAP = 17;
+/** Střed točitého kamene před kolíkem. */
+export const seatAt = (p: PinPos): { x: number; y: number } => ({ x: p.x + p.nx * SEAT_GAP, y: p.y + p.ny * SEAT_GAP });
+
+/** Středy všech točitých kamenů stroje (bez posunu frameOf). */
+export function seatSpots(m: Machine): { key: string; x: number; y: number }[] {
+  return sockets(m).map((s) => {
+    const g = m.nodes.find((n) => n.id === s.owner);
+    return { key: s.key, ...seatAt(g ? pinIn(g, s.index) : pinLamp(m.lamps.find((l) => lampKey(l.id) === s.owner)!)) };
+  });
 }
 
 /** Obdélník prvku nebo popisku v px při měřítku 1 (bez posunu frameOf); id ho pojmenuje v testu. */
@@ -47,24 +98,27 @@ export function frameOf(m: Machine): { dx: number; dy: number; W: number; H: num
   return { dx: PAD - x0, dy: PAD - y0, W: x1 - x0 + PAD * 2, H: y1 - y0 + PAD * 2 };
 }
 
+/** Obdélník se středem v bodě mřížky (x, y) a velikostí v px. */
+const around = (x: number, y: number, w: number, h: number, id: string): Box => ({
+  id,
+  x0: x * G - w / 2,
+  y0: y * G - h / 2,
+  x1: x * G + w / 2,
+  y1: y * G + h / 2,
+});
+const inputBox = (i: MachineInput): Box => around(i.x, i.y, 46, 58, `vstup ${i.id}`);
+const nodeBox = (g: MachineNode): Box => {
+  const s = nodeSize(g);
+  return around(g.x, g.y, s.w, s.h, `${g.part ?? tr('kámen')} ${g.id}`);
+};
+
 /** Obdélníky krystalů vstupů, kamenů, součástek a lamp (bez popisků pod nimi). */
 export function boxes(m: Machine): Box[] {
-  const at = (x: number, y: number, w: number, h: number, id: string): Box => ({
-    id,
-    x0: x * G - w / 2,
-    y0: y * G - h / 2,
-    x1: x * G + w / 2,
-    y1: y * G + h / 2,
-  });
-  return [
-    ...m.inputs.map((i) => at(i.x, i.y, 46, 58, `vstup ${i.id}`)),
-    ...m.nodes.map((g) => {
-      const s = nodeSize(g);
-      return at(g.x, g.y, s.w, s.h, `${g.part ?? tr('kámen')} ${g.id}`);
-    }),
-    ...m.lamps.map((l) => at(l.x, l.y, 46, 46, `lampa ${l.id}`)),
-  ];
+  return [...m.inputs.map(inputBox), ...m.nodes.map(nodeBox), ...m.lamps.map((l) => around(l.x, l.y, 46, 46, `lampa ${l.id}`))];
 }
+
+/** Obdélníky prvků, které hráč ovládá: krystaly vstupů a prázdné kameny (plocha točitého kamene je nesmí zakrýt). */
+export const touchBoxes = (m: Machine): Box[] => [...m.inputs.map(inputBox), ...slotNodes(m).map(nodeBox)];
 
 /** Vstupy se stejným písmenem (A₂ a A₁) nesou váhu jako index u písmene, ne pod krystalem. */
 export function sharedLetter(m: Machine, id: string): boolean {
@@ -98,6 +152,15 @@ export function sourceMark(m: Machine, src: string): SourceMark {
   }
   const [id, out] = src.split('.');
   return { text: `k${stoneNo(m, id)}${out ?? ''}`, sub: '' };
+}
+
+/** Točité kameny stroje v pořadí na desce (po sloupcích zleva doprava, ve sloupci shora): tak je listuje nabídka zdrojů. */
+export function seatOrder(m: Machine): Socket[] {
+  const at = (s: Socket): [number, number] => {
+    const lamp = m.lamps.find((l) => lampKey(l.id) === s.owner);
+    return lamp ? [m.nodes.length + 1 + lamp.x, lamp.y] : [stoneNo(m, s.owner), s.index];
+  };
+  return [...sockets(m)].sort((a, b) => at(a)[0] - at(b)[0] || at(a)[1] - at(b)[1]);
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   setWire,
   shownTask,
   slotNodes,
+  sockets,
   solutions,
   type GateConfig,
   test as runTest,
@@ -192,18 +193,23 @@ export class GateGame extends BaseGame<GateLevel> {
     this.#apply(setRune(this.level.config, $state.snapshot(this.state) as GateState, node, rune));
   }
 
-  /** Kliknutí na točitý kámen: pootočí ho k dalšímu zdroji světla. */
+  /** Dotek na točitý kámen: pootočí ho k dalšímu zdroji světla. */
   cycleWire(key: string): void {
+    const source = nextSource(this.level.config, this.free ? this.#live : this.state, key);
+    if (source) this.chooseWire(key, source);
+  }
+
+  /** Zdroj vybraný v nabídce pod deskou (malý displej), nebo další v pořadí po dotyku na kámen. */
+  chooseWire(key: string, source: string): void {
     if (this.free) {
-      const source = nextSource(this.level.config, this.#live, key);
-      if (!source) return;
+      const seat = sockets(this.view.task.circuit).find((s) => s.key === key);
+      if (!seat?.choices.includes(source) || this.state.wires[key] === source) return;
       this.state = { ...this.state, wires: { ...this.state.wires, [key]: source } };
       this.emit({ kind: 'gate', event: { type: 'wire', key, source }, state: this.state });
       return;
     }
     if (!this.playing) return;
-    const source = nextSource(this.level.config, this.state, key);
-    if (source) this.#apply(setWire(this.level.config, $state.snapshot(this.state) as GateState, key, source));
+    this.#apply(setWire(this.level.config, $state.snapshot(this.state) as GateState, key, source));
   }
 
   /** Zkouška: obvod projde všechny řádky tabulky a lampa se porovná se zadáním. */
