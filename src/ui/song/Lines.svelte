@@ -114,7 +114,12 @@
   @media (max-height: 500px) and (orientation: landscape) {
     .lines,
     .lines.fix {
-      width: 320px;
+      width: 262px;
+    }
+    .lines .want,
+    .lines .got,
+    .lines .head span {
+      width: 30px;
     }
     .line:not(.big) {
       gap: 7px;

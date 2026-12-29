@@ -23,7 +23,7 @@
   import { autofocus } from '../actions';
   import { ACTS } from '../../content/levels';
   import { toHex } from '../../core/bits';
-  import { FREE_LINES, HEART_MAX, MAX_LINES, beatAt, canStep, differsAt, editedCode, run, songOn } from '../../core/puzzles/song';
+  import { FREE_LINES, HEART_MAX, MAX_LINES, beatAt, canStep, differsAt, editedCode, run, songLength, songOn } from '../../core/puzzles/song';
   import { commandName, shortWrong, singLabel, songSize } from '../../game/words/songWords';
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
@@ -46,6 +46,11 @@
   });
   const beat = $derived(song && game.beats ? beatAt(song, game.beats - 1) : undefined);
   const heart = $derived(song ? (beat?.heart ?? 0) : board.heart);
+  /** Zvýrazněný řádek: ten, který zní, a když píseň dozní, ten, na kterém Srdce přestalo (má-li ho píseň). */
+  const now = $derived.by(() => {
+    const stop = song && game.beats >= songLength(song) ? song.stop : null;
+    return stop !== null && songOn(task, board)?.[stop] !== undefined ? stop : (beat?.line ?? -1);
+  });
   const goal = $derived(task.mode === 'beat' || task.mode === 'write' || task.mode === 'order' ? task.goal : null);
   const code = $derived(editedCode(board));
   const book = $derived(task.book ?? game.level.config.book ?? null);
@@ -83,7 +88,7 @@
   <div class="bench {task.mode}" class:asking={quiz}>
     {#if task.mode !== 'tip' && task.mode !== 'write'}
       <div class="col">
-        <Lines {game} {task} {board} now={beat?.line ?? -1} />
+        <Lines {game} {task} {board} {now} />
         {#if task.mode === 'own' && !quiz}
           <div class="edit">
             <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'drop' in hint} bind:this={dropBtn} disabled={!open || board.lines.length <= 1} onclick={() => game.dropLine()}>{tr('Ubrat řádek')}</button>
@@ -110,7 +115,7 @@
     <div class="col desk">
       {#if task.mode !== 'short'}
         <div class="machine">
-          <Heart value={heart} goal={goal !== null && !game.free ? goal : null} beat={song ? game.beats : `${board.heart}:${board.moves}`} {light} />
+          <Heart value={heart} goal={goal !== null && !game.free ? goal : null} beat={song ? game.beats : `${board.heart}:${board.moves}`} {light} beside={task.mode === 'write'} />
           {#if song && task.mode === 'order'}
             <Tune run={song} beats={game.beats} />
           {:else if song && task.mode !== 'fix'}
@@ -140,7 +145,7 @@
       {#if !quiz && task.mode !== 'beat' && task.mode !== 'tip'}
         <div class="run">
           {#if game.offered}
-            <p class="note">{tr('Píseň sedí. Jde to i kratší.')}</p>
+            <p class="note whole">{tr('Píseň sedí. Jde to i kratší.')}</p>
           {:else if code !== null}
             <p class="note">{`${task.mode === 'write' || task.mode === 'short' ? tr('Rozkaz') : tr`Řádek ${board.at + 1}`}: ${commandName(code, book ?? undefined)}`}</p>
           {:else if task.mode === 'fix'}
@@ -281,8 +286,14 @@
   .write .machine {
     flex-direction: column;
   }
+  .why .machine,
+  .return .machine,
+  .own .machine {
+    width: 100%;
+  }
   .score {
     flex: 0 1 250px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -387,6 +398,10 @@
     flex: 0 1 auto;
     max-width: 10em;
   }
+  .run .note.whole {
+    flex-basis: 100%;
+    max-width: none;
+  }
   .caption {
     font-size: var(--fs-sm);
     line-height: 1.2;
@@ -434,13 +449,45 @@
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }
-  /* Telefon na šířku: píseň a Srdce vedle sebe, ať se při zpěvu neposouvá. */
+  /* Telefon na šířku: zadání na jednom řádku s kosočtverečky, píseň a Srdce vedle sebe, ať se při zpěvu neposouvá. */
   @media (max-height: 500px) and (orientation: landscape) {
+    .task {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: 4px 16px;
+    }
     .bench,
-    .bench.beat,
     .bench.order {
-      --heart: 150px;
-      gap: 10px 16px;
+      --heart: 128px;
+      gap: 8px 14px;
+    }
+    .bench.beat {
+      --heart: 190px;
+    }
+    .bench.write,
+    .bench.fix,
+    .bench.return,
+    .bench.own {
+      --heart: 94px;
+    }
+    .col {
+      gap: 7px;
+    }
+    .order .machine,
+    .write .machine {
+      flex-direction: row;
+    }
+    .bench.tip .ask {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+    }
+    .bench.tip .caption {
+      grid-column: 1 / -1;
+    }
+    .score {
+      min-height: 90px;
+      padding: 4px 8px;
     }
   }
   /*
@@ -454,8 +501,21 @@
     .bench.beat {
       --heart: clamp(200px, 66vw, 260px);
     }
+    .bench.order,
+    .bench.fix,
+    .bench.return,
+    .bench.own {
+      --heart: 116px;
+    }
+    .order .machine {
+      flex-direction: row;
+      min-width: 300px;
+    }
     .options {
       width: 100%;
+    }
+    .actions .btn-lg {
+      padding: 0 16px;
     }
     .bench.tip {
       flex-wrap: wrap;

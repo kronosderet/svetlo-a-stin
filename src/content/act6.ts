@@ -138,7 +138,7 @@ const levels: LevelDef[] = [
     id: 'F-1',
     title: 'Rozkaz',
     kind: 'song',
-    config: { book: MACHINES, tasks: [tipTask(6, add(5)), tipTask(10, halve(1)), tipTask(13, flip(10)), tipTask(9, double(1)), writeTask(5, 10)] },
+    config: { book: MACHINES, tasks: [tipTask(6, add(5)), tipTask(10, halve(1)), tipTask(12, flip(6)), tipTask(9, double(1)), writeTask(5, 10)] },
     generate: (rng) => ({ ...genF1(rng), book: MACHINES }),
     presentation: board('Přečti rozkaz a pak ho zapiš.'),
     hints: ['Levý glyf říká, co udělat. Pravý s jakým číslem.', 'Najdi levý glyf v knize rozkazů a spočítej, co rozkaz udělá s číslem, které Srdce drží.'],

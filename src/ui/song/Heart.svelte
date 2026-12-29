@@ -4,7 +4,8 @@
   (beat) se čelisti sevřou, s každou dohranou komnatou Finále se dvě z nich rozsvítí (light), v epilogu svítí
   všechny. Zklidněný pohyb stah vypne (app.css), úsporná grafika vezme záři.
   Velikost udává rodič proměnnou --heart (průměr kruhu), všechno uvnitř se s ní měří.
-  Props: value (co drží), goal (co držet má, je-li dané), beat (pořadí úderu, spouští stah), light (0 až 4).
+  Props: value (co drží), goal (co držet má, je-li dané), beat (pořadí úderu, spouští stah), light (0 až 4),
+  beside (cíl vedle kruhu místo pod ním, kde je málo výšky).
   Použití: song/Song.svelte, song/Epilogue.svelte.
 -->
 <script lang="ts">
@@ -13,7 +14,7 @@
   import { heartWords } from '../../game/words/songWords';
   import { tr } from '../../i18n';
 
-  let { value, goal = null, beat = 0, light = 0 }: { value: number; goal?: number | null; beat?: number | string; light?: number } = $props();
+  let { value, goal = null, beat = 0, light = 0, beside = false }: { value: number; goal?: number | null; beat?: number | string; light?: number; beside?: boolean } = $props();
 
   /** Čelisti po obvodu: v jakém pořadí se rozsvěcují, vždycky dvě proti sobě. */
   const JAWS = [0, 2, 1, 3].flatMap((k) => [k, k + 4]);
@@ -22,7 +23,7 @@
   const lit = (jaw: number): boolean => JAWS.indexOf(jaw) < light * 2;
 </script>
 
-<div class="heart" class:whole={light >= 4}>
+<div class="heart" class:whole={light >= 4} class:beside>
   <div class="ring" role="img" aria-label={heartWords(value)}>
     <svg class="mechanism" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
       <circle class="plate" r="98" />
@@ -71,6 +72,10 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
+  }
+  .heart.beside {
+    flex-direction: row;
+    gap: 16px;
   }
   .ring {
     position: relative;
@@ -134,13 +139,15 @@
     stroke: rgba(242, 193, 78, 0.7);
   }
   .whole .mechanism {
-    filter: drop-shadow(0 0 22px rgba(255, 190, 90, 0.5));
+    filter: drop-shadow(0 0 9px rgba(255, 190, 90, 0.6));
   }
   :global(:root[data-lite='on']) .mechanism {
     filter: none;
   }
+  /* O kousek výš než střed: váhy pod krystaly by se jinak dotýkaly prstence. */
   .inside {
     position: relative;
+    bottom: calc(var(--s) * 0.02);
     display: flex;
     flex-direction: column;
     align-items: center;

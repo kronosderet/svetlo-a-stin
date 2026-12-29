@@ -898,6 +898,7 @@ export const WORDS: Record<string, string> = {
   '{0} je zpátky mezi kartami.': '{0} is back among the cards.',
   'Řádků je teď {0}.': 'Lines now: {0}.',
   'Zní {0}. Srdce utichlo.': 'You hear {0}. The Heart falls silent.',
+  'Přestalo na řádku {0}: {1}.': 'It stopped on line {0}: {1}.',
   '{0}: {1}. Nalezeno {2} z {3}.': '{0}: {1}. Found {2} of {3}.',
   'Rozkaz s tímhle levým glyfem už máš. Zkus jiný stroj.': 'You already have a command with this left glyph. Try another machine.',
   '{0} Ne. {1}': '{0} No. {1}',

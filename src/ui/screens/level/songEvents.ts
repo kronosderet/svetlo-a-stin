@@ -53,7 +53,12 @@ export function onSong(ctx: LevelCtx, ev: SongEvent, state: SongState): void {
       const lines = songOn(task, state);
       if (!lines) break;
       const r = run(lines);
-      ctx.announce(r.end === 'loop' ? tr`Zní ${tuneWords(r)}.` : tr`Zní ${tuneWords(r)}. Srdce utichlo.`);
+      if (r.end === 'loop') ctx.announce(tr`Zní ${tuneWords(r)}.`);
+      else {
+        // Řádek, na kterém Srdce přestalo, deska zvýrazní (a ve F-3 z něj spadne prach): totéž slyší čtečka.
+        const at = r.stop === null || lines[r.stop] === undefined ? '' : ` ${tr`Přestalo na řádku ${r.stop + 1}: ${name(lines[r.stop])}.`}`;
+        ctx.announce(tr`Zní ${tuneWords(r)}. Srdce utichlo.` + at);
+      }
       break;
     }
     case 'found': {

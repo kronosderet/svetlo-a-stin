@@ -92,14 +92,14 @@ const cleanSong = (lines: number[]): boolean => {
 
 /**
  * Hodí se rozkaz ke čtení? Zdvoj vždycky přeteče, a to jednou nádobou (jinak by kvíz ve F-3 chtěl něco, co
- * Finále neukázalo). Rozpul vyjde beze zbytku. Výluka má v glyfu světlo i stín a nevyjde stejně jako součet,
- * takže omyl „Výluka sčítá“ se pozná.
+ * Finále neukázalo). Rozpul vyjde beze zbytku. Výluka má v glyfu světlo i stín a nevyjde stejně jako součet
+ * (ani jako součet, který přetekl), takže omyl „Výluka sčítá“ se pozná.
  */
 function fitsTip(op: Op, code: number, start: number): boolean {
   const n = numberOf(code);
   if (op === 'double') return wholeOf(code, start) > HEART_MAX && wholeOf(code, start) < 2 * (HEART_MAX + 1) && strike(code, start) !== 0;
   if (op === 'halve' && start % 2 ** n !== 0) return false;
-  if (op === 'flip' && (n === HEART_MAX || (start & n) === 0)) return false;
+  if (op === 'flip' && (n === HEART_MAX || ((start + n) & HEART_MAX) === strike(code, start))) return false;
   return clean(code, start);
 }
 

@@ -5,10 +5,12 @@
   Texty a podmíněné věty (EXIL, Zář) jsou v content/ending.ts. Obsah se vejde bez posouvání, a kde ne, posouvá
   se jen on: tlačítka dole zůstanou vidět.
   Přijde sám po poslední písni místo vítězné desky a kdykoli znovu z mapy Finále.
-  Props: song (hráčova píseň), onMap (na mapu; z mapy jen zavře), onBack (do otevřené komnaty, z mapy chybí).
+  Props: song (hráčova píseň), onMap (na mapu; z mapy jen zavře), onBack (do otevřené komnaty, z mapy chybí),
+  start (kterou obrazovkou začít; testy tak vykreslí každou).
   Použití: screens/Level.svelte, screens/MapScreen.svelte.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import Arrow from '../Arrow.svelte';
   import Glyph from '../Glyph.svelte';
@@ -38,9 +40,10 @@
     onMap: () => void;
     /** Zpátky do otevřené komnaty; z mapy se neotevírá, tam epilog jen zavře onMap. */
     onBack?: () => void;
+    start?: number;
   }
 
-  let { song, onMap, onBack }: Props = $props();
+  let { song, onMap, onBack, start = 0 }: Props = $props();
 
   const act = ACTS[ACTS.length - 1];
   const gate = act.levels[act.levels.length - 1];
@@ -55,7 +58,7 @@
   /** Obrazovky: tři po sobě, čtvrtá (souhrn) jen odkazem. */
   const PAGES = ['heart', 'words', 'echo', 'tally'] as const;
   const STORY = 3;
-  let at = $state(0);
+  let at = $state(untrack(() => start));
   const page = $derived(PAGES[at]);
   const title = $derived({ heart: EPILOGUE.title, words: EPILOGUE.wordsTitle, echo: EPILOGUE.echoTitle, tally: tr('Patra observatoře') }[page]);
   /** Co Echo na obrazovce řekne; podmíněná věta patří tomu, kdo nitku v Hlubších síních našel. */
@@ -128,7 +131,7 @@
     </header>
 
     {#key page}
-      <div class="content {page}" in:fade={{ duration: 300 * m }}>
+      <div class="content" class:last={page === 'echo'} in:fade={{ duration: 300 * m }}>
         {#if page === 'heart'}
           <div class="stage">
             <div class="beating">
@@ -195,7 +198,7 @@
                   <span class="nums">{mainText(f)}{#if f.deep}<br />{deepText(f)}{/if}</span>
                 </span>
                 <button type="button" class="link-btn ink" onclick={() => go({ name: 'summary', act: k })} aria-label={`${tr('Shrnutí')}: ${floorName(f)}`}>
-                  <Icon name="print" size={16} /> {tr('Shrnutí')}
+                  <Icon name="print" size={16} /> <span class="label">{tr('Shrnutí')}</span>
                 </button>
               </li>
             {/each}
@@ -268,7 +271,7 @@
     padding-inline: clamp(14px, 4vw, 32px);
   }
   h2 {
-    margin: 2px 0 8px;
+    margin: 2px 0 4px;
     font-size: clamp(1.6rem, 4.4vw, 2.2rem);
   }
   .content {
@@ -278,7 +281,7 @@
     align-items: center;
     gap: 12px;
     min-height: 0;
-    padding-block: 4px 12px;
+    padding-block: 10px 12px;
     overflow: hidden auto;
   }
   .stage {
@@ -314,7 +317,7 @@
     margin: 0 0 4px;
   }
   /* Poslední věta hry má místo jen pro sebe. */
-  .echo .quote {
+  .last .quote {
     margin-block: 8px;
     font-size: var(--fs-xl);
   }
@@ -535,8 +538,18 @@
     .pocket {
       font-size: 1.125rem;
     }
-    .echo .quote {
+    .content {
+      gap: 9px;
+      padding-block: 8px;
+    }
+    .last .quote {
+      margin-block: 0;
       font-size: var(--fs-lg);
+    }
+    .seals :global(svg) {
+      width: 54px;
+      height: 54px;
+      margin-bottom: 2px;
     }
     .today {
       gap: 8px 14px;
@@ -558,6 +571,13 @@
     }
     .law {
       flex-wrap: wrap;
+    }
+    /* Vedle řádku patra zbude jen ikona, jméno tlačítka nese aria-label. */
+    .tally .label {
+      display: none;
+    }
+    .tally {
+      padding: 4px 10px;
     }
     .actions .btn {
       padding: 0 12px;

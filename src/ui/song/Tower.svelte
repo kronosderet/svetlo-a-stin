@@ -30,7 +30,7 @@
 
 <style>
   .tower {
-    width: 270px;
+    width: 298px;
     max-width: 100%;
   }
   .dome {
