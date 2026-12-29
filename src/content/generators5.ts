@@ -865,6 +865,8 @@ export const genV14 = (rng: Rng): MosaicConfig => {
 
 /** Adresa, kterou dá opravená zpráva: levý glyf z prvních kruhů, pravý z druhých. */
 export const GATE_ADDRESS = 0x5c;
+/** Glyfy, které v adrese nejsou: pro kruhy ze zásoby. */
+const OTHER_GLYPHS = GLYPHS.filter((g) => g !== GATE_ADDRESS >> 4 && g !== (GATE_ADDRESS & 15));
 /** Dvoje kruhy bez ozvání; opravené dají adresu GATE_ADDRESS. Zkouška navíc (spare) adresu neopakuje. */
 export const gateCircles = (flaws: readonly [number, number], spare: HealerTask[] = []): HealerConfig => ({
   tasks: [
@@ -874,7 +876,7 @@ export const gateCircles = (flaws: readonly [number, number], spare: HealerTask[
   spare,
 });
 export const genV15Circles = (rng: Rng): HealerConfig =>
-  gateCircles([int(rng, 0, 6), int(rng, 0, 6)], [findCrack('circles', circleData(pick(rng, GLYPHS)), int(rng, 0, 6), true)]);
+  gateCircles([int(rng, 0, 6), int(rng, 0, 6)], [findCrack('circles', circleData(pick(rng, OTHER_GLYPHS)), int(rng, 0, 6), true)]);
 /** Cesta od opravené adresy: leží na ní slovo HLAS a tři odkazy. */
 export const gateWalk = (rng: Rng): MosaicConfig => ({ tasks: [walkShelves(rng, tr('HLAS'), 3, GATE_ADDRESS)] });
 /** Poslední slovo: strom ze čtyř písmen, na kterém pokaždé sedí jinak. */

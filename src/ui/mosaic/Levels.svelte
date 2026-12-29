@@ -35,8 +35,9 @@
   /**
    * Tah prstem nebo myší (HD-30). x je ve sloupcích, y ve výškách. V prvním sloupci výška jde s prstem;
    * sloupce, přes které tah přejede, si nechají výšku, ve které prošel jejich středem, protože tam se měří.
+   * Kreslí jen prst, který tah začal (id): druhý prst nebo dlaň by jinak vlnu přetáhly k sobě.
    */
-  let stroke: { x: number; y: number; column: number; left: boolean; middle: number | null } | null = null;
+  let stroke: { id: number; x: number; y: number; column: number; left: boolean; middle: number | null } | null = null;
   const put = (k: number, y: number) => game.set(k, Math.floor(y));
   function place(e: PointerEvent): { x: number; y: number } {
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -44,15 +45,15 @@
     return { x: Math.max(0, Math.min(n - 0.001, ((e.clientX - box.left) / box.width) * n)), y: ((box.bottom - e.clientY) / box.height) * task.levels };
   }
   function onDown(e: PointerEvent) {
-    if (!active || e.button !== 0) return;
+    if (!active || e.button !== 0 || (stroke && !e.isPrimary)) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const at = place(e);
     game.startStroke();
-    stroke = { ...at, column: Math.floor(at.x), left: false, middle: null };
+    stroke = { id: e.pointerId, ...at, column: Math.floor(at.x), left: false, middle: null };
     put(stroke.column, at.y);
   }
   function onMove(e: PointerEvent) {
-    if (!active || !stroke) return;
+    if (!active || stroke?.id !== e.pointerId) return;
     const at = place(e);
     const from = stroke;
     const column = Math.floor(at.x);
@@ -70,7 +71,8 @@
     if (!stroke.left || stroke.middle === null) put(column, at.y);
     stroke = { ...stroke, ...at };
   }
-  function onUp() {
+  function onUp(e: PointerEvent) {
+    if (stroke?.id !== e.pointerId) return;
     stroke = null;
     game.endStroke();
   }

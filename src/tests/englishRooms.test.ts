@@ -11,9 +11,10 @@ vi.hoisted(() => {
 });
 import '../content/levels.test';
 import { BIG_TREES, GARBLED, HOOK_WORDS, INSERTS, SMALL_TREES, WALK_WORDS } from '../content/generators5';
-import { getLevel } from '../content/levels';
+import { ACTS, getLevel, partsOf } from '../content/levels';
 import type { InscriptionLevel, MixedLevel } from '../content/types';
 import { charOf } from '../core/ascii';
+import { seeded } from '../core/random';
 import { INDEX, bytesOf } from '../core/utf8';
 import { lang } from '../i18n';
 import { MEASURED, lengthLeaks } from './answerLength';
@@ -24,6 +25,11 @@ describe('anglická slova v úlohách patra V', () => {
     const { tasks, book } = ((getLevel('V-7') as MixedLevel).parts[0] as InscriptionLevel).config;
     expect(tasks.map((t) => charOf(t.value)).join('')).toBe('Sing');
     expect(book).toEqual({ words: ['Sing'], given: 0 });
+  });
+
+  it('kvízy patra V násobí anglickým křížkem, ne školní tečkou', () => {
+    const quiz = ACTS[4].levels.flatMap((l) => partsOf(l).flatMap((p) => p.quiz ?? [])).map((q) => (typeof q === 'function' ? q(seeded(1)) : q));
+    expect(quiz.flatMap((q) => [q.question, ...q.options, q.explain, q.hint ?? '', ...(q.why ?? [])]).filter((t) => t.includes('·'))).toEqual([]);
   });
 
   it('správnou odpověď neprozradí délka ani v překladu (DD-03)', () => {

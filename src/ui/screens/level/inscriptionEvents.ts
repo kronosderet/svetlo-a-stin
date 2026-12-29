@@ -17,6 +17,7 @@ import {
 import { aidOn, type InscriptionLevel, type PuzzleLevel } from '../../../content/types';
 import { bookName, bookReadLine, bookWriteLine, demandLabel, readSlipLine, STREAM_FIRST_DARK, streamArriveWords, streamWrongLine, writeSlipLine } from '../../../game/words/inscriptionWords';
 import { settings } from '../../../game/settings.svelte.ts';
+import { spokenTile } from '../../../game/words/mosaicWords';
 import { crystalName, glyphWords, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
@@ -50,6 +51,11 @@ export function presentedTask(level: PuzzleLevel, step = 0): string {
   if (level.kind === 'altar' && level.config.goal.kind === 'class') {
     const groups = level.config.goal.targets;
     return tr`${level.presentation.task} Oltář žádá ${groups[Math.min(step, groups.length - 1)].say.toLowerCase()}.`;
+  }
+  // Míchání barvy podle dlaždice: barvu má čtečka slyšet hned, ne až ji na desce najde (HD-17).
+  if (level.kind === 'mosaic') {
+    const first = level.config.tasks[0];
+    return first.mode === 'mix' ? spokenTile(level.presentation.task, first) : level.presentation.task;
   }
   if (level.kind !== 'inscription') return level.presentation.task;
   const tasks = level.config.tasks;

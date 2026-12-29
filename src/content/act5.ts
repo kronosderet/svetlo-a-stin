@@ -149,7 +149,7 @@ const qNoHooks: QuizQuestion = {
 /** V-3: kolik barev unesou tři oktávy. */
 const qColorCount: QuizQuestion = {
   question: 'Každá ze tří oktáv barvy má 256 kombinací. Kolik barev dají dohromady?',
-  options: ['256 · 256 · 256', '3 · 256 = 768', '256, oktávy jsou stejné', '24, tolik je krystalů'],
+  options: ['256 · 256 · 256 barev', '3 · 256 = 768 barev', '256, oktávy jsou stejné', '24, tolik je krystalů'],
   correct: 0,
   hint: 'Ke každé z 256 červených můžeš přidat kteroukoli z 256 zelených.',
   why: [
@@ -600,7 +600,7 @@ const levels: LevelDef[] = [
         echo: {
           intro: ['Teď piš ty. Každá police má značku: písmeno a číslici.'],
           step: { 0: 'Číslice jsou také znaky. Všechny stojí v řádku 3.' },
-          solved: ['Znak 7 není číslo sedm. V knize stojí pod 37: řádek 3, sloupec 7.'],
+          solved: ['Číslice na značce je znak, ne číslo. Třeba sedmička stojí v knize pod 37: řádek 3, sloupec 7.'],
         },
       },
       {

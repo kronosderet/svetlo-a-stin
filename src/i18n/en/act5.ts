@@ -50,6 +50,8 @@ export const ACT5: Record<string, string> = {
     'You would add them up if only one octave could be lit at a time. Here all three combine.',
   'Každá oktáva se nastavuje zvlášť, FF 00 00 a 00 FF 00 jsou různé barvy.': 'Each octave is set separately. FF 00 00 and 00 FF 00 are different colours.',
   'Krystalů je dvacet čtyři. Kombinací mají 2²⁴.': 'There are twenty-four crystals. Together they have 2²⁴ combinations.',
+  '256 · 256 · 256 barev': '256 × 256 × 256 colours',
+  '3 · 256 = 768 barev': '3 × 256 = 768 colours',
   '256 · 256 · 256 = 2²⁴ = 16 777 216, přes šestnáct milionů. Tolik barev umí běžná obrazovka.':
     '256 × 256 × 256 = 2²⁴ = 16,777,216, more than sixteen million. That is how many colours an ordinary screen can show.',
   'Jakou barvu má #FFFF00?': 'What colour is #FFFF00?',
@@ -291,7 +293,8 @@ export const ACT5: Record<string, string> = {
     'Light the row in the left quartet and the column in the right one. The book shows which character the crystals point to now.',
   'Teď piš ty. Každá police má značku: písmeno a číslici.': 'Now you write. Every shelf has a mark: a letter and a digit.',
   'Číslice jsou také znaky. Všechny stojí v řádku 3.': 'Digits are characters too. They are all in row 3.',
-  'Znak 7 není číslo sedm. V knize stojí pod 37: řádek 3, sloupec 7.': 'The character 7 is not the number seven. In the book it is 37: row 3, column 7.',
+  'Číslice na značce je znak, ne číslo. Třeba sedmička stojí v knize pod 37: řádek 3, sloupec 7.':
+    'A digit in a mark is a character, not a number. A seven, for example, is 37 in the book: row 3, column 7.',
   'Velká a malá': 'Capital and Small',
   'Změň písmeno jediným dotekem.': 'Change the letter with a single touch.',
   'Ve stěně svítí jiná velikost téhož písmene. Změň ji na tu, kterou žádá nápis, jediným dotekem.':
@@ -386,7 +389,7 @@ export const ACT5: Record<string, string> = {
   'Glyf přečti jako číslo: A je 10, F je 15. Tak vysoko patří značka.': 'Read the glyph as a number: A is 10, F is 15. That is how high the mark belongs.',
   'Tenhle hlas nikdo neslyšel celé věky. Zbyly z něj jen glyfy.': 'No one has heard this voice for ages. All that is left of it is glyphs.',
   'Srdce se zadrhlo. Některá výška nesedí s glyfem.': 'The Heart faltered. One of the heights does not match its glyph.',
-  'Po celých věkách zase zní. A Srdce mu odpovědělo: jeden úder.': 'After whole ages, it sounds again. And the Heart answered it: one beat.',
+  'Po celých věkách zase zní. A Srdce mu odpovědělo: jeden úder.': 'After ages of silence, it sounds again. And the Heart answered it: one beat.',
   'Krátký zápis': 'Short Notation',
   'Police byly plné a Lumenité museli šetřit.': 'The shelves were full, and the Lumenites had to save space.',
   'Zkrátit zápis jde bez ztráty. Co se jednou zahodí, už se nevrátí.': 'You can shorten the notation without loss. But what you throw away is gone for good.',

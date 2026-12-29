@@ -69,7 +69,9 @@ export const MIX_LOOK = tr('Měň jedno světlo po druhém a sleduj, jestli se t
 /** Míchání okem: druhá nápověda, barva dlaždice slovy. Totéž řekne tlačítko Popsat slovy, bez nápovědy. */
 export const mixHint = (task: MixTask): string => tr`Barva slovy: ${colorWords(task.value)}. Tabulka pod kotouči řekne, který kód ke které síle patří.`;
 /** Zadání úlohy pro čtečku: dlaždici s barvou nevidí, a tak ji slyší slovy (barva nesmí být jediný nosič informace). */
-export const spokenSay = (task: MosaicTask): string => (task.mode === 'mix' && !task.blind ? tr`${task.say} Barva dlaždice: ${colorWords(task.value)}.` : task.say);
+export const spokenSay = (task: MosaicTask): string => (task.mode === 'mix' ? spokenTile(task.say, task) : task.say);
+/** Text say a za ním barva dlaždice slovy; poslepu dlaždice není a slova má už zadání. */
+export const spokenTile = (say: string, task: MixTask): string => (task.blind ? say : tr`${say} Barva dlaždice: ${colorWords(task.value)}.`);
 
 /** Jemnost záznamu slovy: „16 × 16 bodů“, „32 měření“. */
 export const sizeWords = (task: ShelfTask, size: number): string => (task.record.kind === 'picture' ? tr`${size} × ${size} bodů` : tr`${size} měření`);

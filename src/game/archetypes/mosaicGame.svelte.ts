@@ -20,7 +20,7 @@ import {
   type MosaicState,
   type MosaicTask,
 } from '../../core/puzzles/mosaic';
-import { channelOf } from '../../core/media';
+import { channelOf, nearestLevel } from '../../core/media';
 import type { MosaicLevel } from '../../content/types';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
 import { MIX_LOOK, mixHint, mosaicStep } from '../words/mosaicWords';
@@ -176,6 +176,8 @@ export class MosaicGame extends BaseGame<MosaicLevel> {
     if (r.events.some((e: MosaicEvent) => e.type === 'step')) {
       this.hintLevel = 0;
       this.history = [];
+      // Deska s tahem zmizí i s prstem, který na ní ještě leží: konec tahu už nepřijde.
+      this.#stroke = null;
       const done = shownTask(cfg, before);
       this.held = { task: done, board: { ...before, ...solvedBoard(done) }, done: true };
       this.hold();
@@ -196,7 +198,8 @@ export class MosaicGame extends BaseGame<MosaicLevel> {
   #reached(h: MosaicHint, st: MosaicState): boolean {
     if ('cell' in h) return st.cells[h.cell] === h.color;
     if ('param' in h) return st[h.param] === h.choice;
-    if ('channel' in h) return channelOf(st.color, h.channel) === h.value;
+    // Síla platí za nejbližší z pěti (HD-17): u F0 už světlo sedí, i když ukázka jmenovala FF.
+    if ('channel' in h) return nearestLevel(channelOf(st.color, h.channel)) === h.value;
     if ('option' in h) return false;
     if ('shelf' in h || 'leaf' in h) return true;
     return st.values[h.index] === h.value;

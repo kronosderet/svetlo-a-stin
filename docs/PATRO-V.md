@@ -99,8 +99,8 @@ Základní cesta Archivu počítá jen se základními cestami Aktů I až IV (t
 kap. 6, Akt V). Z toho plyne:
 - **Oktáva jsou dva glyfy.** Váhy 128 až 16 hráč nepotřebuje. Barva FF 88 00 se čte po glyfech
   (F je nejvíc světla), ne desítkově.
-- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1, ve V-2 Echo
-  naváže na Tajnou řeč (tohle je kniha, ze které byla písmena), ve V-8 Echo odliší hlídače od
+- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1 (s Dvojznakem i přes
+  oktávu), ve V-2 Echo své jméno řekne jinak než v Tajné řeči, ve V-8 Echo odliší hlídače od
   Sudé a liché (tam rozhodoval pravý krystal čísla, tady počet světel).
 - **Hlubší síně Archivu** se otevřou i hráči základní cesty. Staví proto jen na základních cestách
   a na základní cestě Archivu.
@@ -430,10 +430,12 @@ Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HR
   a hláška mluví pravidlem „víc než dvě měření na kmit“. Test počítá obojí.
 - **Barvu hráč míchá okem podle dlaždice** (HD-17). Slova řekne tlačítko Popsat slovy, zdarma, a druhá nápověda;
   čtečka je slyší hned. Okem jsou jen síly nic, půl a naplno a nastavená hodnota platí za nejbližší sílu, takže
-  oko stačí. Třetí barva zůstala poslepu podle slov.
+  oko stačí; platí to i pro ukázku kroku, takže po ní další světlo zase chce nový stisk (R2). Třetí barva zůstala
+  poslepu podle slov.
+- **Vlnu kreslí jen jeden prst** (HD-30): druhý prst nebo dlaň na desce tah nepřetáhne a tah skončí i s úlohou.
 - **Zkouška navíc po chybné volbě** (DD-09) je v uložení zprávy (V-7) a v kruzích velké brány (V-15): obojí by
   jinak šlo proklikat. Převrácený krystal ve V-7 se neopakuje, jiná čísla nemá. Strom, cesta a jméno ve V-15
-  chtějí stavbu nebo výpočet, tam zůstala jen zkouška po ukázce kroku.
+  chtějí stavbu nebo výpočet, tam zůstala jen zkouška po ukázce kroku. Kruhy navíc mají jiný glyf než adresa.
 - **V-7 je vždy srdce** a hlas má vlastní zadání (HD-21). Majáku a lodi patří zkouška navíc.
 - **Srdce odpoví úderem** na poznaný hlas ve V-5 a ve V-7 (HD-06, HD-22). Úder je i ve slovech Echa.
 - **Strom má jen počty, pro které je jeho tvar nejlepší** (DD-19): kratší zprávu nedá ani Huffmanův postup.

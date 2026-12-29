@@ -75,7 +75,7 @@ import Mixer from '../ui/mosaic/Mixer.svelte';
 import Shelf from '../ui/mosaic/Shelf.svelte';
 import { onHealer } from '../ui/screens/level/healerEvents';
 import { onMosaic } from '../ui/screens/level/mosaicEvents';
-import { writeDemandLine } from '../ui/screens/level/inscriptionEvents';
+import { presentedTask, writeDemandLine } from '../ui/screens/level/inscriptionEvents';
 import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
 import Inscription from '../ui/inscription/Inscription.svelte';
 import { altarNextLine } from '../ui/screens/level/altarEvents';
@@ -318,6 +318,8 @@ describe('V-2 Kniha znaků', () => {
   it('losovaný zápis: písmeno a číslice; písmeno není glyf, ať značku nikdo nečte jako dva glyfy', () => {
     for (const c of SIGN_LETTERS) expect(c).toMatch(/^[G-Z]$/);
     for (const s of SEEDS) expect(spelled({ config: genV2Write(seeded(s)) })).toMatch(/^[G-Z][1-9]$/);
+    // Číslice se losuje, takže závěr o sedmičce musí být příklad, ne řeč o značce, kterou hráč zapsal.
+    expect(write.echo.solved.join(' ')).toMatch(/[Tt]řeba sedmička/);
   });
 
   it('jméno Echa zazní jinak než v Tajné řeči a platí i pro hráče, který ji neprošel (HD-28)', () => {
@@ -400,6 +402,25 @@ describe('V-3 až V-6: záznam čísly', () => {
       (g as MosaicGame).confirm();
     });
     expect(said.announced.join(' ')).toContain('Barva dlaždice: červená nic, zelená půl, modrá naplno.');
+  });
+
+  it('míchání okem: ukázka kroku dá jeden krok na stisk, i když hráč trefí jen nejbližší sílu (R2, HD-17)', () => {
+    const game = new MosaicGame({ ...part<MosaicLevel>('V-3', 1) }, () => {});
+    for (let k = 0; k < 3; k++) game.useHint();
+    expect(game.hintTarget).toEqual({ channel: 0, value: 0xff });
+    // Levý glyf F, pravý ještě 0: F0 už platí za naplno, další světlo ale chce další stisk.
+    game.setColor(0xf00000);
+    expect(game.hintLevel).toBe(2);
+    expect(game.hintTarget).toBeNull();
+    game.useHint();
+    expect(game.hintTarget).toEqual({ channel: 1, value: 0xff });
+  });
+
+  it('míchání okem: čtečka slyší barvu první dlaždice slovy hned na začátku části (HD-17)', () => {
+    const level = part<MosaicLevel>('V-3', 1);
+    expect(presentedTask(level)).toBe('Namíchej barvu třemi světly. Barva dlaždice: červená naplno, zelená naplno, modrá nic.');
+    // Ostatní části Mozaiky ohlásí zadání jako dřív.
+    expect(presentedTask(part<MosaicLevel>('V-3', 0))).toBe('Podle kódu poznej barvu.');
   });
 
   it('obraz: písmena mají osm řádků, v dolní polovině je co kreslit a zrcadlem horní se uhodnout nedá (HD-31)', () => {
@@ -485,6 +506,23 @@ describe('V-3 až V-6: záznam čísly', () => {
     game.set(1, 2);
     game.undo();
     expect(game.state.values.slice(0, 4)).toEqual([5, 0, 0, 0]);
+  });
+
+  it('tah rukou skončí i s úlohou: potvrzení uprostřed tahu nevezme další úloze Zpět (HD-30)', () => {
+    const game = new MosaicGame({ ...part<MosaicLevel>('V-7', 2) }, () => {});
+    const { target } = game.level.config.tasks[0] as LevelsTask;
+    // Prst ještě leží na desce, ale hráč potvrdí Enterem: deska zmizí a konec tahu už nepřijde.
+    game.startStroke();
+    target.forEach((v, k) => game.set(k, v));
+    game.confirm();
+    vi.advanceTimersByTime(1500);
+    expect(game.step).toBe(1);
+    game.choose('size', 1);
+    game.choose('depth', 1);
+    game.undo();
+    expect([game.state.size, game.state.depth]).toEqual([1, 0]);
+    game.undo();
+    expect([game.state.size, game.state.depth]).toEqual([0, 0]);
   });
 
   it('hlas: osm měření, výšky se nevejdou mimo sloupec a nejsou všechny stejné', () => {
@@ -814,6 +852,14 @@ describe('V-15 Velká brána Archivu', () => {
 });
 
 describe('V-15: adresa se dá najít počítáním, ne proklikáním', () => {
+  it('kruhy ze zásoby nenesou glyf adresy, ať zkouška navíc není podruhé totéž (DD-09)', () => {
+    for (const s of SEEDS) {
+      const { tasks, spare } = genV15Circles(seeded(s));
+      const address = (tasks as FindTask[]).map((t) => messageGlyph(t.good));
+      for (const t of spare as FindTask[]) expect(address).not.toContain(messageGlyph(t.good));
+    }
+  });
+
   it('chybně označený krystal přidá ještě jedny kruhy, jednou a bez adresy záznamu (DD-09)', () => {
     const level = part<HealerLevel>('V-15', 0);
     for (const s of SEEDS.slice(0, 40)) {
