@@ -1,7 +1,7 @@
 # Finále: Srdce Observatoře
 
 **Stav:** návrh i rozhodnutí v kap. 6 schválil autor 29. 12. 2026 a tentýž den je Finále postavené, česky
-i anglicky, ve větvi `finale`. Pak prošlo recenzí celé hry a vychází v 0.6 beta. Kapitoly 1 až 6 jsou
+i anglicky. Pak prošlo recenzí celé hry a je ve hře od verze 0.6 beta. Kapitoly 1 až 6 jsou
 původní návrh. Co se upřesnilo při stavbě a co se změnilo po recenzi, je v kap. 7 a platí před návrhem.
 Rozvíjí osnovu z docs/PLAN.md (kap. 6, Finále).
 
@@ -124,7 +124,7 @@ nedá, ke 14 se dojde z každé hodnoty nejvýš pěti údery.
 - **Po úloze 2:** „Řádek byl pořád stejný. Srdce ale začíná tam, kde skončilo.“
 - **Závěr:** „Srdce si pamatuje, co drží. Proto má smysl, co zazní první a co potom.“
 - **Pečeť přesnosti:** „Ani jeden úder navíc.“
-- **Náznak:** Sleduj číslo pod krystaly před úderem a po něm.
+- **Náznak:** Sleduj číslo nad krystaly před úderem a po něm.
 - **Strategie:** Jdi od cíle zpátky: ze kterého čísla se na 14 dostaneš jedním úderem?
 - **Ukázka kroku:** „Srdce drží 4. Čtrnáct je dvakrát 7 a 4 + 3 je 7. Udeř zvýrazněný řádek Přičti 3.“ Další řádek
   až na další stisk.

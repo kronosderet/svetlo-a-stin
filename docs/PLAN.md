@@ -23,7 +23,7 @@ každý telefon v jeho kapse.
 
 Cíle pokrývají tři vrstvy hry (kap. 6). **Základní cesta** (komnaty 0–7 Aktů I až IV) je povinná
 a projde ji celá třída. **Hlubší síně** (komnaty 8–15) jsou nepovinné. **Akt V** je
-ve hře od verze 0.5 beta, **Finále** je postavené a čeká na vydání (docs/FINALE.md). Učitel tak vidí, s čím může počítat u hráče, který prošel jen
+ve hře od verze 0.5 beta, **Finále** od verze 0.6 beta (docs/FINALE.md). Učitel tak vidí, s čím může počítat u hráče, který prošel jen
 základní cestu.
 
 | Oblast | Hráč dokáže… | Základní cesta | Hlubší síně | Akt V a Finále |
@@ -1134,5 +1134,6 @@ osnovy nejde naučit těmi stávajícími.
     Hotovo 29. 12. 2026: všech 16 komnat, verze 0.5 beta (docs/PATRO-V.md, kap. 9). Zbývá playtest se třídou.
 21. **Finále, Srdce Observatoře:** návrh, který rozšířil jedinou komnatu z osnovy na čtyři a přidal návrat
     na řádek (smyčku), je ve [FINALE.md](FINALE.md). Postavené 29. 12. 2026: archetyp Zpěv, F-0 až F-3,
-    epilog místo závěrečné karty prototypu, česky i anglicky. Zbývá vydání, playtest se třídou a zkouška
-    zasvěcení (kap. 3.8), která se od Finále oddělila.
+    epilog místo závěrečné karty prototypu, česky i anglicky. Vydané jako 0.6 beta i s opravami z recenze
+    celé hry ([RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md)). Zbývá playtest se třídou a zkouška zasvěcení
+    (kap. 3.8), která se od Finále oddělila.

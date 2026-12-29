@@ -353,7 +353,7 @@ Patro V se stavělo ve větvi `patro-v` a do `main` přišlo až hotové jako ve
 | 5 | V-7 Poslední zpráva, konec prototypu po bráně Archivu | hotovo (29. 12. 2026) |
 | 6 | Hlubší síně V-8 až V-15 (nový archetyp Léčitel) | hotovo (29. 12. 2026) |
 | 7 | Finále, Zpěv Srdce | |
-| 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přijde v další verzi |
+| 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přišlo v 0.6 beta |
 
 Rozhodnutí etapy 1, která koncept nechal otevřená:
 - **Znak patra na glyfu:** základ 64, maska znaku patra 112 (bity 4 až 6). Archiv má uprostřed glyfu tři

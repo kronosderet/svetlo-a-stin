@@ -10,7 +10,7 @@ i telefonu, bez účtů a bez serveru.
 [Pro učitele](#pro-učitele) · [Pro vývojáře](#pro-vývojáře) · [Autoři a licence](#autoři-a-licence)
 · [About (English)](#about-english)
 
-**Stav:** Akty I až V a Finále, 84 komnat (poslední vydaná verze je 0.5 beta, ještě bez Finále). Každé patro začíná nultou komnatou, která ukáže
+**Stav:** Akty I až V a Finále, 84 komnat, verze 0.6 beta. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma
@@ -56,7 +56,7 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 - Jde nainstalovat jako aplikace s vlastní ikonou, která se spouští v celém okně: v Chrome a Edge
   tlačítkem Nainstalovat hru (na úvodní obrazovce nebo v Nastavení), na Androidu i z nabídky
   prohlížeče, na iPhonu a iPadu v Safari přes Sdílet → Přidat na plochu.
-- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 1,7 MB).
+- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 2 MB).
 - Novou verzi nabídne sama. Načte se, až ji hráč potvrdí, a nikdy ne uprostřed komnaty.
 - Postup zůstává jen v zařízení. Hra nemá server ani účty a nic neodesílá.
 - Safari na iPhonu a iPadu maže data webů, které nikdo delší dobu neotevřel. Hry přidané
@@ -65,7 +65,7 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 ### Samostatný soubor (bez serveru a bez internetu)
 
 Příkaz `npm run build:single` (viz Pro vývojáře) sestaví jediný soubor `release/Svetlo-a-Stin.html`
-(asi 1,7 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
+(asi 2 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
 a otevřít dvojklikem v prohlížeči (Edge, Chrome). Nepotřebuje server ani připojení k internetu.
 Hodí se pro počítače bez internetu. Instalaci ani automatické aktualizace nemá a na telefonu
 se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor vytvořte znovu.
@@ -89,7 +89,7 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
   na konci hodiny. O zvýraznění komnaty rozhoduje podíl studentů, kteří do ní vstoupili, ne průměr,
   který zkreslí jeden student (od verze 0.4.7): ukázku kroku chtěl aspoň každý třetí, aspoň každý
   třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl tři a více pokusů
-  bez dokončení (pokus je vstup do komnaty i nový začátek tlačítkem Znovu). Vždy jde aspoň o dva
+  bez dokončení (pokus je vstup do komnaty i nový začátek tlačítkem Začít znovu). Vždy jde aspoň o dva
   studenty a pod názvem komnaty stojí, proč je zvýrazněná. U ukázek kroku a kroků nad ideál je
   vedle průměru i počet studentů, ať je vidět, když průměr táhne nahoru jediný student. Sloupec
   Strážce schodů ukáže, kolik otázek student trefil napoprvé na schodech do patra II až V a k Finále
@@ -212,7 +212,7 @@ pod komerční licencí.
 Světlo & Stín (Light & Shadow) is an educational browser game that teaches binary numbers, Boolean
 logic, digital circuits and data encoding to upper-secondary students aged 16–17. Players wake up a
 forgotten observatory: crystals are bits, runes are logic gates, and a Codex translates each
-discovery into modern notation. It has five floors and a finale, 84 chambers in total (the latest release, 0.5 beta, does not include the finale yet). The game is in English and Czech, its documentation is in Czech.
+discovery into modern notation. It has five floors and a finale, 84 chambers in total. The game is in English and Czech, its documentation is in Czech.
 
 Play online at <https://kronosderet.github.io/svetlo-a-stin/?lang=en>. The switch in the corner of the
 title screen changes the language, your progress stays. After the first visit the game also runs offline
