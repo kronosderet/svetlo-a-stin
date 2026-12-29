@@ -796,6 +796,7 @@ export const WORDS: Record<string, string> = {
   'převrátí krystaly, které v n svítí': 'flips the crystals that are lit in n',
   'Výluka n': 'Exclusion n',
   'píseň pokračuje řádkem n': 'the song goes on from line n',
+  'Znovu': 'Again',
   'Znovu od řádku n': 'Again from line n',
   'píseň končí': 'the song ends',
   'samý stín': 'pure shadow',

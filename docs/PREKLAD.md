@@ -67,7 +67,8 @@ Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české sl
 | zápisník | ledger |
 | úloha, zkouška; Zkouška (tlačítko) | task, trial; the Trial, „run the Trial“ |
 | Nápověda, ukázka kroku | Hint, step hint |
-| Potvrdit, Zpět (o tah), Znovu, Přidej, Od tmy | Confirm, Undo, Restart, Add, From Dark |
+| Potvrdit, Zpět (o tah), Začít znovu, Přidej, Od tmy | Confirm, Undo, Restart, Add, From Dark |
+| Znovu (rozkaz ve Finále) | Again; tlačítko na trámu se proto jmenuje Začít znovu |
 | tah, ideál | move, ideal |
 | sloupec, řada, dvojice (světel) | column, row, pair |
 | předání, předat; přenos | passing on, pass on; carry |

@@ -398,7 +398,12 @@ describe('po odchodu z komnaty nic nedoběhne (KS-13)', () => {
 
   it('dohraná část jde po odložení dál prohlížet, i když odložení přišlo uprostřed pauzy', () => {
     const g = new TideGame(partOf<TideLevel>('II-7', (p) => p.kind === 'tide'), () => {});
+    // Přeskočené části zůstane kvíz (HD-04), volná hra přijde až po něm.
     g.skip();
+    while (g.phase === 'quiz') {
+      g.answer(g.question!.correct);
+      g.continueQuiz();
+    }
     g.holding = true;
     g.dispose();
     expect(g.free).toBe(true);

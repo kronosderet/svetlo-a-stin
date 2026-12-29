@@ -11,8 +11,8 @@ import type { ActDef, QuizItem, QuizQuestion } from '../content/types';
 const WORDY = 13;
 const SEEDS = 16;
 
-/** Patra, která se počítají. Finále srovnává jiná větev: po sloučení sem patří všechna, tedy ACTS bez filtru. */
-export const MEASURED: readonly ActDef[] = ACTS.filter((a) => a.numeral !== 'F');
+/** Patra, která se počítají: všechna. */
+export const MEASURED: readonly ActDef[] = ACTS;
 
 /** Je správná možnost delší než všechny ostatní? */
 const longestIsRight = (q: QuizQuestion): boolean => q.options.every((o, k) => k === q.correct || o.length < q.options[q.correct].length);

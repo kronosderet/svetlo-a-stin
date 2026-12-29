@@ -901,7 +901,7 @@
       <Icon name="undo" /> <span class="label-xs">{tr('Zpět')}</span>
     </button>
     <button type="button" class="btn btn-ghost" onclick={restart} title={tr('Začít komnatu znovu')}>
-      <Icon name="restart" /> <span class="label-xs">{tr('Znovu')}</span>
+      <Icon name="restart" /> <span class="label-xs">{tr('Začít znovu')}</span>
     </button>
     {#if echoPlace === 'beam'}
       <div class="echo-beam">{@render voice()}</div>

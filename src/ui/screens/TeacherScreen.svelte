@@ -201,7 +201,7 @@
 
         <h2>{tr('Komnaty')}</h2>
         <p class="lead">
-          {tr`Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je každý vstup do komnaty i nový začátek tlačítkem Znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí, aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl ${RETRIES} a více pokusů bez dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.`}
+          {tr`Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je každý vstup do komnaty i nový začátek tlačítkem Začít znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí, aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl ${RETRIES} a více pokusů bez dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.`}
         </p>
         <p class="lead small">
           {tr('Ukázky kroku: průměr na studenta, který do komnaty vstoupil, a pod ním kolik studentů ukázku chtělo. Kroky nad ideál: průměr na jedno dokončení a kolik studentů z těch, kdo komnatu dokončili, šlo nad ideál. Chyby v kvízu: průměr na jedno dokončení.')}

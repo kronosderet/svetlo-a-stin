@@ -396,7 +396,7 @@ export const UI: Record<string, string> = {
   'Zpět (Ctrl+Z)': 'Undo (Ctrl+Z)',
   'Zpět': 'Undo',
   'Začít komnatu znovu': 'Start the chamber again',
-  'Znovu': 'Restart',
+  'Začít znovu': 'Restart',
   'Přeskočit zkoumání a vyplnit desku zákona zpaměti': 'Skip the exploration and fill in the law tablet from memory',
   'Desku znám': 'I know this tablet',
   'Výsledek, pečetě a cesta dál (Enter)': 'Result, seals and the way on (Enter)',
@@ -517,7 +517,7 @@ export const UI: Record<string, string> = {
     'Keeper of the Stairs: questions answered right the first time on the first climb to the floor (it shows what has lasted over the break). The number in brackets is how many times the student climbed the stairs, if more than once. A dash: no answers on the stairs yet, or the questions were skipped.',
   'Třída: {0}.': 'Class: {0}.',
   'Komnaty': 'Chambers',
-  'Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je každý vstup do komnaty i nový začátek tlačítkem Znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí, aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl {0} a více pokusů bez dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.':
+  'Nedokončili: komnatu otevřeli a zatím ji nedokončili, i když ji třeba právě hráli, když skončila hodina. Pokus je každý vstup do komnaty i nový začátek tlačítkem Začít znovu. Zvýrazněné komnaty dělají třídě potíže. Rozhoduje podíl studentů, kteří do komnaty vstoupili, ne průměr, který zkreslí jeden student: ukázku kroku chtěl aspoň každý třetí, aspoň každý třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl {0} a více pokusů bez dokončení. Vždy jde aspoň o dva studenty. Pod názvem zvýrazněné komnaty stojí proč.':
     'Not finished: they opened the chamber and have not finished it yet, even if they were just playing it when the lesson ended. Every entry to the chamber counts as an attempt, and so does every new start with the Restart button. The highlighted chambers give the class trouble. What matters is the share of students who entered the chamber, not the average, which a single student can distort: at least every third student wanted a step hint, at least every third opened the chamber twice or more without finishing it, or at least every fifth had {0} or more attempts without finishing. It is always at least two students. The reason is given under the name of the highlighted chamber.',
   'Ukázky kroku: průměr na studenta, který do komnaty vstoupil, a pod ním kolik studentů ukázku chtělo. Kroky nad ideál: průměr na jedno dokončení a kolik studentů z těch, kdo komnatu dokončili, šlo nad ideál. Chyby v kvízu: průměr na jedno dokončení.':
     'Step hints: the average per student who entered the chamber, and below it how many students wanted a step hint. Moves over the ideal: the average per completion, and how many of the students who finished the chamber went over the ideal. Quiz mistakes: the average per completion.',
