@@ -10,9 +10,14 @@
  * hlášky o chybách skládá game/words/inscriptionWords.ts; úlohy píše content/act1.ts a generators1.ts.
  */
 import { flipBit, isBitSet, maxValue, popcount } from '../bits';
+import { spell } from '../utf8';
 
 /** Jedna úloha: přečíst hodnotu (read), rozsvítit číslo (write), nebo číst plynoucí nápis (stream). */
-export type InscriptionTask = { dir: 'read'; value: number } | { dir: 'write'; value: number } | { dir: 'stream'; value: number };
+export type InscriptionTask =
+  | { dir: 'read'; value: number }
+  /** from: co svítí na začátku (Kniha znaků: velké písmeno, ze kterého má být malé); jinak tma. */
+  | { dir: 'write'; value: number; from?: number }
+  | { dir: 'stream'; value: number };
 
 /** Zadání Nápisu: šířka nápisu, úlohy po sobě a soustava kotoučů. */
 export interface InscriptionConfig {
@@ -21,6 +26,12 @@ export interface InscriptionConfig {
   tasks: InscriptionTask[];
   /** Soustava kotoučů: 10 = desítková čísla, 16 = glyfy (každý kotouč je jedna čtveřice krystalů). */
   radix?: 10 | 16;
+  /**
+   * Kniha znaků (V-2): oktáva je znak podle ASCII. words = slova, která úlohy po znacích skládají
+   * (dohromady tolik znaků, kolik je úloh). Kotouče mezi znaky zůstanou, jak je hráč nastavil.
+   * utf8 (Háčky a čárky, V-11): písmeno s háčkem mají dvě úlohy, odkaz na knihu a místo v ní (core/utf8.ts).
+   */
+  book?: { words: string[]; utf8?: true };
 }
 
 /** Rozehraný Nápis (neměnný; každý tah vrací nový). */
@@ -63,14 +74,37 @@ type Result = { state: InscriptionState; events: InscriptionEvent[] };
 export const dialWheels = (bits: number, radix: 10 | 16 = 10): number =>
   radix === 16 ? Math.ceil(bits / 4) : String(maxValue(bits)).length;
 
-/** Výchozí stav: první úloha, krystaly ve tmě, kotouče na nule. */
-export function initInscription(): InscriptionState {
-  return { step: 0, mask: 0, dial: 0, moves: 0, mistakes: 0, strays: 0, lastGuess: null, passed: 0, complete: false };
+/** Co svítí na začátku úlohy: zápis s výchozím světlem, jinak tma. */
+const startMask = (task: InscriptionTask | undefined): number => (task?.dir === 'write' ? (task.from ?? 0) : 0);
+
+/** Výchozí stav: první úloha, krystaly ve tmě (nebo ve výchozím světle úlohy), kotouče na nule. */
+export function initInscription(cfg?: InscriptionConfig): InscriptionState {
+  return { step: 0, mask: startMask(cfg?.tasks[0]), dial: 0, moves: 0, mistakes: 0, strays: 0, lastGuess: null, passed: 0, complete: false };
 }
 
 /** Úloha, která se právě řeší (po dokončení null). */
 export function currentTask(cfg: InscriptionConfig, st: InscriptionState): InscriptionTask | null {
   return st.complete ? null : (cfg.tasks[st.step] ?? null);
+}
+
+/**
+ * Kniha znaků: písmeno, které skládá úloha step (po poslední úloze poslední), kolikátý znak to je a co
+ * v něm oktáva dělá. page = kniha, ve které se hledá (null = první kniha, tabulka ASCII), lead = oktáva
+ * je teprve odkaz na knihu.
+ */
+export function bookSpot(cfg: InscriptionConfig, step: number): { char: string; index: number; page: number | null; lead: boolean } | null {
+  if (!cfg.book) return null;
+  let from = 0;
+  const all = spell(cfg.book.words);
+  for (const [index, { char, bytes }] of all.entries()) {
+    const at = step - from;
+    if (at < bytes.length || index === all.length - 1) {
+      const second = bytes.length > 1 && at > 0;
+      return { char, index, page: second ? bytes[0] : null, lead: bytes.length > 1 && !second };
+    }
+    from += bytes.length;
+  }
+  return null;
 }
 
 /** Plynoucí nápis: kolik krystalů přijde. Vede jednička, takže je to délka zápisu hodnoty. */
@@ -103,7 +137,7 @@ export function shownMask(cfg: InscriptionConfig, st: InscriptionState): number 
   return task.dir === 'write' && !st.complete ? st.mask : task.value;
 }
 
-/** Úloha splněná: další od tmy a s kotouči na nule; po poslední zůstane vidět poslední zápis. */
+/** Úloha splněná: další od tmy (nebo svého výchozího světla) a s kotouči na nule; po poslední zůstane vidět poslední zápis. */
 function advance(cfg: InscriptionConfig, st: InscriptionState, moves: number, events: InscriptionEvent[]): Result {
   const task = cfg.tasks[st.step];
   events.push({ type: 'step', index: st.step, task });
@@ -111,7 +145,7 @@ function advance(cfg: InscriptionConfig, st: InscriptionState, moves: number, ev
   const complete = step >= cfg.tasks.length;
   if (complete) events.push({ type: 'complete' });
   return {
-    state: { ...st, step, mask: complete ? st.mask : 0, dial: 0, moves, strays: 0, lastGuess: null, passed: 0, complete },
+    state: { ...st, step, mask: complete ? st.mask : startMask(cfg.tasks[step]), dial: cfg.book ? st.dial : 0, moves, strays: 0, lastGuess: null, passed: 0, complete },
     events,
   };
 }
@@ -188,11 +222,12 @@ export function pushDigit(value: number, digit: number, wheels: number, radix = 
 }
 
 /**
- * Nejmenší možný počet tahů: jedno potvrzení na nápis, jeden dotek na každý krystal zápisu
+ * Nejmenší možný počet tahů: jedno potvrzení na nápis, jeden dotek na každý krystal zápisu,
+ * který se liší od výchozího světla,
  * a u plynoucího nápisu jedno potvrzení na každý krystal.
  */
 export function par(cfg: InscriptionConfig): number {
-  const cost = (t: InscriptionTask): number => (t.dir === 'read' ? 1 : t.dir === 'stream' ? streamLength(t.value) : popcount(t.value));
+  const cost = (t: InscriptionTask): number => (t.dir === 'read' ? 1 : t.dir === 'stream' ? streamLength(t.value) : popcount(t.value ^ (t.from ?? 0)));
   return cfg.tasks.reduce((sum, t) => sum + cost(t), 0);
 }
 

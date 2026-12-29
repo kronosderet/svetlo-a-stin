@@ -46,7 +46,7 @@ const levels: LevelDef[] = [
       'Dotkni se krystalu.',
     ],
     echo: {
-      intro: ['…{{ticho}}… {{věky}} ticha…', 'Jsem {{Echo|sifra}}. Hlas, který tu zůstal.', 'Někdo přišel. Dotkni se krystalu.'],
+      intro: ['…{{ticho|archiv}}… {{věky|archiv}} ticha…', 'Jsem {{Echo|sifra,kniha}}. Hlas, který tu zůstal.', 'Někdo přišel. Dotkni se krystalu.'],
       solved: ['Světlo. Po tak dlouhé době.', 'Observatoř se probouzí.'],
     },
   },

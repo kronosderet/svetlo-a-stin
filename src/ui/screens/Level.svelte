@@ -21,6 +21,8 @@
   import Desk from '../gate/Desk.svelte';
   import Mask from '../gate/Mask.svelte';
   import Workshop from '../machine/Workshop.svelte';
+  import Healer from '../healer/Healer.svelte';
+  import Mosaic from '../mosaic/Mosaic.svelte';
   import EchoBubble from '../EchoBubble.svelte';
   import FxLayer, { type Area, type Point } from '../FxLayer.svelte';
   import Icon from '../Icon.svelte';
@@ -37,6 +39,8 @@
   import { TableGame } from '../../game/archetypes/tableGame.svelte.ts';
   import { MaskGame } from '../../game/archetypes/maskGame.svelte.ts';
   import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
+  import { HealerGame } from '../../game/archetypes/healerGame.svelte.ts';
+  import { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
   import { Echo } from '../../game/echo.svelte.ts';
   import { browse } from '../../game/browse.svelte.ts';
   import { FX, fxState } from '../../game/fx.svelte.ts';
@@ -54,6 +58,8 @@
   import { onGate, onTable } from './level/gateEvents';
   import { onMask } from './level/maskEvents';
   import { onMachine } from './level/machineEvents';
+  import { onHealer } from './level/healerEvents';
+  import { onMosaic } from './level/mosaicEvents';
   import { puzzleKey } from './level/keys';
 
   let { id }: { id: string } = $props();
@@ -78,6 +84,7 @@
     if (l.kind === 'cascade') return l.config.width;
     if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
     if (l.kind === 'mask') return l.config.bits;
+    if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
     if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
     return l.config.bits;
   };
@@ -315,6 +322,10 @@
         return new MaskGame(level, handle);
       case 'machine':
         return new MachineGame(level, handle);
+      case 'mosaic':
+        return new MosaicGame(level, handle);
+      case 'healer':
+        return new HealerGame(level, handle);
     }
   }
 
@@ -350,21 +361,33 @@
   }
 
   /**
-   * „Desku znám“ (příznak knownBoard, jen III-2 až III-4): kdo zákon runy zná, smí zkoumání přeskočit.
-   * Desku pak vyplní zpaměti, s lampou pod závojem, takže ji nemůže opsat z obvodu.
+   * Zkratka přes první část smíšené komnaty (příznak knownBoard). „Desku znám“ (III-2 až III-4): kdo
+   * zákon runy zná, smí zkoumání přeskočit a desku pak vyplní zpaměti, s lampou pod závojem, takže ji
+   * nemůže opsat z obvodu. „Glyfy znám“ (V-1): kdo má glyfy přeložené z Hlubších síní, jde rovnou na oktávu.
    */
   let knownBoard = false;
+  const KNOWN = {
+    gate: { label: 'Desku znám', title: 'Přeskočit zkoumání a vyplnit desku zákona zpaměti', echo: 'Dobře. Desku napiš zpaměti, lampu zahalím.' },
+    inscription: { label: 'Glyfy znám', title: 'Přeskočit čtení jednoho glyfu a jít rovnou na oktávu', echo: 'Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.' },
+  } as const;
+  /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí. */
+  function knownFits(l: PuzzleLevel, nextPart: PuzzleLevel | undefined): boolean {
+    if (!nextPart) return false;
+    if (l.kind === 'gate') return l.config.tasks.every((t) => t.mode === 'explore') && nextPart.kind === 'table';
+    return l.kind === 'inscription';
+  }
+  // Podle game (je $state.raw), ne podle level: ten se mění spolu s hrou, ale sám reaktivní není.
+  const shortcut = $derived(game.kind === 'gate' || game.kind === 'inscription' ? KNOWN[game.kind] : null);
   const canKnow = $derived(
     !ready &&
       game.phase === 'play' &&
-      game.kind === 'gate' &&
-      level.kind === 'gate' &&
+      game.kind === level.kind &&
+      !!shortcut &&
       !!level.presentation.knownBoard &&
       (level.presentation.knownBoard === true || progress.kodex.includes(level.presentation.knownBoard.kodex)) &&
-      level.config.tasks.every((t) => t.mode === 'explore') &&
-      parts[partIndex + 1]?.kind === 'table',
+      knownFits(level, parts[partIndex + 1]),
   );
-  /** Tlačítko Desku znám: přeskočí zkoumání, další část (Deska zákona) dostane lampu pod závojem. */
+  /** Tlačítko zkratky: přeskočí část. Za zkoumáním dostane Deska zákona lampu pod závojem. */
   function knowBoard() {
     if (!canKnow) return;
     knownBoard = true;
@@ -373,7 +396,7 @@
 
   /** Smíšená brána: po splněné části přijde další hádanka. */
   function nextPart() {
-    const done = knownBoard ? ['Dobře. Desku napiš zpaměti, lampu zahalím.'] : level.echo.solved;
+    const done = knownBoard && shortcut ? [shortcut.echo] : level.echo.solved;
     announce(`Část ${partIndex + 1} z ${parts.length} splněna.`);
     // Replika posledního kroku přišla v téže chvíli: nezmizí, závěr části se za ni jen přidá.
     const kept = echo.fresh;
@@ -394,8 +417,8 @@
         if (knownBoard && level.kind === 'table') {
           const pres = level.presentation;
           level = { ...level, presentation: { ...pres, veilLamp: true, task: `${pres.task} Lampa je pod závojem: piš zpaměti.` } };
-          knownBoard = false;
         }
+        knownBoard = false;
         bits = bitsOf(level);
         ctx.said = freshFlags();
         slips = 0;
@@ -518,6 +541,12 @@
         break;
       case 'machine':
         onMachine(ctx, e.event, e.state);
+        break;
+      case 'healer':
+        onHealer(ctx, e.event, e.state);
+        break;
+      case 'mosaic':
+        onMosaic(ctx, e.event, e.state);
         break;
       case 'hint': {
         nudgeHint = false;
@@ -737,6 +766,10 @@
         <Desk {game} {pulse} />
       {:else if game.kind === 'machine'}
         <Workshop {game} {pulse} />
+      {:else if game.kind === 'mosaic'}
+        <Mosaic {game} {pulse} />
+      {:else if game.kind === 'healer'}
+        <Healer {game} {pulse} />
       {:else}
         <Mask {game} {pulse} />
       {/if}
@@ -761,10 +794,10 @@
       <Icon name="restart" /> <span class="label-xs">Znovu</span>
     </button>
     <span class="spacer"></span>
-    {#if canKnow}
-      <!-- Kdo zákon runy zná (třeba z matematiky), přeskočí zkoumání a desku vyplní zpaměti. -->
-      <button type="button" class="btn btn-ghost" onclick={knowBoard} title="Přeskočit zkoumání a vyplnit desku zákona zpaměti">
-        Desku znám
+    {#if canKnow && shortcut}
+      <!-- Kdo zákon runy zná (třeba z matematiky), přeskočí zkoumání a desku vyplní zpaměti; kdo zná glyfy, jde na oktávu. -->
+      <button type="button" class="btn btn-ghost" onclick={knowBoard} title={shortcut.title}>
+        {shortcut.label}
       </button>
     {/if}
     {#if ready && returned}

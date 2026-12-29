@@ -102,7 +102,7 @@ export const KODEX: KodexEntry[] = [
     glyph: 0b1010,
     ancientName: 'Oktáva',
     modernName: 'Bajt',
-    ancient: 'Osm krystalů v řadě. Nejtěžší světlo oktávy váží dvě stě padesát pět.',
+    ancient: 'Osm krystalů v řadě. Když svítí všechny, oktáva váží dvě stě padesát pět.',
     modern:
       'Osm bitů tvoří bajt. Bajt má 2⁸ = 256 kombinací, tedy hodnoty 0 až 255. Obecně je největší číslo z n bitů tvořené samými jedničkami a platí pro něj 2ⁿ − 1. Přičteš-li k němu jedničku, všechny bity se změní na 0 a vlevo přibude 1: vznikne 2ⁿ.',
     formula: '11111111₂ = 2⁸ − 1 = 255',
@@ -165,7 +165,7 @@ export const KODEX: KodexEntry[] = [
     modern:
       'Váhy řádů jsou mocniny dvojky: 1, 2, 4, 8, 16… Lichost nese nejnižší bit a každá nula vpravo je jedno dělení dvěma beze zbytku. Oktáva (bajt) nese čísla 0 až 255, n bitů nejvýš 2ⁿ − 1. Grayův kód projde všechny kombinace po jediné změně. Šestnáctková soustava zapíše každou čtveřici bitů jedním znakem.',
     formula: '255 = 1111 1111₂ = FF₁₆',
-    today: 'Tím končí abeceda dat. Z bajtů a šestnáctkových zápisů se skládá všechno, co počítač uloží.',
+    today: 'Tím končí abeceda dat. Všechno, co počítač uloží, se skládá z bajtů. Šestnáctkově se jen píšou, ať se dají číst.',
   },
 
   // Akt II, Síň Počtářů: glyfy mají rozsvícený střed.
@@ -320,7 +320,7 @@ export const KODEX: KodexEntry[] = [
       'Záporné číslo se v pevném počtu bitů zapisuje jako doplněk: převrať všechny bity a přičti 1. Ve čtyřech bitech je −3 = 1101₂. Nejvyšší bit říká znaménko (1 znamená zápor), takže čtyři bity nesou čísla −8 až 7; bez znaménka by se 1101₂ četlo jako 13. Odčítá se přičtením doplňku: a − b = a + doplněk(b). Přenos z nejvyššího bitu se zahodí a není to chyba, rozdíl vyjde správně. Přetečení se znaménkem nastane, až když se výsledek do rozsahu nevejde: 0111₂ + 0001₂ = 1000₂, tedy 7 + 1 dá −8.',
     formula: '−3 = 1101₂; 7 − 3: 0111₂ + 1101₂ = (1)0100₂, ve 4 bitech zbude 0100₂ = 4',
     today:
-      'Takhle odčítá každý procesor: stačí mu jedna sčítačka pro sčítání i odčítání. Přetečení se znaménkem si poznamená do vlastního příznaku (overflow flag). Příznak přenosu (carry flag) zapisují procesory po odčítání různě: některé přenos, jiné výpůjčku.',
+      'Takhle odčítá prakticky každý procesor: stačí mu jedna sčítačka pro sčítání i odčítání. Přetečení se znaménkem si poznamená do vlastního příznaku (overflow flag). Příznak přenosu (carry flag) zapisují procesory po odčítání různě: některé přenos, jiné výpůjčku.',
   },
   {
     id: 'pocetari-hloub',
@@ -473,7 +473,7 @@ export const KODEX: KodexEntry[] = [
     modernName: 'Šifra XOR',
     ancient: 'Stejný klíč šifru zamkne i odemkne.',
     modern:
-      'Zpráva XOR klíč dá šifru, šifra XOR stejný klíč dá zase zprávu, protože každý bit přepnutý dvakrát je zpátky. Písmena jsou v počítači jen čísla (ASCII: E = 69 = 0100 0101₂). Když celou zprávu šifruje jeden bajt klíče, prozradí ho jediné známé písmeno. Dokázaně neprolomitelná, i pro libovolně výkonný počítač, je jen šifra s náhodným klíčem stejně dlouhým jako zpráva, jehož každá část se použije jen jednou (Vernamova šifra). Moderní šifry s krátkým klíčem jsou bezpečné prakticky: prolomení by trvalo nesmírně dlouho.',
+      'Zpráva XOR klíč dá šifru, šifra XOR stejný klíč dá zase zprávu, protože každý bit přepnutý dvakrát je zpátky. Písmena jsou v počítači jen čísla (ASCII: E = 69 = 0100 0101₂). Když celou zprávu šifruje jeden bajt klíče, prozradí ho jediné známé písmeno. Dokázaně neprolomitelná, i pro libovolně výkonný počítač, je jen šifra s opravdu náhodným a tajným klíčem, který je aspoň tak dlouhý jako zpráva a použije se jen jednou (Vernamova šifra). Moderní šifry s krátkým klíčem jsou bezpečné prakticky: prolomení by trvalo nesmírně dlouho.',
     formula: '(Z ⊻ K) ⊻ K = Z',
     today: 'XOR je součástí skoro všech moderních šifer, třeba těch, které chrání zprávy v telefonu nebo spojení s bankou.',
   },
@@ -593,7 +593,7 @@ export const KODEX: KodexEntry[] = [
     modernName: 'Hodiny a klopný obvod D',
     ancient: 'Ozvěna s tepem poslouchá jen v rytmu Srdce.',
     modern:
-      'Brána tepu je klopný obvod D řízený úrovní: dokud svítí T, výstup sleduje D. Ozvěna s tepem je klopný obvod D řízený hranou: D převezme jen v okamžiku hodinového pulzu a mezi pulzy drží. Právě takové obvody jsou v registrech a čítačích, jinak by světlo proteklo několika patry naráz. Hodinový signál (hodiny, takt) tak řídí, kdy se všechna paměť v počítači změní naráz.',
+      'Brána tepu je klopný obvod D řízený úrovní: dokud svítí T, výstup sleduje D. Ozvěna s tepem je klopný obvod D řízený hranou: D převezme jen v okamžiku hodinového pulzu a mezi pulzy drží. Právě takové obvody jsou v registrech a čítačích, jinak by světlo proteklo několika patry naráz. Hodinový signál (hodiny, takt) tak řídí, kdy se všechny tyhle obvody změní naráz.',
     formula: 'při tepu: Q ← D; jinak Q drží',
     today: 'Frekvence procesoru (třeba 3 GHz) říká, kolik miliard tepů za sekundu jeho hodiny udělají.',
   },
@@ -628,7 +628,7 @@ export const KODEX: KodexEntry[] = [
     modern:
       'A − B = A + ¬B + 1 (dvojkový doplněk). Signál M jde do XOR s každým bitem B (při M = 1 je převrátí) a zároveň do přenosu nejnižšího řádu (přičte 1). Jeden obvod tak sčítá i odčítá.',
     formula: 'A − B = A + ¬B + 1',
-    today: 'Takhle odčítá každý procesor: zvláštní odčítačku nemá.',
+    today: 'Takhle odčítá prakticky každý procesor: zvláštní odčítačku nepotřebuje.',
   },
   {
     id: 'alu',
@@ -662,6 +662,161 @@ export const KODEX: KodexEntry[] = [
       'Klopné obvody RS a D, hodiny, registry a posuvné registry, čítač, odčítání doplňkem, násobička a ALU s multiplexorem. Obvody s pamětí jsou sekvenční, obvody bez paměti kombinační. Registry, hodiny, čítač a ALU tvoří jádro procesoru. Chybí řadič: ten čte program a podle kódu operace říká ALU, co má spočítat.',
     formula: 'registry + hodiny + ALU + řadič = procesor',
     today: 'Srdci Observatoře zbývá dát program, posloupnost kódů operací, a řadič, který ho bude číst.',
+  },
+  // Patro V: Archiv Hlasů (znak patra 64). V-1 přeloží záznam 'glyf' z I-13.
+  {
+    id: 'kniha',
+    glyph: 0b1000010,
+    ancientName: 'Kniha znaků',
+    modernName: 'Tabulka ASCII',
+    ancient: 'Písmeno je místo v knize, na kterém se všichni shodli.',
+    modern:
+      'Text je v počítači řada čísel a znaková sada říká, které číslo je který znak. ASCII má 128 znaků po sedmi bitech: písmena anglické abecedy, číslice, znaménka a řídicí znaky. V tabulce je první šestnáctková číslice řádek a druhá sloupec. Velké a malé písmeno se liší jediným bitem s váhou 32. Číslice jako znak má jiné číslo než její hodnota: znak 7 je 37₁₆.',
+    formula: 'E = 45₁₆ = 0100 0101₂; e = 65₁₆ = 0110 0101₂',
+    today: 'ASCII je prvních 128 znaků Unicode, sady se všemi písmy světa. Tam mají svá čísla i česká písmena a emoji.',
+  },
+  {
+    id: 'barvy',
+    glyph: 0b1000011,
+    ancientName: 'Barvy světla',
+    modernName: 'Barevný model RGB',
+    ancient: 'Tři světla přes sebe a je z nich každá barva.',
+    modern:
+      'Obrazovka skládá barvu ze tří světel: červeného, zeleného a modrého (red, green, blue). Každé má jeden bajt, tedy sílu 0 až 255. Barva jsou tři bajty a zapisuje se #RRGGBB, dvě šestnáctkové číslice na každé světlo. Světla se sčítají: červená a zelená dají žlutou, všechna tři naplno bílou.',
+    formula: '#FFFF00: červená FF₁₆ = 255, zelená FF₁₆ = 255, modrá 00₁₆ = 0; 2²⁴ = 16 777 216 barev',
+    today: 'Tak se píšou barvy na webu a v grafických programech. Tiskárna míchá barvy na papíře, a proto používá jiný model, CMYK.',
+  },
+  {
+    id: 'obraz',
+    glyph: 0b1000100,
+    ancientName: 'Obrazy ze světla',
+    modernName: 'Rastrový obraz: rozlišení a barevná hloubka',
+    ancient: 'Svět je hladký, mozaika hranatá. Čím menší kameny, tím těžší stěna.',
+    modern:
+      'Rastrový obraz je mřížka bodů (pixelů) a každý bod je číslo. Rozlišení říká, kolik bodů obraz má, barevná hloubka, kolik bitů má jeden bod. S n bity na bod je 2ⁿ odstínů. Dvakrát jemnější mřížka znamená čtyřikrát víc bodů. Málo bodů rozmaže hrany, málo odstínů udělá z přechodů pruhy.',
+    formula: 'velikost v bitech = šířka · výška · hloubka; 16 · 16 · 4 = 1024 bitů = 128 bajtů',
+    today: 'Fotka z telefonu má kolem 12 milionů bodů po třech bajtech, nezkrácená by měla 36 MB.',
+  },
+  {
+    id: 'hlas',
+    glyph: 0b1000101,
+    ancientName: 'Hlas v číslech',
+    modernName: 'Vzorkování zvuku',
+    ancient: 'Hlas je vlna. Zapiš, jak vysoko stojí, a Srdce ji vrátí.',
+    modern:
+      'Zvuk se digitalizuje tak, že se výška vlny v pravidelných chvílích změří (vzorkování) a zapíše číslem. Vzorkovací frekvence říká, kolikrát za sekundu se měří, bitová hloubka, jak jemně. Vlnu zachytí jen záznam, který ji změří víc než dvakrát za kmit. Pomalejší měření z ní udělá jiný, hlubší tón (aliasing).',
+    formula: 'vzorkovací frekvence > 2 · nejvyšší frekvence zvuku; velikost v bitech = počet měření · hloubka',
+    today: 'CD měří zvuk 44 100krát za sekundu po 16 bitech, zvlášť pro levé a pravé ucho.',
+  },
+  {
+    id: 'kratky',
+    glyph: 0b1000110,
+    ancientName: 'Krátký zápis',
+    modernName: 'Bezztrátová a ztrátová komprese',
+    ancient: 'Co se opakuje, stačí říct jednou. Co nikdo nepozná, nemusíš říkat vůbec.',
+    modern:
+      'Bezztrátová komprese zapíše totéž kratšeji a původní data jdou vrátit přesně, třeba délky stejných úseků místo úseků samých (RLE). Hodí se pro texty, programy a kresby. Ztrátová komprese zahodí, co člověk nejspíš nepozná, a zahozené už se nevrátí. Hodí se pro fotky, hudbu a video. Opakované ztrátové ukládání ztráty sčítá.',
+    formula: 'AAAAAAAABBBBCCCCCCCCCC → 8A4B10C',
+    today: 'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější.',
+  },
+  {
+    id: 'archiv',
+    glyph: 0b1000111,
+    ancientName: 'Zákony Archivu',
+    modernName: 'Shrnutí patra V',
+    ancient: 'Krystal neví, co znamená. Ví to jen ten, kdo zná dohodu.',
+    modern:
+      'Text, barva, obraz i zvuk jsou v počítači řady bitů a význam jim dává dohoda, kódování. Znak je číslo v tabulce, barva tři bajty, obraz mřížka bodů, zvuk řada měření. Velikost záznamu je počet hodnot krát počet bitů na hodnotu. Text a program se ukládají bezztrátově, obraz a zvuk snesou i ztrátovou kompresi.',
+    formula: '0100 1000₂ = 48₁₆ = 72 = H',
+    today: 'Dohodu nese třeba přípona souboru: .txt, .png nebo .mp3 říká, jak bajty číst. Stejně je zapsaný i program, řada čísel, ve které procesor vidí rozkazy.',
+  },
+  {
+    id: 'hlidac',
+    glyph: 0b1001000,
+    ancientName: 'Hlídač',
+    modernName: 'Paritní bit',
+    ancient: 'Osmý krystal nic neříká. Jen dohlíží, aby jich svítil sudý počet.',
+    modern:
+      'Paritní bit doplní data tak, aby měla sudý počet jedniček (sudá parita). Když se cestou jeden bit převrátí, počet je lichý a chyba se pozná. Který bit to byl, se nepozná, a dvě chyby se navzájem skryjí. Podobně hlídají data i kontrolní součty.',
+    formula: 'C = 100 0011₂ má tři jedničky, s paritním bitem 1100 0011₂',
+    today: 'ASCII má sedm bitů, a tak osmý často sloužil jako paritní. Dnes ho najdeš na sériové lince a v diskových polích.',
+  },
+  {
+    id: 'kriz',
+    glyph: 0b1001001,
+    ancientName: 'Kříž hlídačů',
+    modernName: 'Dvourozměrná parita',
+    ancient: 'Jeden hlídač ukáže řádek, druhý sloupec. Kde se jejich pohledy kříží, tam je prasklina.',
+    modern:
+      'Data se zapíšou do mřížky a paritní bit dostane každý řádek i každý sloupec. Jedna chyba změní paritu jednoho řádku a jednoho sloupce, a tím je určené místo. Opravit ji znamená bit převrátit. Když nesedí jen řádek nebo jen sloupec, převrátil se samotný paritní bit.',
+    formula: 'deska n · n bitů potřebuje 2n paritních bitů',
+    today: 'Na stejné myšlence stojí disková pole: z disků, které zůstaly, a z parity se dopočítá obsah toho, který selhal.',
+  },
+  {
+    id: 'kruhy',
+    glyph: 0b1001010,
+    ancientName: 'Tři kruhy',
+    modernName: 'Hammingův kód (7,4)',
+    ancient: 'Každý krystal zná své kruhy. Podle toho, které se ozvou, ho poznáš.',
+    modern:
+      'Na čtyři datové bity stačí tři paritní, dohromady sedm míst. Paritní bity stojí na místech 1, 2 a 4 a každý hlídá místa, v jejichž čísle se jeho váha objeví. Součet vah, které nesedí, je místo chyby. S r paritními bity jde ohlídat 2ʳ − 1 míst. Kód opraví jednu chybu, dvě chyby opraví špatně.',
+    formula: 'nesedí 1 a 4, chyba je na místě 1 + 4 = 5',
+    today: 'Rozšířený Hammingův kód opravuje chyby v pamětech serverů (ECC). QR kódy opravují víc chyb najednou, a proto jdou přečíst i ušpiněné.',
+  },
+  {
+    id: 'hacky',
+    glyph: 0b1001011,
+    ancientName: 'Háčky a čárky',
+    modernName: 'Unicode a UTF-8',
+    ancient: 'Kniha, která neví, ať řekne, která ví.',
+    modern:
+      'Unicode dává číslo každému znaku všech písem. UTF-8 ho zapíše jedním až čtyřmi bajty. Prvních 128 znaků je stejných jako v ASCII a má jeden bajt. U delších znaků první bajt řekne, kolik jich bude, a každý další začíná bity 10. Když text někdo čte jinou znakovou sadou, vyjdou místo písmen s háčkem dva cizí znaky.',
+    formula: 'r = 72₁₆; ř = C5 99₁₆; č = C4 8D₁₆',
+    today: 'UTF-8 používá skoro celý web. Když vidíš v textu Å¾ místo ž, data jsou v pořádku a špatně je jen zvolené kódování.',
+  },
+  {
+    id: 'caste',
+    glyph: 0b1001100,
+    ancientName: 'Krátké pro časté',
+    modernName: 'Kód s proměnnou délkou (Huffmanův kód)',
+    ancient: 'Co říkáš často, říkej krátce.',
+    modern:
+      'Častý znak dostane krátký kód a vzácný dlouhý, takže je zpráva v průměru kratší. Kódy jsou cesty stromem a znaky sedí jen na jeho listech. Žádný kód proto není začátkem jiného (prefixový kód) a zprávu jde číst bez mezer. Huffmanův postup takový strom postaví: pokaždé spojí dva nejméně časté uzly do jednoho.',
+    formula: 'A = 0, K = 10, R = 110, T = 111; KARTA = 10 0 110 111 0',
+    today: 'Huffmanův kód je uvnitř ZIP, PNG, JPEG i MP3. Stejný nápad měla už Morseova abeceda: E je jediná tečka.',
+  },
+  {
+    id: 'odhad',
+    glyph: 0b1001101,
+    ancientName: 'Kolik se vejde',
+    modernName: 'Jednotky dat a odhad velikosti',
+    ancient: 'Kdo zná jeden kus, umí spočítat celou polici.',
+    modern:
+      'Bajt se značí B. 1 kB je tisíc bajtů, 1 MB milion a 1 GB miliarda. Odhad začíná velikostí jednoho kusu: strana textu má asi 2 kB, minuta zkrácené hudby 1 MB, fotka 4 MB, hodina filmu 3 GB. Potom stačí dělit a na řádu záleží víc než na číslicích. Pozor na bit a bajt: rychlost připojení se udává v megabitech za sekundu a bajt má osm bitů.',
+    formula: '512 GB = 512 000 MB; 512 000 : 4 = 128 000 fotek',
+    today: 'Paměť se počítá i po mocninách dvou: 1 KiB = 1024 bajtů. Windows tak měří disky, ale píše GB, a proto ukáže u disku 512 GB jen asi 477.',
+  },
+  {
+    id: 'police',
+    glyph: 0b1001110,
+    ancientName: 'Police Archivu',
+    modernName: 'Adresa a ukazatel',
+    ancient: 'Číslo může být i cesta.',
+    modern:
+      'Paměť je řada očíslovaných bajtů a číslo bajtu je jeho adresa. Ukazatel je číslo, které znamená adresu jiného místa. Data proto nemusí ležet za sebou: ve spojovém seznamu nese každý prvek hodnotu a adresu dalšího. Vložit prvek znamená přepsat jeden ukazatel. Ukazatel, který vede zpátky, udělá z cesty smyčku.',
+    formula: '[3A] = K, 5C; [5C] = O, 91; [91] = S, konec',
+    today: 'Na adresách stojí každý program: procesor má registr s adresou rozkazu, který má číst jako další. Odkaz na webu je také adresa.',
+  },
+  {
+    id: 'archiv-hloub',
+    glyph: 0b1001111,
+    ancientName: 'Hlubší zákony Archivu',
+    modernName: 'Shrnutí Hlubších síní V',
+    ancient: 'Záznam přežije toho, kdo ho psal, když ho má kdo hlídat, zkrátit a najít.',
+    modern:
+      'Paritní bit chybu odhalí, dvourozměrná parita a Hammingův kód ji i opraví. Unicode dává číslo každému znaku a UTF-8 ho zapíše jedním až čtyřmi bajty. Prefixový kód dá častým znakům krátký zápis. Adresa je číslo místa v paměti a ukazatel číslo, které na něj vede. Data se nejdřív zkrátí a teprve potom chrání.',
+    formula: 'komprese, pak kontrola chyb, nakonec adresa',
+    today: 'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
   },
 ];
 

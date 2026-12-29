@@ -57,8 +57,10 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/core/puzzles/cascadeConserve.test.ts` | zachování světla v Kaskádě: krystal se nerozsvítí naprázdno, výpůjčka dá vpravo dvě světla | |
 | `src/core/puzzles/cascadeFlow.test.ts` | přesouvání světel v Kaskádě: kam světlo po každém doteku odteče | |
 | `src/core/puzzles/gate.test.ts` | runy, Brána (zkoumání, vkládání run, točité kameny Prapečeti) a Deska zákona | |
+| `src/core/puzzles/healer.test.ts` | Léčitel: každá jediná prasklina se ozve jinak, dvě v oktávě se skryjí, co je tah a co chyba, volná hra, jména krystalů | |
 | `src/core/puzzles/inscription.test.ts` | Nápis: čtení, zápis, kotouče, ideál, plynoucí nápis, glyfy, typické chyby čtení | |
 | `src/core/puzzles/mask.test.ts` | Maska: operace s maskou a klíč, který zůstává v masce | |
+| `src/core/puzzles/mosaic.test.ts` | Mozaika: co je tah a co chyba, dohrání podle nápovědy na ideál, glyfy řádku, krátký zápis, nejvěrnější záznam na polici, cesta po adresách, strom kódů, odhad; předlohy obrazu, zvuku a barev (`core/media.ts`) | |
 | `src/core/puzzles/tide.test.ts` | Příliv: páky, nejkratší cesty, průběh zkoušek, Váhy Osudu, převrácení (doplněk), tip na kotouči | |
 
 ### Obsah (`src/content/`)
@@ -114,3 +116,4 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/floor4HintsFeedback.test.ts` | Dílna: jeden krok na stisk, důvod u točitého kamene, nápovědy podle úlohy, nápověda 2 jako princip, zkouška paměti s Od tmy, pořadí úloh ve Voliči operace (A3 až A5, A7, B3, B6) | `src/content/v044dilna.test.ts` (0.4.4) |
 | `src/tests/floor4Review.test.ts` | opravy patra IV z recenze: generátory, hlášky Dílny, texty Hlubiny | `src/content/recenzeIV.test.ts` (0.4.3) |
 | `src/tests/floor4GreatGate.test.ts` | velká brána Hlubiny (IV-15): los mění stavbu počítadla a voliče, každá podoba jde dohrát podle ukázky | `src/content/v048hlubina.test.ts` (0.4.8) |
+| `src/tests/floor5Content.test.ts` | patro V, Archiv Hlasů: znak patra na glyfu, rozvržení 6, Strážce schodů do Archivu, V-0 Oltář s glyfem, V-1 Šestnáct znaků (společný záznam Kodexu, losovaná oktáva), V-2 Kniha znaků (tabulka ASCII, velikost písmen jediným krystalem, jméno Echa), podmínky generátorů V-3 až V-6, brána V-7 (zpráva, obrazy se čtyřmi barvami, co smí být ztrátové, první slova Echa), podmínky generátorů hlídačů V-8 až V-10, UTF-8 (V-11), strom, odhad a adresy (V-12 až V-14), velká brána V-15 (adresa z kruhů, cesta, jméno) | |

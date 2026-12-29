@@ -3,6 +3,8 @@
   Podle směru úlohy hráč nápis čte (read: krystaly rozsvítí chrám, hráč nastaví kotouče a potvrdí),
   zapisuje (write: kamenné kolo ukáže číslo a hráč rozsvítí krystaly) nebo čte plynoucí nápis, kde
   krystaly přicházejí po jednom (stream, StreamRow). S radix 16 mluví kotouče i kolo glyfy po čtveřicích.
+  S config.book (Kniha znaků, V-2) je oktáva znak: kolo ukáže písmeno, místo zápisníku stojí kniha (Book)
+  a nad krystaly se skládá slovo.
   Po chybném čtení porovná nápis s tím, co by svítilo; po vyřešení kvíz a volná hra s propojenými kotouči.
   Props: game (InscriptionGame), pulse (každé zvýšení přehraje záři), onNudge (otočení kotouče).
   Použití: screens/Level.svelte (deska komnaty Nápis).
@@ -16,13 +18,16 @@
   import MiniPattern from '../MiniPattern.svelte';
   import Pips from '../Pips.svelte';
   import Quiz from '../altar/Quiz.svelte';
+  import Book from './Book.svelte';
   import Dial from './Dial.svelte';
   import StreamRow from './StreamRow.svelte';
+  import { letterName } from '../../core/ascii';
   import { isBitSet, maxValue, nibbles, patternWords, toBinaryString, toHex } from '../../core/bits';
   import { FX } from '../../game/fx.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
+  import { bookSpot } from '../../core/puzzles/inscription';
   import type { InscriptionGame } from '../../game/archetypes/inscriptionGame.svelte.ts';
-  import { demandLabel, streamRowWords } from '../../game/words/inscriptionWords';
+  import { bookName, demandLabel, streamRowWords } from '../../game/words/inscriptionWords';
   import { upFirst } from '../../game/words/text';
   import { aidOn } from '../../content/types';
   import { inscriptionCrystal, inscriptionWeightOf, inscriptionWeights, presentedTask } from '../screens/level/inscriptionEvents';
@@ -55,6 +60,25 @@
   const hex = $derived(cfg.radix === 16);
   /** Číslo tak, jak ho ukazují kotouče: desítkově, nebo glyfy (jeden na kotouč). */
   const fmt = (v: number): string => (hex ? toHex(v, game.wheels) : String(v));
+  /** Kniha znaků: oktáva je znak a úlohy po znacích skládají slova. */
+  const book = $derived(cfg.book ?? null);
+  /** Písmeno, které skládá právě řešená oktáva, a kniha, ve které se hledá. */
+  const spot = $derived(bookSpot(cfg, st.step));
+  /** Slovo, které se právě skládá (po poslední úloze poslední), a kolik jeho znaků už je hotových. */
+  const word = $derived.by(() => {
+    if (!book || !spot) return null;
+    let from = 0;
+    for (const [k, w] of book.words.entries()) {
+      const size = [...w].length;
+      if (spot.index < from + size || k === book.words.length - 1) return { text: w, done: st.complete ? size : spot.index - from };
+      from += size;
+    }
+    return null;
+  });
+  /** Při čtení slovo vzniká (neznámé znaky jsou prázdné), při zápisu ho hráč vidí celé. */
+  const letters = $derived(word ? [...word.text].map((ch, k) => ({ ch, done: k < word.done, now: k === word.done, hidden: reading && k >= word.done })) : []);
+  /** Na co v knize ukazují kotouče (čtení) nebo krystaly (zápis, volná hra). */
+  const pointed = $derived(game.reading ? st.dial : game.mask);
   /** Zadání nad deskou: zápis a plynoucí nápis mají vlastní text, takže se mění se směrem úlohy. */
   const taskText = $derived(presentedTask(level, st.step));
   /** Násobitel délky animací: 0 při zklidněném pohybu. */
@@ -106,7 +130,7 @@
   }
 </script>
 
-<div class="inscription" class:with-ledger={level.presentation.ledger}>
+<div class="inscription" class:with-ledger={level.presentation.ledger} class:with-book={!!book}>
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -118,14 +142,20 @@
       {#if !reading}
         <div class="side">
           <Disc
-            value={task ? fmt(task.value) : null}
-            glyphs={task && hex ? nibbles(task.value, bits) : null}
+            value={task ? (spot ? spot.char : fmt(task.value)) : null}
+            glyphs={task && hex && !book ? nibbles(task.value, bits) : null}
             turn={st.step * 60}
             label={demandLabel(level.id)}
           />
         </div>
       {/if}
       <Pips total={cfg.tasks.length} done={st.step} />
+      {#if word}
+        <p class="word">
+          <span class="visually-hidden">Slovo: {letters.map((l) => (l.hidden ? 'neznámý znak' : letterName(l.ch))).join(', ')}</span>
+          {#each letters as l, k (k)}<span class="letter" class:done={l.done} class:now={l.now} aria-hidden="true">{l.hidden ? '·' : l.ch}</span>{/each}
+        </p>
+      {/if}
     </header>
 
     <!-- Při čtení krystaly rozsvítí chrám: jsou zasazené ve stěně a nejdou přepnout. -->
@@ -209,6 +239,9 @@
     {/if}
   </section>
 
+  {#if book}
+    <Book code={pointed} by={game.reading ? 'Kotouče' : 'Krystaly'} page={spot?.page ?? null} utf8={!!book.utf8} name={bookName(cfg, st.step, pointed)} />
+  {/if}
   {#if level.presentation.ledger}
     <Ledger
       values={solvedValues}
@@ -231,6 +264,33 @@
   }
   .inscription.with-ledger {
     grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  .inscription.with-book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    justify-items: center;
+  }
+  /* Slovo po znacích: hotové svítí, právě skládané má podtržení. */
+  .word {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+  }
+  .letter {
+    min-width: 0.9em;
+    border-bottom: 3px solid transparent;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--stone-200);
+  }
+  .letter.done {
+    color: var(--lumen);
+    text-shadow: 0 0 12px rgba(255, 210, 130, 0.6);
+  }
+  .letter.now {
+    border-bottom-color: var(--lumen);
   }
   .pulse {
     position: absolute;
@@ -366,6 +426,14 @@
       grid-column: 1 / -1;
       grid-row: 2;
     }
+    /* Kniha znaků: slovo stojí vedle kosočtverečků úloh. */
+    .with-book .task > :global(.pips) {
+      grid-column: 1;
+    }
+    .word {
+      grid-column: 2;
+      grid-row: 2;
+    }
     .wall {
       grid-column: 1;
       grid-row: 3 / span 2;
@@ -385,7 +453,8 @@
     }
   }
   @media (max-width: 880px) {
-    .inscription.with-ledger {
+    .inscription.with-ledger,
+    .inscription.with-book {
       grid-template-columns: minmax(0, 1fr);
     }
   }

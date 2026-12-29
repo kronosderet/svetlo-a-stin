@@ -13,6 +13,8 @@ import type { MaskEvent, MaskState } from '../../core/puzzles/mask';
 import type { InscriptionEvent, InscriptionState } from '../../core/puzzles/inscription';
 import type { TideEvent, TideState } from '../../core/puzzles/tide';
 import type { MachineEvent, MachineState } from '../../core/puzzles/machine';
+import type { HealerEvent, HealerState } from '../../core/puzzles/healer';
+import type { MosaicEvent, MosaicState } from '../../core/puzzles/mosaic';
 import type { PuzzleLevel, QuizQuestion } from '../../content/types';
 import { shuffleOptions } from '../../core/random';
 import { isGateRoom } from '../../content/levels';
@@ -61,6 +63,8 @@ export type GameEvent =
   | { kind: 'table'; event: TableEvent; state: TableState }
   | { kind: 'mask'; event: MaskEvent; state: MaskState }
   | { kind: 'machine'; event: MachineEvent; state: MachineState }
+  | { kind: 'mosaic'; event: MosaicEvent; state: MosaicState }
+  | { kind: 'healer'; event: HealerEvent; state: HealerState }
   /** extra: brána za ukázku kroku přidala na konec zkoušku navíc. */
   | { kind: 'hint'; level: number; extra: boolean }
   /** Ukázka kroku na desce, která už sedí: nic neukáže ani nestojí, text řekne, co zbývá. */

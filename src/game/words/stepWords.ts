@@ -6,6 +6,7 @@
  * u Brány, Desky zákona a Přílivu (rowWords, deskRowWords, inputWords, gateWrongWords…), která
  * používají desky v ui/ a překladače událostí ui/screens/level/*Events.ts.
  */
+import { charName } from '../../core/ascii';
 import { isBitSet, maxValue } from '../../core/bits';
 import { ARITY, inputBit, runeTable, type Rune } from '../../core/logic';
 import { evaluate, sourcesOf, type Circuit } from '../../core/puzzles/gate';
@@ -67,7 +68,7 @@ const hexOf = (v: number, digits = 1): string => v.toString(16).toUpperCase().pa
  * Čtení: které strany glyfu svítí, glyf na kotouči najde hráč. Zápis (write = zvýrazněný krystal):
  * „Žádáno A5. Levý glyf A je 10 = 8 + 2. Váha 8 do glyfu patří…“, bez desítkové hodnoty dvojznaku.
  */
-export function glyphStep(value: number, bits: number, write?: { bit: number; needed: boolean }): string {
+export function glyphStep(value: number, bits: number, write?: { bit: number; needed: boolean; head?: string }): string {
   const pair = bits === 8;
   if (!write) {
     if (pair) {
@@ -91,10 +92,26 @@ export function glyphStep(value: number, bits: number, write?: { bit: number; ne
   const weights = glyphParts(glyph).weights;
   const parts = weights.length === 0 ? 'prázdný' : weights.length === 1 ? `jen váha ${glyph}` : `${glyph >= 10 && pair ? `${glyph} = ` : ''}${weights.join(' + ')}`;
   const head = pair
-    ? `Žádáno ${hexOf(value, 2)}. ${write.bit < 4 ? 'Pravý' : 'Levý'} glyf ${hex} je ${parts}.`
+    ? `${write.head ?? `Žádáno ${hexOf(value, 2)}.`} ${write.bit < 4 ? 'Pravý' : 'Levý'} glyf ${hex} je ${parts}.`
     : `Žádáno ${hex}${glyph >= 10 ? ` (${glyph})` : ''}. Glyf ${hex} je ${parts}.`;
   const w = 2 ** (write.bit % 4);
   return write.needed ? `${head} Váha ${w} do glyfu patří: zvýrazněný krystal rozsviť.` : `${head} Váha ${w} do glyfu nepatří: zvýrazněný krystal zhasni.`;
+}
+
+/**
+ * Kniha znaků (V-2), zápis znaku: kde v knize stojí a který krystal chybí. Změna písmene (task.from)
+ * řekne, co se v oktávě liší: velké a malé písmeno jen levým glyfem. head = kde znak stojí, když je
+ * knih víc (bookHead v inscriptionWords.ts).
+ */
+export function bookStep(task: { value: number; from?: number }, bit: number, needed: boolean, head?: string): string {
+  const [row, column] = [hexOf(task.value >>> 4), hexOf(task.value & 15)];
+  if (task.from !== undefined && bit >= 4 && ((task.from ^ task.value) & 15) === 0) {
+    const old = task.from >>> 4;
+    const head = `Levý glyf se změní ${withNum(old) === 'se' ? 'ze' : 'z'} ${hexOf(old)} na ${row}, pravý ${column} zůstane.`;
+    const w = 2 ** (bit % 4);
+    return needed ? `${head} Váha ${w} do glyfu patří: zvýrazněný krystal rozsviť.` : `${head} Váha ${w} do glyfu nepatří: zvýrazněný krystal zhasni.`;
+  }
+  return glyphStep(task.value, 8, { bit, needed, head: head ?? `V knize stojí ${charName(task.value)} v řádku ${row} a sloupci ${column}.` });
 }
 
 /**

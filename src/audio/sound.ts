@@ -316,3 +316,41 @@ export function playBeat(): void {
   tone(48, { at: 0.2, dur: 0.26, gain: 0.22, attack: 0.012 });
   noiseBurst({ at: 0.2, dur: 0.14, gain: 0.2, freq: 150, q: 0.8, type: 'lowpass' });
 }
+
+let samplesSource: AudioBufferSourceNode | null = null;
+
+/**
+ * Srdce přehraje zápis hlasu (V-5): řada výšek 0 až levels − 1 se opakuje jako vlna. Okno měření trvá
+ * 1/110 s, takže vlna se dvěma kmity v okně zní 220 Hz. Mezi měřeními zůstane výška stát, proto je hrubý
+ * zápis slyšet jako drsnější tón a málo měření jako jiný, hlubší. Nové přehrání předchozí utne.
+ */
+export function playSamples(heights: readonly number[], levels: number): void {
+  const g = audio();
+  if (!g || heights.length === 0) return;
+  const WINDOW_HZ = 110;
+  const SECONDS = 1.3;
+  const rate = g.ctx.sampleRate;
+  const buffer = g.ctx.createBuffer(1, Math.ceil(rate * SECONDS), rate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate;
+    const at = (t * WINDOW_HZ) % 1;
+    // Náběh a dozvuk, ať tón necvakne.
+    const env = Math.min(1, t / 0.02, (SECONDS - t) / 0.25);
+    data[i] = ((heights[Math.floor(at * heights.length)] / (levels - 1)) * 2 - 1) * env;
+  }
+  try {
+    samplesSource?.stop();
+  } catch {
+    /* už dohrál */
+  }
+  const src = g.ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = g.ctx.createGain();
+  gain.gain.value = 0.16;
+  src.connect(gain);
+  gain.connect(g.master);
+  gain.connect(g.send);
+  src.start(g.ctx.currentTime + 0.05);
+  samplesSource = src;
+}

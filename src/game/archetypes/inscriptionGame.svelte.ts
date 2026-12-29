@@ -27,7 +27,8 @@ import {
 import type { InscriptionLevel } from '../../content/types';
 import { flipBit, isBitSet, maxValue } from '../../core/bits';
 import { BaseGame, type GameEvent } from './baseGame.svelte.ts';
-import { glyphStep, readStep, streamStep, valueStep } from '../words/stepWords';
+import { bookHead } from '../words/inscriptionWords';
+import { bookStep, glyphStep, readStep, streamStep, valueStep } from '../words/stepWords';
 
 /**
  * Jak dlouho musí krystaly při zápisu ukazovat typickou chybu, než ji Echo pojmenuje. Cestou
@@ -64,6 +65,7 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     super(level, computePar, emit);
     this.radix = level.config.radix ?? 10;
     this.wheels = dialWheels(level.config.bits, this.radix);
+    this.state = initInscription(level.config);
   }
 
   get moves(): number {
@@ -141,6 +143,7 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     const bit = this.hintTarget;
     if (bit === null) return null;
     const needed = !isBitSet(this.state.mask, bit);
+    if (cfg.book) return bookStep(task, bit, needed, cfg.book.utf8 && bookHead(cfg, this.state.step, task.value));
     return glyphs ? glyphStep(task.value, cfg.bits, { bit, needed }) : valueStep(task.value, bit, needed);
   }
 

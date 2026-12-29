@@ -526,9 +526,9 @@ const levels: LevelDef[] = [
       solved: [
         'Brána Hlubiny je otevřená.',
         'Sčítačka, výhybka (multiplexor), rozdělovač (dekodér) a porovnávač. Z takových součástek je složený každý počítač.',
-        // Konec základní cesty: Srdce, které v IV-0 mlčelo, je složené ze stejných součástek. Že se pohnulo,
-        // řekne až závěrečná karta (ending.ts), ať to nezazní dvakrát za sebou; v IV-9 a IV-15 už tluče.
-        'Srdce Observatoře také. Poslouchej.',
+        // Konec základní cesty patra: Srdce, které v IV-0 mlčelo, je složené ze stejných součástek
+        // a poprvé se pohne. V IV-9 a IV-15 už tluče.
+        'Srdce Observatoře také. Poslouchej: jeden úder, pak zase ticho.',
       ],
       skill: 'Celá brána bez zbytečné zkoušky.',
     },
@@ -1192,7 +1192,7 @@ const levels: LevelDef[] = [
   },
 ];
 
-/** Patro IV: Hlubina Strojů, zatím poslední patro prototypu. */
+/** Patro IV: Hlubina Strojů. Pod ní leží Archiv Hlasů (act5.ts). */
 export const ACT_IV: ActDef = {
   numeral: 'IV',
   title: 'Hlubina Strojů',
@@ -1204,5 +1204,4 @@ export const ACT_IV: ActDef = {
   // Strážce schodů (C9, D-IV-19): sčítání s přenosem místo počtu řádků desky. Na něm stojí
   // sčítačky IV-1 až IV-3 a kvíz brány, naposledy se opakovalo na schodech do III.
   review: [qRuneByRule, qAdd, qRead],
-  nextAct: { numeral: 'V', title: 'Archiv Hlasů', theme: 'Kódy' },
 };

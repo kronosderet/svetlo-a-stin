@@ -270,7 +270,7 @@ describe('C6: Rovnost = XNOR už na základní cestě (K-III-12)', () => {
 describe('C6: Kodex patra III k tisku', () => {
   it('šifra: neprolomitelná jen s klíčem stejně dlouhým jako zpráva, a to v tištěné části (K-III-08)', () => {
     const e = entry('sifra');
-    expect(e.modern).toContain('stejně dlouhým jako zpráva');
+    expect(e.modern).toContain('aspoň tak dlouhý jako zpráva');
     expect(e.today).not.toMatch(/prolomit/);
     // Dokázaně neprolomitelná je jen Vernamova šifra, moderní šifry jsou bezpečné prakticky
     // (kontrola 0.4.5): tištěné Shrnutí neříká, že šifru spojení s bankou „prolomit jde“.

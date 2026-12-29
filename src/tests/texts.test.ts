@@ -27,6 +27,9 @@ import { Echo } from '../game/echo.svelte.ts';
 import { GateGame } from '../game/archetypes/gateGame.svelte.ts';
 import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
+import { HealerGame } from '../game/archetypes/healerGame.svelte.ts';
+import { MosaicGame } from '../game/archetypes/mosaicGame.svelte.ts';
+import { hintAction, shelfAt } from '../core/puzzles/mosaic';
 import { MaskGame } from '../game/archetypes/maskGame.svelte.ts';
 import { TableGame } from '../game/archetypes/tableGame.svelte.ts';
 import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
@@ -36,13 +39,15 @@ import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
 import { onGate, onTable } from '../ui/screens/level/gateEvents';
 import { onInscription } from '../ui/screens/level/inscriptionEvents';
 import { onMachine } from '../ui/screens/level/machineEvents';
+import { onHealer } from '../ui/screens/level/healerEvents';
+import { onMosaic } from '../ui/screens/level/mosaicEvents';
 import { onMask } from '../ui/screens/level/maskEvents';
 import { onTide } from '../ui/screens/level/tideEvents';
 import { KODEX } from '../content/kodex';
 import { ACTS, BASIC_PATH, LEVELS, actOf, gateOf, isAdvanced, partsOf, roomNumber } from '../content/levels';
 import { seeded } from '../core/random';
 import { RUNE_KODEX, RUNE_NAME } from '../content/runes';
-import { CONFUSIONS, forbiddenIn, sentences, signsIn, type TextOwner } from '../content/textRules';
+import { GUARD_LAWS, CONFUSIONS, forbiddenIn, sentences, signsIn, type TextOwner } from '../content/textRules';
 import type { PuzzleLevel, QuizItem, QuizQuestion } from '../content/types';
 
 /** Kolik losů dostane každý kvíz a generátor úloh. */
@@ -121,7 +126,7 @@ const ACT_TEXTS: Text[] = ACTS.flatMap((act) =>
 
 // --- Hlášky a ukázky kroku: hra jen podle ukázky kroku, s jednou chybou na začátku úlohy ---
 
-type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame;
+type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
 
 function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
   switch (level.kind) {
@@ -141,6 +146,10 @@ function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
       return new MaskGame(level, emit);
     case 'machine':
       return new MachineGame(level, emit);
+    case 'mosaic':
+      return new MosaicGame(level, emit);
+    case 'healer':
+      return new HealerGame(level, emit);
   }
 }
 
@@ -149,6 +158,7 @@ function bitsOf(l: PuzzleLevel): number {
   if (l.kind === 'cascade') return l.config.width;
   if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
   if (l.kind === 'mask') return l.config.bits;
+  if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
   if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
   return l.config.bits;
 }
@@ -202,6 +212,10 @@ function handle(ctx: LevelCtx, e: GameEvent, out: string[]) {
       return onMask(ctx, e.event, e.state);
     case 'machine':
       return onMachine(ctx, e.event, e.state);
+    case 'healer':
+      return onHealer(ctx, e.event, e.state);
+    case 'mosaic':
+      return onMosaic(ctx, e.event, e.state);
     case 'settled':
       out.push(e.text);
       return;
@@ -249,6 +263,28 @@ function spoil(g: Game) {
     case 'altar':
     case 'mask':
       return g.toggle(0);
+    case 'healer': {
+      const task = g.view.task;
+      if (task.mode === 'find') return g.touch((task.flaw + 1) % task.good.length);
+      if (g.settledHint) g.touch(0);
+      return g.confirm();
+    }
+    case 'mosaic': {
+      const task = g.view.task;
+      if (task.mode === 'choice') return g.pick((task.correct + 1) % task.options.length);
+      if (task.mode === 'decode') return g.leaf(task.codes.findIndex((x) => x.char !== task.text[0]));
+      if (task.mode === 'estimate') {
+        // Špatný základ, pak správný základ se špatným výsledkem: zazní oba důvody.
+        g.choose('size', (task.base + 1) % task.bases.length);
+        g.choose('depth', (task.value + 1) % task.values.length);
+        g.confirm();
+        g.choose('size', task.base);
+        return g.confirm();
+      }
+      if (task.mode === 'walk') return g.go(task.shelves.findIndex((x) => x.at !== task.start && x.at !== shelfAt(task, task.start).next));
+      if (task.mode === 'draw') return g.paint(task.target.length - 1);
+      return g.confirm();
+    }
   }
 }
 
@@ -287,6 +323,21 @@ function act(g: Game) {
     }
     case 'mask':
       return g.toggle(g.hintTarget!);
+    case 'healer': {
+      const h = g.hintTarget!;
+      return g.touch('cell' in h ? h.cell : h.board);
+    }
+    case 'mosaic': {
+      const a = hintAction(g.state, g.hintTarget!);
+      if (a.do === 'paint') return g.paint(a.cell);
+      if (a.do === 'set') return g.set(a.index, a.value);
+      if (a.do === 'choose') return g.choose(a.param, a.index);
+      if (a.do === 'color') return g.setColor(a.value);
+      if (a.do === 'pick') return g.pick(a.option);
+      if (a.do === 'go') return g.go(a.shelf);
+      if (a.do === 'leaf') return g.leaf(a.leaf);
+      return g.confirm();
+    }
     case 'machine': {
       const h = g.hintTarget;
       if (!h) return g.test();
@@ -305,6 +356,8 @@ function finish(g: Game, where: string) {
     case 'table':
     case 'inscription':
     case 'tide':
+    case 'mosaic':
+    case 'healer':
       return g.confirm();
     case 'gate':
     case 'machine':
@@ -410,8 +463,8 @@ describe('C1: společný test textů', () => {
     expect(report(bad)).toEqual([]);
   });
 
-  it('slovo parita zazní v celé hře jen v jediné větě záznamu parita', () => {
-    const said = allTexts().flatMap((t) => sentences(t.text).filter((s) => /[Pp]arit/u.test(s)).map((s) => `${t.where}: ${s}`));
+  it('slovo parita zazní jen v jediné větě záznamu parita a v záznamech hlídačů, které ji překládají', () => {
+    const said = allTexts().filter((t) => !(t.owner.kind === 'kodex' && GUARD_LAWS.includes(t.owner.id))).flatMap((t) => sentences(t.text).filter((s) => /[Pp]arit/u.test(s)).map((s) => `${t.where}: ${s}`));
     expect([...new Set(said)]).toEqual([expect.stringMatching(/^Kodex parita: .*parita/)]);
   });
 
@@ -631,7 +684,12 @@ describe('C1: pravidla textů sama (kontrola 0.4.5)', () => {
 // --- Odkazy na komnaty a záznamy Kodexu ---
 
 /** Komnata, která záznam Kodexu odemyká. */
-const ROOM_OF_KODEX = new Map(LEVELS.filter((l) => l.kodex).map((l) => [l.kodex!, l.id]));
+/**
+ * Komnaty, které záznam přeloží. Většinu záznamů jediná, společný záznam víc (Čtveřicový glyf:
+ * I-13 a V-1, docs/PATRO-V.md, kap. 2.3). První je komnata, ve které je záznam doma.
+ */
+const ROOMS_OF_KODEX = new Map<string, string[]>();
+for (const l of LEVELS) if (l.kodex) ROOMS_OF_KODEX.set(l.kodex, [...(ROOMS_OF_KODEX.get(l.kodex) ?? []), l.id]);
 const floorOf = (id: string): number => ACTS.indexOf(actOf(id));
 const basicIndex = (id: string): number => BASIC_PATH.findIndex((l) => l.id === id);
 
@@ -649,21 +707,25 @@ function onPath(target: string, owner: string): boolean {
   return floorOf(owner) === floorOf(target) && roomNumber(owner) < roomNumber(target);
 }
 
-/** Ke které komnatě text patří (u schodů brána předchozího patra). Karty pater záměrně ukazují dopředu: bez kontroly. */
-function roomOf(owner: TextOwner): string | null {
+/**
+ * Ke kterým komnatám text patří (u schodů brána předchozího patra). Společný záznam Kodexu patří
+ * všem komnatám, které ho přeloží: jeho text musí sedět na cestě ke každé. Karty pater záměrně
+ * ukazují dopředu: bez kontroly.
+ */
+function roomsOf(owner: TextOwner): string[] {
   switch (owner.kind) {
     case 'room':
     case 'quiz':
     case 'step':
-      return owner.id;
+      return [owner.id];
     case 'kodex':
-      return ROOM_OF_KODEX.get(owner.id) ?? null;
+      return ROOMS_OF_KODEX.get(owner.id) ?? [];
     case 'review': {
       const k = ACTS.findIndex((a) => a.numeral === owner.id);
-      return k > 0 ? gateOf(ACTS[k - 1]) : null;
+      return k > 0 ? [gateOf(ACTS[k - 1])] : [];
     }
     case 'act':
-      return null;
+      return [];
   }
 }
 
@@ -706,20 +768,22 @@ for (const level of LEVELS) addName(level.title, level.id);
 for (const e of KODEX) {
   const parts = e.ancientName.split(/, | a /);
   const names = parts.length > 1 && parts.every((p) => /^\p{Lu}/u.test(p)) ? [e.ancientName, ...parts] : [e.ancientName];
-  for (const name of names) addName(name, ROOM_OF_KODEX.get(e.id));
+  for (const name of names) for (const room of ROOMS_OF_KODEX.get(e.id) ?? []) addName(name, room);
 }
 for (const [rune, name] of Object.entries(RUNE_NAME)) {
   const kodex = RUNE_KODEX[rune as keyof typeof RUNE_KODEX];
-  if (kodex) addName(name, ROOM_OF_KODEX.get(kodex));
+  if (kodex) for (const room of ROOMS_OF_KODEX.get(kodex) ?? []) addName(name, room);
 }
 /**
  * Slova, která hra používá dřív, než je Kodex přeloží: krystal je od první komnaty, Kaskáda je
  * jméno kamenné stěny od II-0 (záznam Kaskáda přijde až ve Velké kaskádě) a deska zákona se
- * poprvé vyplňuje v Poutu (záznam přijde v III-5).
+ * poprvé vyplňuje v Poutu (záznam přijde v III-5). Oktávu (záznam z I-10) zavádí na základní
+ * cestě V-1 (docs/PATRO-V.md, kap. 4).
  */
 addName('Krystal', 'I-0');
 addName('Kaskáda', 'II-0');
 addName('Deska zákona', 'III-2');
+addName('Oktáva', 'V-1');
 
 /**
  * Vzory jmen. Zrcadlo (jednotné číslo) je v patře I postup Tichého kroku, ne komnata Zrcadla
@@ -730,14 +794,15 @@ NAME_RE.set('Zrcadla', /(?<!\p{L})Zrcad(la|el|lech|lům|ly)(?!\p{L})/u);
 NAME_RE.set('Řetězy', /(?<!\p{L})Řetěz(y|ů|ům|ech|ích)(?!\p{L})/u);
 /**
  * Pojmy, které se píšou malým písmenem, a přesto patří komnatě: oktáva zazní poprvé v I-10
- * (Hlubší síň). Moderní jména záznamů z Hlubších síní, na která text odkazuje jako na pojem bez
- * vysvětlení: funkce většiny (III-10) a De Morganovy zákony (III-8). Grayův kód ne: I-3 to jméno
- * zavádí sama („Tenhle postup má i moderní jméno“).
+ * (Hlubší síň) a na základní cestě ve V-1. Moderní jména záznamů z Hlubších síní, na která text
+ * odkazuje jako na pojem bez vysvětlení: funkce většiny (III-10) a De Morganovy zákony (III-8).
+ * Grayův kód ne: I-3 to jméno zavádí sama („Tenhle postup má i moderní jméno“). Stačí, když na cestě
+ * leží kterákoli z komnat.
  */
-const CONCEPTS: [RegExp, string][] = [
-  [/(?<!\p{L})[Oo]ktáv/u, 'I-10'],
-  [/(?<!\p{L})[Ff]unkc\p{L}* většiny/u, 'III-10'],
-  [/(?<!\p{L})De Morgan/u, 'III-8'],
+const CONCEPTS: [RegExp, string[]][] = [
+  [/(?<!\p{L})[Oo]ktáv/u, ['I-10', 'V-1']],
+  [/(?<!\p{L})[Ff]unkc\p{L}* většiny/u, ['III-10']],
+  [/(?<!\p{L})De Morgan/u, ['III-8']],
 ];
 /** Id komnaty přímo v textu („II-5“). */
 const ROOM_ID = /(?<![\p{L}\d-])(I{1,3}|IV|V)-(\d{1,2})(?!\d)/gu;
@@ -777,22 +842,27 @@ describe('C1: odkazy jen na komnaty a záznamy Kodexu na cestě', () => {
     expect(onPath('II-10', 'III-1')).toBe(false);
     expect(onPath('IV-3', 'I-10')).toBe(false);
     expect(onPath('III-1', 'II-7')).toBe(true);
-    expect(roomOf({ kind: 'review', id: 'III' })).toBe('II-7');
-    expect(roomOf({ kind: 'kodex', id: 'vyluka' })).toBe('III-4');
+    expect(roomsOf({ kind: 'review', id: 'III' })).toEqual(['II-7']);
+    expect(roomsOf({ kind: 'kodex', id: 'vyluka' })).toEqual(['III-4']);
+    expect(roomsOf({ kind: 'kodex', id: 'glyf' })).toEqual(['I-13', 'V-1']);
+    // Oktávu zná hráč základní cesty od V-1 (Šestnáct znaků), hráč Hlubších síní od I-10.
+    expect(onPath('V-1', 'V-0')).toBe(true);
+    expect(onPath('V-1', 'I-10')).toBe(false);
+    expect(NAMES.get('Oktáva')).toEqual(new Set(['I-10', 'V-1']));
   });
 
   it('text komnaty jmenuje jen komnatu nebo záznam, který leží na cestě k ní', () => {
     const bad: { where: string; text: string; why: string }[] = [];
     for (const t of allTexts()) {
-      const room = roomOf(t.owner);
-      if (!room) continue;
       // {{slovo|klíč}} je nečitelné slovo: dokud Kodex klíč nepřeloží, ukazuje se jako glyfy.
       const text = t.text.replace(/\{\{[^}]*\}\}/g, '');
-      for (const [name, re] of NAME_RE) {
-        if (re.test(text) && ![...NAMES.get(name)!].some((owner) => onPath(room, owner))) bad.push({ ...t, why: `${name} (${[...NAMES.get(name)!].join(', ')})` });
+      for (const room of roomsOf(t.owner)) {
+        for (const [name, re] of NAME_RE) {
+          if (re.test(text) && ![...NAMES.get(name)!].some((owner) => onPath(room, owner))) bad.push({ ...t, why: `${name} (${[...NAMES.get(name)!].join(', ')}) v ${room}` });
+        }
+        for (const [re, owners] of CONCEPTS) if (re.test(text) && !owners.some((owner) => onPath(room, owner))) bad.push({ ...t, why: `${re.source} (${owners.join(', ')}) v ${room}` });
+        for (const m of text.matchAll(ROOM_ID)) if (LEVELS.some((l) => l.id === m[0]) && !onPath(room, m[0])) bad.push({ ...t, why: `${m[0]} v ${room}` });
       }
-      for (const [re, owner] of CONCEPTS) if (re.test(text) && !onPath(room, owner)) bad.push({ ...t, why: `${re.source} (${owner})` });
-      for (const m of text.matchAll(ROOM_ID)) if (LEVELS.some((l) => l.id === m[0]) && !onPath(room, m[0])) bad.push({ ...t, why: m[0] });
     }
     expect(report(bad)).toEqual([]);
   });

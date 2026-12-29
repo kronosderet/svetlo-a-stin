@@ -31,6 +31,8 @@ import {
   entersByStairs,
   gateOf,
   getLevel,
+  hasBasicPath,
+  hasDeepHalls,
   isLaterFloor,
   nextAfterSolved,
   nextLevelId,
@@ -40,6 +42,8 @@ import { forbiddenIn } from '../content/textRules';
 import type { ActDef } from '../content/types';
 
 const LAST = ACTS[ACTS.length - 1];
+/** Má poslední patro velkou bránu? Rozestavěné patro ji mít nemusí. */
+const LAST_DEEP = hasBasicPath(LAST) && hasDeepHalls(LAST);
 const solved = { seals: { solved: true, skill: false, pure: false } };
 /** Postup s hotovými komnatami (pečeť brány u každé). */
 const doneSet = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, solved]));
@@ -62,14 +66,23 @@ afterEach(() => {
 
 describe('glyfy Kodexu', () => {
   it('glyf záznamu je glyf komnaty, která ho přeloží (glyphBase patra + číslo komnaty)', () => {
-    let checked = 0;
+    const checked = new Set<string>();
     for (const l of LEVELS.filter((l) => l.kodex)) {
+      // Společný záznam (docs/PATRO-V.md, kap. 2.3) má glyf komnaty, ve které je doma: té první.
+      if (checked.has(l.kodex!)) continue;
       const entry = KODEX.find((e) => e.id === l.kodex)!;
       expect(entry.glyph, `${entry.id} z ${l.id}`).toBe(actOf(l.id).glyphBase + roomNumber(l.id));
-      checked++;
+      checked.add(l.kodex!);
     }
     // Každý záznam přeloží nějaká komnata (levels.test.ts), takže prošly všechny.
-    expect(checked).toBe(KODEX.length);
+    expect(checked.size).toBe(KODEX.length);
+  });
+
+  it('společný záznam přeloží víc komnat jen tam, kde to chce koncept patra V', () => {
+    const rooms = new Map<string, string[]>();
+    for (const l of LEVELS) if (l.kodex) rooms.set(l.kodex, [...(rooms.get(l.kodex) ?? []), l.id]);
+    const shared = [...rooms].filter(([, ids]) => ids.length > 1);
+    expect(shared).toEqual([['glyf', ['I-13', 'V-1']]]);
   });
 
   it('žádné dva záznamy nemají stejný glyf', () => {
@@ -185,7 +198,8 @@ describe('D2: závěrečná karta prototypu', () => {
     for (const act of ACTS) {
       const last = act === LAST;
       expect(endsPrototype(gateOf(act)), act.numeral).toBe(last);
-      expect(endsPrototype(`${act.numeral}-${GREAT_GATE}`), act.numeral).toBe(last);
+      // Rozestavěné patro velkou bránu ještě nemá.
+      expect(endsPrototype(`${act.numeral}-${GREAT_GATE}`), act.numeral).toBe(last && hasDeepHalls(act));
       for (const l of act.levels.filter((l) => roomNumber(l.id) !== 7 && roomNumber(l.id) !== GREAT_GATE)) {
         expect(endsPrototype(l.id), l.id).toBe(false);
       }
@@ -199,8 +213,8 @@ describe('D2: závěrečná karta prototypu', () => {
     expect(gate.title).not.toBe(great.title);
     expect(gate.lines.join(' ')).toContain('Srdce');
     expect(great.lines.join(' ')).toContain('Srdce');
-    expect(sleepLine(LAST)).toBe(`Patro ${LAST.nextAct!.numeral}, ${LAST.nextAct!.title}, zatím spí. Tady prototyp končí.`);
-    expect(sleepLine(LAST)).toContain('Archiv Hlasů');
+    expect(sleepLine(LAST)).toBe('Finále, Srdce Observatoře, zatím spí. Tady prototyp končí.');
+    expect(sleepLine({ ...LAST, nextAct: { numeral: 'VI', title: 'Věž', theme: '' } })).toBe('Patro VI, Věž, zatím spí. Tady prototyp končí.');
     const bare: ActDef = { ...LAST, nextAct: undefined };
     expect(sleepLine(bare)).toBe('Tady prototyp končí.');
     expect(deepLine(LAST)).toContain(`patra ${LAST.numeral}`);
@@ -220,7 +234,11 @@ describe('D2: závěrečná karta prototypu', () => {
     expect(t).toMatchObject({ numeral: 'I', title: act.title, roomsDone: 2, rooms: act.levels.length, seals: 5, sealsMax: act.levels.length * 3, laws: 2 });
     expect(t.lawsMax).toBe(act.levels.filter((l) => l.kodex).length);
     const all = ACTS.map((a) => floorTally(a, levels, ['jiskra', 'cteni', 'dvojice']));
-    expect(totalTally(all)).toEqual({ seals: 8, sealsMax: LEVELS.length * 3, laws: 3, lawsMax: KODEX.length });
+    expect(totalTally(all, ['jiskra', 'cteni', 'dvojice'])).toEqual({ seals: 8, sealsMax: LEVELS.length * 3, laws: 3, lawsMax: KODEX.length });
+    // Řeč glyfů překládá I-13 i V-1: v součtu je jednou.
+    const glyf = ACTS.map((a) => floorTally(a, {}, ['glyf']));
+    expect(glyf.map((f) => f.laws)).toEqual([1, 0, 0, 0, 1]);
+    expect(totalTally(glyf, ['glyf']).laws).toBe(1);
   });
 
   it('deska brány posledního patra vede tlačítkem Dál na kartu a neříká dvakrát, že prototyp končí', () => {
@@ -245,7 +263,8 @@ describe('D2: závěrečná karta prototypu', () => {
     expect(text).toContain('Dál');
     expect(text).not.toContain('Do Hlubších síní');
     expect(text).not.toContain('Zpět na mapu');
-    expect(text).toContain(`Brána patra ${LAST.numeral} je otevřená a s ní i Hlubší síně tohoto patra.`);
+    expect(text).toContain(`Brána patra ${LAST.numeral} je otevřená${hasDeepHalls(LAST) ? ' a s ní i Hlubší síně tohoto patra' : ''}.`);
+    expect(text.includes('Hlubší síně')).toBe(hasDeepHalls(LAST));
     expect(text).not.toContain('prototyp zatím nevede');
   });
 
@@ -268,7 +287,14 @@ describe('D2: závěrečná karta prototypu', () => {
     expect(forbiddenIn(text)).toEqual([]);
   });
 
-  it('karta po velké bráně: bez Hlubších síní zpátky na mapu; místo pro zkoušku zasvěcení', () => {
+  it('karta po bráně bez Hlubších síní (rozestavěné patro): jen zpátky na mapu, nic neslibuje', () => {
+    const text = textOf(render(EndCard, { props: { level: getLevel(gateOf(LAST))!, onMap: noop, onBack: noop } }).body);
+    for (const line of endEcho(gateOf(LAST)).lines) expect(text).toContain(line);
+    expect(text).toContain('Zpět na mapu');
+    expect(text).not.toContain('Hlubší');
+  });
+
+  it.skipIf(!LAST_DEEP)('karta po velké bráně: bez Hlubších síní zpátky na mapu; místo pro zkoušku zasvěcení', () => {
     const plain = textOf(render(EndCard, { props: { level: getLevel(`${LAST.numeral}-${GREAT_GATE}`)!, onMap: noop, onBack: noop } }).body);
     for (const line of endEcho(`${LAST.numeral}-${GREAT_GATE}`).lines) expect(plain).toContain(line);
     expect(plain).toContain('Zpět na mapu');

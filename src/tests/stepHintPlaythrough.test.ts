@@ -32,6 +32,10 @@ import { AltarGame } from '../game/archetypes/altarGame.svelte.ts';
 import type { GameEvent } from '../game/archetypes/baseGame.svelte.ts';
 import { CascadeGame } from '../game/archetypes/cascadeGame.svelte.ts';
 import { GateGame } from '../game/archetypes/gateGame.svelte.ts';
+import { HealerGame } from '../game/archetypes/healerGame.svelte.ts';
+import { MosaicGame } from '../game/archetypes/mosaicGame.svelte.ts';
+import { hint as mosaicHint, hintAction, type MosaicAction } from '../core/puzzles/mosaic';
+import { toHex } from '../core/bits';
 import { InscriptionGame } from '../game/archetypes/inscriptionGame.svelte.ts';
 import { MachineGame } from '../game/archetypes/machineGame.svelte.ts';
 import { crystalWords, fromWhyWords, fromWords, seatWords } from '../game/words/machineWords';
@@ -52,7 +56,7 @@ const SEEDS = 25;
 /** Pauza po splněné úloze (BaseGame.hold) je nejvýš 1,1 s. */
 const HOLD_MS = 1500;
 
-type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame;
+type Game = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
 
 function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
   switch (level.kind) {
@@ -72,6 +76,10 @@ function createGame(level: PuzzleLevel, emit: (e: GameEvent) => void): Game {
       return new MaskGame(level, emit);
     case 'machine':
       return new MachineGame(level, emit);
+    case 'mosaic':
+      return new MosaicGame(level, emit);
+    case 'healer':
+      return new HealerGame(level, emit);
   }
 }
 
@@ -393,6 +401,26 @@ function look(g: Game, log: Log, where: string) {
       else expect(text, at).toContain(`Zvýrazněný točitý kámen ${seatPart(task.machine, h.socket)} natoč tak, aby světlo teklo ${fromWords(task.machine, h.source)}`);
       return;
     }
+    case 'mosaic': {
+      // Mozaika: ukázka vždy zvýrazní prvek a větou řekne, na co ho nastavit.
+      const h = g.hintTarget!;
+      expect(h, where).not.toBeNull();
+      expect(text, `${where}: Mozaika má ukázku kroku vždy se slovy`).toBeTruthy();
+      if ('cell' in h) expect(text, at).toMatch(/[Zz]výrazněný bod|zvýrazněného bodu/);
+      else if ('channel' in h) expect(text, at).toContain(toHex(h.value, 2));
+      else if ('leaf' in h) expect(text, at).toMatch(/Dotkni se zvýrazněného písmene\.$|Posuň zvýrazněné písmeno blíž ke kořeni\.$/);
+      else if ('shelf' in h) expect(text, at).toMatch(/Dotkni se zvýrazněné police\.$/);
+      else if ('index' in h) expect(text, at).toMatch(new RegExp(`na ${h.value}\\.$`));
+      else expect(text, at).toMatch('param' in h ? /(To police unese\.|\.) Zvol[ :]/ : /zvýrazněné možnosti\.$/);
+      return;
+    }
+    case 'healer': {
+      // Léčitel: ukázka řekne počet světel a jmenuje zvýrazněný krystal nebo oktávu.
+      expect(g.hintTarget, where).not.toBeNull();
+      expect(text, at).toMatch(/(lichý|sudý) počet|Lichý počet/);
+      expect(text, at).toMatch(/[Zz]výrazněný krystal|zvýrazněného krystalu|zvýrazněné oktávy/);
+      return;
+    }
   }
 }
 
@@ -501,7 +529,30 @@ function act(g: Game, log: Log): { done: boolean } {
       g.cycleWire(h.socket);
       return { done: g.state.wires[h.socket] === h.source };
     }
+    case 'mosaic': {
+      const h = g.hintTarget!;
+      doMosaic(g, hintAction(g.state, h));
+      // Bod s víc barvami chce víc doteků: ukázka zůstane, dokud barva nesedí.
+      return { done: !('cell' in h) || g.phase !== 'play' || g.holding || g.state.cells[h.cell] === h.color };
+    }
+    case 'healer': {
+      const h = g.hintTarget!;
+      g.touch('cell' in h ? h.cell : h.board);
+      return { done: true };
+    }
   }
+}
+
+/** Mozaika: tah tak, jak ho desky v ui/mosaic/ posílají hře. */
+function doMosaic(g: MosaicGame, a: MosaicAction) {
+  if (a.do === 'paint') g.paint(a.cell);
+  else if (a.do === 'set') g.set(a.index, a.value);
+  else if (a.do === 'choose') g.choose(a.param, a.index);
+  else if (a.do === 'color') g.setColor(a.value);
+  else if (a.do === 'pick') g.pick(a.option);
+  else if (a.do === 'go') g.go(a.shelf);
+  else if (a.do === 'leaf') g.leaf(a.leaf);
+  else g.confirm();
 }
 
 /** Čtení: nastaví kotouče číslicemi z klávesnice (jako hráč, který číslo napíše). */
@@ -517,6 +568,8 @@ function finish(g: Game, where: string) {
     case 'table':
     case 'inscription':
     case 'tide':
+    case 'mosaic':
+    case 'healer':
       g.confirm();
       return;
     case 'gate':
@@ -650,6 +703,35 @@ function spoil(g: Game, rng: Rng) {
       const hb = maskHint(g.level.config, g.state);
       const b = hb === 0 ? 1 : 0;
       if (b < g.level.config.bits) g.toggle(b);
+      return;
+    }
+    case 'healer': {
+      // Špatný krystal, nebo potvrzená deska s jedním hlídačem (značkou) vedle.
+      const task = g.view.task;
+      if (task.mode === 'find') return g.touch((task.flaw + 1) % task.good.length);
+      if (g.settledHint) g.touch(0);
+      return g.confirm();
+    }
+    case 'mosaic': {
+      // Potvrzená prázdná deska, dva doteky vedle, nebo špatná možnost.
+      const task = g.view.task;
+      const h = mosaicHint(g.level.config, g.state);
+      if (task.mode === 'choice') return g.pick((task.correct + 1) % task.options.length);
+      if (task.mode === 'decode') return g.leaf(task.codes.findIndex((_, k) => !(h && 'leaf' in h && h.leaf === k)));
+      if (task.mode === 'estimate') {
+        // Špatný základ i výsledek, ať zazní důvod.
+        g.choose('size', (task.base + 1) % task.bases.length);
+        g.choose('depth', (task.value + 1) % task.values.length);
+        return g.confirm();
+      }
+      if (task.mode === 'walk') return g.go(task.shelves.findIndex((x, k) => !g.state.trail.includes(x.at) && !(h && 'shelf' in h && h.shelf === k)));
+      if (task.mode === 'draw') {
+        const from = (task.given ?? 0) * task.width;
+        const spare = task.target.findIndex((c, k) => k >= from && c === 0 && !(h && 'cell' in h && h.cell === k));
+        if (spare >= 0) g.paint(spare);
+        return;
+      }
+      if (h) g.confirm();
       return;
     }
     case 'machine': {

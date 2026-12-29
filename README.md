@@ -27,9 +27,10 @@ počítadlo, odčítání doplňkem, volič operace, násobička).
 
 Archetypy Oltář, Nápis (kotouče, i s glyfy), Počítadlo, Kaskáda (počítání pod sebou), Příliv
 (páky posunu), Brána (obvod s runami a točitými kameny), Deska zákona (pravdivostní tabulka),
-Maska (bitové operace s oktávou) a Dílna (stroje z run a součástek s pamětí a tepem); brány pater jsou
+Maska (bitové operace s oktávou), Dílna (stroje z run a součástek s pamětí a tepem), Mozaika
+(barvy, obraz a zvuk čísly, komprese, adresy) a Léčitel (hlídači chyb); brány pater jsou
 smíšené komnaty. Komnaty na procvičování a zkoušky losují úlohy při každém vstupu
-(`src/content/generators1.ts` až `generators4.ts`, jeden soubor na patro).
+(`src/content/generators1.ts` až `generators5.ts`, jeden soubor na patro).
 
 Herní design a plán vývoje jsou v [docs/PLAN.md](docs/PLAN.md), přehled všech dokumentů
 v [docs/README.md](docs/README.md) a změny po verzích v [CHANGELOG.md](CHANGELOG.md).

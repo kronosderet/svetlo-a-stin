@@ -8,7 +8,7 @@ import type { AltarConfig, AltarEvent, AltarState } from '../../../core/puzzles/
 import type { Echo } from '../../../game/echo.svelte.ts';
 import { foundLine, foundNews, refuseLine, sumShown } from '../../../game/words/altarWords';
 import { settings } from '../../../game/settings.svelte.ts';
-import { crystalName, upFirst } from '../../../game/words/text';
+import { crystalName, glyphWords, upFirst } from '../../../game/words/text';
 import * as sound from '../../../audio/sound';
 import { sayComplete, type LevelCtx } from './context';
 
@@ -30,8 +30,10 @@ export function altarCrystal(cfg: AltarConfig, revealed: number, i: number): str
  * Hlášení po přijatém cíli s dalším cílem. Vzor ze stěny slovy, ne číslem: čísla hra zavádí až
  * ve Váze světla a vidící hráč vidí reliéf ve stěně, ne oltář s číslem (H-I-03).
  */
-export function altarNextLine(cfg: AltarConfig, upcoming: number, counter: boolean, accepted: number): string {
+export function altarNextLine(cfg: AltarConfig, upcoming: number, counter: boolean, accepted: number, glyphDoor = false): string {
   if (counter) return `Přijato. Poutníků: ${accepted}. Přichází další.`;
+  // Oltář s glyfem (V-0): dveře ukazují glyf, vidící hráč vidí jeho strany, ne krystaly.
+  if (cfg.goal.kind === 'pattern' && glyphDoor) return `Přijato. Na dalších dveřích ${glyphWords([upcoming])}.`;
   if (cfg.goal.kind === 'pattern') return `Přijato. Stěna ukazuje: ${patternWords(upcoming, cfg.bits)}.`;
   return `Přijato. Oltář žádá ${upcoming}.`;
 }
@@ -56,6 +58,8 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       let msg = `${altarCrystal(cfg, state.revealed, ev.bit)} ${ev.on ? 'rozsvícen' : 'zhasnut'}.`;
       // Součet jen tam, kde je i na obrazovce (ve Skrytých váhách po dvou cílech zmizí).
       if (sumShown(level.presentation, state.step)) msg += ` Světlo váží ${state.mask}.`;
+      // Oltář s glyfem: vidící hráč vidí, kterou stranu glyfu krystal rozsvítil.
+      if (level.presentation.glyphDoor) msg += ` Na glyfu z krystalů ${glyphWords([state.mask])}.`;
       ctx.announce(msg);
       break;
     }
@@ -122,7 +126,7 @@ export function onAltar(ctx: LevelCtx, ev: AltarEvent, state: AltarState): void 
       }
       const targets = cfg.goal.kind === 'all' ? [] : cfg.goal.targets;
       const upcoming = targets[state.step];
-      ctx.announce(upcoming === undefined ? 'Přijato.' : altarNextLine(cfg, upcoming, counter, ev.target));
+      ctx.announce(upcoming === undefined ? 'Přijato.' : altarNextLine(cfg, upcoming, counter, ev.target, !!level.presentation.glyphDoor));
       break;
     }
     case 'complete':

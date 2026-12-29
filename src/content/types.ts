@@ -1,6 +1,6 @@
 /**
  * Datové typy obsahu: komnata (LevelDef), patro (ActDef), kvíz, Kodex a Presentation (co deska
- * ukazuje a jaké opory hráč má). Konfigurace hádanek bere z core/puzzles/; data píšou act1.ts–act4.ts
+ * ukazuje a jaké opory hráč má). Konfigurace hádanek bere z core/puzzles/; data píšou act1.ts–act5.ts
  * a kodex.ts, seznam a pořadí skládá levels.ts, hraje je game/ a kreslí ui/.
  */
 import type { AltarConfig } from '../core/puzzles/altar';
@@ -11,6 +11,8 @@ import type { MaskConfig } from '../core/puzzles/mask';
 import type { InscriptionConfig } from '../core/puzzles/inscription';
 import type { TideConfig } from '../core/puzzles/tide';
 import type { MachineConfig } from '../core/puzzles/machine';
+import type { HealerConfig } from '../core/puzzles/healer';
+import type { MosaicConfig } from '../core/puzzles/mosaic';
 import type { Rng } from '../core/random';
 
 /** Otázka kvízu se čtyřmi možnostmi (pořadí možností zamíchá hra, viz shuffleOptions). */
@@ -39,11 +41,17 @@ export type QuizItem = QuizQuestion | ((rng: Rng) => QuizQuestion);
  */
 export interface Presentation {
   /**
-   * Zkratka „Desku znám“ u zkoumání před deskou zákona (jen III-2 až III-4): zkoumání jde přeskočit
-   * a desku pak hráč píše zpaměti. S kodex se nabídne, jen když je ten záznam Kodexu přeložený
-   * (připraveno pro Glyfy znám ve V-1, docs/PLAN.md, Akt V).
+   * Zkratka, která přeskočí první část smíšené komnaty. „Desku znám“ u zkoumání před deskou zákona
+   * (III-2 až III-4): zkoumání jde přeskočit a desku pak hráč píše zpaměti. „Glyfy znám“ u Nápisu
+   * (V-1): kdo glyfy umí z Hlubších síní, jde rovnou na oktávu. S kodex se zkratka nabídne, jen když
+   * je ten záznam Kodexu přeložený.
    */
   knownBoard?: true | { kodex: string };
+  /**
+   * Oltář s glyfem (V-0): cíl je glyf na dveřích místo vzoru ve stěně a vedle něj svítí glyf, který
+   * kreslí krystaly. Krystaly zleva rozsvěcují strany horní, pravou, dolní a levou (váhy 8, 4, 2, 1).
+   */
+  glyphDoor?: boolean;
   /**
    * Oltář (všechny kombinace): deska kreslí jen nalezené kombinace, bez prázdných výklenků, a čtečka
    * neřekne, kolik jich je celkem. Počet ukáže až rozdělená deska (Kolik kombinací?, D-I-07).
@@ -215,8 +223,22 @@ export interface MachineLevel extends LevelBase {
   generate?: (rng: Rng) => MachineConfig;
 }
 
+/** Komnata s Mozaikou (barvy, obrazy a zvuk Archivu Hlasů). */
+export interface MosaicLevel extends LevelBase {
+  kind: 'mosaic';
+  config: MosaicConfig;
+  generate?: (rng: Rng) => MosaicConfig;
+}
+
+/** Komnata s Léčitelem (hlídači v Hlubších síních Archivu). */
+export interface HealerLevel extends LevelBase {
+  kind: 'healer';
+  config: HealerConfig;
+  generate?: (rng: Rng) => HealerConfig;
+}
+
 /** Komnata s jedinou hádankou. */
-export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel;
+export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel | MosaicLevel | HealerLevel;
 
 /**
  * Smíšená komnata (brány): několik hádanek různých archetypů za sebou.
@@ -246,7 +268,11 @@ export interface ActDef {
   title: string;
   /** Čemu se patro věnuje (vedle čísla patra na mapě, na schodech a ve Shrnutí). */
   theme: string;
-  /** Glyfy komnat na mapě: patro I má prázdný střed (0), Síň Počtářů rozsvícený (16). */
+  /**
+   * Znak patra uprostřed glyfů komnat (bity 4 až 6, ui/Glyph.svelte): patro I má prázdný střed (0),
+   * Síň Počtářů rozsvícený (16), Zahrada Bran kosočtverec (32), Hlubina Strojů čtvereček (48),
+   * Archiv Hlasů tři řádky zápisu (64).
+   */
   glyphBase: number;
   /**
    * Komnaty patra. Číslo v id je zároveň glyf: 0–7 základní cesta (0 = nultá komnata, která

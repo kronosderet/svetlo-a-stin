@@ -12,10 +12,13 @@ import type { GateGame } from '../../../game/archetypes/gateGame.svelte.ts';
 import type { TableGame } from '../../../game/archetypes/tableGame.svelte.ts';
 import type { MaskGame } from '../../../game/archetypes/maskGame.svelte.ts';
 import type { MachineGame } from '../../../game/archetypes/machineGame.svelte.ts';
+import { canConfirm } from '../../../core/puzzles/mosaic';
+import type { HealerGame } from '../../../game/archetypes/healerGame.svelte.ts';
+import type { MosaicGame } from '../../../game/archetypes/mosaicGame.svelte.ts';
 import * as sound from '../../../audio/sound';
 
 /** Hra kteréhokoli archetypu; podle kind se zúží na konkrétní třídu. */
-export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame;
+export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame;
 
 /** Klávesy pák Přílivu; minus i jako typografické „−“ a N v obou velikostech. */
 const TIDE_KEYS: Record<string, TideOp> = {
@@ -79,6 +82,21 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     }
     if (ev.key === 'Enter' && !keyboardFocus && game.playing && game.view.task.mode === 'build') {
       game.test();
+      return true;
+    }
+  }
+  if (game.kind === 'healer' && game.playing && ev.key === 'Enter' && game.view.task.mode !== 'find') {
+    // Hlídače nebo oktávu vybranou klávesnicí stiskne Enter sám; jinak potvrdí desku.
+    if (!(ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible'))) {
+      game.confirm();
+      return true;
+    }
+  }
+  if (game.kind === 'mosaic' && game.playing && ev.key === 'Enter') {
+    // Bod nebo kartu vybranou klávesnicí stiskne Enter sám; jinak potvrdí záznam.
+    const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+    if (!keyboardFocus && canConfirm(game.view.task, game.state)) {
+      game.confirm();
       return true;
     }
   }

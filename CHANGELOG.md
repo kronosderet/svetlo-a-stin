@@ -15,6 +15,43 @@ Starší dokumenty a commity používají dřívější jména souborů. Jak se 
 
 - **Koncept patra V** (Archiv Hlasů) v [docs/PATRO-V.md](docs/PATRO-V.md), přehled v docs/PLAN.md, kap. 6.
 
+- **Patro V se staví** ve větvi `patro-v` (docs/PATRO-V.md, kap. 9), etapa 1:
+  - V-0 Znak na dveřích: Oltář s glyfem. Dveře ukazují glyf a vedle něj svítí glyf, který kreslí
+    krystaly, takže hráč dotykem objeví, která strana patří kterému krystalu.
+  - V-1 Šestnáct znaků: glyf jako šestnáctková číslice (písmena A až F až po číslicích) a oktáva
+    dvěma glyfy. Kdo má z Hlubších síní přeloženou Řeč glyfů, přeskočí první část tlačítkem
+    Glyfy znám. Komnata přeloží týž záznam Kodexu jako I-13, a tím i nečitelné glyfy z I-5.
+  - Glyfy Archivu mají uprostřed tři řádky zápisu (znak patra 64). Postup má rozvržení 6, starší
+    verze soubor s postupem odmítne.
+  - Strážce schodů do Archivu se ptá na poloviční sčítačku, výhybku a rozdělovač. Karta patra pro
+    učitele: šestnáctkovou soustavu a bajt má od V-1 i základní cesta.
+  - Úvodní obrazovka počítá patra a komnaty z dat, Kodex skloňuje počet nepřeložených stránek.
+- **Patro V, základní cesta celá** (etapy 2 až 5):
+  - V-2 Kniha znaků: oktáva jako místo v tabulce ASCII. Hráč přečte slovo, zapíše slovo a číslici
+    a jediným krystalem mění velikost písmen. Jméno Echa z I-0 teď přeloží i základní cesta.
+  - Nový archetyp Mozaika: V-3 Barvy světla (tip barvy z kódu a míchání RGB), V-4 Obrazy ze světla
+    (kresba podle glyfů, velikost obrazu, police), V-5 Hlas v číslech (měření vlny, přehrání,
+    řídké měření) a V-6 Krátký zápis (délky úseků, co zahodit a co nikdy).
+  - V-7 Poslední zpráva: brána o čtyřech částech (zpráva, obraz se čtyřmi barvami, hlas, uložení).
+    Echo vysloví svá první slova z I-0 a záznam Zákony Archivu je přeloží.
+  - Závěrečná karta patří Archivu: Srdce čeká na píseň, dál spí Finále. Dokud Archiv nemá Hlubší
+    síně, karta ani deska je neslibují. IV-7 končí prvním úderem Srdce.
+  - Součet zákonů na závěrečné kartě počítá společný záznam Řeč glyfů jen jednou.
+- **Patro V, Hlubší síně** (V-8 až V-15):
+  - Nový archetyp Léčitel: V-8 Hlídač (paritní bit), V-9 Kříž hlídačů (dvourozměrná parita) a V-10 Tři
+    kruhy (Hammingův kód). Hráč doplní hlídače a podle toho, kdo se ozve, najde převrácený krystal.
+    Poslední úlohy jsou bez ozvání.
+  - V-11 Háčky a čárky: Kniha znaků dostala další knihy podle UTF-8 a rejstřík českých písmen.
+    Rozsypaný text není poškozený, jen čtený jinou knihou.
+  - V-12 Krátké pro časté (strom kódů, Huffmanův kód), V-13 Kolik se vejde? (odhad s jednotkami, nejdřív
+    základ, pak výsledek) a V-14 Police Archivu (adresy a ukazatele).
+  - V-15 Velká brána Archivu: oprava adresy, cesta po policích, jméno s háčkem a poslední slovo ze stromu.
+    Hráč se dozví, čí hlas je Echo.
+- **Kodex, oprava nepřesností:** Oktáva (255 váží, když svítí všechny krystaly), Hlubší zákony Předsíně
+  (počítač ukládá bajty, šestnáctkově se jen píšou), Doplněk a Odčítací stroj (takhle odčítá prakticky
+  každý procesor, ne každý), Tajná řeč (klíč musí být náhodný, tajný, aspoň tak dlouhý jako zpráva a jen
+  na jedno použití) a Tep Srdce (naráz se mění obvody řízené hranou, ne všechna paměť).
+
 Přestavba repozitáře pro přispěvatele. Hra se pro hráče ani učitele nemění.
 
 - Dokumenty o designu a vývoji se přestěhovaly z kořene do `docs/`: `PLAN.md`, `PLAN-OPRAV.md`,

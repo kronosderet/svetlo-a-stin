@@ -7,7 +7,8 @@
 
 /**
  * Nečitelné slovo v řeči Echa: {{slovo}}, nebo {{slovo|záznam}}. Slovo se záznamem Kodexu se dá
- * přečíst, až ho Kodex přeloží: Echova řeč se tak s každým zákonem trochu spraví.
+ * přečíst, až ho Kodex přeloží: Echova řeč se tak s každým zákonem trochu spraví. Víc záznamů odděluje
+ * čárka ({{Echo|sifra,kniha}}), stačí kterýkoli z nich.
  */
 const GARBLED = /\{\{([^|}]+)(?:\|([^}]+))?\}\}/g;
 
@@ -16,14 +17,17 @@ export function plainLength(text: string): number {
   return text.replace(GARBLED, '$1').length;
 }
 
+/** Přeložil slovo některý z jeho záznamů? */
+export const isDeciphered = (key: string | undefined, known: (id: string) => boolean): boolean => !!key && key.split(',').some(known);
+
 /** Text pro čtečku obrazovky. known: přeložené záznamy Kodexu (jejich slova se přečtou). */
 export function plainText(text: string, known: (key: string) => boolean = () => false): string {
-  return text.replace(GARBLED, (_, word: string, key?: string) => (key && known(key) ? word : '(nečitelné)'));
+  return text.replace(GARBLED, (_, word: string, key?: string) => (isDeciphered(key, known) ? word : '(nečitelné)'));
 }
 
 /**
  * Část repliky: čitelný text, nebo nečitelné slovo (glyph). start: pozice v textu bez značek
- * (pro postupné vypisování), key: záznam Kodexu, který slovo přeloží.
+ * (pro postupné vypisování), key: záznam Kodexu, který slovo přeloží (víc jich odděluje čárka).
  */
 export type Segment = { kind: 'text' | 'glyph'; value: string; start: number; key?: string };
 

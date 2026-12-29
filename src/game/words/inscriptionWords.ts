@@ -6,7 +6,10 @@
  * a ui/inscription/Inscription.svelte.
  */
 import { isGateRoom } from '../../content/levels';
-import { decimalOnDials, dialWheels, mirroredNibbles, type InscriptionConfig, type ReadSlip, type StreamSlip } from '../../core/puzzles/inscription';
+import { charName, letterName } from '../../core/ascii';
+import { toHex } from '../../core/bits';
+import { charOnPage, isLead } from '../../core/utf8';
+import { bookSpot, decimalOnDials, dialWheels, mirroredNibbles, swappedGlyphs, type InscriptionConfig, type ReadSlip, type StreamSlip } from '../../core/puzzles/inscription';
 import { plural } from './text';
 
 /** Dvojznak: oktáva po dvou glyfech. */
@@ -51,6 +54,41 @@ export function readSlipLine(cfg: InscriptionConfig, slip: ReadSlip, guess: numb
       return `Skoro. V ${at.glyph} glyfu se liší jediný krystal: ten s váhou ${at.weight}.`;
     }
   }
+}
+
+/**
+ * Kniha znaků: proč kotouče nezapadly. Pozná prohozený řádek a sloupec, jinak řekne, co z dvojice
+ * už sedí. Znak, na který kotouče ukazují, vidí hráč v knize sám.
+ */
+export function bookReadLine(guess: number, value: number): string {
+  if (guess === swappedGlyphs(value)) return 'Řádek a sloupec jsou prohozené. Řádek je levý glyf, sloupec pravý.';
+  if (guess >>> 4 === value >>> 4) return 'Řádek sedí. Přečti znovu pravou čtveřici, ta určuje sloupec.';
+  if ((guess & 15) === (value & 15)) return 'Sloupec sedí. Přečti znovu levou čtveřici, ta určuje řádek.';
+  return 'Kotouče nezapadly. Levá čtveřice je řádek knihy, pravá sloupec.';
+}
+
+/**
+ * Kniha znaků: co znamená oktáva code v úloze step. V první knize znak nebo odkaz na další knihu,
+ * v další knize písmeno s háčkem nebo čárkou.
+ */
+export function bookName(cfg: InscriptionConfig, step: number, code: number): string {
+  const page = bookSpot(cfg, step)?.page ?? null;
+  if (page !== null) return letterName(charOnPage(page, code));
+  return cfg.book?.utf8 && isLead(code) ? `odkaz na knihu ${toHex(code, 2)}` : charName(code);
+}
+
+/** Kde v knihách stojí znak úlohy step: začátek ukázky kroku při zápisu. */
+export function bookHead(cfg: InscriptionConfig, step: number, value: number): string {
+  const spot = bookSpot(cfg, step)!;
+  const [row, column] = [toHex(value >>> 4), toHex(value & 15)];
+  if (spot.lead) return `Písmeno ${spot.char} je v knize ${row}${column}. Odkaz na ni stojí v řádku ${row} a sloupci ${column}.`;
+  return `V knize ${spot.page === null ? '' : `${toHex(spot.page, 2)} `}stojí ${letterName(spot.char)} v řádku ${row} a sloupci ${column}.`;
+}
+
+/** Kniha znaků: na který znak krystaly při zápisu právě ukazují a který má vyjít. */
+export function bookWriteLine(slip: ReadSlip, mask: number, value: number, nameOf: (code: number) => string = charName): string {
+  if (mask === swappedGlyphs(value)) return 'Glyfy jsou prohozené. Řádek patří do levé čtveřice, sloupec do pravé.';
+  return `Krystaly teď ukazují na ${nameOf(mask)}, vyjít má ${nameOf(value)}.${slip.kind === 'one' ? ' Liší se jediný krystal.' : ''}`;
 }
 
 /** Plynoucí nápis: chyba bez jména. Učí postup, číslo neprozradí. */

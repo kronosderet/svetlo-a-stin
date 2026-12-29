@@ -32,6 +32,8 @@ import type { ProgressData } from '../game/progress/progress.svelte.ts';
 import type { RoomStats } from '../game/progress/roomStats';
 
 const LAST = ACTS[ACTS.length - 1];
+/** Hlubší síň, kam vede odbočka z brány posledního patra; rozestavěné patro ji ještě nemá. */
+const LAST_HALL = advancedRooms(LAST)[0]?.id ?? null;
 const result: LevelResult = { moves: 4, par: 4, hintsUsed: 0, stepHints: 0, quizMistakes: 0, seals: { solved: true, skill: true, pure: true } };
 const noop = () => {};
 
@@ -156,7 +158,7 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
         hasNext: false,
         floorDone: { numeral: LAST.numeral, next: LAST.nextAct?.title ?? null },
         onDeep: noop,
-        deepId: advancedRooms(LAST)[0].id,
+        deepId: LAST_HALL,
         onEnd: noop,
         onNext: noop,
         onMap: noop,
@@ -169,7 +171,7 @@ describe('vítězná deska po bráně patra: Další patro na obvyklém místě,
   });
 
   it('závěrečná karta: stejná odbočka s větou o Srdci, fokus na ní (základní cesta končí)', () => {
-    const html = render(EndCard, { props: { level: getLevel(gateOf(LAST))!, onDeep: noop, deepId: advancedRooms(LAST)[0].id, onMap: noop, onBack: noop } }).body;
+    const html = render(EndCard, { props: { level: getLevel(gateOf(LAST))!, onDeep: noop, deepId: LAST_HALL, onMap: noop, onBack: noop } }).body;
     const branch = branchOf(html);
     expect(textOf(branch)).toBe(`Odbočka ${deepLine(LAST)} Do Hlubších síní`);
     expect(html.indexOf(branch)).toBeLessThan(html.indexOf('<div class="actions'));

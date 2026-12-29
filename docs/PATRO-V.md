@@ -1,6 +1,7 @@
 # Patro V: Archiv Hlasů (koncept)
 
-**Stav:** koncept z 29. 11. 2026, zatím bez kódu. Nahrazuje osnovu Aktu V ze 17. 11. 2026
+**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, stojí ve větvi `patro-v`, Finále
+zatím ne (kap. 9, tam jsou i rozhodnutí, ve kterých se stavba od konceptu liší). Nahrazuje osnovu Aktu V ze 17. 11. 2026
 (docs/PLAN.md, kap. 6, tam zůstal jen přehled). Podklady:
 - hodiny sexty „Šestnáctková soustava a kódování“ a „Digitalizace a komprese“ (ŠVP 7.2.3, září);
 - osnova ze 17. 11. a rozhodnutí, která čekala na přípravu patra V (docs/PLAN-OPRAV.md, kap. 3.3);
@@ -336,3 +337,74 @@ hodinám sexty), Hlubší síně hodina až hodina a půl. Upřesní ho hodina s
 4. **Finále:** osnova Zpěvu Srdce (docs/PLAN.md, kap. 6) zůstává, doplní se po stavbě V-14.
 5. **Pořadí stavby:** návrh je 0.5.0 se základní cestou V-0 až V-7 a Finále, Hlubší síně Archivu
    v dalších verzích 0.5.x.
+
+## 9. Stavba 0.5.0
+
+Patro V se staví ve větvi `patro-v`. Commit a sloučení přijdou až na konci celého patra (rozhodnutí
+autora z 29. 12. 2026). Do `main` přijde až hotová verze 0.5.0, protože každý push do
+`main` hru hned nasadí žákům. Po každé etapě musí projít `npm run check`, `npm test` a `npm run build`.
+
+| Etapa | Co přibude | Stav |
+|---|---|---|
+| 1 | Základ patra: `src/content/act5.ts`, znak patra na glyfu, `LAYOUT` 6, Strážce schodů do Archivu, karta patra pro učitele; V-0 Znak na dveřích, V-1 Šestnáct znaků | hotovo (20. 12. 2026) |
+| 2 | V-2 Kniha znaků (varianta Nápisu: znak podle dvou glyfů), přeložení jména Echa | hotovo (29. 12. 2026) |
+| 3 | V-3 Barvy světla (Mozaika) | hotovo (29. 12. 2026) |
+| 4 | Mozaika s policí: V-4 obraz, V-5 zvuk (Web Audio), V-6 komprese | hotovo (29. 12. 2026) |
+| 5 | V-7 Poslední zpráva, konec prototypu po bráně Archivu | hotovo (29. 12. 2026) |
+| 6 | Hlubší síně V-8 až V-15 (nový archetyp Léčitel) | hotovo (29. 12. 2026) |
+| 7 | Finále, Zpěv Srdce | |
+| 8 | Vydání: README, CHANGELOG, playtest v prohlížeči, sloučení do `main` | |
+
+Rozhodnutí etapy 1, která koncept nechal otevřená:
+- **Znak patra na glyfu:** základ 64, maska znaku patra 112 (bity 4 až 6). Archiv má uprostřed glyfu tři
+  krátké řádky jako zápis v knize.
+- **V-0 bez čtverce krystalů:** krystaly stojí v řadě jako jinde a nad nimi svítí živý glyf dveří.
+  Dotek krystalu rozsvítí jeho stranu, takže hráč sám objeví pořadí horní, pravá, dolní, levá
+  (krystaly zleva), na kterém stojí V-1. Čtverec krystalů by toto pořadí schoval.
+- **Společný záznam Kodexu:** V-1 přeloží záznam Čtveřicový glyf z I-13 (kap. 2.3). Glyf záznamu zůstává
+  glyf I-13, komnaty, ve které je záznam doma. Nečitelné slovo {{glyfy}} z I-5 se tím přeloží samo.
+  Kodex ukáže záznam v kapitole patra I i V.
+- **V-1 se jmenuje Šestnáct znaků, ne Čtveřice.** Společný test textů bere jména komnat jako odkazy
+  a „Čtveřice“ na začátku věty je v textech patra I běžné slovo (kvízy I-13): jméno komnaty by se
+  s ním srazilo.
+- **V-1 má dvě části:** jeden glyf (číslice, pak písmena A až F, váhy pod krystaly ve dvou prvních
+  úlohách) a oktávu dvěma glyfy, kterou poprvé potká i hráč základní cesty. Zkratka Glyfy znám
+  přeskočí první část.
+- **Rozestavěné patro v testech:** `hasBasicPath` a `hasDeepHalls` v `src/content/levels.ts`. Patro je
+  celé, takže se už žádný test nepřeskakuje. Podmínky zůstávají pro další rozestavěné patro.
+
+Rozhodnutí etap 2 až 5:
+- **Kniha znaků má vlastní záznam Kodexu** (`kniha`), ne společný s Tajnou řečí: III-13 učí šifru XOR
+  a ASCII jen používá. Jméno Echa přeloží kterýkoli z obou záznamů (`{{Echo|sifra,kniha}}`).
+- **Slova bez dvou stejných písmen za sebou:** druhé stejné písmeno by nedalo žádnou práci. Proto
+  „ahoj“, a ne „hello“.
+- **Mísič barev není varianta Nápisu, ale úloha Mozaiky.** V-3 až V-7 stojí na jednom archetypu se šesti
+  druhy úloh: kreslení, výšky měření, police, krátký zápis, mísič a volba (předpověď).
+- **Police počítá věrnost z předlohy.** Každý záznam se porovná s předlohou a nejlepší, který se vejde,
+  je právě jeden. Test hlídá, že je od druhého nejlepšího zřetelně vzdálený.
+- **Barvy se míchají z pěti sil** (00, 44, 88, CC, FF), ať jdou říct slovy: nic, trochu, půl, hodně, naplno.
+- **V-6 porovnává obrazy v barvách** vedle sebe: barva po blocích 2 × 2 proti poloviční mřížce.
+- **V-7, zpráva Lumenitů je „Zpivej“** (bez čárky, tu kniha nezná). Srdce se nerozbilo, došla mu píseň,
+  a píseň je program: to je most k Finále.
+- **V-7, uložení:** polovina zprávy by ušetřila stejně místa jako hrubší obraz a hlas. Rozhoduje tedy
+  význam, ne počítání.
+- **Konec prototypu bez Hlubších síní:** karta je neslibuje a vede zpátky na mapu. S V-8 se odbočka
+  objevila sama.
+- **Cíle pro učitele:** nové řádky komprese a odhad velikosti záznamu.
+
+Rozhodnutí etapy 6 (Hlubší síně):
+- **Hlubší síně se staví před Finále**, v konceptu byly až po něm (rozhodnutí autora z 29. 12. 2026).
+- **Léčitel je samostatný archetyp**, ne varianta Oltáře: tři druhy úloh (doplnit hlídače, najít prasklinu,
+  označit poškozené oktávy) a tři rozložení. Poslední úlohy V-9 a V-10 jsou bez ozvání, hráč světla spočítá.
+- **Slovo parita** zazní jen v Kodexu: v záznamu Sudá a lichá a v záznamech hlídačů. Echo i kvízy mluví
+  o hlídači.
+- **Strom, odhad a adresy jsou úlohy Mozaiky**, ne nové archetypy.
+- **V-11 čte UTF-8 po oktávách:** první je odkaz na knihu (C3, C4, C5), druhá místo v ní. V rejstříku pod
+  knihou hráč najde, kde které české písmeno hledat. Rozsypané texty nemají í a č, protože jejich druhá
+  oktáva ve Windows-1252 žádný viditelný znak nemá.
+- **V-12, osazení stromu:** dotek posune písmeno o místo blíž ke kořeni. Tvar stromu je daný, Huffmanův
+  postup popisuje jen Kodex.
+- **V-13 chce řád, ne číslo:** základ má tři možnosti, výsledek čtyři, každý desetkrát větší.
+- **V-14, vložení písmene:** poslední úloha ukáže, k čemu odkazy jsou: stačí přepsat jediný.
+- **V-15, čí hlas je Echo:** poslední archivářka se jmenovala Zář. Kruhy dají adresu 5C, cesta slovo HLAS,
+  jméno se zapíše i s čárkou a háčkem a poslední slovo záznamu je JSEM.

@@ -9,7 +9,11 @@ import { currentTask as tableTask, firstWrongRow, type TableState } from '../../
 import { dialTarget, type InscriptionState } from '../../core/puzzles/inscription';
 import { currentTask as gateTask, hint as gateHint, type GateState } from '../../core/puzzles/gate';
 import { currentTask as machineTask, hint as machineHint, type MachineState } from '../../core/puzzles/machine';
+import { currentTask as healerTask, hint as healerHint, type HealerState } from '../../core/puzzles/healer';
+import { currentTask as mosaicTask, hint as mosaicHint, type MosaicState } from '../../core/puzzles/mosaic';
 import { awaitsConfirm, divisorOf, type TideState } from '../../core/puzzles/tide';
+import { healerSettled } from './healerWords';
+import { mosaicSettled } from './mosaicWords';
 
 /**
  * Ukázka kroku, která nemá co ukázat: deska sedí a chybí jen potvrzení (u obvodu Zkouška).
@@ -47,6 +51,18 @@ export function settledHint(level: PuzzleLevel, state: unknown): string | null {
     case 'machine': {
       const st = state as MachineState;
       return machineTask(level.config, st)?.mode === 'build' && !machineHint(level.config, st) ? 'Stroj je hotový. Spusť Zkoušku.' : null;
+    }
+    case 'mosaic': {
+      // Kreslení a volba se splní samy; měření, police, krátký zápis a barva čekají na potvrzení.
+      const st = state as MosaicState;
+      const task = mosaicTask(level.config, st);
+      return task && !mosaicHint(level.config, st) ? mosaicSettled(task) : null;
+    }
+    case 'healer': {
+      // Hledání praskliny se splní samo; hlídači a značky čekají na potvrzení.
+      const st = state as HealerState;
+      const task = healerTask(level.config, st);
+      return task && !healerHint(level.config, st) ? healerSettled(task) : null;
     }
     default:
       return null;

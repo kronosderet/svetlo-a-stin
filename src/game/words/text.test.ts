@@ -71,6 +71,9 @@ describe('nečitelná slova se záznamem Kodexu', () => {
     expect(plainText('Jsem {{Echo|sifra}}.')).toBe('Jsem (nečitelné).');
     expect(plainText('Jsem {{Echo|sifra}}.', (k) => k === 'sifra')).toBe('Jsem Echo.');
     expect(plainText('…{{ticho}}…', () => true)).toBe('…(nečitelné)…');
+    // Slovo s víc záznamy přeloží kterýkoli z nich (jméno Echa: Tajná řeč, nebo Kniha znaků).
+    for (const id of ['sifra', 'kniha']) expect(plainText('Jsem {{Echo|sifra,kniha}}.', (k) => k === id)).toBe('Jsem Echo.');
+    expect(plainText('Jsem {{Echo|sifra,kniha}}.', (k) => k === 'glyf')).toBe('Jsem (nečitelné).');
   });
 });
 

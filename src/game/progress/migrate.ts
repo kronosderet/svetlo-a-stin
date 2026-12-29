@@ -11,11 +11,11 @@ import type { StairsResult } from './roomStats';
  *  2 = rozdělení pater na základní cestu 1–7 a Hlubší síně 8–15,
  *  3 = nultá komnata v každém patře, Probuzení se přestěhovalo z I-1 na I-0,
  *  4 = Počítadlo poutníků z I-9 do II-1, Soutok a Dvě řady sloučené do II-2, v I-9 nové Sudé a liché,
- *  5 = Soutok se sloučil s nultou komnatou II-0 (hračka se sčítáním dvou krystalů), v II-2 je nová komnata.
- * S vydáním patra V se zvýší na 6, i bez přečíslování (docs/PLAN.md, kap. 11.6): starší verze pak soubor
- * odmítne, místo aby komnaty patra V, které nezná, zahodila a soubor průběžným ukládáním přepsala.
+ *  5 = Soutok se sloučil s nultou komnatou II-0 (hračka se sčítáním dvou krystalů), v II-2 je nová komnata,
+ *  6 = patro V, Archiv Hlasů. Komnaty se nepřečíslovaly (docs/PLAN.md, kap. 11.6): starší verze soubor
+ *      odmítne, místo aby komnaty patra V, které nezná, zahodila a soubor průběžným ukládáním přepsala.
  */
-export const LAYOUT = 5;
+export const LAYOUT = 6;
 
 /** Kroky převodu: z rozvržení k na k + 1 (komnaty, které číslo nezměnily, tu nejsou). */
 const STEPS: Record<number, Record<string, string>> = {

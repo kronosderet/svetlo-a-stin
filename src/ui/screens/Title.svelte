@@ -11,7 +11,8 @@
   import { hasStarted } from '../../game/progress/progress.svelte.ts';
   import { install, pwa } from '../../game/pwa.svelte.ts';
   import { AUTHOR, LICENSE_NAME, VERSION, YEAR } from '../../content/about';
-  import { BASIC_PATH } from '../../content/levels';
+  import { ACTS, BASIC_PATH, LEVELS } from '../../content/levels';
+  import { plural } from '../../game/words/text';
   import { playDoor, unlock } from '../../audio/sound';
 
   /** Hráč už něco rozehrál (podle uloženého postupu): mění popisek i cíl hlavního tlačítka. */
@@ -100,7 +101,7 @@
       <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label="Nastavení" title="Nastavení">
         <Icon name="settings" />
       </button>
-      <span class="carved">Verze {VERSION} · Patra I až IV, 64 komnat</span>
+      <span class="carved">Verze {VERSION} · Patra I až {ACTS[ACTS.length - 1].numeral}, {LEVELS.length} {plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}</span>
       {#if pwa.canInstall && !pwa.installed}
         <button type="button" class="btn btn-ghost install" onclick={install}>
           <Icon name="install" size={18} /> Nainstalovat hru

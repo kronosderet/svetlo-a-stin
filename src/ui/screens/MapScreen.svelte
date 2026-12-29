@@ -10,7 +10,7 @@
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import { fade } from 'svelte/transition';
-  import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, gateOf, roomNumber } from '../../content/levels';
+  import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, advancedRooms, basicRooms, floorName, gateOf, roomNumber } from '../../content/levels';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
   import { isUnlocked, progress, sealCount, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
@@ -243,14 +243,14 @@
           </li>
         {:else if act.nextAct}
           <li class="node upcoming" class:locked={!actDone} class:done={actDone}>
-            <div class="node-btn" aria-label="Patro {act.nextAct.numeral}: {act.nextAct.title}, mimo prototyp">
+            <div class="node-btn" aria-label="{floorName(act.nextAct)}: {act.nextAct.title}, mimo prototyp">
               <span class="medallion stairs" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
                   <path d="M4 27h7v-6h6v-6h6V9h5" />
                 </svg>
               </span>
               <span class="info">
-                <span class="code">Patro {act.nextAct.numeral} · {act.nextAct.theme}</span>
+                <span class="code">{floorName(act.nextAct)} · {act.nextAct.theme}</span>
                 <span class="name">{act.nextAct.title}</span>
                 <span class="soon">{actDone ? 'schody jsou volné, patro ale v prototypu ještě není' : 'mimo prototyp'}</span>
               </span>

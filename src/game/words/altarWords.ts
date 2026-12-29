@@ -29,6 +29,20 @@ export function allStep(cfg: AltarConfig, st: AltarState, bit: number | null): s
     : 'Zvýrazněný krystal vede na kombinaci, kterou deska ještě nezná.';
 }
 
+/** Strana glyfu, kterou krystal rozsvěcuje (Oltář s glyfem): krystaly zleva horní, pravá, dolní, levá. */
+export const GLYPH_DOOR_SIDE = ['levá', 'dolní', 'pravá', 'horní'] as const;
+
+/**
+ * Ukázka kroku v Oltáři s glyfem (V-0): která strana glyfu na dveřích svítí, nebo mlčí, a co
+ * se zvýrazněným krystalem, který ji kreslí.
+ */
+export function glyphDoorStep(bit: number, on: boolean): string {
+  const side = GLYPH_DOOR_SIDE[bit];
+  return on
+    ? `Na dveřích ${side} strana nesvítí a kreslí ji zvýrazněný krystal. Zvýrazněný krystal zhasni.`
+    : `Na dveřích svítí ${side} strana a kreslí ji zvýrazněný krystal. Zvýrazněný krystal rozsviť.`;
+}
+
 /**
  * Replika po odmítnutém tahu tichého kroku (line = replika komnaty, echo.repeat). Když deska zná
  * všechny kombinace, kam odtud vede jeden dotek, jiný krystal nepomůže: replika pošle ke Zpět.

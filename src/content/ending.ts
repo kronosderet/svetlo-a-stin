@@ -3,20 +3,20 @@
  * patra v ACTS (endsPrototype v levels.ts), takže texty berou jména z dat patra, ne z patra IV.
  * Kartu kreslí ui/altar/EndCard.svelte.
  */
-import { GREAT_GATE, roomNumber } from './levels';
+import { GREAT_GATE, floorName, roomNumber } from './levels';
 import type { ActDef } from './types';
 
-/** Nadpis karty a replika Echa: po bráně patra se Srdce poprvé pohne, po velké bráně odpovídá. */
+/** Nadpis karty a replika Echa: po bráně patra Srdce čeká na píseň (program), po velké bráně už tluče. */
 export function endEcho(id: string): { title: string; lines: string[] } {
   if (roomNumber(id) === GREAT_GATE) {
     return {
       title: 'Srdce tluče',
-      lines: ['Srdce Observatoře odpovídá. Tluče slabě, ale pravidelně.', 'Něco mu ještě chybí. Lumenité tomu říkali hlas.'],
+      lines: ['Srdce Observatoře odpovídá. Tluče slabě, ale pravidelně.', 'Hlas už má. Chybí mu jen píseň.'],
     };
   }
   return {
-    title: 'Srdce se pohnulo',
-    lines: ['Slyšíš to? V nitru Observatoře se poprvé pohnulo Srdce.', 'Jeden úder, pak ticho. Na další tep zatím nemá sílu.'],
+    title: 'Srdce čeká na píseň',
+    lines: ['Archiv promluvil. Srdce Observatoře má zprávu, obraz i hlas.', 'Píseň mu ale musí někdo zapsat, úder po úderu.'],
   };
 }
 
@@ -25,10 +25,10 @@ export function deepLine(act: ActDef): string {
   return `Blíž k Srdci vedou Hlubší síně patra ${act.numeral}.`;
 }
 
-/** Další patro v prototypu ještě není: spí (Archiv Hlasů). */
+/** Další patro v prototypu ještě není: spí (Srdce Observatoře). */
 export function sleepLine(act: ActDef): string {
   const next = act.nextAct;
-  return next ? `Patro ${next.numeral}, ${next.title}, zatím spí. Tady prototyp končí.` : 'Tady prototyp končí.';
+  return next ? `${floorName(next)}, ${next.title}, zatím spí. Tady prototyp končí.` : 'Tady prototyp končí.';
 }
 
 /** Co hráč v patře má: hotové komnaty, pečetě a zákony, které Kodex přeložil. */
@@ -41,6 +41,8 @@ export interface FloorTally {
   sealsMax: number;
   laws: number;
   lawsMax: number;
+  /** Záznamy Kodexu, které komnaty patra překládají (kvůli součtu: společný záznam mívá dvě patra). */
+  lawIds: string[];
 }
 
 /** Zápisy komnat z postupu (ProgressData.levels): karta potřebuje jen pečetě. */
@@ -49,7 +51,7 @@ type RoomRecords = Record<string, { seals?: { solved?: boolean; skill?: boolean;
 /** Souhrn patra pro závěrečnou kartu (pečetě počítá stejně jako sealCount v game/progress/progress.svelte.ts). */
 export function floorTally(act: ActDef, levels: RoomRecords, kodex: readonly string[]): FloorTally {
   const recs = act.levels.flatMap((l) => levels[l.id] ?? []);
-  const laws = act.levels.flatMap((l) => (l.kodex ? [l.kodex] : []));
+  const laws = [...new Set(act.levels.flatMap((l) => (l.kodex ? [l.kodex] : [])))];
   return {
     numeral: act.numeral,
     title: act.title,
@@ -59,11 +61,13 @@ export function floorTally(act: ActDef, levels: RoomRecords, kodex: readonly str
     sealsMax: act.levels.length * 3,
     laws: laws.filter((k) => kodex.includes(k)).length,
     lawsMax: laws.length,
+    lawIds: laws,
   };
 }
 
-/** Součet souhrnů všech pater. */
-export function totalTally(floors: FloorTally[]): Pick<FloorTally, 'seals' | 'sealsMax' | 'laws' | 'lawsMax'> {
-  const sum = (key: 'seals' | 'sealsMax' | 'laws' | 'lawsMax') => floors.reduce((s, f) => s + f[key], 0);
-  return { seals: sum('seals'), sealsMax: sum('sealsMax'), laws: sum('laws'), lawsMax: sum('lawsMax') };
+/** Součet souhrnů všech pater. Záznam, který překládají komnaty dvou pater (Řeč glyfů), se počítá jednou. */
+export function totalTally(floors: FloorTally[], kodex: readonly string[]): Pick<FloorTally, 'seals' | 'sealsMax' | 'laws' | 'lawsMax'> {
+  const sum = (key: 'seals' | 'sealsMax') => floors.reduce((s, f) => s + f[key], 0);
+  const laws = [...new Set(floors.flatMap((f) => f.lawIds))];
+  return { seals: sum('seals'), sealsMax: sum('sealsMax'), laws: laws.filter((k) => kodex.includes(k)).length, lawsMax: laws.length };
 }

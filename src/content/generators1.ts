@@ -59,7 +59,7 @@ export function genI7(rng: Rng): InscriptionConfig {
 }
 
 /** Zápis a čtení střídavě na n krystalech; hodnoty jsou různé a mají aspoň tři světla. */
-function mixedInscription(rng: Rng, bits: number, dirs: ('read' | 'write')[], lo: number, hi: number, radix?: 16): InscriptionConfig {
+export function mixedInscription(rng: Rng, bits: number, dirs: ('read' | 'write')[], lo: number, hi: number, radix?: 16): InscriptionConfig {
   const values = sequence(rng, dirs.length, () => int(rng, lo, hi), (v) => popcount(v) >= 3);
   return { bits, ...(radix ? { radix } : {}), tasks: values.map((v, k) => (dirs[k] === 'read' ? read(v) : write(v))) };
 }

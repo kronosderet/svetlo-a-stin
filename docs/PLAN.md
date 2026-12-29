@@ -536,9 +536,9 @@ Co z toho plyne:
 | # | Název | Archetyp | Nové |
 |---|---|---|---|
 | V-0 | Znak na dveřích | Oltář s glyfem | (nultá komnata) |
-| V-1 | Čtveřice | Nápis s glyfy | šestnáctková číslice |
+| V-1 | Šestnáct znaků | Nápis s glyfy | šestnáctková číslice |
 | V-2 | Kniha znaků | Kniha znaků | ASCII, velká a malá písmena |
-| V-3 | Barvy světla | Mísič barev | RGB, #RRGGBB |
+| V-3 | Barvy světla | Mozaika (mísič barev) | RGB, #RRGGBB |
 | V-4 | Obrazy ze světla | Mozaika s policí | rozlišení a barevná hloubka |
 | V-5 | Hlas v číslech | Mozaika s policí (sloupce) | vzorkování zvuku |
 | V-6 | Krátký zápis | Mozaika s policí | bezztrátová a ztrátová komprese |
@@ -548,9 +548,9 @@ Co z toho plyne:
 | V-9 | Kříž hlídačů | Léčitel | oprava jedné chyby |
 | V-10 | Tři kruhy | Léčitel | Hammingův kód (7,4) |
 | V-11 | Háčky a čárky | Kniha znaků | UTF-8 |
-| V-12 | Krátké pro časté | Strom znaků | kód s proměnnou délkou |
-| V-13 | Kolik se vejde? | Odhad | jednotky a odhad velikosti |
-| V-14 | Police Archivu | Kniha znaků | adresa |
+| V-12 | Krátké pro časté | Mozaika (strom kódů) | kód s proměnnou délkou |
+| V-13 | Kolik se vejde? | Mozaika (odhad) | jednotky a odhad velikosti |
+| V-14 | Police Archivu | Mozaika (cesta po adresách) | adresa |
 | V-15 | **Velká brána Archivu** | smíšená | syntéza síní |
 
 Proti osnově ze 17. 11. přešly barvy a komprese na základní cestu, parita a kříž strážců do Hlubších

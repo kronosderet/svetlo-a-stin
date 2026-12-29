@@ -7,7 +7,7 @@
  * Původně v046ucitel.test.ts (verze 0.4.6, D3 až D6 v docs/PLAN-OPRAV.md).
  */
 import { describe, expect, it } from 'vitest';
-import { ACTS, BASIC_PATH, LEVELS, ROOMS_PER_FLOOR, getLevel } from '../content/levels';
+import { ACTS, BASIC_PATH, LEVELS, ROOMS_PER_FLOOR, getLevel, hasBasicPath, hasDeepHalls } from '../content/levels';
 import { seeded } from '../core/random';
 import {
   GOALS,
@@ -186,6 +186,11 @@ describe('D5 pracovní list s přepínačem', () => {
   it('každé patro dá list pro všechny tři volby, bez opakování a se správnou odpovědí', () => {
     for (const a of ACTS) {
       for (const scope of ['basic', 'deep', 'all'] as const) {
+        // Patro bez Hlubších síní (rozestavěné): list pro ně je prázdný.
+        if (scope === 'deep' && !hasDeepHalls(a)) {
+          expect(drawWorksheet(a, scope, 8, seeded(3))).toEqual([]);
+          continue;
+        }
         const qs = drawWorksheet(a, scope, 8, seeded(3));
         expect(qs.length, `${a.numeral} ${scope}`).toBeGreaterThan(0);
         expect(new Set(texts(qs)).size).toBe(qs.length);
@@ -200,6 +205,11 @@ describe('D6 karta patra pro učitele', () => {
     for (const act of ACTS) {
       for (let n = 0; n < ROOMS_PER_FLOOR; n++) {
         const id = `${act.numeral}-${n}`;
+        // Rozestavěné patro (docs/PATRO-V.md, kap. 9): záznam mají komnaty, které už stojí.
+        if (!hasBasicPath(act) || !hasDeepHalls(act)) {
+          if (getLevel(id)) expect(TEACHER_ROOMS[id]?.concept, id).toBeTruthy();
+          continue;
+        }
         expect(getLevel(id), id).toBeDefined();
         expect(TEACHER_ROOMS[id]?.concept, id).toBeTruthy();
       }
@@ -263,7 +273,9 @@ describe('D6 karta patra pro učitele', () => {
     expect(goalsIn(BASIC_PATH).map((g) => g.id)).toEqual([
       'bit',
       'kombinace',
+      'bajt',
       'dvojkova',
+      'sestnactkova',
       'scitani',
       'preteceni',
       'posun',
@@ -273,17 +285,23 @@ describe('D6 karta patra pro učitele', () => {
       'porovnavac',
       'multiplexor',
       'dekoder',
+      'ascii',
+      'obrazZvuk',
+      'komprese',
+      'velikost',
       'soucastky',
     ]);
   });
 
   it('jen v Hlubších síních jsou cíle, které PLAN 1.1 řadí do Hlubších síní', () => {
     const ids = (act: ActDef) => deepOnlyGoals(act).map((g) => g.id);
-    expect(ids(ACTS[0])).toEqual(['bajt', 'sestnactkova']);
+    // Bajt a šestnáctkovou soustavu má od patra V i základní cesta (V-1), Hlubší síně I je už nemají jen pro sebe.
+    expect(ids(ACTS[0])).toEqual([]);
     expect(ids(ACTS[1])).toEqual(['odcitani', 'doplnek']);
-    expect(ids(ACTS[2])).toEqual(['demorgan', 'ascii']);
+    // ASCII má od V-2 i základní cesta.
+    expect(ids(ACTS[2])).toEqual(['demorgan']);
     expect(ids(ACTS[3])).toEqual(['zpetnaVazba', 'klopnyObvod', 'citac', 'doplnek']);
-    expect(deepOnlyGoals(ACTS[0]).find((g) => g.id === 'sestnactkova')?.rooms).toEqual(['I-13', 'I-14', 'I-15']);
+    expect(goalsIn([getLevel('V-1')!]).map((g) => g.id)).toEqual(['bajt', 'sestnactkova']);
   });
 
   it('šablona poslouží patru V: šestnáctková ve V-1 pro základní cestu ji z Hlubších síní I vyřadí', () => {

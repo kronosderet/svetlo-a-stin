@@ -35,8 +35,9 @@ jeden modul. Operace dostane zadání (`config`) a stav (`state`) a vrátí nov�
 Každý modul počítá i ideální počet tahů (`par`) a krok pro nápovědu (`hintBit`, `bestOp`, `hint`
 a podobně).
 
-**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act4.ts`, generátory úloh
-v `generators1.ts` až `generators4.ts` (jeden soubor na patro), kvízy v `quizzes.ts`, Kodex
+**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act5.ts`, generátory úloh
+v `generators1.ts` až `generators5.ts` (jeden soubor na patro), kvízy v `quizzes.ts` (losované kvízy patra V u jeho generátorů, společný
+pomocník `make` v `makeQuiz.ts`), Kodex
 v `kodex.ts`, stroje Dílny v `machines.ts`, jména run v `runes.ts`, podklady pro učitele
 v `teacher.ts`, závěrečná karta prototypu v `ending.ts` a autorství v `about.ts`. Typy dat jsou
 v `types.ts`, seznam pater a pomocníci (`ACTS`, `instantiate`, `partsOf`, `nextLevelId`…)
@@ -103,16 +104,22 @@ Archetyp je typ hádanky. Každý má modul jádra, herní třídu, komponentu d
 
 | Archetyp | Jádro (`src/core/puzzles/`) | Herní třída (`src/game/archetypes/`) | Deska (`src/ui/`) | Události (`src/ui/screens/level/`) | Komnaty |
 |---|---|---|---|---|---|
-| Oltář (i Počítadlo) | `altar.ts` | `altarGame.svelte.ts` | `altar/Altar.svelte` | `altarEvents.ts` | I-0 až I-5, I-8 až I-11, II-1 Počítadlo poutníků, části I-15 |
-| Nápis (kotouče, i s glyfy) | `inscription.ts` | `inscriptionGame.svelte.ts` | `inscription/Inscription.svelte` | `inscriptionEvents.ts` | I-6, I-7, I-12 až I-14, části I-15 |
+| Oltář (i Počítadlo a Oltář s glyfem) | `altar.ts` | `altarGame.svelte.ts` | `altar/Altar.svelte` | `altarEvents.ts` | I-0 až I-5, I-8 až I-11, II-1 Počítadlo poutníků, části I-15, V-0 |
+| Nápis (kotouče, i s glyfy) | `inscription.ts` | `inscriptionGame.svelte.ts` | `inscription/Inscription.svelte` | `inscriptionEvents.ts` | I-6, I-7, I-12 až I-14, části I-15, V-1, V-2, části V-7, V-11, V-15 |
 | Kaskáda | `cascade.ts` | `cascadeGame.svelte.ts` | `cascade/Cascade.svelte` | `cascadeEvents.ts` | II-0, II-2 až II-5, II-8, II-10, II-12, části II-7, II-13, II-15 |
 | Příliv | `tide.ts` | `tideGame.svelte.ts` | `tide/Tide.svelte` | `tideEvents.ts` | II-6, II-9, II-11, II-14, části II-7, II-13, II-15 |
 | Brána | `gate.ts` | `gateGame.svelte.ts` | `gate/Gate.svelte` | `gateEvents.ts` (`onGate`) | III-0, III-1, III-6, III-11, III-14, části III-2 až III-4, III-7 až III-10, III-15 |
 | Deska zákona | `table.ts` | `tableGame.svelte.ts` | `gate/Desk.svelte` | `gateEvents.ts` (`onTable`) | III-5, části III-2 až III-4, III-7 až III-9, III-15 |
 | Maska | `mask.ts` | `maskGame.svelte.ts` | `gate/Mask.svelte` | `maskEvents.ts` | III-12, III-13, část III-15 |
 | Dílna | `machine.ts` | `machineGame.svelte.ts` | `machine/Workshop.svelte` | `machineEvents.ts` | všechny komnaty patra IV (IV-0 až IV-15) |
+| Mozaika | `mosaic.ts` | `mosaicGame.svelte.ts` | `mosaic/Mosaic.svelte` | `mosaicEvents.ts` | V-3 až V-6, V-12 až V-14, části V-7, V-11, V-15 |
+| Léčitel | `healer.ts` | `healerGame.svelte.ts` | `healer/Healer.svelte` | `healerEvents.ts` | V-8 až V-10, část V-15 |
 
-Počítadlo není samostatný archetyp: je to Oltář s `presentation.counter`. Režimy uvnitř archetypu
+Počítadlo není samostatný archetyp: je to Oltář s `presentation.counter`. Oltář s glyfem (V-0) je Oltář s `presentation.glyphDoor`: cíl je glyf na dveřích a vedle něj svítí glyf z krystalů. Kniha znaků (V-2) je Nápis s `config.book`:
+vedle kotoučů leží tabulka ASCII (`src/core/ascii.ts`), s `book.utf8` (V-11) i další knihy podle UTF-8
+(`src/core/utf8.ts`). Mozaika má deset druhů úloh: kreslení, výšky měření, police, krátký zápis, mísič
+barev, volba, cesta po adresách, čtení stromu kódů, osazení stromu a odhad. Předlohy obrazu, zvuku
+a barev bere z `src/core/media.ts`. Léčitel má tři rozložení desky (oktáva, kříž, tři kruhy). Režimy uvnitř archetypu
 (Tichý krok, plynoucí nápis, Váhy Osudu, tip na kotouči, točité kameny…) popisuje hlavička
 modulu jádra.
 
@@ -187,9 +194,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **Odemykání:** `src/game/progress/unlock.ts`. Základní cesta se otevírá po jedné komnatě napříč
   patry, Hlubší síně patra po jeho bráně a pak zase po jedné. Hotová komnata je vždy otevřená.
   Učitelský režim otevře všechno.
-- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` (dnes 5) říká, jak jsou komnaty
+- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` (dnes 6) říká, jak jsou komnaty
   očíslované. Když se komnaty přečíslují, přibude krok převodu a postup v prohlížeči i v souboru se
-  převede sám. S patrem V se `LAYOUT` zvýší na 6, i bez přečíslování: starší verze pak soubor
+  převede sám. S patrem V se `LAYOUT` zvýšil na 6 i bez přečíslování: starší verze soubor
   odmítne, místo aby komnaty, které nezná, zahodila (PLAN.md, kap. 11.6).
 - **Soubor s postupem:** `src/game/progress/progressFile.ts` zapisuje a kontroluje soubor JSON
   (značka formátu `svetlo-a-stin-postup-2`), ponechá jen známé komnaty a záznamy a soubor z novější
@@ -207,7 +214,7 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   (zamíchá možnosti kvízu).
 - **Komnaty na procvičování a zkoušky** mají v datech `generate: (rng) => config`. Při každém vstupu
   i po Znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
-  Generátory jsou v `src/content/generators1.ts` až `generators4.ts`, jeden soubor na patro.
+  Generátory jsou v `src/content/generators1.ts` až `generators5.ts`, jeden soubor na patro.
 - **Kvízy** mohou mít místo pevné otázky generátor `(rng) => QuizQuestion` (`src/content/quizzes.ts`).
   Herní třída ho zavolá při vstupu a možnosti zamíchá.
 - **Proč některé úlohy zůstávají pevné:** generátor musí držet stejné podmínky jako ručně vybraná
@@ -274,8 +281,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 3. **Losování:** komnata na procvičování dostane `generate` z `src/content/generatorsN.ts`.
    Generátor musí držet podmínky, o kterých mluví texty.
 4. **Kvíz:** pevné otázky s `why` u každé špatné možnosti, nebo generátor v `src/content/quizzes.ts`.
-5. **Kodex:** nový záznam v `src/content/kodex.ts`. Každý záznam přeloží právě jedna komnata a glyf
-   záznamu je glyf té komnaty.
+5. **Kodex:** nový záznam v `src/content/kodex.ts`. Komnata překládá nejvýš jeden záznam a glyf
+   záznamu je glyf komnaty, kde je záznam doma. Pojem, který učí dvě komnaty, má jeden společný
+   záznam (`glyf` překládá I-13 i V-1). Nečitelné slovo může mít víc záznamů: `{{Echo|sifra,kniha}}`.
 6. **Učitel:** záznam v `TEACHER_ROOMS` v `src/content/teacher.ts`. Chybějící záznam najde
    `src/tests/teacher.test.ts`.
 7. **Přečíslování:** když se mění čísla existujících komnat, zvyšte `LAYOUT` a přidejte krok převodu

@@ -44,7 +44,7 @@ Spouští se jen tehdy, když texty začnou používat nový znak.
 ```
 src/
   core/        čistá logika bez UI: bity, runy, losování, archetypy (core/puzzles/)
-  content/     data: komnaty po patrech (act1.ts až act4.ts), generátory, kvízy, Kodex, učitel
+  content/     data: komnaty po patrech (act1.ts až act5.ts), generátory, kvízy, Kodex, učitel
   game/        stav hry v runách Svelte: archetypes/, words/, progress/, teacher/
   ui/          komponenty a obrazovky; ui/screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
@@ -63,6 +63,7 @@ Herní pojmy mají v kódu anglická jména:
 | brána patra (7) a velká brána (15) | `GATE`, `GREAT_GATE`, `isGateRoom` |
 | Oltář, Nápis, Kaskáda, Příliv | `altar`, `inscription`, `cascade`, `tide` |
 | Brána (obvod s runami), Deska zákona, Maska, Dílna | `gate`, `table`, `mask`, `machine` |
+| Mozaika, Léčitel, Kniha znaků | `mosaic`, `healer`, `inscription` s `config.book` |
 | nápověda, ukázka kroku | `hint`, `stepHint` |
 | ideální počet tahů | `par` |
 | pečeť brány, přesnosti, odvahy | `seals.solved`, `seals.skill`, `seals.pure` |

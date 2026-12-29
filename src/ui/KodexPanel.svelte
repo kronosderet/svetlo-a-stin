@@ -13,11 +13,12 @@
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
   import { KODEX, kodexById } from '../content/kodex';
-  import { ACTS } from '../content/levels';
+  import { ACTS, actOf } from '../content/levels';
   import type { KodexEntry } from '../content/types';
-  import { ui } from '../game/nav.svelte.ts';
+  import { nav, ui } from '../game/nav.svelte.ts';
   import { markKodexSeen, progress, unseenKodex } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { plural } from '../game/words/text';
 
   let drawer: HTMLElement | undefined = $state();
   /** Záznamy, které při tomto otevření hráč vidí poprvé (štítek „nové“). */
@@ -44,7 +45,10 @@
     tick().then(() => {
       drawer?.querySelector<HTMLElement>('.close')?.focus({ preventScroll: true });
       if (focus) {
-        drawer?.querySelector<HTMLElement>(`[data-entry="${focus}"]`)?.scrollIntoView({ block: 'start' });
+        // Společný záznam (Čtveřicový glyf v I-13 i ve V-1) stojí ve dvou kapitolách: ukázat ten v patře komnaty.
+        const floor = nav.screen.name === 'level' ? actOf(nav.screen.id).numeral : null;
+        const inFloor = floor ? drawer?.querySelector<HTMLElement>(`[data-entry="${focus}"][data-floor="${floor}"]`) : null;
+        (inFloor ?? drawer?.querySelector<HTMLElement>(`[data-entry="${focus}"]`))?.scrollIntoView({ block: 'start' });
       }
     });
   });
@@ -87,11 +91,11 @@
         {#each chapters as ch (ch.numeral)}
           <h3 class="chapter">Kapitola {ch.numeral} · {ch.title}</h3>
           {#if !ch.entries.some((e) => progress.kodex.includes(e.id))}
-            <p class="chapter-locked">{ch.entries.length} nepřeložených stránek. Otevřou se v komnatách tohoto patra.</p>
+            <p class="chapter-locked">{ch.entries.length} {plural(ch.entries.length, 'nepřeložená stránka', 'nepřeložené stránky', 'nepřeložených stránek')}. Otevřou se v komnatách tohoto patra.</p>
           {:else}
         {#each ch.entries as entry (entry.id)}
           {#if progress.kodex.includes(entry.id)}
-            <article class="entry" data-entry={entry.id}>
+            <article class="entry" data-entry={entry.id} data-floor={ch.numeral}>
               <div class="entry-head">
                 <span class="glyph-box"><Glyph value={entry.glyph} size={30} /></span>
                 <h3>

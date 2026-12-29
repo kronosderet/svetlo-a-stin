@@ -1,0 +1,202 @@
+/**
+ * Obrazy a hlasy Archivu (patro V) jako čísla. Předloha je spojitá funkce (scéna, vlna), záznam ji změří
+ * v mřížce bodů nebo v pravidelných chvílích a každou hodnotu zapíše několika krystaly. Odsud bere
+ * Mozaika (core/puzzles/mosaic.ts) náhledy, velikosti i to, který záznam je předloze nejvěrnější,
+ * deska (ui/mosaic/) kreslí a audio/sound.ts přehrává. Čisté funkce, hodnoty 0 (stín) až 1 (světlo).
+ */
+
+/** Úsečka v mřížce n × n: od buňky k buňce. */
+type Segment = readonly [number, number, number, number];
+
+/** Kresba s ostrými hranami: rozsvícené buňky mřížky n × n, kterými vedou úsečky. */
+function drawing(n: number, segments: readonly Segment[]): (x: number, y: number) => number {
+  const lit = new Set<number>();
+  for (const [x0, y0, x1, y1] of segments) {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let k = 0; k <= steps; k++) lit.add(Math.round(y0 + ((y1 - y0) * k) / steps) * n + Math.round(x0 + ((x1 - x0) * k) / steps));
+  }
+  return (x, y) => (lit.has(Math.min(n - 1, Math.floor(y * n)) * n + Math.min(n - 1, Math.floor(x * n))) ? 1 : 0);
+}
+
+const clamp = (v: number): number => Math.max(0, Math.min(1, v));
+/** Záře kolem bodu: uprostřed 1, ve vzdálenosti r zhasne. */
+const glow = (x: number, y: number, cx: number, cy: number, r: number): number => clamp(1 - Math.hypot(x - cx, y - cy) / r);
+
+/**
+ * Předlohy obrazů. Kresby (kind sharp) mají tenké čáry: v mřížce fine × fine jsou přesné, v hrubší se
+ * rozmažou. Měkké obrazy (soft) jsou samé přechody a potřebují odstíny.
+ */
+export const SCENES = {
+  runa: { kind: 'sharp', fine: 16, name: 'kresba runy', at: drawing(16, [[2, 13, 8, 3], [8, 3, 13, 13], [2, 1, 13, 1], [5, 9, 10, 9]]) },
+  klic: { kind: 'sharp', fine: 16, name: 'kresba klíče', at: drawing(16, [[2, 5, 5, 2], [5, 2, 8, 5], [8, 5, 5, 8], [5, 8, 2, 5], [7, 7, 13, 13], [11, 11, 13, 9], [9, 9, 11, 7]]) },
+  hvezda: { kind: 'sharp', fine: 16, name: 'kresba hvězdy', at: drawing(16, [[8, 1, 8, 15], [1, 8, 15, 8], [3, 3, 13, 13], [13, 3, 3, 13]]) },
+  brana: { kind: 'sharp', fine: 32, name: 'kresba brány', at: drawing(32, [[4, 30, 4, 10], [27, 30, 27, 10], [4, 10, 15, 2], [15, 2, 27, 10], [9, 30, 9, 14], [22, 30, 22, 14], [9, 14, 22, 14], [15, 30, 15, 17], [2, 30, 29, 30], [12, 8, 18, 8]]) },
+  mapa: { kind: 'sharp', fine: 32, name: 'kresba mapy', at: drawing(32, [[1, 1, 30, 1], [30, 1, 30, 30], [30, 30, 1, 30], [1, 30, 1, 1], [5, 26, 12, 17], [12, 17, 9, 9], [9, 9, 20, 5], [20, 5, 26, 13], [26, 13, 19, 21], [19, 21, 25, 27], [14, 24, 17, 27]]) },
+  spirala: { kind: 'sharp', fine: 32, name: 'kresba bludiště', at: drawing(32, [[2, 2, 29, 2], [29, 2, 29, 29], [29, 29, 2, 29], [2, 29, 2, 7], [2, 7, 24, 7], [24, 7, 24, 24], [24, 24, 7, 24], [7, 24, 7, 12], [7, 12, 19, 12], [19, 12, 19, 19], [19, 19, 12, 19]]) },
+  mesic: { kind: 'soft', fine: 64, name: 'měsíc v mlze', at: (x: number, y: number) => clamp(1.15 * glow(x, y, 0.62, 0.36, 0.75)) },
+  usvit: { kind: 'soft', fine: 64, name: 'úsvit', at: (x: number, y: number) => clamp(0.1 + 0.85 * y * (0.75 + 0.25 * Math.cos(3 * (x - 0.4)))) },
+  hladina: { kind: 'soft', fine: 64, name: 'světlo na hladině', at: (x: number, y: number) => clamp(0.15 + 0.7 * glow(x, y, 0.3, 0.3, 0.6) + 0.6 * glow(x, y, 0.75, 0.75, 0.55)) },
+} as const satisfies Record<string, { kind: 'sharp' | 'soft'; fine: number; name: string; at: (x: number, y: number) => number }>;
+
+export type SceneId = keyof typeof SCENES;
+
+/** Jemnost, ve které se záznam porovnává s předlohou. */
+const FINE = 64;
+const FINE_SCENES = new Map<SceneId, number[]>();
+/** Předloha v jemné mřížce (spočítá se jednou). */
+function fineScene(id: SceneId): number[] {
+  let fine = FINE_SCENES.get(id);
+  if (!fine) {
+    const at = SCENES[id].at;
+    fine = Array.from({ length: FINE * FINE }, (_, k) => at(((k % FINE) + 0.5) / FINE, (Math.floor(k / FINE) + 0.5) / FINE));
+    FINE_SCENES.set(id, fine);
+  }
+  return fine;
+}
+
+/** Zaokrouhlí na nejbližší z 2^bits odstínů. */
+const quantize = (v: number, bits: number): number => Math.round(v * (2 ** bits - 1)) / (2 ** bits - 1);
+
+/** Obraz v mřížce size × size: každý bod je průměr předlohy ve svém čtverečku, zapsaný bits krystaly. */
+export function picture(id: SceneId, size: number, bits: number): number[] {
+  const fine = fineScene(id);
+  const step = FINE / size;
+  return Array.from({ length: size * size }, (_, k) => {
+    let sum = 0;
+    for (let y = 0; y < step; y++) for (let x = 0; x < step; x++) sum += fine[(Math.floor(k / size) * step + y) * FINE + (k % size) * step + x];
+    return quantize(sum / (step * step), bits);
+  });
+}
+
+/** Průměrná odchylka obrazu od předlohy (0 = přesně). */
+export function pictureError(id: SceneId, size: number, bits: number): number {
+  const fine = fineScene(id);
+  const cells = picture(id, size, bits);
+  const step = FINE / size;
+  return fine.reduce((sum, v, k) => sum + Math.abs(v - cells[Math.floor(Math.floor(k / FINE) / step) * size + Math.floor((k % FINE) / step)]), 0) / fine.length;
+}
+
+// --- Zvuk ---
+
+/** Vlna: kolik kmitů se vejde do okna měření, jak je silná a kde začíná (podíl kmitu). */
+export interface Wave {
+  cycles: number;
+  amp: number;
+  phase?: number;
+}
+
+/** Výška vlny v čase t (0 až 1). */
+export const waveAt = (w: Wave, t: number): number => 0.5 + 0.5 * w.amp * Math.sin(2 * Math.PI * (w.cycles * t + (w.phase ?? 0)));
+
+/** Měření vlny: count pravidelných chvil, výška jako číslo 0 až levels − 1. */
+export const measure = (w: Wave, count: number, levels: number): number[] =>
+  Array.from({ length: count }, (_, k) => Math.round(waveAt(w, k / count) * (levels - 1)));
+
+/** Průměrná odchylka záznamu od vlny; mezi měřeními se zvuk spojí rovně. */
+export function waveError(w: Wave, count: number, bits: number): number {
+  const heights = measure(w, count, 2 ** bits).map((h) => h / (2 ** bits - 1));
+  const N = 480;
+  let sum = 0;
+  for (let k = 0; k < N; k++) {
+    const at = (k / N) * count;
+    const i = Math.floor(at);
+    const f = at - i;
+    sum += Math.abs(waveAt(w, k / N) - (heights[i] * (1 - f) + heights[(i + 1) % count] * f));
+  }
+  return sum / N;
+}
+
+/** Kolik kmitů uslyší posluchač, když se vlna měří count krát: nad polovinou měření tón spadne níž. */
+export function heardCycles(cycles: number, count: number): number {
+  const c = cycles % count;
+  return Math.min(c, count - c);
+}
+
+// --- Barvy ---
+
+/** Kanály barvy v čísle RRGGBB: červená, zelená, modrá. */
+export const CHANNELS = [
+  { id: 'r', name: 'červená', genitive: 'červené', shift: 16 },
+  { id: 'g', name: 'zelená', genitive: 'zelené', shift: 8 },
+  { id: 'b', name: 'modrá', genitive: 'modré', shift: 0 },
+] as const;
+
+/** Síla jednoho kanálu barvy, 0 až 255. */
+export const channelOf = (color: number, k: number): number => (color >>> CHANNELS[k].shift) & 0xff;
+/** Barva s jiným kanálem k. */
+export const withChannel = (color: number, k: number, value: number): number => ((color & ~(0xff << CHANNELS[k].shift)) | (value << CHANNELS[k].shift)) >>> 0;
+export const rgb = (r: number, g: number, b: number): number => ((r << 16) | (g << 8) | b) >>> 0;
+/** Čtyři barvy obrazu se dvěma krystaly na bod (Poslední zpráva): číslo barvy je pořadí v paletě. */
+export const PALETTE = [
+  { name: 'stín', adj: 'zhasnutý', css: '#191320' },
+  { name: 'modrá', adj: 'modrý', css: '#4c86d8' },
+  { name: 'oranžová', adj: 'oranžový', css: '#e08a34' },
+  { name: 'světlo', adj: 'rozsvícený', css: '#ffe6ad' },
+] as const;
+
+/** Zápis #RRGGBB. */
+export const hexColor = (color: number): string => `#${color.toString(16).toUpperCase().padStart(6, '0')}`;
+
+/** Barevná předloha (krajina se sluncem): kanály 0 až 255 v mřížce size × size. */
+export function landscape(size: number): number[] {
+  return Array.from({ length: size * size }, (_, k) => {
+    const x = ((k % size) + 0.5) / size;
+    const y = (Math.floor(k / size) + 0.5) / size;
+    const sun = Math.hypot(x - 0.68, y - 0.34) < 0.15;
+    const hill = y > 0.62 + 0.12 * Math.sin(x * 7);
+    const tower = x > 0.18 && x < 0.32 && y > 0.3 && y < 0.8;
+    const window = tower && Math.abs(x - 0.25) < 0.035 && (Math.abs(y - 0.42) < 0.035 || Math.abs(y - 0.56) < 0.035);
+    if (window) return rgb(255, 214, 96);
+    if (tower) return rgb(74, 58, 82);
+    if (hill) return rgb(46 + Math.round(40 * x), 120 - Math.round(50 * y), 52);
+    if (sun) return rgb(255, 226, 120);
+    return rgb(Math.round(90 + 150 * y), Math.round(110 + 60 * y), Math.round(210 - 90 * y));
+  });
+}
+
+/** Jas barvy, jak ho vnímá oko (zelená váží nejvíc). */
+export const luma = (c: number): number => 0.299 * channelOf(c, 0) + 0.587 * channelOf(c, 1) + 0.114 * channelOf(c, 2);
+
+/** Průměr barev po kanálech. */
+const mean = (colors: number[]): number => {
+  const avg = (k: number) => Math.round(colors.reduce((s, c) => s + channelOf(c, k), 0) / colors.length);
+  return rgb(avg(0), avg(1), avg(2));
+};
+/** Čtyři body bloku 2 × 2, do kterého bod k patří. */
+const blockOf = (k: number, size: number): number[] => {
+  const x = (k % size) & ~1;
+  const y = Math.floor(k / size) & ~1;
+  return [0, 1, size, size + 1].map((d) => y * size + x + d);
+};
+
+/** Barva po blocích 2 × 2: každý bod si nechá svůj jas, odstín má celý blok společný. */
+export function sharedColor(cells: number[], size: number): number[] {
+  return cells.map((c, k) => {
+    const m = mean(blockOf(k, size).map((i) => cells[i]));
+    const shift = luma(c) - luma(m);
+    const part = (i: number) => Math.max(0, Math.min(255, Math.round(channelOf(m, i) + shift)));
+    return rgb(part(0), part(1), part(2));
+  });
+}
+
+/** Poloviční rozlišení: blok 2 × 2 je jediný bod. */
+export const halfSize = (cells: number[], size: number): number[] => cells.map((_, k) => mean(blockOf(k, size).map((i) => cells[i])));
+
+// --- Krátký zápis ---
+
+/** Úsek stejných bodů za sebou. */
+export interface Run {
+  color: number;
+  length: number;
+}
+
+/** Řada bodů jako úseky: stín, stín, stín, světlo → 3 stíny, 1 světlo. */
+export function runsOf(cells: readonly number[]): Run[] {
+  const out: Run[] = [];
+  for (const color of cells) {
+    const last = out.at(-1);
+    if (last && last.color === color) last.length++;
+    else out.push({ color, length: 1 });
+  }
+  return out;
+}

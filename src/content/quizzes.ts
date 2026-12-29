@@ -11,6 +11,7 @@ import type { Rune } from '../core/logic';
 import { inNum, plural, withNum } from '../game/words/text';
 import { int, pick, shuffled, type Rng } from '../core/random';
 import { RUNE_NAME, RUNE_RULE } from './runes';
+import { make } from './makeQuiz';
 import type { QuizQuestion } from './types';
 
 const bin = (v: number, bits: number): string => v.toString(2).padStart(bits, '0');
@@ -32,26 +33,6 @@ const terms = (v: number): string =>
     .join(' + ');
 const krystaly = (n: number) => `${n} ${plural(n, 'krystal', 'krystaly', 'krystalů')}`;
 const bitLength = (v: number): number => v.toString(2).length;
-
-/** Špatná možnost, případně s vysvětlením, proč je to typická chyba: [hodnota, proč]. */
-type Wrong = string | number | readonly [string | number, string];
-
-/** Otázka se správnou odpovědí na prvním místě a třemi různými špatnými. */
-function make(question: string, correct: string | number, wrong: Wrong[], hint: string, explain: string): QuizQuestion {
-  const c = String(correct);
-  const seen = new Set([c]);
-  const options = [c];
-  const why = [''];
-  for (const w of wrong) {
-    const [value, reason] = Array.isArray(w) ? [String(w[0]), w[1] as string] : [String(w), ''];
-    if (seen.has(value)) continue;
-    seen.add(value);
-    options.push(value);
-    why.push(reason);
-    if (options.length === 4) break;
-  }
-  return { question, options, correct: 0, hint, explain, ...(why.some(Boolean) ? { why } : {}) };
-}
 
 // --- Akt I ---
 

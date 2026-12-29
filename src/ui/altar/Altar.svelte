@@ -1,6 +1,7 @@
 <!--
   Deska komnaty Oltář: řada krystalů s vahami a nad ní cíl, který oltář právě žádá.
-  Podle cfg.goal je cílem vzor na stěně (pattern), požadovaná váha na kamenném kole (value), skupina
+  Podle cfg.goal je cílem vzor na stěně (pattern; s presentation.glyphDoor glyf na dveřích a vedle něj
+  glyf z krystalů), požadovaná váha na kamenném kole (value), skupina
   čísel slovy (class), nebo deska výklenků pro všechny kombinace (all); počítadlo (presentation.counter)
   místo cíle ukáže čárky poutníků (Tally). Pod krystaly je živý součet, po vyřešení kvíz (Quiz),
   vedle volitelně zápisník (Ledger). Pravidla jsou v core/puzzles/altar.ts, stav v altarGame.svelte.ts.
@@ -12,6 +13,7 @@
   import { fly } from 'svelte/transition';
   import CrystalRow, { type WeightState } from '../CrystalRow.svelte';
   import Disc from '../Disc.svelte';
+  import Glyph from '../Glyph.svelte';
   import Ledger from '../Ledger.svelte';
   import MiniPattern from '../MiniPattern.svelte';
   import Pips from '../Pips.svelte';
@@ -21,6 +23,7 @@
   import { currentClass, currentTarget, goalCount } from '../../core/puzzles/altar';
   import { settings } from '../../game/settings.svelte.ts';
   import { boardLabel, sumShown } from '../../game/words/altarWords';
+  import { glyphWords } from '../../game/words/text';
   import type { AltarGame } from '../../game/archetypes/altarGame.svelte.ts';
   import { altarCrystal, altarWeightKnown } from '../screens/level/altarEvents';
 
@@ -34,6 +37,8 @@
   /** Číslice pod krystaly: podle komnaty, nebo natrvalo z nastavení. */
   const digits = $derived(level.presentation.showDigits || settings.alwaysDigits);
   const counter = $derived(!!level.presentation.counter);
+  /** Oltář s glyfem (V-0): cíl na dveřích je glyf a krystaly kreslí druhý glyf vedle něj. */
+  const glyphDoor = $derived(!!level.presentation.glyphDoor);
   /** Rozpracovaný vzor nebo váha; null po posledním cíli a u skupin a všech kombinací. */
   const target = $derived(currentTarget(cfg, st));
   /** Cíle po řadě (vzory nebo váhy). Skupiny a všechny kombinace seznam čísel nemají. */
@@ -129,6 +134,26 @@
       <div class="side">
       {#if counter}
         <Tally count={counted} pending={!st.complete} />
+      {:else if cfg.goal.kind === 'pattern' && glyphDoor}
+        <!-- Oltář s glyfem (V-0): glyf na dveřích a vedle něj glyf, který kreslí krystaly. -->
+        <div class="doors">
+          <div class="tablet stone">
+            <span class="tablet-label carved">Dveře</span>
+            <span class="tablet-recess stone-inset">
+              {#key shownPattern}
+                <span class="tablet-pattern" in:fly={{ y: -18, duration: 420 * m }}>
+                  <Glyph value={shownPattern} size={72} label={`Glyf na dveřích: ${glyphWords([shownPattern])}`} />
+                </span>
+              {/key}
+            </span>
+          </div>
+          <div class="tablet stone">
+            <span class="tablet-label carved">Krystaly</span>
+            <span class="tablet-recess stone-inset" class:match={st.mask === shownPattern}>
+              <Glyph value={st.mask} size={72} label={`Glyf z krystalů: ${glyphWords([st.mask])}`} />
+            </span>
+          </div>
+        </div>
       {:else if cfg.goal.kind === 'pattern'}
         <div class="tablet stone">
           <span class="tablet-label carved">Stěna</span>
@@ -307,6 +332,24 @@
   }
   .tablet-pattern {
     grid-area: 1 / 1;
+  }
+  /* Oltář s glyfem: dveře a glyf z krystalů vedle sebe, shoda rozzáří výklenek */
+  .doors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+  .doors .tablet-recess {
+    min-width: 112px;
+    min-height: 96px;
+    transition: box-shadow var(--t-med);
+  }
+  .doors .tablet-recess.match {
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.7),
+      inset 0 0 22px rgba(255, 200, 110, 0.4),
+      0 0 0 1px rgba(255, 217, 138, 0.5);
   }
 
   /* Výklenky pro kombinace (I-3) */

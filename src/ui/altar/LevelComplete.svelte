@@ -19,7 +19,7 @@
   import Seal from '../Seal.svelte';
   import DeepBranch from './DeepBranch.svelte';
   import { autofocus } from '../actions';
-  import { actOf, roomNumber } from '../../content/levels';
+  import { actOf, advancedRooms, roomNumber } from '../../content/levels';
   import { openKodex } from '../../game/nav.svelte.ts';
   import { fileLink, saveToFile } from '../../game/progress/progressLink.svelte.ts';
   import { plural } from '../../game/words/text';
@@ -67,6 +67,8 @@
   /** Odbočka do Hlubších síní; u brány posledního patra ji nabídne až závěrečná karta. */
   const branch = $derived(onDeep && !onEnd ? onDeep : null);
   const act = $derived(actOf(level.id));
+  /** Má patro Hlubší síně? Rozestavěné patro je ještě mít nemusí. */
+  const halls = $derived(advancedRooms(act).length > 0);
   /** Glyf dveří: Hlubší síň, kam odbočka vede, jinak první z nich (komnata 8). */
   const deepGlyph = $derived(act.glyphBase + (deepId ? roomNumber(deepId) : 8));
 
@@ -195,14 +197,14 @@
     {#if floorDone && hasNext}
       <!-- Že se otevřely Hlubší síně, říká odbočka nad tlačítky; tady jen, když odbočka není. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}.{branch
+        Brána patra {floorDone.numeral} je otevřená. Schody vedou dál: {floorDone.next}.{branch || !halls
           ? ''
           : ' Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.'}
       </p>
     {:else if floorDone}
       <!-- Že prototyp končí a další patro spí, řekne u brány posledního patra závěrečná karta. -->
       <p class="proto">
-        Brána patra {floorDone.numeral} je otevřená a s ní i Hlubší síně tohoto patra.{onEnd
+        Brána patra {floorDone.numeral} je otevřená{halls ? ' a s ní i Hlubší síně tohoto patra' : ''}.{onEnd
           ? ''
           : ` Dál prototyp zatím nevede${floorDone.next ? `, ${floorDone.next} ještě spí` : ''}.`}
       </p>

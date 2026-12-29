@@ -1,5 +1,5 @@
 /**
- * Rejstřík všech komnat: skládá patra z act1.ts–act4.ts, určuje pořadí (základní cesta, Hlubší
+ * Rejstřík všech komnat: skládá patra z act1.ts–act5.ts, určuje pořadí (základní cesta, Hlubší
  * síně), čísla bran a kam se jde po vyřešení. instantiate připraví komnatu ke hraní (vylosuje úlohy).
  * Používá ho skoro celá hra: navigace, postup (game/progress/), mapa, schody, učitelský režim.
  */
@@ -7,12 +7,13 @@ import { ACT_I } from './act1';
 import { ACT_II } from './act2';
 import { ACT_III } from './act3';
 import { ACT_IV } from './act4';
+import { ACT_V } from './act5';
 import { kodexById } from './kodex';
 import type { Rng } from '../core/random';
 import type { ActDef, LevelDef, PuzzleLevel } from './types';
 
 /** Patra observatoře, která prototyp obsahuje. */
-export const ACTS: ActDef[] = [ACT_I, ACT_II, ACT_III, ACT_IV];
+export const ACTS: ActDef[] = [ACT_I, ACT_II, ACT_III, ACT_IV, ACT_V];
 
 /** Všechny komnaty: po patrech, v každém patře podle čísla. */
 export const LEVELS: LevelDef[] = ACTS.flatMap((a) => a.levels);
@@ -61,6 +62,23 @@ export function basicRooms(act: ActDef): LevelDef[] {
 /** Komnaty Hlubších síní patra (8–15). */
 export function advancedRooms(act: ActDef): LevelDef[] {
   return act.levels.filter((l) => isAdvanced(l.id));
+}
+
+/** Jméno patra ve větě: „Patro IV“, závěr hry má číslo F a jmenuje se „Finále“. */
+export const floorName = (act: { numeral: string }): string => (act.numeral === 'F' ? 'Finále' : `Patro ${act.numeral}`);
+
+/**
+ * Má patro celou základní cestu 0–7 i s bránou? Patro V se staví po etapách (docs/PATRO-V.md,
+ * kap. 9) a do etapy 5 bránu nemá: hraje se, co je hotové, ale testy, které počítají s bránou
+ * a závěrečnou kartou, ho zatím přeskočí.
+ */
+export function hasBasicPath(act: ActDef): boolean {
+  return basicRooms(act).length === GATE + 1;
+}
+
+/** Má patro všechny Hlubší síně 8–15? Archiv Hlasů je dostane až ve verzích 0.5.x. */
+export function hasDeepHalls(act: ActDef): boolean {
+  return advancedRooms(act).length === ROOMS_PER_FLOOR - GATE - 1;
 }
 
 /** Id brány patra (komnata 7). */
@@ -129,6 +147,10 @@ function instantiatePuzzle(level: PuzzleLevel, rng: Rng): PuzzleLevel {
     case 'table':
       return level.generate ? { ...level, config: level.generate(rng) } : level;
     case 'mask':
+      return level.generate ? { ...level, config: level.generate(rng) } : level;
+    case 'healer':
+      return level.generate ? { ...level, config: level.generate(rng) } : level;
+    case 'mosaic':
       return level.generate ? { ...level, config: level.generate(rng) } : level;
     case 'machine':
       return level.generate ? { ...level, config: level.generate(rng) } : level;

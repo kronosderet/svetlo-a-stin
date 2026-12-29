@@ -8,14 +8,16 @@ import * as cascade from '../core/puzzles/cascade';
 import * as inscription from '../core/puzzles/inscription';
 import * as tide from '../core/puzzles/tide';
 import { KODEX } from './kodex';
-import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, instantiate, isAdvanced, isGateRoom, nextLevelId, partsOf, roomNumber } from './levels';
+import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, hasBasicPath, hasDeepHalls, instantiate, isAdvanced, isGateRoom, nextLevelId, partsOf, roomNumber } from './levels';
 import { seeded } from '../core/random';
 import { ARITY } from '../core/logic';
 import * as gate from '../core/puzzles/gate';
 import * as table from '../core/puzzles/table';
 import * as mask from '../core/puzzles/mask';
 import * as machine from '../core/puzzles/machine';
-import type { AltarLevel, CascadeLevel, GateLevel, InscriptionLevel, MachineLevel, MaskLevel, PuzzleLevel, TableLevel, TideLevel } from './types';
+import * as healer from '../core/puzzles/healer';
+import * as mosaic from '../core/puzzles/mosaic';
+import type { AltarLevel, CascadeLevel, GateLevel, HealerLevel, InscriptionLevel, MachineLevel, MaskLevel, MosaicLevel, PuzzleLevel, TableLevel, TideLevel } from './types';
 
 /** Kolik vylosovaných variant projde každá kontrola u komnat na procvičování. */
 const SEEDS = 150;
@@ -160,7 +162,7 @@ function inscriptionChecks(level: InscriptionLevel) {
 
   check(level, 'jde vyřešit bez chyby v ideálním počtu tahů', (level) => {
     const cfg = level.config;
-    let st = inscription.initInscription();
+    let st = inscription.initInscription(cfg);
     let guard = 0;
     while (!st.complete && guard++ < 300) {
       const task = inscription.currentTask(cfg, st)!;
@@ -498,6 +500,117 @@ function machineChecks(level: MachineLevel) {
   });
 }
 
+function mosaicChecks(level: MosaicLevel) {
+  check(level, 'má platná data', (level) => {
+    level.config.tasks.forEach((t) => {
+      expect(t.say.length).toBeGreaterThan(0);
+      if (t.mode === 'draw') {
+        expect(t.target.length % t.width).toBe(0);
+        // Mřížka na dotek má nejvýš 8 sloupců, ať má bod i na telefonu dost místa (R5).
+        expect(t.width).toBeLessThanOrEqual(8);
+        t.target.forEach((c) => expect(c >= 0 && c < t.colors).toBe(true));
+        expect(t.target.slice((t.given ?? 0) * t.width).some((c) => c > 0)).toBe(true);
+      }
+      if (t.mode === 'levels') {
+        expect(t.target.length).toBeLessThanOrEqual(8);
+        t.target.forEach((v) => expect(v >= 0 && v < t.levels).toBe(true));
+        expect(t.target.some((v) => v > 0)).toBe(true);
+      }
+      if (t.mode === 'shelf') {
+        // Volba je opravdu rozhodnutí: nejvěrnější záznam je jediný a o dost lepší, nejjemnější volby se nevejdou.
+        const all = t.sizes.flatMap((s) => t.depths.map((d) => ({ octaves: mosaic.octavesOf(t.record, s, d), error: mosaic.errorOf(t.record, s, d) })));
+        const fits = all.filter((o) => o.octaves <= t.capacity).sort((a, b) => a.error - b.error);
+        expect(fits.length).toBeGreaterThan(2);
+        expect(all.length).toBeGreaterThan(fits.length);
+        expect(fits[1].error - fits[0].error).toBeGreaterThan(0.008);
+        all.forEach((o) => expect(Number.isInteger(o.octaves)).toBe(true));
+      }
+      if (t.mode === 'runs') {
+        mosaic.runLengths(t.cells).forEach((n) => expect(n).toBeLessThanOrEqual(mosaic.MAX_RUN));
+        // Samé jedničky by seděly hned od začátku.
+        expect(mosaic.runLengths(t.cells).some((n) => n > 1)).toBe(true);
+      }
+      if (t.mode === 'decode') {
+        const codes = t.codes.map((c) => c.code);
+        // Žádný kód není začátkem jiného a strom je úplný (každé rozcestí má obě cesty).
+        codes.forEach((a, i) => codes.forEach((b, k) => expect(i !== k && b.startsWith(a)).toBe(false)));
+        expect(codes.reduce((s, c) => s + 2 ** -c.length, 0)).toBe(1);
+        [...t.text].forEach((c) => expect(t.codes.some((x) => x.char === c)).toBe(true));
+      }
+      if (t.mode === 'plant') {
+        expect([...t.order].sort()).toEqual(t.letters.map((_, k) => k));
+        expect(new Set(t.letters.map((l) => l.char)).size).toBe(t.codes.length);
+        t.codes.slice(1).forEach((c, k) => expect(c.length).toBeGreaterThanOrEqual(t.codes[k].length));
+        expect(mosaic.plantCost(t, t.order)).toBeGreaterThan(mosaic.plantBest(t));
+      }
+      if (t.mode === 'estimate') {
+        t.bases.forEach((b, k) => expect(b.why === '').toBe(k === t.base));
+        const values = t.values.map((v) => Number(v.replace(/\s/g, '')));
+        values.forEach((v, k) => expect(k === 0 || v / values[k - 1] >= 7).toBe(true));
+        expect(values[0]).toBeGreaterThanOrEqual(1);
+        expect(t.sum).toContain(t.values[t.value]);
+      }
+      if (t.mode === 'walk') {
+        // Adresy jsou různé a seřazené, každý odkaz někam vede a cesta skončí.
+        const at = t.shelves.map((s) => s.at);
+        expect([...new Set(at)].sort((a, b) => a - b)).toEqual(at);
+        t.shelves.forEach((s) => expect(s.next === undefined || at.includes(s.next)).toBe(true));
+        const path = mosaic.walkPath(t);
+        expect(mosaic.shelfAt(t, path[path.length - 1]).next).toBeUndefined();
+        expect(mosaic.lettersOn(t, path).length).toBeGreaterThanOrEqual(4);
+      }
+      if (t.mode === 'choice') {
+        expect(t.options.length).toBeGreaterThanOrEqual(2);
+        expect(new Set(t.options.map((o) => o.label)).size).toBe(t.options.length);
+        t.options.forEach((o, k) => (k === t.correct ? expect(o.why).toBe('') : expect(o.why.length).toBeGreaterThan(10)));
+      }
+    });
+    commonChecks(level);
+  });
+
+  check(level, 'jde vyřešit podle nápověd v ideálním počtu tahů', (level) => {
+    const cfg = level.config;
+    let st = mosaic.initMosaic(cfg);
+    for (let guard = 0; !st.complete && guard < 400; guard++) {
+      const h = mosaic.hint(cfg, st);
+      st = mosaic.act(cfg, st, h ? mosaic.hintAction(st, h) : { do: 'confirm' }).state;
+    }
+    expect(st.complete).toBe(true);
+    expect(st.mistakes + st.strays).toBe(0);
+    expect(st.moves).toBe(mosaic.par(cfg));
+  });
+}
+
+function healerChecks(level: HealerLevel) {
+  check(level, 'má platná data', (level) => {
+    level.config.tasks.forEach((t) => {
+      expect(t.say.length).toBeGreaterThan(0);
+      if (t.mode === 'sort') {
+        t.boards.forEach((b) => expect(b).toHaveLength(8));
+        // Aspoň jedna oktáva je poškozená a aspoň jedna v pořádku.
+        expect(new Set(t.boards.map(healer.damaged)).size).toBe(2);
+        return;
+      }
+      expect(t.good).toHaveLength(healer.CELLS[t.layout]);
+      expect(healer.ringing(t.layout, t.good)).toEqual([]);
+      // Zpráva není samé světlo ani samá tma.
+      expect(new Set(t.good).size).toBe(2);
+      if (t.mode === 'find') expect(t.flaw >= 0 && t.flaw < t.good.length).toBe(true);
+    });
+    commonChecks(level);
+  });
+
+  check(level, 'jde vyřešit podle nápověd v ideálním počtu tahů', (level) => {
+    const cfg = level.config;
+    let st = healer.initHealer(cfg);
+    for (let guard = 0; !st.complete && guard < 200; guard++) {
+      const h = healer.hint(cfg, st);
+      st = healer.act(cfg, st, h ? healer.hintAction(h) : { do: 'confirm' }).state;
+    }
+    expect(st).toMatchObject({ complete: true, mistakes: 0, moves: healer.par(cfg) });
+  });
+}
+
 function puzzleChecks(level: PuzzleLevel) {
   if (level.kind === 'altar') altarChecks(level);
   else if (level.kind === 'inscription') inscriptionChecks(level);
@@ -506,6 +619,8 @@ function puzzleChecks(level: PuzzleLevel) {
   else if (level.kind === 'gate') gateChecks(level);
   else if (level.kind === 'mask') maskChecks(level);
   else if (level.kind === 'machine') machineChecks(level);
+  else if (level.kind === 'mosaic') mosaicChecks(level);
+  else if (level.kind === 'healer') healerChecks(level);
   else tableChecks(level);
 }
 
@@ -541,14 +656,17 @@ for (const act of ACTS) {
 
     it('základní cesta má nultou komnatu a komnaty 1–7, Hlubší síně čísla 8–15 vzestupně', () => {
       const basic = act.levels.filter((l) => !isAdvanced(l.id));
-      expect(basic.map((l) => l.id)).toEqual(Array.from({ length: GATE + 1 }, (_, k) => `${act.numeral}-${k}`));
+      const ids = Array.from({ length: GATE + 1 }, (_, k) => `${act.numeral}-${k}`);
+      // Rozestavěné patro (docs/PATRO-V.md, kap. 9) má zatím jen začátek základní cesty, bez mezer.
+      expect(basic.map((l) => l.id)).toEqual(hasBasicPath(act) ? ids : ids.slice(0, basic.length));
       // Nultá komnata jen ukáže nápad patra: žádný kvíz ani záznam Kodexu.
       const zero = basic[0];
       expect(zero.kodex).toBeUndefined();
       expect(zero.kind !== 'mixed' && zero.quiz).toBeFalsy();
       const deep = act.levels.filter((l) => isAdvanced(l.id)).map((l) => roomNumber(l.id));
-      // Patra I a II mají Hlubší síně celé, další se doplňují.
-      expect(deep).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
+      // Rozestavěné patro může mít jen začátek Hlubších síní, bez mezer.
+      const full = [8, 9, 10, 11, 12, 13, 14, 15];
+      expect(deep).toEqual(hasDeepHalls(act) ? full : full.slice(0, deep.length));
       deep.forEach((n, k) => {
         expect(n).toBeGreaterThan(GATE);
         expect(n).toBeLessThanOrEqual(15);
@@ -565,18 +683,24 @@ describe('celá observatoř', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('každý záznam Kodexu odemyká právě jeden level', () => {
+  it('každý záznam Kodexu odemyká právě jeden level, společný záznam (docs/PATRO-V.md, kap. 2.3) dva', () => {
+    const SHARED: Record<string, number> = { glyf: 2 };
     for (const entry of KODEX) {
-      expect(LEVELS.filter((l) => l.kodex === entry.id)).toHaveLength(1);
+      expect(LEVELS.filter((l) => l.kodex === entry.id), entry.id).toHaveLength(SHARED[entry.id] ?? 1);
     }
   });
 
-  it('glyfy Kodexu jsou různé a nesou znamení patra (střed 16, kosočtverec 32)', () => {
+  it('glyfy Kodexu jsou různé a nesou znamení patra (střed 16, kosočtverec 32…, maska 112)', () => {
     expect(new Set(KODEX.map((e) => e.glyph)).size).toBe(KODEX.length);
+    expect(new Set(ACTS.map((a) => a.glyphBase)).size).toBe(ACTS.length);
+    ACTS.forEach((act) => expect(act.glyphBase & ~112, act.numeral).toBe(0));
+    // Společný záznam má znamení patra, ve kterém je doma: první komnaty, která ho přeloží.
+    const home = new Map<string, string>();
+    for (const l of LEVELS) if (l.kodex && !home.has(l.kodex)) home.set(l.kodex, l.id);
     for (const act of ACTS) {
-      for (const l of act.levels.filter((l) => l.kodex)) {
+      for (const l of act.levels.filter((l) => l.kodex && home.get(l.kodex) === l.id)) {
         const glyph = KODEX.find((e) => e.id === l.kodex)!.glyph;
-        expect(glyph & 48).toBe(act.glyphBase);
+        expect(glyph & 112).toBe(act.glyphBase);
       }
     }
   });
@@ -593,7 +717,8 @@ describe('celá observatoř', () => {
     expect(nextLevelId('III-0')).toBe('III-1');
     expect(nextLevelId('III-7')).toBe('IV-0');
     expect(nextLevelId('IV-0')).toBe('IV-1');
-    expect(nextLevelId('IV-7')).toBeNull();
+    expect(nextLevelId('IV-7')).toBe('V-0');
+    expect(nextLevelId('V-0')).toBe('V-1');
     expect(nextLevelId('IV-14')).toBe('IV-15');
     expect(nextLevelId('IV-15')).toBeNull();
     expect(nextLevelId('III-14')).toBe('III-15');
@@ -604,7 +729,9 @@ describe('celá observatoř', () => {
     expect(nextLevelId('II-10')).toBe('II-11');
     expect(nextLevelId('II-14')).toBe('II-15');
     expect(nextLevelId('II-15')).toBeNull();
-    expect(BASIC_PATH.map((l) => l.id)).toHaveLength(32);
+    expect(BASIC_PATH.filter((l) => ACTS.indexOf(actOf(l.id)) < 4)).toHaveLength(32);
+    // Patra I až IV jsou celá, patro V se staví (docs/PATRO-V.md, kap. 9).
+    expect(ACTS.slice(0, 4).every((a) => hasBasicPath(a) && hasDeepHalls(a))).toBe(true);
     expect(actOf('II-3').numeral).toBe('II');
     expect(ACTS[ACTS.length - 1].nextAct).toBeDefined();
     ACTS.slice(0, -1).forEach((a) => expect(a.nextAct).toBeUndefined());

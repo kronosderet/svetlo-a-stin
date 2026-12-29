@@ -7,7 +7,7 @@
  * - Pracovní list: otázky z kvízů zvolené části patra (WorksheetScreen.svelte).
  * Šablona platí i pro patro V: jeho komnaty dostanou záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
  * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/tests/teacher.test.ts.
- * Data jsou tu, ne v act1.ts až act4.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
+ * Data jsou tu, ne v act1.ts až act5.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
  */
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
 import { shuffleOptions, shuffled, type Rng } from '../core/random';
@@ -37,6 +37,8 @@ export const GOALS = [
   { id: 'ascii', area: 'Kódování', label: 'ASCII' },
   { id: 'parita', area: 'Kódování', label: 'parita a oprava chyb' },
   { id: 'obrazZvuk', area: 'Kódování', label: 'obraz a zvuk jako řady čísel' },
+  { id: 'komprese', area: 'Kódování', label: 'bezztrátová a ztrátová komprese' },
+  { id: 'velikost', area: 'Kódování', label: 'odhad velikosti záznamu' },
   { id: 'doplnek', area: 'Kódování', label: 'záporná čísla ve dvojkovém doplňku' },
   { id: 'soucastky', area: 'Abstrakce', label: 'skládání součástek z jednodušších' },
   { id: 'program', area: 'Abstrakce', label: 'program jako posloupnost bitů' },
@@ -81,6 +83,8 @@ export const TEACHER_FLOORS: Record<string, TeacherFloor> = {
   II: { basic: '40 až 50 minut, jedna hodina, pomalejším se brána nemusí vejít (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
   III: { basic: '12 až 45 minut, jedna hodina, pro slabší na hraně (odhad bez měření)', deep: 'jedna až dvě hodiny (odhad bez měření)' },
   IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)', deep: 'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)' },
+  // Patro V se staví po etapách (docs/PATRO-V.md, kap. 9): odhad celé základní cesty je z konceptu, kap. 7.
+  V: { basic: 'asi 45 až 60 minut, jedna hodina (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření, Hlubší síně Archivu přijdou ve verzích 0.5.x)' },
 };
 
 /** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */
@@ -407,6 +411,99 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = {
     notation: 'registry + hodiny + ALU + řadič = procesor',
     quiz: ['sekvenční obvod: který potřebuje hodinový signál'],
     goals: ['citac', 'klopnyObvod', 'soucastky'],
+  },
+
+  // Patro V: Archiv Hlasů
+  'V-0': { concept: 'Úvod: znak ze čtyř stran zapisuje čtyři bity (bez nového pojmu)' },
+  'V-1': {
+    concept: 'Šestnáctková číslice jako zápis čtyř bitů, bajt jako dvě šestnáctkové číslice; šestnáctkovou soustavu poprvé potká i hráč základní cesty',
+    notation: '1010₂ = A₁₆; 1010 1100₂ = AC₁₆',
+    quiz: ['proč má šestnáctková soustava 16 číslic', 'bajt dvěma šestnáctkovými číslicemi'],
+    goals: ['sestnactkova', 'bajt'],
+  },
+  'V-2': {
+    concept: 'Znak jako číslo podle tabulky ASCII, velké a malé písmeno se liší jedním bitem',
+    notation: 'E = 45₁₆ = 0100 0101₂',
+    quiz: ['kterým bitem se liší velké a malé písmeno', 'proč v ASCII nejsou česká písmena'],
+    goals: ['ascii'],
+  },
+  'V-3': {
+    concept: 'Barva jako tři bajty RGB, zápis #RRGGBB, sčítání světel',
+    notation: '#FF8800: červená 255, zelená 136, modrá 0',
+    quiz: ['kolik barev rozliší tři bajty', 'součet červeného a zeleného světla'],
+    goals: ['obrazZvuk'],
+  },
+  'V-4': {
+    concept: 'Rastrový obraz: rozlišení a barevná hloubka, velikost obrazu, volba podle druhu obrazu',
+    notation: 'velikost = šířka · výška · hloubka',
+    quiz: ['velikost obrazu v bajtech z rozlišení a počtu odstínů', 'jak se projeví malá barevná hloubka'],
+    goals: ['obrazZvuk', 'velikost'],
+  },
+  'V-5': {
+    concept: 'Digitalizace zvuku: vzorkovací frekvence, bitová hloubka a zkreslení při řídkém vzorkování (aliasing)',
+    notation: 'vzorkovací frekvence > 2 · nejvyšší frekvence zvuku',
+    quiz: ['proč CD vzorkuje 44 100krát za sekundu', 'co řídké vzorkování v telefonu ztratí'],
+    goals: ['obrazZvuk', 'velikost'],
+  },
+  'V-6': {
+    concept: 'Bezztrátová komprese (délky úseků, RLE), kdy nepomůže, a ztrátová komprese: co zahodit a kdy to nejde',
+    notation: 'AAAAAAAABBBB → 8A4B',
+    quiz: ['zápis řady délkami úseků', 'proč se zkrácené fotky dál nezmenší'],
+    goals: ['komprese', 'velikost'],
+  },
+  'V-7': {
+    concept: 'Brána: text, obraz a zvuk jako čísla, velikost záznamu a volba, co smí být ztrátové',
+    notation: '0100 1000₂ = 72 = H; 8 · 8 · 2 = 128 bitů = 16 bajtů',
+    quiz: ['co znamená bajt bez znalosti kódování', 'moderní jméno znakové tabulky'],
+    goals: ['ascii', 'obrazZvuk', 'komprese', 'velikost'],
+  },
+  'V-8': {
+    concept: 'Paritní bit: doplnění na sudý počet jedniček a odhalení jedné chyby',
+    notation: 'C = 100 0011₂ → 1100 0011₂',
+    quiz: ['co paritní bit udělá po dvou chybách', 'poškozený bajt podle počtu jedniček'],
+    goals: ['parita'],
+  },
+  'V-9': {
+    concept: 'Dvourozměrná parita: místo jedné chyby z řádku a sloupce a její oprava',
+    notation: 'n · n bitů, 2n paritních bitů',
+    quiz: ['chyba v samotném paritním bitu', 'počet paritních bitů pro desku n · n'],
+    goals: ['parita'],
+  },
+  'V-10': {
+    concept: 'Hammingův kód (7,4): tři paritní bity najdou a opraví jednu chybu ze sedmi míst',
+    notation: 'místo chyby = součet vah, které nesedí; 1 + 4 = 5',
+    quiz: ['počet paritních bitů pro 15 míst', 'místo chyby podle kruhů, které se ozvaly'],
+    goals: ['parita', 'dvojkova'],
+  },
+  'V-11': {
+    concept: 'Unicode a UTF-8: písmeno s diakritikou má dva bajty, text čtený jinou znakovou sadou',
+    notation: 'r = 72₁₆; ř = C5 99₁₆',
+    quiz: ['velikost českého slova v bajtech', 'co je v bajtech emoji'],
+    goals: ['ascii', 'velikost'],
+  },
+  'V-12': {
+    concept: 'Kód s proměnnou délkou (prefixový, Huffmanův): čtení podle stromu a rozmístění znaků podle četnosti',
+    notation: 'A = 0, K = 10, R = 110, T = 111',
+    quiz: ['délka slova v bitech podle kódů', 'proč jde zprávu číst bez mezer'],
+    goals: ['komprese', 'velikost'],
+  },
+  'V-13': {
+    concept: 'Jednotky kB, MB, GB a odhad velikosti se zdůvodněním',
+    notation: '512 GB = 512 000 MB; 512 000 : 4 = 128 000',
+    quiz: ['minuty hudby z CD na disku', 'čím se liší odhad od hádání'],
+    goals: ['velikost'],
+  },
+  'V-14': {
+    concept: 'Adresa a ukazatel, spojový seznam, vložení prvku přepsáním jednoho ukazatele',
+    notation: '[3A] = K, 5C; [5C] = O, 91',
+    quiz: ['rozdíl mezi adresou a obsahem', 'ukazatel na sebe a nekonečná smyčka'],
+    goals: ['sestnactkova', 'program'],
+  },
+  'V-15': {
+    concept: 'Velká brána: oprava Hammingovým kódem, ukazatele, UTF-8 a prefixový kód v jednom záznamu',
+    notation: 'komprese → kontrola chyb → adresa',
+    quiz: ['pořadí komprese a ochrany proti chybám', 'moderní jméno ukazatele'],
+    goals: ['parita', 'ascii', 'komprese'],
   },
 };
 

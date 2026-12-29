@@ -65,6 +65,9 @@ export interface Confusion {
   allowed: (text: string, owner: TextOwner) => boolean;
 }
 
+/** Záznamy Kodexu, které překládají hlídače jako paritní bity (V-8 až V-10 a shrnutí síní). */
+export const GUARD_LAWS: readonly string[] = ['hlidac', 'kriz', 'kruhy', 'archiv-hloub'];
+
 /** Celé věty textu (pro pravidla „jen v jedné větě“). */
 export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/u);
 
@@ -73,7 +76,8 @@ export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/u
  * - „přetečení“ (podstatné jméno) jen u nádoby (II-5, II-7, Kodex nádoby) a u doplňku (II-13,
  *   Kodex doplňku), jinde jen jako „přetečení nádoby“ nebo „přetečení se znaménkem“; sloveso
  *   „přeteče“ je volné (dvojice přeteče jako jedno světlo);
- * - „parita“ jen v jediné vysvětlující větě záznamu 'parita' (sudost a lichost, C4);
+ * - „parita“ jen v jediné vysvětlující větě záznamu 'parita' (sudost a lichost, C4) a v záznamech
+ *   hlídačů z patra V, které paritní bit překládají; Echo a kvízy mluví o hlídači;
  * - „odliv“ jen u posunu vpravo (II-6, Kodex Přílivu a odlivu), odčítání je Výpůjčka;
  * - „spodní číslice“ se píše „nižší řád“ (C6).
  * Značky × a ÷ hlídá zvlášť signsIn: v Kodexu a kvízech jen u pák a kola (R7).
@@ -87,10 +91,11 @@ export const CONFUSIONS: readonly Confusion[] = [
       [...text.matchAll(/[Pp]řetečení(m)?(?! se znaménkem| nádoby)/gu)].length === 0,
   },
   {
-    name: 'parita mimo vysvětlující větu záznamu parita',
+    name: 'parita mimo vysvětlující větu záznamu parita a záznamy hlídačů',
     re: /(?<!\p{L})[Pp]arit/u,
     allowed: (text, owner) =>
-      owner.kind === 'kodex' && owner.id === 'parita' && sentences(text).filter((s) => /[Pp]arit/u.test(s)).length === 1,
+      (owner.kind === 'kodex' && GUARD_LAWS.includes(owner.id)) ||
+      (owner.kind === 'kodex' && owner.id === 'parita' && sentences(text).filter((s) => /[Pp]arit/u.test(s)).length === 1),
   },
   {
     name: 'odliv jinde než u posunu',
@@ -108,9 +113,11 @@ export const CONFUSIONS: readonly Confusion[] = [
 /**
  * Značky × a ÷ v Kodexu a kvízech (R7): školně · a :, lumenitské ×2 a ÷2 zůstávají jen na pákách
  * a na kole, takže smí stát jen hned za slovem páka nebo kolo („páka ×2“, „kolo žádá ÷ 8“).
+ * Rozměr mřížky („16 × 16 bodů“, „bloky 2 × 2“) není násobení a píše se křížkem i ve škole.
  */
 export function signsIn(text: string): string[] {
   return [...text.matchAll(/[×÷]/gu)]
+    .filter((m) => !(/\d $/u.test(text.slice(0, m.index)) && /^× \d+( bod|(?=[ ,.?)]|$))/u.test(text.slice(m.index)) && /(\d+) × \1(?!\d)/u.test(text.slice(Math.max(0, m.index - 4), m.index + 6))))
     .filter((m) => !/(?<!\p{L})([Pp]ák\p{L}*|[Kk]ol(o|a|e|u|em))( žádá)? $/u.test(text.slice(0, m.index)))
     .map((m) => text.slice(Math.max(0, m.index - 20), m.index + 5));
 }

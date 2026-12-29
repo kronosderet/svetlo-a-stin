@@ -42,7 +42,7 @@
   const echo = $derived(endEcho(level.id));
   /** Souhrn každého patra (komnaty, pečetě, zákony) z uloženého postupu. */
   const floors = $derived(ACTS.map((a) => floorTally(a, progress.levels, progress.kodex)));
-  const total = $derived(totalTally(floors));
+  const total = $derived(totalTally(floors, progress.kodex));
   /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
   /** Glyf dveří odbočky: Hlubší síň, kam vede, jinak první z nich (komnata 8). */

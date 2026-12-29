@@ -441,7 +441,8 @@ describe('B6: Desku znám jen u zkoumání v III-2 až III-4', () => {
       for (const l of act.levels) {
         const parts = partsOf(l);
         parts.forEach((p, k) => {
-          if (!p.presentation.knownBoard) return;
+          // Glyfy znám ve V-1 je Nápis (src/tests/floor5Content.test.ts).
+          if (!p.presentation.knownBoard || p.kind === 'inscription') return;
           flagged.push(p.id);
           expect(p.kind).toBe('gate');
           if (p.kind === 'gate') expect(p.config.tasks.every((t) => t.mode === 'explore')).toBe(true);
