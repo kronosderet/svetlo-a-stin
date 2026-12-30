@@ -653,12 +653,15 @@
       grid-column: 2;
       grid-row: auto;
     }
-    /* Porovnání po chybě: obě kombinace v jednom řádku, ať se vejde nad trám. */
+    /* Porovnání po chybě přes celou šířku, od 620 px obě kombinace v jednom řádku: ať se vejde nad trám. */
     .with-book .main > .compare {
       grid-column: 1 / -1;
       grid-row: auto;
       width: min(640px, 100%);
     }
+  }
+  /* Na nejužších telefonech se obě kombinace do jednoho řádku nevejdou (anglicky) a zůstanou pod sebou. */
+  @media (min-width: 620px) and (max-height: 500px) and (orientation: landscape) {
     .with-book .cmp-grid {
       grid-template-columns: repeat(4, auto);
     }

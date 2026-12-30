@@ -95,8 +95,11 @@
   $effect(() => {
     if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
   });
-  /** Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu. */
-  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : null);
+  /**
+   * Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu.
+   * Točitý kámen patří i sem: turning se nezmění, když ukázka míří na kámen, kterého se hráč dotkl naposledy.
+   */
+  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : `zdroj ${hl.socket}`);
   $effect(() => {
     if (hintSpot) showInside(wrapEl, '.hl');
   });
@@ -257,7 +260,7 @@
             onclick={() => game.placeRune(pickSlot.id, rune)}
           >
             <RuneIcon {rune} size={28} />
-            <span>{RUNE_NAME[rune]}{#if translated(rune)}<span class="modern"> · {RUNE_MODERN[rune]}</span>{/if}</span>
+            <span>{RUNE_NAME[rune]}{#if translated(rune)}{' '}<span class="modern">· {RUNE_MODERN[rune]}</span>{/if}</span>
           </button>
         {/each}
       </div>

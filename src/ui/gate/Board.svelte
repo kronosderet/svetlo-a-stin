@@ -281,7 +281,7 @@
         {#if numbered}<span class="no" aria-hidden="true">{nodeNo(g.id)}</span>{/if}
       </button>
       {#if r && !veiled}
-        <span class="rune-name">{RUNE_NAME[r]}{#if translated(r) && (circuit.nodes.length === 1 || RUNE_NAME[r].length + RUNE_MODERN[r].length < 15)}<span class="modern"> · {RUNE_MODERN[r]}</span>{/if}</span>
+        <span class="rune-name">{RUNE_NAME[r]}{#if translated(r) && (circuit.nodes.length === 1 || RUNE_NAME[r].length + RUNE_MODERN[r].length < 15)}{' '}<span class="modern">· {RUNE_MODERN[r]}</span>{/if}</span>
       {/if}
     </div>
   {/each}

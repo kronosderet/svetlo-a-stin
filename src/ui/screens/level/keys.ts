@@ -18,6 +18,7 @@ import type { HealerGame } from '../../../game/archetypes/healerGame.svelte.ts';
 import type { MosaicGame } from '../../../game/archetypes/mosaicGame.svelte.ts';
 import type { SongGame } from '../../../game/archetypes/songGame.svelte.ts';
 import * as sound from '../../../audio/sound';
+import { byKeyboard } from './keyboardFocus';
 
 /** Hra kteréhokoli archetypu; podle kind se zúží na konkrétní třídu. */
 export type AnyGame = AltarGame | InscriptionGame | CascadeGame | TideGame | GateGame | TableGame | MaskGame | MachineGame | MosaicGame | HealerGame | SongGame;
@@ -81,7 +82,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   }
   if (game.kind === 'cascade' && game.playing && ev.key === 'Enter') {
     // Buňku vybranou klávesnicí přepne Enter sám; po kliknutí myší Enter výsledek potvrdí.
-    const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+    const keyboardFocus = ev.target instanceof HTMLButtonElement && byKeyboard(ev.target);
     if (!keyboardFocus) {
       game.confirm();
       return true;
@@ -89,7 +90,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   }
   if ((game.kind === 'gate' || game.kind === 'table') && game.playing && ev.key === 'Enter') {
     // Kámen nebo buňku vybranou klávesnicí přepne Enter sám; jinak Enter spustí Zkoušku nebo potvrdí desku.
-    const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+    const keyboardFocus = ev.target instanceof HTMLButtonElement && byKeyboard(ev.target);
     if (!keyboardFocus) {
       if (game.kind === 'gate' && game.view.task.mode === 'slots') game.test();
       else if (game.kind === 'table' && game.view.task.mode === 'fill') game.confirm();
@@ -98,7 +99,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     }
   }
   if (game.kind === 'machine' && (game.playing || game.free)) {
-    const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+    const keyboardFocus = ev.target instanceof HTMLButtonElement && byKeyboard(ev.target);
     // T = tep Srdce (u strojů s ozvěnami s tepem); Enter spustí Zkoušku, když není vybraný kámen.
     if ((ev.key === 't' || ev.key === 'T') && game.canBeat) {
       if (!ev.repeat) game.pulse();
@@ -111,14 +112,14 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
   }
   if (game.kind === 'healer' && game.playing && ev.key === 'Enter' && game.view.task.mode !== 'find') {
     // Hlídače nebo oktávu vybranou klávesnicí stiskne Enter sám; jinak potvrdí desku.
-    if (!(ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible'))) {
+    if (!(ev.target instanceof HTMLButtonElement && byKeyboard(ev.target))) {
       game.confirm();
       return true;
     }
   }
   if (game.kind === 'mosaic' && game.playing && ev.key === 'Enter') {
     // Bod nebo kartu vybranou klávesnicí stiskne Enter sám; jinak potvrdí záznam.
-    const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+    const keyboardFocus = ev.target instanceof HTMLButtonElement && byKeyboard(ev.target);
     if (!keyboardFocus && canConfirm(game.view.task, game.state)) {
       game.confirm();
       return true;
@@ -131,7 +132,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     }
     // Krystal, kartu nebo řádek vybraný klávesnicí stiskne Enter sám; jinak udeří rozkaz nebo zazpívá píseň.
     const target = ev.target as HTMLElement | null;
-    const ownButton = target instanceof HTMLButtonElement && !target.closest('.dial') && target.matches(':focus-visible');
+    const ownButton = target instanceof HTMLButtonElement && !target.closest('.dial') && byKeyboard(target);
     if (ev.key === 'Enter' && !ownButton && game.playing && game.ready) {
       game.sing();
       return true;
@@ -167,7 +168,7 @@ export function puzzleKey(game: AnyGame, ev: KeyboardEvent): boolean {
     }
     // Potvrdit (Dělení posunem): páku vybranou klávesnicí stiskne Enter sám, jinak Enter potvrdí.
     if (ev.key === 'Enter' && game.playing && game.level.config.confirm) {
-      const keyboardFocus = ev.target instanceof HTMLButtonElement && ev.target.matches(':focus-visible');
+      const keyboardFocus = ev.target instanceof HTMLButtonElement && byKeyboard(ev.target);
       if (!keyboardFocus) {
         game.confirm();
         return true;

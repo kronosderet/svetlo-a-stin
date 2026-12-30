@@ -141,7 +141,8 @@ Cíl je, aby hráč se čtečkou obrazovky slyšel totéž, co vidící hráč v
   ukázkou kroku).
 - **Klávesnice:** každý prvek jde ovládat klávesnicí s viditelným fokusem. Zkratky hádanek jsou
   v `src/ui/screens/level/keys.ts`. Po vstupu do komnaty skočí fokus na její nadpis, mezi částmi
-  smíšené komnaty na jméno nové části (`catchFocus` v `src/ui/actions.ts`).
+  smíšené komnaty na jméno nové části (`catchFocus` v `src/ui/actions.ts`). Při listování ve volné hře
+  zůstane na použité šipce nebo kosočtverci.
 - **Dotyk:** dotykové cíle aspoň 44 × 44 px. Každé přetažení musí mít náhradu dotykem.
 - **Zařízení:** počítač (i školní 1366 × 768), tablet a telefon na šířku (rozhodnutí R5
   v docs/PLAN-OPRAV.md). Desky se navrhují do šířky 640 px. Vyzkoušejte telefon na šířku (výška do

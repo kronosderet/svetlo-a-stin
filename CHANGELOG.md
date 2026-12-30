@@ -50,12 +50,15 @@ verze ale starší verze nepřečte (rozvržení 7).
 - Nápověda během pauzy, znějící písně a přitékání nic nezapočítá. Podržená klávesa H nebo Enter vezme jen jednu.
 - Točité kameny v Bráně a Dílně mají větší plochu. Na malém displeji je u desky volba, odkud do kamene teče světlo,
   a ukázka kroku posune desku tak, aby byl zvýrazněný kámen nebo krystal vidět.
-- Lampy a runy na Desce zákona a tlačítka na trámu telefonu na šířku mají dotykovou plochu 44 px.
+- Lampy a runy na Desce zákona a tlačítka na trámu telefonu na šířku mají dotykovou plochu 44 px a Potvrdit je na desce
+  vidět bez posouvání.
+- Na telefonu od 360 px se vejde celá deska II-10 Násobení po lumenitsku a dlouhé názvy komnat nejsou useknuté.
 - Kniha znaků, Poslední zpráva a Háčky a čárky: na telefonu jsou při čtení vidět krystaly i kotouče naráz.
 - Mapa na telefonu a tabletu: všech šest záložek pater se vejde na pergamen, kompas nestojí v nápisu Finále
   a razítko Vstoupit nezakrývá názvy Hlubších síní.
 - Klávesnice a čtečka: Tab neuteče z otevřeného okna, fokus se vrátí, odkud hráč přišel, a po chybě v kvízu
-  zůstane na odpovědi. Číslice jdou psát i horní řadou české klávesnice bez Shiftu.
+  zůstane na odpovědi. Číslice jdou psát i horní řadou české klávesnice bez Shiftu. Enter potvrdí desku i po
+  kliknutí myší a ve volné hře jde Enterem listovat úlohami přes všechny části komnaty.
 - Čitelnější popisky na kameni a dřevě, nuly v tabulkách a váhy u strojů.
 - Tlačítko na trámu se jmenuje Začít znovu, protože Znovu je teď rozkaz Srdce.
 
@@ -65,11 +68,13 @@ verze ale starší verze nepřečte (rozvržení 7).
 - **Archiv Hlasů je kratší:** základní cesta má 48 úloh místo 61 a 11 otázek místo 14. Kdo zná glyfy i dvojznak
   z Hlubších síní, přejde v Šestnácti znacích rovnou k otázkám.
 - V-3: barvu míchá hráč okem podle dlaždice, popis slovy je na jedno tlačítko zdarma.
-- V-6: ztrátový zápis barevného obrazu už není výběr ze tří hotových odpovědí. Hráč volí, jestli má jas a barvu
-  každý bod svou, nebo celý blok společnou, a hned vidí záznam vedle předlohy i kolik oktáv zabere jas a kolik barva.
+- V-6: ztrátový zápis barevného obrazu už není výběr ze tří hotových odpovědí. Hráč nastaví zvlášť jas
+  a zvlášť barvu, buď pro každý bod, nebo společně pro celý blok. Hned vidí záznam vedle předlohy i to, kolik oktáv
+  zabere jas a kolik barva.
 - Nápovědy v Archivu radí k úloze, která je právě na obrazovce, i v částech s více druhy úloh.
 - V-5 a V-7: police s rychlou vlnou sedí s pravidlem o víc než dvou měřeních na kmit. Vlnu jde nakreslit jedním
-  tahem a celý tah vrátí jedno Zpět. Čára, kterou má hráč ve V-5 změřit, vede přesně přes správné výšky.
+  tahem a celý tah vrátí jedno Zpět. Čára, kterou má hráč ve V-5 změřit, už v žádném sloupci neprochází uprostřed
+  mezi dvěma výškami, takže je jasné, která je správná.
 - V-7 a V-15: po chybě v rozhodnutí přijde jedna podobná úloha s jinými čísly.
 - Echo v Archivu a ve Finále vedle lumenitských slov říká i dnešní, třeba oktáva (bajt) nebo hlídač (paritní bit).
 - Opravené výpočty a vysvětlení: 512 GB fotek, velikost obrazu s barvou po blocích, lichý počet světel u hlídače,
@@ -90,9 +95,9 @@ verze ale starší verze nepřečte (rozvržení 7).
 **Angličtina:** opravy chyb používají učebnicové error, detect, correct a position, hlášky Kaskády nemíchají left
 ve významu zbývá se směrem vlevo a V-12 se jmenuje Short Paths for Common Letters.
 
-**Pro vývojáře:** `npm run pruchod` projde před vydáním celou hru v nainstalovaném Edge nebo Chrome, česky i anglicky,
-na počítači i telefonu, a hlídá konzoli, rozložení, okna s fokusem a úklid po odchodu z komnaty
-([docs/TESTY.md](docs/TESTY.md)). Náhodný hráč projde v testech všechny komnaty náhodnými tahy a pak je dohraje podle
+**Pro vývojáře:** `npm run pruchod` před vydáním otevře v nainstalovaném Edge nebo Chrome všech 84 komnat, česky
+i anglicky, na počítači i telefonu, a z každého archetypu aspoň jednu komnatu dohraje. Hlídá konzoli, rozložení, okna
+s fokusem a úklid po odchodu z komnaty ([docs/TESTY.md](docs/TESTY.md)). Náhodný hráč projde v testech všechny komnaty náhodnými tahy a pak je dohraje podle
 ukázky kroku (`src/tests/randomPlay.test.ts`), rozhraní komnaty hlídá `src/tests/roomUi.test.ts` a postup ve více kartách
 `src/game/progress/tabs.test.ts`.
 

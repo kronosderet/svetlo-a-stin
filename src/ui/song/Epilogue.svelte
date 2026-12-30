@@ -80,6 +80,12 @@
     leaving = true;
     how();
   }
+  /** Epilog otevřený znovu dřív, než zmizel: Svelte oživí totéž okno a autofocus se už nespustí. */
+  function back(e: Event) {
+    if (!leaving) return;
+    leaving = false;
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.actions .btn-primary')?.focus({ preventScroll: true });
+  }
   function show(next: number) {
     if (leaving) return;
     at = next;
@@ -131,7 +137,7 @@
 
 <svelte:window onkeydowncapture={onKey} />
 
-<div class="wrap" transition:fade={{ duration: 200 * m }} onintrostart={() => (leaving = false)} onoutrostart={() => (leaving = true)}>
+<div class="wrap" transition:fade={{ duration: 200 * m }} onintrostart={back} onoutrostart={() => (leaving = true)}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
 

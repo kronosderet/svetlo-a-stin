@@ -439,7 +439,7 @@
         </button>
         {#if r}
           <span class="rune-name"
-            >{RUNE_NAME[r]}{#if g.note}<span class="note"> · {g.note}</span>{:else if translated(r)}<span class="modern"> · {RUNE_MODERN[r]}</span>{/if}</span
+            >{RUNE_NAME[r]}{#if g.note}{' '}<span class="note">· {g.note}</span>{:else if translated(r)}{' '}<span class="modern">· {RUNE_MODERN[r]}</span>{/if}</span
           >
         {/if}
       {/if}

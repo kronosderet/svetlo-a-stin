@@ -70,7 +70,7 @@
       <td>
         {#if r.quiz.length}
           <ul class="quiz">
-            {#each r.quiz as q, k (k)}<li><Rich text={q.text} />{#if q.drawn}<span class="drawn"> {tr('(losovaná čísla)')}</span>{/if}</li>{/each}
+            {#each r.quiz as q, k (k)}<li><Rich text={q.text} />{#if q.drawn}{' '}<span class="drawn">{tr('(losovaná čísla)')}</span>{/if}</li>{/each}
           </ul>
         {:else}–{/if}
       </td>

@@ -204,7 +204,7 @@
                 onclick={() => game.pick(rune)}
               >
                 <RuneIcon {rune} size={28} />
-                <span>{RUNE_NAME[rune]}{#if translated(rune)}<span class="modern"> · {RUNE_MODERN[rune]}</span>{/if}</span>
+                <span>{RUNE_NAME[rune]}{#if translated(rune)}{' '}<span class="modern">· {RUNE_MODERN[rune]}</span>{/if}</span>
               </button>
             {/each}
           </div>
@@ -537,7 +537,8 @@
       gap: 10px 14px;
       align-items: start;
     }
-    .fills > :global(*) {
+    /* Záře po splněném kroku leží přes celou desku: zarovnání na střed by ji smrsklo na nulu. */
+    .fills > :global(:not(.pulse)) {
       grid-column: 1 / -1;
       justify-self: center;
     }

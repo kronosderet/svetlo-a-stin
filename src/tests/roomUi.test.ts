@@ -327,8 +327,8 @@ describe('fokus při přechodu mezi částmi smíšené komnaty', () => {
 
   it('komnata ho dá jménu části hned nad deskou: není to pole ani tlačítko a zadání zazní jen z hlášení', () => {
     expect(levelSrc).toContain("tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));");
-    // Přechod po splněné části i listování ve volné hře (šipky stojí na desce, kterou nová část vymění).
-    expect(levelSrc.match(/^ +focusPart\(\);$/gm)).toHaveLength(2);
+    // Jen přechod po splněné části: při listování ve volné hře zůstane fokus na šipce (test níž).
+    expect(levelSrc.match(/^ +focusPart\(\);$/gm)).toHaveLength(1);
     const trials = /<ol class="trials"[\s\S]*?<\/ol>/.exec(levelSrc)![0];
     expect(trials).toContain('bind:this={trialsEl}');
     expect(trials).toMatch(/<li [^>]*class:now=\{k === partIndex\} tabindex="-1">/);
@@ -337,6 +337,31 @@ describe('fokus při přechodu mezi částmi smíšené komnaty', () => {
     // Mezi přehledem částí a deskou nic zaměřitelného není: Tab pokračuje prvním prvkem desky.
     const between = levelSrc.slice(levelSrc.indexOf('</ol>'), levelSrc.indexOf('<div class="stage"'));
     expect(between).not.toMatch(/<(button|a|input)\b|tabindex/);
+  });
+});
+
+describe('listování volnou hrou klávesnicí', () => {
+  it('fokus zůstane na použitém tlačítku i přes hranici části, na kraji ho převezme kosočtverec úlohy', () => {
+    // Fokus spadlý na stránku by další Enter otevřel výsledek a ten po něm odvedl hráče z komnaty.
+    const show = /function showTask\([\s\S]*?\n {2}\}/.exec(levelSrc)![0];
+    expect(show).toContain("keepBrowsing(document.activeElement?.closest('.browse button')?.getAttribute('aria-label'));");
+    const keep = /function keepBrowsing\([\s\S]*?\n {2}\}/.exec(levelSrc)![0];
+    expect(keep).toContain("'.browse button:not(:disabled)'");
+    expect(keep).toContain("b.hasAttribute('aria-current')");
+  });
+});
+
+describe('kvíz po otočení telefonu a ukázka kroku', () => {
+  const boards = import.meta.glob('../ui/{altar,cascade,gate,healer,inscription,machine,mask,mosaic,song,table,tide}/**/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+  it('třídu quiz má v komnatě jen kvíz: podle ní ho showStage po otočení telefonu hledá', () => {
+    expect(levelSrc).toContain("stageEl?.querySelector<HTMLElement>('.quiz')");
+    const named = Object.entries(boards).filter(([, src]) => /class:quiz\b|class="[^"]*\bquiz\b[^"]*"/.test(src.split('<style')[0])).map(([path]) => path);
+    expect(named).toEqual(['../ui/altar/Quiz.svelte']);
+  });
+
+  it('Brána i Dílna posunou desku i k točitému kameni, kterého se hráč dotkl naposledy', () => {
+    for (const path of ['../ui/gate/Gate.svelte', '../ui/machine/Workshop.svelte']) expect(boards[path], path).toContain('`zdroj ${hl.socket}`');
   });
 });
 

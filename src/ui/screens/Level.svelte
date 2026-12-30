@@ -375,9 +375,8 @@
       bits = bitsOf(level);
       ctx.said = freshFlags();
       game = finished[target.p];
-      // Šipka listování zmizela se starou deskou.
-      focusPart();
     }
+    keepBrowsing(document.activeElement?.closest('.browse button')?.getAttribute('aria-label'));
     game.freeShow(target.k);
     sound.playTick();
     announce(tr`Úloha ${at + 1} z ${browseList.length}${parts.length > 1 ? `: ${level.title}` : ''}.`);
@@ -792,9 +791,21 @@
   onMount(() => catchFocus(titleEl));
   /** Přehled částí smíšené komnaty. */
   let trialsEl: HTMLElement | undefined = $state();
-  /** Jméno nové části dostane fokus, když ho přechod mezi částmi (i při listování ve volné hře) vzal. */
+  /** Jméno nové části dostane fokus, když ho přechod mezi částmi vzal. */
   function focusPart() {
     tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));
+  }
+  /**
+   * Volná hra: fokus zůstane na tlačítku, kterým hráč listuje (used = jeho popisek), i když ho nová část vymění.
+   * Na kraji šipka zhasne a fokus převezme kosočtverec úlohy. Spadlý na stránku by další Enter otevřel výsledek.
+   */
+  function keepBrowsing(used: string | null | undefined) {
+    tick().then(() => {
+      const buttons = [...(stageEl?.querySelectorAll<HTMLButtonElement>('.browse button:not(:disabled)') ?? [])];
+      const current = buttons.find((b) => b.hasAttribute('aria-current'));
+      if (used) (buttons.find((b) => b.getAttribute('aria-label') === used) ?? current)?.focus({ preventScroll: true });
+      else catchFocus(current);
+    });
   }
 
   /**

@@ -303,8 +303,9 @@ describe('konec hry: epilog', () => {
     expect(epilogueSrc.match(/leave\(on(Map|Back)/g)).toHaveLength(3);
     expect(epilogueSrc).toMatch(/function show\(next: number\) \{\s*if \(leaving\) return;/);
     expect(epilogueSrc).toMatch(/setInterval\(\(\) => \{\s*if \(leaving\) return;/);
-    // Kdo ho během mizení otevře znovu, tomu tlačítka fungují.
-    expect(epilogueSrc).toContain('onintrostart={() => (leaving = false)}');
+    // Kdo ho během mizení otevře znovu, tomu tlačítka fungují a fokus je zase v okně (autofocus se nespustí).
+    expect(epilogueSrc).toContain('onintrostart={back}');
+    expect(epilogueSrc).toMatch(/function back\(e: Event\) \{\s*if \(!leaving\) return;\s*leaving = false;\s*[^;]*'\.actions \.btn-primary'\)\?\.focus\(/);
   });
 
   it('mapa Finále: za poslední komnatou stojí hráčova píseň a otevře epilog znovu (HD-11)', () => {

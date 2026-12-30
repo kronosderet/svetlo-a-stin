@@ -20,6 +20,7 @@ import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
 import cascadeSource from '../ui/cascade/Cascade.svelte?raw';
 import sparkSource from '../ui/cascade/Spark.svelte?raw';
 import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
+import { watchFocus } from '../ui/screens/level/keyboardFocus';
 import { puzzleKey } from '../ui/screens/level/keys';
 import { onTide, tideWrongWords } from '../ui/screens/level/tideEvents';
 import Tide from '../ui/tide/Tide.svelte';
@@ -371,13 +372,30 @@ describe('F2: hláška po chybném potvrzení', () => {
 });
 
 describe('F2: Potvrdit na desce a z klávesnice', () => {
-  /** Tlačítko pro instanceof v keys.ts (testy běží bez DOM); keyboard = vybrané klávesnicí. */
+  /** Tlačítko pro instanceof v keys.ts (testy běží bez DOM); visible = co o něm prohlížeč právě říká. */
   class Button {
-    constructor(readonly keyboard: boolean) {}
+    constructor(public visible: boolean) {}
     matches(query: string): boolean {
-      return query === ':focus-visible' && this.keyboard;
+      return query === ':focus-visible' && this.visible;
     }
   }
+  /** Stránka, na které prvky dostávají fokus z klávesnice nebo kliknutím. */
+  const listeners: Record<string, (e: { target: unknown }) => void> = {};
+  watchFocus({ addEventListener: (type: string, on: never) => void (listeners[type] = on) } as unknown as Document);
+  /** Hráč na tlačítko došel klávesou Tab. */
+  const tabbed = () => {
+    const b = new Button(true);
+    listeners.focusin({ target: b });
+    return b;
+  };
+  /** Hráč na tlačítko klikl. Při stisku klávesy pak prohlížeč hlásí :focus-visible i u něj. */
+  const clicked = () => {
+    const b = new Button(false);
+    listeners.pointerdown({ target: b });
+    listeners.focusin({ target: b });
+    b.visible = true;
+    return b;
+  };
   const enter = (target: unknown = null) => ({ key: 'Enter', ctrlKey: false, metaKey: false, altKey: false, target }) as unknown as KeyboardEvent;
 
   it('Enter potvrdí podíl; tlačítko vybrané klávesnicí si Enter nechá; jinde v Přílivu Enter nic nepotvrdí', () => {
@@ -385,14 +403,26 @@ describe('F2: Potvrdit na desce a z klávesnice', () => {
     const { g, events } = game();
     g.pull('shr');
     g.pull('shr');
-    expect(puzzleKey(g, enter(new Button(true)))).toBe(false);
+    expect(puzzleKey(g, enter(tabbed()))).toBe(false);
     expect(g.holding).toBe(false);
-    // Po dotyku páky myší zůstane fokus na páce bez :focus-visible: Enter potvrdí.
-    expect(puzzleKey(g, enter(new Button(false)))).toBe(true);
+    // Po dotyku páky myší zůstane fokus na páce, Enter ale patří hádance: potvrdí.
+    expect(puzzleKey(g, enter(clicked()))).toBe(true);
     expect(tideEvents(events).at(-1)?.type).toBe('step');
     const other = game(tideOf('II-6'));
     expect(puzzleKey(other.g, enter())).toBe(false);
     expect(other.events).toHaveLength(0);
+  });
+
+  it('kdo na tlačítko došel klávesou Tab a pak na něj klikl, potvrdí Enterem taky', () => {
+    vi.stubGlobal('HTMLButtonElement', Button);
+    const { g } = game();
+    g.pull('shr');
+    g.pull('shr');
+    const lever = tabbed();
+    expect(puzzleKey(g, enter(lever))).toBe(false);
+    // Fokus už na páce je, focusin tedy nepřijde.
+    listeners.pointerdown({ target: lever });
+    expect(puzzleKey(g, enter(lever))).toBe(true);
   });
 
   it('deska II-11 má Potvrdit, ostatní Příliv ne', () => {

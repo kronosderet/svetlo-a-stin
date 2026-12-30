@@ -387,8 +387,8 @@ export const ACT5: Record<string, string> = {
   'Kolik měřit': 'How Often to Measure',
   'Zvol, kolikrát hlas změřit a jak jemně.': 'Choose how many times to measure the voice, and how finely.',
   'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?': 'Join the measured dots (samples) in your mind. How many times does the line go up and down?',
-  'Podívej se, kolikrát vlna kmitne. S málo měřeními (vzorky) by zněla hlouběji.':
-    'Look at how many times the wave goes up and down. With only a few measurements (samples) it would sound lower.',
+  'Podívej se, kolikrát vlna kmitne. Kolik měření (vzorků) potřebuje, aby nezněla hlouběji?':
+    'Look at how many times the wave goes up and down. How many measurements (samples) does it need so that it does not sound lower?',
   'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.':
     'Every cycle needs more than two measurements. Only the space that is left on the shelf after that belongs to fine heights.',
   'Rychlejší vlna, vyšší tón. Co se stane, když kmitá rychleji, než ji stíháš měřit?': 'A faster wave, a higher tone. What happens when it is faster than you can measure?',
@@ -727,12 +727,12 @@ export const ACT5: Record<string, string> = {
     'Text must come back exactly, character by character. You may shorten only the notation, not the content.',
   'U každé možnosti si představ, že zprávu někdo otevře. Přečte si totéž, co v ní stálo?':
     'For each option, imagine that someone opens the message. Will they read the same thing it said before?',
-  'Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese {0}. Co zapsat hruběji, aby to bylo poznat co nejmíň?':
-    'Instead of three lights, each of the 256 dots has one octave (byte) for brightness and two for colour. The shelf holds {0}. What can you make coarser so that it shows the least?',
+  'Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese {0}. Zjemňuj záznam a rozhodni, co nechat hrubší, aby to bylo poznat co nejmíň.':
+    'Instead of three lights, each of the 256 dots has one octave (byte) for brightness and two for colour. The shelf holds {0}. Make the record finer and decide what to leave coarser so that it shows the least.',
   'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?':
     'Try blocks for brightness and for colour, and compare the record with the original. What does the eye notice first, broken edges or coarser colour?',
-  'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?':
-    'Brightness holds the edges and takes a third of the space, colour takes two thirds. Which of them can neighbouring dots share?',
+  'Jas drží hrany a chce jednu oktávu (bajt), barva dvě. Co z toho mohou mít sousední body společné?':
+    'Brightness holds the edges and needs one octave (byte), colour needs two. Which of them can neighbouring dots share?',
   'Dokresli obraz podle glyfů. Bod má dva krystaly, takže jeden glyf jsou dva body. Každý dotek bod přebarví na další barvu.':
     'Finish the picture from the glyphs. A dot has two crystals, so one glyph is two dots. Each touch changes the dot to the next colour.',
   'Police unese 8 oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.':

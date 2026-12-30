@@ -382,7 +382,7 @@ export const COLOR_CAPACITIES = [384, 400, 448, 512] as const;
  */
 export const colorShelf = (capacity: number = 400): ShelfTask => ({
   mode: 'shelf',
-  say: tr`Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese ${capacity}. Co zapsat hruběji, aby to bylo poznat co nejmíň?`,
+  say: tr`Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese ${capacity}. Zjemňuj záznam a rozhodni, co nechat hrubší, aby to bylo poznat co nejmíň.`,
   record: { kind: 'color' },
   capacity,
   // Od nejhrubšího jako ostatní police: hráč nejdřív uvidí rozpadlé hrany a pak zjemňuje, kolik se vejde.
@@ -390,7 +390,7 @@ export const colorShelf = (capacity: number = 400): ShelfTask => ({
   depths: [4, 2, 1],
   hints: [
     'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?',
-    'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?',
+    'Jas drží hrany a chce jednu oktávu (bajt), barva dvě. Co z toho mohou mít sousední body společné?',
   ],
 });
 

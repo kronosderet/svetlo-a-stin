@@ -809,7 +809,7 @@ const levels: LevelDef[] = [
         presentation: board('Zvol, kolikrát hlas změřit a jak jemně.'),
         // Nápovědy polic; tip před nimi má vlastní.
         hints: [
-          'Podívej se, kolikrát vlna kmitne. S málo měřeními (vzorky) by zněla hlouběji.',
+          'Podívej se, kolikrát vlna kmitne. Kolik měření (vzorků) potřebuje, aby nezněla hlouběji?',
           'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.',
         ],
         echo: {
