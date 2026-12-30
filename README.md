@@ -10,7 +10,7 @@ i telefonu, bez účtů a bez serveru.
 [Pro učitele](#pro-učitele) · [Pro vývojáře](#pro-vývojáře) · [Autoři a licence](#autoři-a-licence)
 · [About (English)](#about-english)
 
-**Stav:** verze 0.5 beta, Akty I až V, 80 komnat. Každé patro začíná nultou komnatou, která ukáže
+**Stav:** Akty I až V a Finále, 84 komnat, verze 0.6 beta. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma
@@ -28,14 +28,15 @@ počítadlo, odčítání doplňkem, volič operace, násobička).
 Akt V, Archiv Hlasů: základ (šestnáctkové číslice, ASCII, barvy RGB, rozlišení a barevná hloubka
 obrazu, vzorkování zvuku, bezztrátová a ztrátová komprese, smíšená brána), Hlubší síně (paritní bit,
 dvourozměrná parita, Hammingův kód, UTF-8, Huffmanův kód, odhad velikosti dat, adresa a ukazatel).
-Finále, první program pro Srdce Observatoře, zatím ve hře není.
+Finále, Srdce Observatoře: čtyři komnaty bez Hlubších síní (stroj, který drží hodnotu, instrukce
+z operačního kódu a operandu, program a hledání chyby, skok a smyčka) a epilog.
 
 Archetypy Oltář, Nápis (kotouče, i s glyfy), Počítadlo, Kaskáda (počítání pod sebou), Příliv
 (páky posunu), Brána (obvod s runami a točitými kameny), Deska zákona (pravdivostní tabulka),
 Maska (bitové operace s oktávou), Dílna (stroje z run a součástek s pamětí a tepem), Mozaika
-(barvy, obraz a zvuk čísly, komprese, adresy) a Léčitel (hlídači chyb); brány pater jsou
+(barvy, obraz a zvuk čísly, komprese, adresy), Léčitel (hlídači chyb) a Zpěv (program pro Srdce); brány pater jsou
 smíšené komnaty. Komnaty na procvičování a zkoušky losují úlohy při každém vstupu
-(`src/content/generators1.ts` až `generators5.ts`, jeden soubor na patro).
+(`src/content/generators1.ts` až `generators6.ts`, jeden soubor na patro).
 
 Hra je česky a anglicky. Jazyk se přepíná na úvodní obrazovce, nový hráč ho dostane podle prohlížeče
 a odkaz s `?lang=en` otevře rovnou angličtinu. Jak překlad funguje, říká [docs/PREKLAD.md](docs/PREKLAD.md).
@@ -53,10 +54,10 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 
 - Běží v prohlížeči na počítači, tabletu i telefonu.
 - Jde nainstalovat jako aplikace s vlastní ikonou, která se spouští v celém okně: v Chrome a Edge
-  tlačítkem Nainstalovat hru (na úvodní obrazovce nebo v Nastavení), na Androidu i z nabídky
+  tlačítkem Nainstalovat hru na úvodní obrazovce (v Nastavení Nainstalovat), na Androidu i z nabídky
   prohlížeče, na iPhonu a iPadu v Safari přes Sdílet → Přidat na plochu.
-- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 1,7 MB).
-- Novou verzi nabídne sama. Načte se, až ji hráč potvrdí, a nikdy ne uprostřed komnaty.
+- Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 2 MB).
+- Novou verzi nabídne sama, a to až mimo komnatu. Načte se, až ji hráč potvrdí.
 - Postup zůstává jen v zařízení. Hra nemá server ani účty a nic neodesílá.
 - Safari na iPhonu a iPadu maže data webů, které nikdo delší dobu neotevřel. Hry přidané
   na plochu se to netýká, proto tam doporučte instalaci a zálohu postupu do souboru.
@@ -64,7 +65,7 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 ### Samostatný soubor (bez serveru a bez internetu)
 
 Příkaz `npm run build:single` (viz Pro vývojáře) sestaví jediný soubor `release/Svetlo-a-Stin.html`
-(asi 1,7 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
+(asi 2 MB), ve kterém je vložené všechno: skript, styly, písma i ikona. Stačí ho zkopírovat na flashku, sdílený disk nebo poslat e-mailem
 a otevřít dvojklikem v prohlížeči (Edge, Chrome). Nepotřebuje server ani připojení k internetu.
 Hodí se pro počítače bez internetu. Instalaci ani automatické aktualizace nemá a na telefonu
 se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor vytvořte znovu.
@@ -76,8 +77,8 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
 - **Postup na jiném počítači:** v Nastavení → Uložit do souboru si ho hráč uloží třeba do svého
   školního OneDrive. V Edge a Chrome si vybere místo sám a hra pak po každé komnatě soubor sama
   doplňuje. Jinde se soubor stáhne. Na jiném počítači ho načte tlačítkem Načíst postup ze souboru
-  na úvodní obrazovce (nebo v Nastavení) a v Edge a Chrome může zapnout průběžné ukládání do téhož
-  souboru. Spojení se souborem platí do zavření stránky a smazání postupu ho zruší.
+  na úvodní obrazovce (v Nastavení Načíst ze souboru) a v Edge a Chrome může zapnout průběžné ukládání
+  do téhož souboru. Spojení se souborem platí do zavření stránky a smazání postupu ho zruší.
 - **Jméno pro učitele:** v Nastavení si hráč může vyplnit jméno. Uloží se do souboru s postupem
   a soubor se podle něj i jmenuje, takže se soubory od celé třídy nepletou.
 - **Učitelský režim:** v Nastavení po zadání PINu, který učitelům posílá autor
@@ -88,10 +89,10 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
   na konci hodiny. O zvýraznění komnaty rozhoduje podíl studentů, kteří do ní vstoupili, ne průměr,
   který zkreslí jeden student (od verze 0.4.7): ukázku kroku chtěl aspoň každý třetí, aspoň každý
   třetí komnatu otevřel aspoň dvakrát a nedokončil, nebo aspoň každý pátý měl tři a více pokusů
-  bez dokončení (pokus je vstup do komnaty i nový začátek tlačítkem Znovu). Vždy jde aspoň o dva
+  bez dokončení (pokus je vstup do komnaty i nový začátek tlačítkem Začít znovu). Vždy jde aspoň o dva
   studenty a pod názvem komnaty stojí, proč je zvýrazněná. U ukázek kroku a kroků nad ideál je
   vedle průměru i počet studentů, ať je vidět, když průměr táhne nahoru jediný student. Sloupec
-  Strážce schodů ukáže, kolik otázek student trefil napoprvé na schodech do patra II až V
+  Strážce schodů ukáže, kolik otázek student trefil napoprvé na schodech do patra II až V a k Finále
   (soubory od verze 0.4.6).
   Od verze 0.4.4 dá ukázka kroku po každém stisku Nápovědy jen jeden krok a počítá se každý stisk.
   Průměr ukázek kroku proto vyjde vyšší než se soubory ze starších verzí.
@@ -114,11 +115,12 @@ kurikulisty, upřesní ho hodina se třídou. Výstupy RVP přibudou, až bude j
 
 | Patro | Základní cesta: nové pojmy | Hlubší síně: nové pojmy | Odhad času | Cíle z PLAN 1.1 jen v Hlubších síních |
 |---|---|---|---|---|
-| I Předsíň Prvního Světla | bit, 2ⁿ kombinací, poziční hodnota, převody mezi dvojkovou a desítkovou soustavou | mocniny dvojky, sudost a lichost, bajt, Grayův kód, šestnáctková soustava | základ asi 20 až 40 minut, Hlubší síně asi 20 až 30 minut (playtest 24. 11. 2026) | bajt (I-10, I-12, I-14, I-15), šestnáctková soustava (I-13 až I-15) |
-| II Síň Počtářů | sčítání s přenosem, přetečení, bitový posun | odčítání s výpůjčkou, násobení a dělení posunem, sčítání tří čísel, dvojkový doplněk | základ 40 až 50 minut (jedna hodina), Hlubší síně hodina až hodina a půl (odhad bez měření) | odčítání s výpůjčkou (II-8, II-15), dvojkový doplněk (II-13, II-15) |
-| III Zahrada Bran | NOT, AND, OR, XOR, pravdivostní tabulka, NAND, NOR, XNOR | De Morganovy zákony, ekvivalence a implikace, funkce většiny, univerzální NAND, masky, šifra XOR a ASCII, zjednodušení obvodu | základ 12 až 45 minut (jedna hodina), Hlubší síně jedna až dvě hodiny (odhad bez měření) | De Morganovy zákony (III-8, III-15), ASCII (III-13) |
-| IV Hlubina Strojů | poloviční a úplná sčítačka, součástka a abstrakce, porovnávač, multiplexor, dekodér | klopné obvody RS a D, registr, čítač, sčítačka-odčítačka, ALU, násobička | základ 25 až 60 minut (pro běžnou třídu dvě hodiny), Hlubší síně jedna až dvě hodiny (odhad bez měření) | zpětná vazba (IV-8), klopný obvod (IV-8 až IV-10, IV-15), čítač (IV-11, IV-15), dvojkový doplněk (IV-12) |
-| V Archiv Hlasů | šestnáctková číslice, ASCII, RGB, rozlišení a barevná hloubka, vzorkování zvuku, bezztrátová a ztrátová komprese | paritní bit, dvourozměrná parita, Hammingův kód, UTF-8, Huffmanův kód, jednotky dat a odhad velikosti, adresa a ukazatel | základ 45 až 60 minut (jedna hodina), Hlubší síně hodina až hodina a půl (odhad bez měření) | parita a oprava chyb (V-8 až V-10, V-15) |
+| I Předsíň Prvního Světla | bit, 2ⁿ kombinací, poziční hodnota, převody mezi dvojkovou a desítkovou soustavou | mocniny dvojky, sudost a lichost, bajt, Grayův kód, šestnáctková soustava | základ asi 20 až 40 minut, Hlubší síně asi 20 až 30 minut (playtest 24. 11. 2026), dohromady jedna až dvě vyučovací hodiny | žádné |
+| II Síň Počtářů | sčítání s přenosem, přetečení, bitový posun | odčítání s výpůjčkou, násobení a dělení posunem, sčítání tří čísel, dvojkový doplněk | základ asi 40 až 50 minut, jedna vyučovací hodina, Hlubší síně asi 60 až 90 minut, dvě vyučovací hodiny (odhad bez měření) | odčítání s výpůjčkou (II-8, II-15), dvojkový doplněk (II-13, II-15) |
+| III Zahrada Bran | NOT, AND, OR, XOR, pravdivostní tabulka, NAND, NOR, XNOR | De Morganovy zákony, ekvivalence a implikace, funkce většiny, univerzální NAND, masky, šifra XOR a ASCII, zjednodušení obvodu | základ asi 25 až 45 minut, jedna vyučovací hodina, Hlubší síně asi 45 až 90 minut, jedna až dvě vyučovací hodiny (odhad bez měření) | De Morganovy zákony (III-8, III-15) |
+| IV Hlubina Strojů | poloviční a úplná sčítačka, součástka a abstrakce, porovnávač, multiplexor, dekodér | klopné obvody RS a D, registr, čítač, sčítačka-odčítačka, ALU, násobička | základ asi 25 až 60 minut, pro běžnou třídu dvě vyučovací hodiny (IV-0 až IV-3 a IV-4 až IV-7), Hlubší síně asi 45 až 90 minut, jedna až dvě vyučovací hodiny (odhad bez měření) | zpětná vazba (IV-8), klopný obvod (IV-8 až IV-10, IV-15), čítač (IV-11, IV-15), dvojkový doplněk (IV-12) |
+| V Archiv Hlasů | šestnáctková číslice, ASCII, RGB, rozlišení a barevná hloubka, vzorkování zvuku, bezztrátová a ztrátová komprese | paritní bit, dvourozměrná parita, Hammingův kód, UTF-8, Huffmanův kód, jednotky dat a odhad velikosti, adresa a ukazatel | základ asi 60 až 90 minut, dvě vyučovací hodiny (V-0 až V-3 a V-4 až V-7), Hlubší síně asi 60 až 90 minut, dvě vyučovací hodiny (odhad bez měření) | parita a oprava chyb (V-8 až V-10, V-15) |
+| Finále Srdce Observatoře | instrukce (operační kód a operand), program, ladění, skok a smyčka, části procesoru | Finále nemá | základ asi 25 až 35 minut, jedna vyučovací hodina i s povídáním o epilogu (odhad bez měření) | žádné |
 
 ## Pro vývojáře
 
@@ -144,6 +146,7 @@ npm run check      # typová kontrola (svelte-check)
 npm run build      # webová aplikace (PWA) do dist/
 npm run preview    # vyzkoušet build na http://localhost:4173 (i s offline režimem)
 npm run build:single  # jeden samostatný HTML soubor do release/
+npm run pruchod    # projde hru v nainstalovaném Edge nebo Chrome, před vydáním
 ```
 
 ### Struktura
@@ -151,13 +154,14 @@ npm run build:single  # jeden samostatný HTML soubor do release/
 ```
 src/
   core/        čistá logika bez UI: bity, runy, losování, všechny archetypy (core/puzzles/)
-  content/     data komnat po patrech (act1.ts až act5.ts), generátory, kvízy, Kodex, učitel
+  content/     data komnat po patrech (act1.ts až act6.ts), generátory, kvízy, Kodex, učitel
   game/        stav hry: herní třídy, hlášky, postup, učitel, Echo, navigace, PWA
   ui/          komponenty a obrazovky (Svelte 5, SVG)
   audio/       procedurální zvuk (Web Audio, pentatonika)
+  i18n/        jazyk hry a anglický slovník
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma pro logické znaky
+scripts/       samostatný HTML soubor, průchod hrou v prohlížeči, výpis chybějících překladů, výřez písma pro logické znaky
 public/        ikony aplikace
 ```
 
@@ -210,7 +214,7 @@ pod komerční licencí.
 Světlo & Stín (Light & Shadow) is an educational browser game that teaches binary numbers, Boolean
 logic, digital circuits and data encoding to upper-secondary students aged 16–17. Players wake up a
 forgotten observatory: crystals are bits, runes are logic gates, and a Codex translates each
-discovery into modern notation. Version 0.5 beta has five floors with 80 chambers. The game is in English and Czech, its documentation is in Czech.
+discovery into modern notation. It has five floors and a finale, 84 chambers in total. The game is in English and Czech, its documentation is in Czech.
 
 Play online at <https://kronosderet.github.io/svetlo-a-stin/?lang=en>. The switch in the corner of the
 title screen changes the language, your progress stays. After the first visit the game also runs offline

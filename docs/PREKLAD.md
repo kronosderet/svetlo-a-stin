@@ -1,7 +1,7 @@
 # Anglická verze
 
 Jak je hra dvojjazyčná, jak se přidává a opravuje překlad a jak se pojmy hry jmenují anglicky.
-Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má jedno anglické.
+Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české slovo má jedno anglické.
 
 ## 1. Jak to funguje
 
@@ -10,8 +10,8 @@ Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má je
 - **V kódu** se text obalí: `tr('Potvrdit')`, šablona `` tr`Žádáno ${n}.` ``. Ve slovníku má šablona
   čísla míst: `'Žádáno {0}.': '{0} demanded.'`. Překlad smí místa přeházet nebo vynechat.
   `{0|move|moves}` vybere tvar podle čísla na místě 0, `{0^}` napíše hodnotu s velkým písmenem.
-- **V datech obsahu** (`act1.ts`…, `kodex.ts`, `quizzes.ts`, `generators*.ts`, `teacher.ts`) se obyčejné
-  věty neobalují, přeloží je `localize()`. Obalují se jen šablony s `${…}`.
+- **V datech obsahu** (`act1.ts` až `act6.ts`, `kodex.ts`, `quizzes.ts`, `generators*.ts`, `teacher.ts`) se obyčejné
+  věty neobalují, přeloží je `localize()`. Obalují se jen šablony s `${…}`
   a slova, která se do šablon vkládají (`tr('dvě místa')`). Zapomenuté najde `src/tests/english.test.ts`.
 - **Slova, se kterými úloha hraje** (Kniha znaků, stromy, police), se nepřekládají doslova. Celý seznam je jeden
   text (`tr('KOS KLOS|BOK BLOK')`) a anglický protějšek musí držet stejná pravidla. Hlídá je
@@ -67,7 +67,8 @@ Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má je
 | zápisník | ledger |
 | úloha, zkouška; Zkouška (tlačítko) | task, trial; the Trial, „run the Trial“ |
 | Nápověda, ukázka kroku | Hint, step hint |
-| Potvrdit, Zpět (o tah), Znovu, Přidej, Od tmy | Confirm, Undo, Restart, Add, From Dark |
+| Potvrdit, Zpět (o tah), Začít znovu, Přidej, Od tmy | Confirm, Undo, Restart, Add, From Dark |
+| Znovu (rozkaz ve Finále) | Again; tlačítko na trámu se proto jmenuje Začít znovu |
 | tah, ideál | move, ideal |
 | sloupec, řada, dvojice (světel) | column, row, pair |
 | předání, předat; přenos | passing on, pass on; carry |
@@ -104,15 +105,30 @@ Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má je
 | Kniha znaků, znak | Book of Characters, character |
 | znak na dveřích | sign on the door |
 | police, uložit na polici, záznam | shelf, store on the shelf, record |
+| značka police | mark |
 | mřížka, bod, odstín | grid, dot, shade |
+| přechod (v obrazu) | smooth shading |
+| dlaždice, tvoje světlo | tile, your light |
+| purpurová | magenta (ne purple) |
 | měření, kmit | measurement, cycle (goes up and down) |
 | krátký zápis, úsek | short notation, run |
 | hlídač, ozvat se | guard, call out |
+| chyba (v datech), odhalit, opravit | error, detect, correct (mistake jen o hráči, repair jen v řeči Echa) |
+| místo (krystalu v kruzích, chyby) | position |
 | prasklina, převrátit se | crack, flip |
 | odkaz (na knihu, na polici) | link |
 | rejstřík | index |
 | strom, kořen, list | tree, root, leaf |
 | základ (odhadu), odhad, hádání | basis, estimate, guess |
+| píseň, řádek, rozkaz | song, line, command |
+| úder, udeřit, zpívat | beat, strike, sing |
+| kniha rozkazů | Book of Commands |
+| Vlož, Přičti, Zdvoj, Rozpul, Výluka | Load, Add, Double, Halve, Exclusion |
+| Znovu od řádku n, Ticho (rozkazy) | Again from line n, Silence |
+| zní falešně, předpis | is out of tune, score |
+| rozkaz (instrukce), operační kód | command (instruction), opcode |
+| skok, smyčka, ladit (program) | jump, loop, debug |
+| Zář (poslední archivářka) | Zoë |
 
 ### Patra a komnaty
 
@@ -123,6 +139,7 @@ Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má je
 | III Zahrada Bran | Garden of Gates | Logic |
 | IV Hlubina Strojů | Depths of Machines | Circuits and memory |
 | V Archiv Hlasů | Archive of Voices | Encoding |
+| Finále: Srdce Observatoře | Finale: Heart of the Observatory | Program |
 
 | Komnata | Anglicky | Komnata | Anglicky |
 |---|---|---|---|
@@ -165,10 +182,12 @@ Slovníček platí pro všechny texty, i pro patro V: jedno české slovo má je
 | V-1 Šestnáct znaků | Sixteen Signs | V-9 Kříž hlídačů | Cross of Guards |
 | V-2 Kniha znaků | Book of Characters | V-10 Tři kruhy | Three Circles |
 | V-3 Barvy světla | Colours of Light | V-11 Háčky a čárky | Letters with Accents |
-| V-4 Obrazy ze světla | Pictures Made of Light | V-12 Krátké pro časté | Short for the Frequent |
+| V-4 Obrazy ze světla | Pictures Made of Light | V-12 Krátké pro časté | Short Paths for Common Letters |
 | V-5 Hlas v číslech | A Voice in Numbers | V-13 Kolik se vejde? | How Much Fits? |
 | V-6 Krátký zápis | Short Notation | V-14 Police Archivu | Shelves of the Archive |
 | V-7 Poslední zpráva | The Last Message | V-15 Velká brána Archivu | Great Gate of the Archive |
+| F-0 První úder | The First Beat | F-2 Píseň | Song |
+| F-1 Rozkaz | Command | F-3 Zpěv Srdce | Song of the Heart |
 
 ### Záznamy Kodexu
 

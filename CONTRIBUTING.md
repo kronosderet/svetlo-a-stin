@@ -34,6 +34,7 @@ npm run dev           # vývojový server na http://localhost:5173
 | `npm run test:watch` | testy při každé změně |
 | `npm run check` | typová kontrola (svelte-check) |
 | `npm run i18n` | vypíše texty, které nemají anglický překlad |
+| `npm run pruchod` | projde hru v nainstalovaném Edge nebo Chrome, před vydáním (docs/TESTY.md) |
 | `npm run build` | webová aplikace (PWA) do `dist/` |
 | `npm run preview` | vyzkoušet build na http://localhost:4173, i offline režim |
 | `npm run build:single` | jeden samostatný soubor `release/Svetlo-a-Stin.html` |
@@ -46,14 +47,14 @@ Spouští se jen tehdy, když texty začnou používat nový znak.
 ```
 src/
   core/        čistá logika bez UI: bity, runy, losování, archetypy (core/puzzles/)
-  content/     data: komnaty po patrech (act1.ts až act5.ts), generátory, kvízy, Kodex, učitel
+  content/     data: komnaty po patrech (act1.ts až act6.ts), generátory, kvízy, Kodex, učitel
   game/        stav hry v runách Svelte: archetypes/, words/, progress/, teacher/
   ui/          komponenty a obrazovky; ui/screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
   i18n/        jazyk hry a anglický slovník
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma
+scripts/       samostatný HTML soubor, výpis chybějících překladů, průchod v prohlížeči, výřez písma
 ```
 
 Herní pojmy mají v kódu anglická jména:
@@ -63,10 +64,11 @@ Herní pojmy mají v kódu anglická jména:
 | patro | `act` (`ActDef`, `ACTS`, `act1.ts`) |
 | komnata | `level` (`LevelDef`), číslo komnaty `roomNumber()` |
 | Hlubší síně (komnaty 8–15) | `advanced` (`isAdvanced`, `advancedRooms`) |
-| brána patra (7) a velká brána (15) | `GATE`, `GREAT_GATE`, `isGateRoom` |
+| brána patra (7, ve Finále 3) a velká brána (15) | `GATE`, `gateOf`, `GREAT_GATE`, `isGateRoom` |
 | Oltář, Nápis, Kaskáda, Příliv | `altar`, `inscription`, `cascade`, `tide` |
 | Brána (obvod s runami), Deska zákona, Maska, Dílna | `gate`, `table`, `mask`, `machine` |
 | Mozaika, Léčitel, Kniha znaků | `mosaic`, `healer`, `inscription` s `config.book` |
+| Zpěv: píseň, řádek, rozkaz, úder | `song`: `lines`, `code`, `Op`, `Beat` |
 | nápověda, ukázka kroku | `hint`, `stepHint` |
 | ideální počet tahů | `par` |
 | pečeť brány, přesnosti, odvahy | `seals.solved`, `seals.skill`, `seals.pure` |
@@ -138,7 +140,9 @@ Cíl je, aby hráč se čtečkou obrazovky slyšel totéž, co vidící hráč v
 - **Popisky:** každý ovládací prvek má `aria-label`, který říká stav (svítí, mlčí, zvýrazněný
   ukázkou kroku).
 - **Klávesnice:** každý prvek jde ovládat klávesnicí s viditelným fokusem. Zkratky hádanek jsou
-  v `src/ui/screens/level/keys.ts`. Po vstupu do komnaty skočí fokus na její nadpis.
+  v `src/ui/screens/level/keys.ts`. Po vstupu do komnaty skočí fokus na její nadpis, mezi částmi
+  smíšené komnaty na jméno nové části (`catchFocus` v `src/ui/actions.ts`). Při listování ve volné hře
+  zůstane na použité šipce nebo kosočtverci.
 - **Dotyk:** dotykové cíle aspoň 44 × 44 px. Každé přetažení musí mít náhradu dotykem.
 - **Zařízení:** počítač (i školní 1366 × 768), tablet a telefon na šířku (rozhodnutí R5
   v docs/PLAN-OPRAV.md). Desky se navrhují do šířky 640 px. Vyzkoušejte telefon na šířku (výška do
@@ -188,6 +192,9 @@ Hlavička testu česky řekne verzi, položku plánu nebo nález recenze a co te
 zkouší přes mnoho semínek (`seeded()` ze `src/core/random.ts`). Seznam všech testů je
 v [docs/TESTY.md](docs/TESTY.md).
 
+Testy běží bez prohlížeče. Rozložení, okna s fokusem, konzoli a úklid po odchodu z komnaty hlídá
+`npm run pruchod`: hru sestaví a projde v Edge nebo Chrome, který už na počítači je. Trvá asi minutu a v CI neběží.
+
 ## Jak poslat změnu
 
 1. U větší změny (nová komnata, mechanika, změna textů, které něco učí) nejdřív založte issue
@@ -198,6 +205,8 @@ v [docs/TESTY.md](docs/TESTY.md).
 3. Před pull requestem spusťte `npm run check`, `npm test` a `npm run build`. Všechno musí projít.
    Na pull requestu je spustí i workflow `.github/workflows/ci.yml`. Po sloučení do `main` je
    `.github/workflows/deploy.yml` spustí znovu a hru nasadí jen tehdy, když projdou.
+   Když se mění obrazovky, okna, časovače nebo styly, a vždycky před sloučením do `main` (to je vydání),
+   pusťte i `npm run pruchod`.
 4. Do [CHANGELOG.md](CHANGELOG.md) pod Nevydáno připište, co se změnilo.
 5. Popis commitu česky, první řádek říká, co se změnilo.
 

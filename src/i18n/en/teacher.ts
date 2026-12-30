@@ -29,18 +29,21 @@ export const TEACHER: Record<string, string> = {
   'Abstrakce': 'Abstraction',
   'skládání součástek z jednodušších': 'building components from simpler ones',
   'program jako posloupnost bitů': 'a program as a sequence of bits',
-  'asi 20 až 40 minut (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejší skoro celou hodinu)':
-    'about 20 to 40 minutes (playtest on 24 November 2026: all 18 students finished it within 45 minutes, the slowest needed almost the whole lesson)',
-  'asi 20 až 30 minut (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)':
-    'about 20 to 30 minutes (same playtest: 12 of the 18 students went on to the Deeper Halls after the gate, and 10 of them finished all or nearly all of them within the 45 minutes; in that time, students completed 9 to 22 chambers, median about 15)',
-  '40 až 50 minut, jedna hodina, pomalejším se brána nemusí vejít (odhad bez měření)':
-    '40 to 50 minutes, one lesson, though slower students may not finish the gate (estimate, not measured)',
-  'hodina až hodina a půl (odhad bez měření)': 'one to one and a half lessons (estimate, not measured)',
-  '12 až 45 minut, jedna hodina, pro slabší na hraně (odhad bez měření)':
-    '12 to 45 minutes, one lesson, a tight fit for weaker students (estimate, not measured)',
-  'jedna až dvě hodiny (odhad bez měření)': 'one to two lessons (estimate, not measured)',
-  '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)': '25 to 60 minutes, two lessons for an average class (estimate, not measured)',
-  'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)': 'one to two lessons, well suited to an elective course (estimate, not measured)',
+  'asi 20 až 40 minut, jedna vyučovací hodina (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejším zabrala skoro celou vyučovací hodinu)':
+    'about 20 to 40 minutes, one lesson (playtest on 24 November 2026: all 18 students finished it within 45 minutes, the slowest needed almost the whole lesson)',
+  'asi 20 až 30 minut, se základní cestou jedna až dvě vyučovací hodiny (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)':
+    'about 20 to 30 minutes, one to two lessons together with the main path (same playtest: 12 of the 18 students went on to the Deeper Halls after the gate, and 10 of them finished all or nearly all of them within the 45 minutes; in that time, students completed 9 to 22 chambers, median about 15)',
+  'asi 40 až 50 minut, jedna vyučovací hodina, pomalejším se brána nemusí vejít (odhad bez měření)':
+    'about 40 to 50 minutes, one lesson, though slower students may not finish the gate (estimate, not measured)',
+  'asi 60 až 90 minut, dvě vyučovací hodiny (odhad bez měření)': 'about 60 to 90 minutes, two lessons (estimate, not measured)',
+  'asi 25 až 45 minut, jedna vyučovací hodina, pomalejší dohrají bránu na začátku další (odhad bez měření)':
+    'about 25 to 45 minutes, one lesson, slower students finish the gate at the start of the next one (estimate, not measured)',
+  'asi 45 až 90 minut, jedna až dvě vyučovací hodiny (odhad bez měření)':
+    'about 45 to 90 minutes, one to two lessons (estimate, not measured)',
+  'asi 25 až 60 minut, pro běžnou třídu dvě vyučovací hodiny: IV-0 až IV-3 a IV-4 až IV-7 (odhad bez měření)':
+    'about 25 to 60 minutes, two lessons for an average class: IV-0 to IV-3 and IV-4 to IV-7 (estimate, not measured)',
+  'asi 45 až 90 minut, jedna až dvě vyučovací hodiny, hodí se pro seminář (odhad bez měření)':
+    'about 45 to 90 minutes, one to two lessons, well suited to an elective course (estimate, not measured)',
   'Úvod: krystal se dá rozsvítit (bez nového pojmu)': 'Introduction: a crystal can be lit (no new concept)',
   'Bit: dva stavy, svítí, nebo mlčí': 'Bit: two states, lit or dark',
   'Hodnoty bitu 1 a 0, řada bitů jako kombinace': 'The bit values 1 and 0, a row of bits as a combination',
@@ -203,7 +206,8 @@ export const TEACHER: Record<string, string> = {
   // content/teacher.ts
   'bezztrátová a ztrátová komprese': 'lossless and lossy compression',
   'odhad velikosti záznamu': 'estimating the size of a record',
-  'asi 45 až 60 minut, jedna hodina (odhad bez měření)': 'about 45 to 60 minutes, one lesson (estimate, not measured)',
+  'asi 60 až 90 minut, dvě vyučovací hodiny: V-0 až V-3 a V-4 až V-7 (odhad bez měření)':
+    'about 60 to 90 minutes, two lessons: V-0 to V-3 and V-4 to V-7 (estimate, not measured)',
   'Úvod: znak ze čtyř stran zapisuje čtyři bity (bez nového pojmu)': 'Introduction: a sign with four sides writes four bits (no new concept)',
   'Šestnáctková číslice jako zápis čtyř bitů, bajt jako dvě šestnáctkové číslice; šestnáctkovou soustavu poprvé potká i hráč základní cesty':
     'A hexadecimal digit as a way to write four bits, a byte as two hexadecimal digits; players on the main path meet the hexadecimal system here for the first time',
@@ -221,7 +225,6 @@ export const TEACHER: Record<string, string> = {
   'Rastrový obraz: rozlišení a barevná hloubka, velikost obrazu, volba podle druhu obrazu':
     'Raster images: resolution and colour depth, image size, choosing by the kind of image',
   'velikost = šířka · výška · hloubka': 'size = width × height × depth',
-  'velikost obrazu v bajtech z rozlišení a počtu odstínů': 'the size of an image in bytes from its resolution and number of shades',
   'jak se projeví malá barevná hloubka': 'what low colour depth looks like',
   'Digitalizace zvuku: vzorkovací frekvence, bitová hloubka a zkreslení při řídkém vzorkování (aliasing)':
     'Digitising sound: sampling rate, bit depth, and the distortion caused by sampling too rarely (aliasing)',
@@ -231,25 +234,23 @@ export const TEACHER: Record<string, string> = {
   'Bezztrátová komprese (délky úseků, RLE), kdy nepomůže, a ztrátová komprese: co zahodit a kdy to nejde':
     'Lossless compression (run lengths, RLE) and when it does not help; lossy compression: what to throw away and when not to',
   'AAAAAAAABBBB → 8A4B': 'AAAAAAAABBBB → 8A4B',
-  'zápis řady délkami úseků': 'writing a row as run lengths',
   'proč se zkrácené fotky dál nezmenší': 'why compressed photos do not get any smaller',
   'Brána: text, obraz a zvuk jako čísla, velikost záznamu a volba, co smí být ztrátové':
     'Gate: text, images and sound as numbers, the size of a record, and choosing what may be lossy',
   '0100 1000₂ = 72 = H; 8 · 8 · 2 = 128 bitů = 16 bajtů': '0100 1000₂ = 72 = H; 8 × 8 × 2 = 128 bits = 16 bytes',
   'co znamená bajt bez znalosti kódování': 'what a byte means if you do not know the encoding',
-  'moderní jméno znakové tabulky': 'the modern name of the table of characters',
   'Paritní bit: doplnění na sudý počet jedniček a odhalení jedné chyby': 'Parity bit: making the number of ones even, and detecting one error',
   'co paritní bit udělá po dvou chybách': 'what a parity bit does after two errors',
   'poškozený bajt podle počtu jedniček': 'a damaged byte recognised by its number of ones',
-  'Dvourozměrná parita: místo jedné chyby z řádku a sloupce a její oprava': 'Two-dimensional parity: the place of one error from its row and column, and its correction',
+  'Dvourozměrná parita: místo jedné chyby z řádku a sloupce a její oprava': 'Two-dimensional parity: the position of one error from its row and column, and its correction',
   'n · n bitů, 2n paritních bitů': 'n × n bits, 2n parity bits',
   'chyba v samotném paritním bitu': 'an error in the parity bit itself',
   'počet paritních bitů pro desku n · n': 'the number of parity bits for an n × n board',
   'Hammingův kód (7,4): tři paritní bity najdou a opraví jednu chybu ze sedmi míst':
-    'The Hamming code (7,4): three parity bits find and correct one error among seven places',
-  'místo chyby = součet vah, které nesedí; 1 + 4 = 5': 'place of the error = sum of the weights that do not fit; 1 + 4 = 5',
-  'počet paritních bitů pro 15 míst': 'the number of parity bits for 15 places',
-  'místo chyby podle kruhů, které se ozvaly': 'the place of an error from the circles that called out',
+    'The Hamming code (7,4): three parity bits find and correct one error among seven positions',
+  'místo chyby = součet vah, které nesedí; 1 + 4 = 5': 'position of the error = sum of the weights that do not fit; 1 + 4 = 5',
+  'počet paritních bitů pro 15 míst': 'the number of parity bits for 15 positions',
+  'místo chyby podle kruhů, které se ozvaly': 'the position of an error from the circles that called out',
   'Unicode a UTF-8: písmeno s diakritikou má dva bajty, text čtený jinou znakovou sadou':
     'Unicode and UTF-8: a letter with a diacritic has two bytes; text read with a different character set',
   'r = 72₁₆; ř = C5 99₁₆': 'e = 65₁₆; ê = C3 AA₁₆',
@@ -271,4 +272,80 @@ export const TEACHER: Record<string, string> = {
   'komprese → kontrola chyb → adresa': 'compression → error checking → address',
   'pořadí komprese a ochrany proti chybám': 'the order of compression and protection against errors',
   'moderní jméno ukazatele': 'the modern name for a pointer',
+
+  // Finále: Srdce Observatoře
+  'asi 25 až 35 minut, jedna vyučovací hodina i s povídáním o epilogu (odhad bez měření)':
+    'about 25 to 35 minutes, one lesson including a talk about the epilogue (estimate, not measured)',
+  'žádné, Finále je nemá': 'none, the Finale does not have them',
+  'Úvod: stroj drží hodnotu i mezi kroky (registr), záleží na pořadí kroků':
+    'Introduction: a machine keeps a value between steps (a register), and the order of steps matters',
+  'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis; přetečení a XOR na čtyřech bitech':
+    'Instruction: opcode and operand in one byte, reading and writing; overflow and XOR on four bits',
+  '25₁₆ = přičti 5; 31₁₆ = zdvoj': '25₁₆ = add 5; 31₁₆ = double',
+  'tentýž bajt jako znak a jako instrukce': 'the same byte as a character and as an instruction',
+  'co říká operační kód': 'what the operation code says',
+  'Program jako posloupnost instrukcí, ladění krok po kroku a nahrazení kratším programem se stejným výsledkem':
+    'Program as a sequence of instructions, debugging step by step, and replacing a program with a shorter one that gives the same result',
+  'vlož 3; zdvoj; přičti 1 → 7': 'load 3; double; add 1 → 7',
+  'výsledek programu o třech instrukcích': 'the result of a program with three instructions',
+  'proč záleží na pořadí instrukcí': 'why the order of instructions matters',
+  'Proč program skončí (i nulový bajt je instrukce), skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru':
+    'Why a program ends (a zero byte is an instruction too), jump and infinite loop, your own program of two instructions, the parts of a processor',
+  '5F₁₆ = převrať bity; 61₁₆ = skoč na řádek 1': '5F₁₆ = flip the bits; 61₁₆ = jump to line 1',
+  'co udělá smyčka se sčítáním na čtyřech bitech': 'what a loop with addition on four bits does',
+  'co je program': 'what a program is',
+  // Slovníček pracovního listu (WORDS)
+  'krystal = bit': 'crystal = bit',
+  'nápis = číslo ve dvojkové soustavě': 'inscription = binary number',
+  'váha = poziční hodnota': 'weight = place value',
+  'oktáva = bajt (osm bitů)': 'octave = byte (eight bits)',
+  'čtveřice = čtyři bity (půlbajt)': 'quartet = four bits (nibble)',
+  'glyf = šestnáctková číslice': 'glyph = hexadecimal digit',
+  'tichý krok = krok v Grayově kódu': 'silent step = a step in Gray code',
+  'sloupec = řád': 'column = place',
+  'předání doleva = přenos (carry)': 'passing on to the left = carry',
+  'nádoba = pevný počet bitů': 'vessel = a fixed number of bits',
+  'co se do nádoby nevejde = přetečení (overflow)': 'what does not fit into the vessel = overflow',
+  'doplněk = dvojkový doplněk': 'complement = two\'s complement',
+  'kopie = částečný součin': 'copy = partial product',
+  'zdvojit, rozpůlit = posun o jedno místo': 'double, halve = a shift by one place',
+  'runa = logické hradlo': 'rune = logic gate',
+  'lampa = výstup': 'lamp = output',
+  'deska zákona = pravdivostní tabulka': 'law tablet = truth table',
+  'Obraceč = NOT': 'Reverser = NOT',
+  'Pouto = AND': 'Bond = AND',
+  'Rozcestí = OR': 'Crossroads = OR',
+  'Výluka = XOR': 'Exclusion = XOR',
+  'Zlomené pouto = NAND': 'Broken Bond = NAND',
+  'Zavřené rozcestí = NOR': 'Closed Crossroads = NOR',
+  'Rovnost = XNOR': 'Equality = XNOR',
+  'Důsledek = implikace': 'Consequence = implication',
+  'Hlas většiny = funkce většiny': 'Voice of the Majority = majority function',
+  'Malý počtář = poloviční sčítačka': 'Little Reckoner = half adder',
+  'Velký počtář = úplná sčítačka': 'Great Reckoner = full adder',
+  'Strážce shody = porovnávač (komparátor)': 'Match Keeper = comparator',
+  'výhybka = multiplexor': 'switch = multiplexer',
+  'rozdělovač = dekodér': 'distributor = decoder',
+  'tep = hodinový signál': 'pulse = clock signal',
+  'ozvěna = klopný obvod RS': 'resonator = RS latch',
+  'ozvěna s tepem = klopný obvod D': 'pulsed resonator = D flip-flop',
+  'řada ozvěn = registr': 'row of resonators = register',
+  'počítadlo hvězd = čítač': 'star counter = counter',
+  'násobicí stroj = násobička': 'Multiplying Machine = multiplier',
+  'Kniha znaků = tabulka ASCII': 'Book of Characters = ASCII table',
+  'mřížka = rozlišení': 'grid = resolution',
+  'bod = pixel': 'dot = pixel',
+  'odstíny = barevná hloubka': 'shades = colour depth',
+  'měření = vzorek': 'measurement = sample',
+  'hlídač = paritní bit': 'guard = parity bit',
+  'kříž hlídačů = dvourozměrná parita': 'cross of guards = two-dimensional parity',
+  'kruhy = Hammingův kód': 'circles = Hamming code',
+  'kódy písmen = prefixový kód': 'letter codes = prefix code',
+  'police = místo v paměti': 'shelf = place in memory',
+  'odkaz = ukazatel': 'link = pointer',
+  'Srdce = procesor s jedním registrem': 'Heart = a processor with one register',
+  'rozkaz = instrukce': 'command = instruction',
+  'Kniha rozkazů = instrukční sada': 'Book of Commands = instruction set',
+  'píseň = program': 'song = program',
+  'řádek = adresa instrukce': 'line = address of an instruction',
 };

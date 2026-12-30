@@ -28,7 +28,7 @@ export const RUNE_RULE: Record<Rune, string> = {
   not: tr('obrátí světlo ve stín a stín ve světlo'),
   and: tr('svítí, jen když svítí oba vstupy'),
   or: tr('svítí, když svítí aspoň jeden vstup'),
-  xor: tr('svítí, když svítí právě jeden vstup'),
+  xor: tr('svítí, jen když svítí právě jeden vstup'),
   nand: tr('mlčí, jen když svítí oba vstupy'),
   nor: tr('svítí, jen když oba vstupy mlčí'),
   xnor: tr('svítí, když jsou oba vstupy stejné'),

@@ -205,7 +205,8 @@ export type MachineEvent =
   | { type: 'input'; index: number; on: boolean }
   | { type: 'pulse' }
   | { type: 'tried'; row: number; count: number }
-  | { type: 'goal'; index: number }
+  /** already: cíl platil ve chvíli, kdy hráč splnil ten předchozí, takže se splnil s ním. */
+  | { type: 'goal'; index: number; already?: true }
   | { type: 'rune'; node: string; rune: Rune }
   | { type: 'wire'; key: string; source: string }
   | { type: 'wrong'; failure: Failure }
@@ -502,15 +503,22 @@ export function meets(task: MachineTask, goal: Goal, st: Pick<MachineState, 'inp
   return lampsOk && inputsOk;
 }
 
-/** Po tahu v cílech: splněný cíl posune hráče dál, poslední cíl úlohu dokončí. */
+/**
+ * Po tahu v cílech: splněný cíl posune hráče dál, poslední cíl úlohu dokončí. Platí-li v tu chvíli i další
+ * cíl, splní se hned s ním. Kdyby čekal na další tah, musel by hráč světlo rozsvítit a zase zhasnout
+ * a ukázka kroku by mlčela, protože cesta ke splněnému cíli je prázdná (KS-02). Je to pojistka: cíle v datech
+ * mají na sebe navazovat tak, aby každý chtěl aspoň jeden tah (hlídá machine.test.ts).
+ */
 function checkGoal(cfg: MachineConfig, task: MachineTask, st: MachineState, events: MachineEvent[]): Result {
   const goals = task.goals ?? [];
-  const goal = goals[st.goal];
-  if (!goal || !meets(task, goal, st)) return { state: st, events };
-  events.push({ type: 'goal', index: st.goal });
-  const next = { ...st, goal: st.goal + 1 };
-  if (next.goal >= goals.length) return advance(cfg, next, events);
-  return { state: next, events };
+  let goal = st.goal;
+  while (goal < goals.length && meets(task, goals[goal], st)) {
+    events.push(goal === st.goal ? { type: 'goal', index: goal } : { type: 'goal', index: goal, already: true });
+    goal++;
+  }
+  if (goal === st.goal) return { state: st, events };
+  const next = { ...st, goal };
+  return goal >= goals.length ? advance(cfg, next, events) : { state: next, events };
 }
 
 /** Přepne krystal vstupu. Při zkoumání a v cílech je to tah; při stavbě jen zkouška naživo. */

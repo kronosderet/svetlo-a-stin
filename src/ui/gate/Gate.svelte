@@ -2,7 +2,8 @@
   Deska komnaty Brána: obvod z run (Board) a vedle něj panel podle úlohy. Při zkoumání (explore)
   deska objevů s vyzkoušenými kombinacemi, při osazování (slots) deska „Brána žádá“ se Zkouškou.
   V Méně je víc stojí vedle starý obvod Lumenitů, který hráč nahradí kratším, a kámen s mnoha
-  runami má pod deskou nabídku run. Po vyřešení přijde místo panelu kvíz, má-li ho komnata (altar/Quiz).
+  runami má pod deskou nabídku run. Točité kameny (Prapečeť) mají na malém displeji pod deskou volbu
+  zdrojů (SeatPick). Po vyřešení přijde místo panelu kvíz, má-li ho komnata (altar/Quiz).
   Props: game (stav GateGame), pulse (každá změna přehraje záblesk po splněném kroku).
   Použití: Level.svelte (deska komnaty Brána, game.kind 'gate').
 -->
@@ -11,15 +12,20 @@
   import Arrow from '../Arrow.svelte';
   import Board from './Board.svelte';
   import RuneIcon from './RuneIcon.svelte';
+  import SeatPick from './SeatPick.svelte';
+  import { K_MIN, boardWidth } from './layout';
+  import { SeatTurn } from './seatTurn.svelte.ts';
   import MiniPattern from '../MiniPattern.svelte';
   import Pips from '../Pips.svelte';
   import Quiz from '../altar/Quiz.svelte';
   import { inputBit, rowCount, type Rune } from '../../core/logic';
-  import { evaluate, slotNodes } from '../../core/puzzles/gate';
+  import { evaluate, slotNodes, sockets } from '../../core/puzzles/gate';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
+  import { sourceWords } from '../../game/words/stepWords';
   import type { GateGame } from '../../game/archetypes/gateGame.svelte.ts';
+  import { showInside } from '../scrollable';
   import { tr } from '../../i18n';
 
   let { game, pulse }: { game: GateGame; pulse: number } = $props();
@@ -70,6 +76,42 @@
     game.cycleRune(id, back);
   }
 
+  /**
+   * Volba zdrojů pro točitý kámen: jen když se plocha 44 px pro prst na desku nevejde (KS-10). Patří kameni,
+   * kterého se hráč dotkl naposledy, nebo na který ukazuje ukázka kroku; na začátku úlohy prvnímu.
+   */
+  const seats = $derived(explore ? [] : sockets(circuit));
+  let cramped = $state(false);
+  const turn = new SeatTurn();
+  const turning = $derived(turn.in(task));
+  const seatAt = $derived(Math.max(0, seats.findIndex((s) => s.key === turning)));
+  const seat = $derived(cramped && (game.phase === 'play' || game.free) ? (seats[seatAt] ?? null) : null);
+  const hintSeat = $derived(hl && 'socket' in hl ? hl.socket : null);
+  $effect(() => {
+    if (hintSeat) turn.pick(task, hintSeat);
+  });
+  /** Obal desky: na úzkém displeji se posune ke kameni, který nabídka nebo ukázka kroku právě ukazuje. */
+  let wrapEl: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
+  });
+  /**
+   * Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu.
+   * Točitý kámen patří i sem: turning se nezmění, když ukázka míří na kámen, kterého se hráč dotkl naposledy.
+   */
+  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : `zdroj ${hl.socket}`);
+  $effect(() => {
+    if (hintSpot) showInside(wrapEl, '.hl');
+  });
+  const nodeNo = (id: string) => circuit.nodes.findIndex((g) => g.id === id) + 1;
+  const seatPlace = $derived(seat ? tr`${Number(seat.key.split(':')[1]) + 1}. vstup runy ${nodeNo(seat.node)}` : '');
+
+  /** Dotek na točitý kámen: pootočí se a nabídka pod deskou patří jemu. */
+  function onSocket(key: string) {
+    turn.pick(task, key);
+    game.cycleWire(key);
+  }
+
   /** Moderní značka runy se ukáže, až ji Kodex přeloží (nebo když hráč chce vždy moderní zápis). */
   const translated = (r: Rune) => !!RUNE_MODERN[r] && (settings.alwaysDigits || progress.kodex.includes(RUNE_KODEX[r] ?? ''));
 </script>
@@ -86,33 +128,51 @@
   </header>
 
   <div class="work">
-    <!-- Nová úloha: deska se postaví znovu a přiletí shora. -->
-    {#key task}
-      <div class="board-wrap" class:with-ref={!!task.reference} in:fly={{ y: -12, duration: 360 * m }}>
-        {#if task.reference}
-          <!-- Starý obvod Lumenitů: hráč ho nahradí kratším se stejnou deskou. -->
-          <div class="reference">
-            <p class="side-title carved">{tr`Obvod Lumenitů · ${task.reference.nodes.length} runy`}</p>
-            <Board circuit={task.reference} inputs={0} runes={{}} canToggle={false} canPlace={false} {modern} staticInputs={true} />
-          </div>
-          <span class="arrow"><Arrow label={tr('nahraď obvodem')} /></span>
-        {/if}
-        <Board
-          {circuit}
-          inputs={view.inputs}
-          runes={view.runes}
-          wires={view.wires}
-          canToggle={game.playing || game.free}
-          canPlace={(game.playing || game.free) && !explore}
-          {modern}
-          highlight={hl}
-          celebrate={game.phase === 'solved'}
-          onInput={(i) => game.toggleInput(i)}
-          {onSlot}
-          onSocket={(key) => game.cycleWire(key)}
+    <div class="bench" class:with-ref={!!task.reference}>
+      <!-- Nová úloha: deska se postaví znovu a přiletí shora. -->
+      {#key task}
+        <div class="board-wrap" bind:this={wrapEl} class:with-ref={!!task.reference} in:fly={{ y: -12, duration: 360 * m }}>
+          {#if task.reference}
+            <!-- Starý obvod Lumenitů: hráč ho nahradí kratším se stejnou deskou. -->
+            <div class="reference" style:--least="{Math.round(boardWidth(task.reference) * K_MIN)}px">
+              <p class="side-title carved">{tr`Obvod Lumenitů · ${task.reference.nodes.length} runy`}</p>
+              <Board circuit={task.reference} inputs={0} runes={{}} canToggle={false} canPlace={false} {modern} staticInputs={true} />
+            </div>
+            <span class="arrow"><Arrow label={tr('nahraď obvodem')} /></span>
+          {/if}
+          <Board
+            {circuit}
+            inputs={view.inputs}
+            runes={view.runes}
+            wires={view.wires}
+            canToggle={game.playing || game.free}
+            canPlace={(game.playing || game.free) && !explore}
+            {modern}
+            highlight={hl}
+            celebrate={game.phase === 'solved'}
+            onInput={(i) => game.toggleInput(i)}
+            picked={seat?.key ?? null}
+            bind:cramped
+            {onSlot}
+            {onSocket}
+          />
+        </div>
+      {/key}
+      {#if seat}
+        {@const h = game.hintTarget}
+        <SeatPick
+          at={seatAt + 1}
+          total={seats.length}
+          place={seatPlace}
+          options={seat.choices.map((source) => ({ source, text: circuit.inputs.includes(source) ? source : String(nodeNo(source)), words: sourceWords(circuit, source) }))}
+          current={view.wires[seat.key] ?? null}
+          hint={h && 'socket' in h && h.socket === seat.key ? h.source : null}
+          disabled={!game.playing && !game.free}
+          onStep={(d) => turn.pick(task, seats[(seatAt + d + seats.length) % seats.length].key)}
+          onPick={(source) => game.chooseWire(seat.key, source)}
         />
-      </div>
-    {/key}
+      {/if}
+    </div>
 
     <!-- Panel vedle desky: kvíz po vyřešení, deska objevů při zkoumání, jinak deska Brány se Zkouškou. -->
     {#if game.phase === 'quiz' && game.question}
@@ -200,7 +260,7 @@
             onclick={() => game.placeRune(pickSlot.id, rune)}
           >
             <RuneIcon {rune} size={28} />
-            <span>{RUNE_NAME[rune]}{#if translated(rune)}<span class="modern"> · {RUNE_MODERN[rune]}</span>{/if}</span>
+            <span>{RUNE_NAME[rune]}{#if translated(rune)}{' '}<span class="modern">· {RUNE_MODERN[rune]}</span>{/if}</span>
           </button>
         {/each}
       </div>
@@ -253,18 +313,26 @@
     gap: 24px 40px;
     width: 100%;
   }
-  /* Obvod, který se nevejde ani zmenšený (K_MIN v Board), jde posouvat do strany. */
-  .board-wrap {
+  /* Sloupec s deskou a volbou zdrojů pro točitý kámen pod ní. */
+  .bench {
     flex: 0 1 600px;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  /* Obvod, který se nevejde ani zmenšený (K_MIN v Board), jde posouvat do strany. */
+  .board-wrap {
     display: flex;
     justify-content: flex-start;
     overflow-x: auto;
     padding: 14px 0 24px;
   }
   /* Méně je víc: starý obvod a tvůj obvod vedle sebe (na úzké obrazovce pod sebou). */
-  .board-wrap.with-ref {
+  .bench.with-ref {
     flex: 0 1 940px;
+  }
+  .board-wrap.with-ref {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 22px;
@@ -281,6 +349,26 @@
     align-items: center;
     gap: 4px;
     opacity: 0.85;
+  }
+  /* Starý obvod se čtyřmi runami se do 380 px nevejde ani zmenšený: místo by mu chybělo a ležel by pod šipkou. */
+  @media (min-width: 561px) {
+    .reference {
+      width: max(min(100%, 380px), var(--least));
+    }
+  }
+  /* Vedle sebe se pak oba obvody vejdou, když se hráčův o kousek zmenší. Telefon na šířku má vedle nich ještě
+     panel, tam zůstávají pod sebou. */
+  @media (min-width: 920px) and (min-height: 501px) {
+    .board-wrap.with-ref {
+      flex-wrap: nowrap;
+      gap: 8px 12px;
+    }
+    .board-wrap.with-ref > :global(*) {
+      flex: none;
+    }
+    .board-wrap.with-ref > :global(.circuit) {
+      flex: 0 1 auto;
+    }
   }
   .side {
     display: flex;
@@ -320,7 +408,7 @@
   .unknown {
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .dot {
     display: inline-block;
@@ -343,7 +431,7 @@
     height: 16px;
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .veil-note {
     margin: 0;
@@ -357,6 +445,10 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
+    /* Tmavší kámen pod číslicemi: světlá místa textury by z nul a hlaviček udělala nečitelnou šeď (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.5),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .trow {
     display: grid;
@@ -385,7 +477,7 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);
@@ -396,6 +488,26 @@
     }
     .trow {
       min-height: 26px;
+    }
+  }
+  /* Nízké okno školního počítače, úloha s předlohou (III-14): panel se Zkouškou stojí vedle obvodů i s poznámkou
+     o závoji. V užším okně se vedle nich nevejde, runy proto stojí vedle Zkoušky, ať není pod trámem. */
+  @media (min-width: 1196px) and (min-height: 501px) and (max-height: 820px) {
+    .bench.with-ref + .side .veil-note {
+      max-width: 160px;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1195px) and (min-height: 501px) and (max-height: 820px) {
+    .board-wrap.with-ref {
+      padding-bottom: 10px;
+    }
+    .board-wrap.with-ref > :global(.circuit) {
+      max-width: 372px;
+    }
+    .bench.with-ref + .side {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: 6px 24px;
     }
   }
   /* Nabídka run pod deskou (kámen s mnoha runami), stejná jako výběr run na Desce zákona. */
@@ -440,6 +552,22 @@
     font-family: var(--font-mono);
     color: var(--lumen);
   }
+  /* Telefon: těsnější tlačítka, ať i s moderní značkou nepřibude řada. */
+  @media (max-width: 560px) {
+    .choices {
+      gap: 6px;
+    }
+    .choice {
+      gap: 6px;
+      padding-inline: 6px 10px;
+    }
+  }
+  /* Nízké okno: šest run do dvou řad místo tří, ať nabídka nekončí pod trámem. */
+  @media (min-width: 900px) and (max-height: 820px) {
+    .choices {
+      max-width: 860px;
+    }
+  }
   /* Ukázka kroku: obvod je hotový, zbývá Zkouška. */
   .hl {
     outline: 3px solid var(--ok);
@@ -461,8 +589,10 @@
       align-items: flex-start;
       gap: 14px;
     }
-    .board-wrap {
+    .bench {
       flex: 1 1 auto;
+    }
+    .board-wrap {
       padding: 0;
     }
     .side {

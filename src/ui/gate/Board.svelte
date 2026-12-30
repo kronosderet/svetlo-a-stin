@@ -4,12 +4,18 @@
   Prvky stojí v mřížce sloupců a řádků obvodu (col, row), poloha je v procentech desky. Na úzké
   obrazovce se deska zmenší (nejvýš na K_MIN) a prvky s ní přes --k. Prázdné kameny hráč osazuje
   runami, točitými kameny volí, odkud runa bere světlo. Stav nedrží: tahy hlásí přes callbacky.
-  Props: circuit, inputs, runes, wires; canToggle, canPlace, závoje (veiled, lampVeiled), staticInputs.
+  Točitý kámen má neviditelnou plochu pro prst nebo myš v pixelech obrazovky (hitAreas.ts); když se na malou
+  desku nevejde celá, deska to hlásí přes bind:cramped a Gate pod ní nabídne volbu zdrojů.
+  Props: circuit, inputs, runes, wires; canToggle, canPlace, závoje (veiled, lampVeiled), staticInputs;
+  picked (kámen, kterému nabídka pod deskou patří), cramped.
   Použití: Gate.svelte (deska Brány i starý obvod Lumenitů), Desk.svelte (obvod u Desky zákona).
 -->
 <script lang="ts">
   import RuneIcon from './RuneIcon.svelte';
-  import { ARITY, type Rune } from '../../core/logic';
+  import { FINGER_PX, MOUSE_PX, areaStyle, cramped as tooSmall, hitAreas } from './hitAreas';
+  import { CW, K_MIN, PX, PY, RH, arity, boardWidth, inputPos, lampColumn, nodePos, pinY, seatPos, seatSpots, touchAreas } from './layout';
+  import { finger } from '../finger.svelte.ts';
+  import type { Rune } from '../../core/logic';
   import { evaluate, socketKey, sourcesOf, type Circuit, type GateNode } from '../../core/puzzles/gate';
   import { RUNE_KODEX, RUNE_MODERN, RUNE_NAME } from '../../content/runes';
   import { progress } from '../../game/progress/progress.svelte.ts';
@@ -41,6 +47,10 @@
     highlight?: { input: number } | { node: string } | { socket: string } | null;
     /** Úloha vyřešená: rozsvícená lampa dvakrát zapulzuje. */
     celebrate?: boolean;
+    /** Točitý kámen, kterému patří nabídka zdrojů pod deskou (zlatý prstenec), jinak null. */
+    picked?: string | null;
+    /** Některý točitý kámen prst na téhle desce spolehlivě netrefí (bind, hitAreas.ts). */
+    cramped?: boolean;
     onInput?: (index: number) => void;
     /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
     onSlot?: (node: string, back: boolean) => void;
@@ -61,16 +71,12 @@
     staticInputs = false,
     highlight = null,
     celebrate = false,
+    picked = null,
+    cramped = $bindable(false),
     onInput,
     onSlot,
     onSocket,
   }: Props = $props();
-
-  /** Mřížka desky v px při plné velikosti: šířka sloupce, výška řádku a okraje kolem obvodu. */
-  const CW = 150;
-  const RH = 104;
-  const PX = 56;
-  const PY = 56;
 
   const n = $derived(circuit.inputs.length);
   /** Co svítí na každém vstupu a runě (null = nic nedoteklo). Obvod bez krystalů se nepočítá: nic nesvítí. */
@@ -79,23 +85,17 @@
   const numbered = $derived(circuit.nodes.some((g) => g.free));
   const nodeNo = (id: string) => circuit.nodes.findIndex((g) => g.id === id) + 1;
   const sourceName = (src: string) => (circuit.inputs.includes(src) ? src : String(nodeNo(src)));
-  // Obvod bez run (Cesta světla): světlovod vede ze vstupu rovnou do lampy o dva sloupce dál.
-  const lampCol = $derived(circuit.nodes.length ? Math.max(...circuit.nodes.map((g) => g.col)) + 1 : 2);
   const outNode = $derived(circuit.nodes.find((g) => g.id === circuit.output) ?? null);
   const maxRow = $derived(Math.max(n - 1, ...circuit.nodes.map((g) => g.row)));
   /** Přirozená velikost desky v px (i viewBox SVG s vodiči). */
-  const W = $derived(PX * 2 + lampCol * CW);
+  const W = $derived(boardWidth(circuit));
   const H = $derived(PY * 2 + maxRow * RH);
 
-  const inputPos = (i: number) => ({ x: PX, y: PY + i * RH });
-  const nodePos = (g: GateNode) => ({ x: PX + g.col * CW, y: PY + g.row * RH });
   /** Lampa stojí v řádku výstupní runy; v obvodu bez run v řádku vstupu, který do ní svítí. */
   const lampPos = $derived({
-    x: PX + lampCol * CW,
+    x: PX + lampColumn(circuit) * CW,
     y: outNode ? nodePos(outNode).y : inputPos(Math.max(0, circuit.inputs.indexOf(circuit.output))).y,
   });
-  /** Počet vstupů kamene. Prázdný kámen ho bere z první nabízené runy (všechny nabídky ho mají stejný). */
-  const arity = (g: GateNode): number => ARITY[g.rune ?? g.choices?.[0] ?? 'id'];
   /** Pevná runa kamene, nebo ta, kterou do něj hráč vložil. */
   const runeOf = (g: GateNode): Rune | null => g.rune ?? runes[g.id] ?? null;
 
@@ -130,7 +130,7 @@
         .forEach((src, j) => {
           if (src === null) return;
           const v = values ? values[src] : null;
-          out.push({ d: path(outAnchor(src), { x: endX, y: p.y + (k === 2 ? (j === 0 ? -16 : 16) : 0) }), on: v === 1, dead: !staticInputs && v === null });
+          out.push({ d: path(outAnchor(src), { x: endX, y: p.y + pinY(g, j) }), on: v === 1, dead: !staticInputs && v === null });
         });
     }
     const v = values ? values[circuit.output] : null;
@@ -141,10 +141,15 @@
   const pct = (x: number, total: number) => `${(x / total) * 100}%`;
   /** Na úzké obrazovce se deska zmenší; kameny a krystaly se zmenší s ní, ať se nepřekrývají. */
   let boxW = $state(0);
-  /** Deska se nezmenší pod tenhle zlomek: popisky by byly nečitelné. Užší místo ji posouvá do strany. */
-  const K_MIN = 0.72;
   /** Měřítko prvků: skutečná šířka desky proti přirozené W (do CSS jako --k). */
   const k = $derived(boxW ? Math.min(1, boxW / W) : 1);
+
+  /** Neviditelné plochy točitých kamenů: pro prst 44 px, pro myš aspoň 24 px, bez překrytí sousedů. */
+  const areas = $derived(hitAreas(seatSpots(circuit), touchAreas(circuit), finger.on ? FINGER_PX : MOUSE_PX, k));
+  $effect(() => {
+    cramped = finger.on && tooSmall(areas, k);
+  });
+
   /** Svítí krystal vstupu i? První vstup je nejvyšší bit řádku. */
   const inputOn = (i: number) => ((inputs >> (n - 1 - i)) & 1) === 1;
   const lampOn = $derived(!lampVeiled && values?.[circuit.output] === 1);
@@ -226,22 +231,24 @@
   {/each}
 
   {#each circuit.nodes as g (g.id)}
-    {@const p = nodePos(g)}
     {#if g.free}
       <!-- Točité kameny: každý vstup runy ukazuje, odkud bere světlo. -->
       {#each Array.from({ length: arity(g) }, (_, j) => j) as j (j)}
         {@const key = socketKey(g.id, j)}
         {@const src = wires[key]}
-        <div class="slot-pos" style:left={pct(p.x - 50, W)} style:top={pct(p.y + (arity(g) === 2 ? (j === 0 ? -16 : 16) : 0), H)}>
+        {@const at = seatPos(g, j)}
+        <div class="slot-pos seat" style:left={pct(at.x, W)} style:top={pct(at.y, H)}>
           <button
             type="button"
             class="socket"
+            data-seat={key}
             class:set={!!src}
+            class:picked={picked === key}
             class:hl={highlight && 'socket' in highlight && highlight.socket === key}
             disabled={!canPlace}
             aria-label={socketLabel(g, j, src)}
             onclick={() => onSocket?.(key)}
-          >{src ? sourceName(src) : '·'}</button>
+          >{src ? sourceName(src) : '·'}<span class="hit" style={areaStyle(areas[key])} aria-hidden="true"></span></button>
         </div>
       {/each}
     {/if}
@@ -274,7 +281,7 @@
         {#if numbered}<span class="no" aria-hidden="true">{nodeNo(g.id)}</span>{/if}
       </button>
       {#if r && !veiled}
-        <span class="rune-name">{RUNE_NAME[r]}{#if translated(r)}<span class="modern"> · {RUNE_MODERN[r]}</span>{/if}</span>
+        <span class="rune-name">{RUNE_NAME[r]}{#if translated(r) && (circuit.nodes.length === 1 || RUNE_NAME[r].length + RUNE_MODERN[r].length < 15)}{' '}<span class="modern">· {RUNE_MODERN[r]}</span>{/if}</span>
       {/if}
     </div>
   {/each}
@@ -289,6 +296,9 @@
 
 <style>
   .circuit {
+    /* Drobné popisky na desce (písmena vstupů, jména run, čísla kamenů): na světlých místech kamene
+       potřebují víc než --text-muted, ať mají aspoň 4,5 : 1 (KS-21). */
+    --label: #ece2ce;
     position: relative;
     flex: none;
     margin-inline: auto;
@@ -356,7 +366,7 @@
     font-family: var(--font-display);
     font-size: var(--fs-md);
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .input-name.static {
     position: static;
@@ -391,7 +401,7 @@
     bottom: -20px;
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
-    color: var(--text-muted);
+    color: var(--label);
   }
   /* Kámen s runou */
   .stone-rune {
@@ -454,11 +464,15 @@
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
-  /* Točitý kámen: malé kolečko, kliknutím se pootočí k dalšímu zdroji světla */
-  /* Točitý kámen: 30 px, aby byl vedle runy vidět (Prapečeť). Plochu pro prst zvětšuje ::after. */
+  /* Točitý kámen: malé kolečko, dotykem se pootočí k dalšímu zdroji světla. 30 px, aby byl vedle runy
+     vidět (Prapečeť). Plochu pro prst a myš zvětšuje .hit (hitAreas.ts), leží nad pevnou runou. */
+  .seat {
+    z-index: 1;
+  }
   .socket {
+    position: relative;
     display: grid;
     place-items: center;
     width: 30px;
@@ -481,18 +495,12 @@
   .socket:disabled {
     cursor: default;
   }
-  /* Na dotykovém displeji má točitý kámen větší neviditelnou plochu pro prst (asi 40 px při plné
-     velikosti desky). Sousední točité kameny u jednoho kamene se překryjí jen v úzkém pásu mezi nimi. */
-  @media (pointer: coarse) {
-    .socket {
-      position: relative;
-    }
-    .socket::after {
-      content: '';
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
-    }
+  .hit {
+    position: absolute;
+  }
+  /* Kámen, kterému patří nabídka zdrojů pod deskou (SeatPick.svelte). */
+  .socket.picked {
+    box-shadow: 0 0 0 2px var(--stone-900), 0 0 0 5px var(--lumen);
   }
 
   /* Nenastavený točitý kámen se na začátku úlohy třikrát připomene: je malý a snadno se přehlédne. */
@@ -514,11 +522,11 @@
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .modern {
     font-family: var(--font-mono);
-    color: var(--lumen);
+    color: var(--lumen-glow);
   }
   /* Zmenšená deska: pod kamenem jen jméno runy, moderní značka (· XOR) by se slila se sousedy. */
   .narrow .modern {

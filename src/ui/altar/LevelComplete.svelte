@@ -2,11 +2,11 @@
   Vítězná deska po vyřešení komnaty: repliky Echa, tři pečetě, přeložený zákon Kodexu a cesta dál.
   Deska se ukáže sama, pak se na ni jedna po druhé otisknou získané pečetě (s ťuknutím kamene).
   Dveře do další komnaty se otevřou až po kliknutí na Další komnatu (enterThroughDoors v Level.svelte).
-  Po bráně patra nabízí odbočku do Hlubších síní (DeepBranch), u brány posledního patra vede jen Dál
-  na závěrečnou kartu (EndCard). Escape vrací do otevřené komnaty. Pod tlačítky připomínka uložení.
+  Po bráně patra nabízí odbočku do Hlubších síní (DeepBranch). Po poslední komnatě hry se neukáže, místo
+  ní přijde epilog (song/Epilogue.svelte). Escape vrací do otevřené komnaty. Pod tlačítky připomínka uložení.
   Leží v altar/ z historických důvodů, ale je společná pro všechny komnaty.
   Props: level, result (pečetě a počty), lines (repliky Echa), kodex, stav patra (floorDone, deepDone,
-  nextFloor) a tlačítka (onNext, onMap, onReplay, onBack, onDeep, onEnd).
+  nextFloor) a tlačítka (onNext, onMap, onReplay, onBack, onDeep).
   Použití: screens/Level.svelte.
 -->
 <script lang="ts">
@@ -18,8 +18,8 @@
   import Rich from '../Rich.svelte';
   import Seal from '../Seal.svelte';
   import DeepBranch from './DeepBranch.svelte';
-  import { autofocus } from '../actions';
-  import { actOf, advancedRooms, roomNumber } from '../../content/levels';
+  import { autofocus, modal } from '../actions';
+  import { actOf, advancedRooms, isFinale, roomNumber } from '../../content/levels';
   import { openKodex } from '../../game/nav.svelte.ts';
   import { fileLink, saveToFile } from '../../game/progress/progressLink.svelte.ts';
   import { plural } from '../../game/words/text';
@@ -39,8 +39,8 @@
     kodex: KodexEntry | null;
     /** Je kam pokračovat (nextAfterSolved); jinak zbude jen Zpět na mapu. */
     hasNext: boolean;
-    /** Otevřela se brána patra: schody vedou dál (nebo prototyp končí) a otevřely se Hlubší síně. */
-    floorDone: { numeral: string; next: string | null } | null;
+    /** Otevřela se brána patra: schody vedou do patra next a otevřely se Hlubší síně. */
+    floorDone: { numeral: string; next: string } | null;
     /** Po velké bráně: Hlubší síně patra jsou celé, základní cesta čeká v patře next (null = je hotová). */
     deepDone?: { numeral: string; next: { numeral: string; title: string } | null } | null;
     /** Další komnata leží v pozdějším patře: tlačítko zní Další patro. */
@@ -52,8 +52,6 @@
     onDeep?: () => void;
     /** Hlubší síň, kam odbočka vede (glyf na dveřích). */
     deepId?: string | null;
-    /** Brány posledního patra: místo cesty dál vede tlačítko Dál na závěrečnou kartu prototypu. */
-    onEnd?: () => void;
     /** Další komnata dveřmi, do nulté komnaty dalšího patra po schodech (řeší Level.svelte). */
     onNext: () => void;
     onMap: () => void;
@@ -63,10 +61,10 @@
     onBack?: () => void;
   }
 
-  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, deepId, onEnd, onNext, onMap, onReplay, onBack }: Props = $props();
+  let { level, result, lines, kodex, hasNext, floorDone, deepDone, nextFloor = false, onDeep, deepId, onNext, onMap, onReplay, onBack }: Props = $props();
 
-  /** Odbočka do Hlubších síní; u brány posledního patra ji nabídne až závěrečná karta. */
-  const branch = $derived(onDeep && !onEnd ? onDeep : null);
+  /** Odbočka do Hlubších síní. */
+  const branch = $derived(onDeep ?? null);
   const act = $derived(actOf(level.id));
   /** Má patro Hlubší síně? Rozestavěné patro je ještě mít nemusí. */
   const halls = $derived(advancedRooms(act).length > 0);
@@ -81,10 +79,19 @@
       e.preventDefault();
       return;
     }
-    if (e.key === 'Escape' && onBack) {
+    // Escape, kterým se zavřel Kodex otevřený z desky, desku nechá stát.
+    if (e.key === 'Escape' && !e.defaultPrevented && onBack) {
       e.preventDefault();
       onBack();
     }
+  }
+
+  /** Zavřená deska ještě 200 ms mizí. Otevřená znovu dřív je totéž okno a autofocus se už nespustí. */
+  let leaving = false;
+  function back(e: Event) {
+    if (!leaving) return;
+    leaving = false;
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.actions .btn-primary')?.focus({ preventScroll: true });
   }
 
   /** Násobitel délky animací: 0 při zklidněném pohybu. */
@@ -97,6 +104,13 @@
    * má plnou velikost kolem 150 ms a nejhlubší otisk kolem 270 ms. Ťuknutí patří na dopad.
    */
   const LAND_MS = 160;
+  /** Kdy po otevření desky udeří Srdce (echo.beat): pečetě už dozněly a hráč dočetl k pozvání, aby poslouchal. */
+  const BEAT_MS = 4000;
+  onMount(() => {
+    if (!('beat' in level.echo && level.echo.beat)) return;
+    const timer = setTimeout(() => sound.playBeat(), BEAT_MS);
+    return () => clearTimeout(timer);
+  });
   // Ťuknutí jen za získané pečetě. Se zklidněným pohybem se pečetě objeví hned naráz (app.css), bez zvuku.
   onMount(() => {
     if (settings.reducedMotion) return;
@@ -125,7 +139,7 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- Překryv přes celou komnatu: tmavý závoj, záře a karta jako modální dialog. -->
-<div class="wrap" transition:fade={{ duration: 200 * m }}>
+<div class="wrap" transition:fade={{ duration: 200 * m }} onintrostart={back} onoutrostart={() => (leaving = true)}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
 
@@ -135,6 +149,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="lc-title"
+    use:modal
     in:fly={{ y: 40, duration: 500 * m, delay: 100 * m }}
   >
     <p class="eyebrow carved">{level.id} · {level.title}</p>
@@ -171,10 +186,7 @@
     <div class="actions">
       {#if onBack}<button type="button" class="btn btn-ghost" onclick={onBack}>{tr('Zpět do komnaty')}</button>{/if}
       <button type="button" class="btn btn-ghost" onclick={onReplay}>{tr('Hrát znovu')}</button>
-      {#if onEnd}
-        <!-- Brány posledního patra: cesty dál (Hlubší síně, mapa) nabídne závěrečná karta. -->
-        <button type="button" class="btn btn-primary" onclick={onEnd} use:autofocus>{tr('Dál')}</button>
-      {:else if hasNext}
+      {#if hasNext}
         <button type="button" class="btn btn-ghost" onclick={onMap}>{tr('Mapa')}</button>
         <button type="button" class="btn btn-primary" onclick={onNext} use:autofocus>
           {nextFloor ? tr('Další patro') : tr('Další komnata')}
@@ -202,17 +214,12 @@
           ? ''
           : tr(' Otevřely se i Hlubší síně tohoto patra, nepovinné komnaty pro zvídavé.')}`}
       </p>
-    {:else if floorDone}
-      <!-- Že prototyp končí a další patro spí, řekne u brány posledního patra závěrečná karta. -->
-      <p class="proto">
-        {tr`Brána patra ${floorDone.numeral} je otevřená${halls ? tr(' a s ní i Hlubší síně tohoto patra') : ''}.${onEnd
-          ? ''
-          : tr` Dál prototyp zatím nevede${floorDone.next ? tr`, ${floorDone.next} ještě spí` : ''}.`}`}
-      </p>
     {:else if deepDone}
       <p class="proto">
         {tr`Všechny Hlubší síně patra ${deepDone.numeral} jsou prozkoumané.${deepDone.next
-          ? tr` Základní cesta pokračuje v patře ${deepDone.next.numeral}: ${deepDone.next.title}.`
+          ? isFinale(deepDone.next)
+            ? tr` Základní cesta vede do Finále: ${deepDone.next.title}.`
+            : tr` Základní cesta pokračuje v patře ${deepDone.next.numeral}: ${deepDone.next.title}.`
           : ''}`}
       </p>
     {/if}

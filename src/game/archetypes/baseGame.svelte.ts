@@ -15,10 +15,11 @@ import type { TideEvent, TideState } from '../../core/puzzles/tide';
 import type { MachineEvent, MachineState } from '../../core/puzzles/machine';
 import type { HealerEvent, HealerState } from '../../core/puzzles/healer';
 import type { MosaicEvent, MosaicState } from '../../core/puzzles/mosaic';
+import type { SongEvent, SongState } from '../../core/puzzles/song';
 import type { PuzzleLevel, QuizQuestion } from '../../content/types';
 import { shuffleOptions } from '../../core/random';
 import { isGateRoom } from '../../content/levels';
-import { extraTaskFor } from '../extraTask';
+import { extraPool, extraTaskFor } from '../extraTask';
 import { settings } from '../settings.svelte.ts';
 import { settledHint as settledFor } from '../words/settledHint';
 
@@ -65,6 +66,7 @@ export type GameEvent =
   | { kind: 'machine'; event: MachineEvent; state: MachineState }
   | { kind: 'mosaic'; event: MosaicEvent; state: MosaicState }
   | { kind: 'healer'; event: HealerEvent; state: HealerState }
+  | { kind: 'song'; event: SongEvent; state: SongState }
   /** extra: brána za ukázku kroku přidala na konec zkoušku navíc. */
   | { kind: 'hint'; level: number; extra: boolean }
   /** Ukázka kroku na desce, která už sedí: nic neukáže ani nestojí, text řekne, co zbývá. */
@@ -195,9 +197,10 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
   /**
    * Další stupeň nápovědy: 1 a 2 jsou obecné náznaky, 3 ukázka kroku (bere pečeť odvahy a v bráně
    * může přidat zkoušku navíc). Co který stupeň ukáže, řeší potomek (hintTarget, stepHint) a UI.
+   * Během pauzy, znějící písně a přitékání není co ukázat: nápověda počká a nic nezapočítá.
    */
   useHint(): void {
-    if (this.phase !== 'play' || this.hintLevel >= 3) return;
+    if (this.phase !== 'play' || this.holding || this.hintLevel >= 3) return;
     // Ukázka kroku by na hotové desce nic neukázala: hra jen řekne, co zbývá, a nic nezapočítá
     // (pečeť odvahy zůstane, brána nepřidá zkoušku navíc). Stupeň nápovědy se nezvýší, takže
     // kdyby hráč desku potom pokazil, ukázka kroku zase něco ukáže a započítá se.
@@ -206,7 +209,7 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     this.hintLevel += 1;
     this.hintsUsed += 1;
     if (this.hintLevel >= 3) this.stepHints += 1;
-    const extra = this.hintLevel >= 3 && this.#addExtraTask();
+    const extra = this.hintLevel >= 3 && this.addExtraTask();
     this.emit({ kind: 'hint', level: this.hintLevel, extra });
   }
 
@@ -214,16 +217,19 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
    * Brána patra: po ukázce kroku přidá na konec části jednu podobnou losovanou úlohu, ať si hráč
    * hned zkusí totéž bez ukázky. Nápovědy na ní zůstávají (nápověda je vždy dostupná), další
    * zkouška navíc ale už nepřibude. Komnaty bez generátoru nebo bez seznamu úloh se nemění.
+   * Mozaika a Léčitel ji přidají i po chybné volbě v rozhodnutí, které by šlo proklikat (retry, DD-09).
+   * Kde by los dal totéž nebo kus příběhu, bere se ze zásoby zadání (spare). Úloha nese značku extra,
+   * ať ji obsluha komnaty pozná, až na ni dojde.
    */
-  #addExtraTask(): boolean {
+  protected addExtraTask(): boolean {
     const level = this.level as PuzzleLevel;
     if (this.extraAdded || !level.generate || !isGateRoom(level.id)) return false;
     const config = level.config as { tasks?: object[] };
     if (!Array.isArray(config.tasks)) return false;
     const generate = level.generate;
-    const extra = extraTaskFor(config.tasks, () => (generate(Math.random) as { tasks?: object[] }).tasks ?? [], this.step);
+    const extra = extraTaskFor(config.tasks, () => extraPool(generate(Math.random)), this.step);
     if (!extra) return false;
-    const longer = { ...config, tasks: [...config.tasks, extra] } as L['config'];
+    const longer = { ...config, tasks: [...config.tasks, { ...extra, extra: true }] } as L['config'];
     this.level = { ...this.level, config: longer };
     this.par = this.#parOf(longer);
     this.extraAdded = true;
@@ -255,20 +261,20 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     }
   }
 
+  /** Hráč hádanku přeskočil zkratkou. */
+  #skipped = false;
+
   /**
-   * Přeskočená část smíšené komnaty („Desku znám“): hotová bez tahů i ideálu, takže pečeť přesnosti
-   * neubere ani nepřidá. Nápovědy, které hráč v části vzal, se počítají dál.
+   * Přeskočená část smíšené komnaty („Desku znám“, „Glyfy znám“): hotová bez tahů i ideálu, takže pečeť
+   * přesnosti neubere ani nepřidá. Nápovědy, které hráč v části vzal, se počítají dál a kvíz mu zůstane.
    */
   skip(): void {
     if (this.phase !== 'play') return;
     clearTimeout(this.#holdTimer);
     this.holding = false;
     this.showSolved();
-    const base = { moves: 0, par: 0, hintsUsed: this.hintsUsed, stepHints: this.stepHints, quizMistakes: 0 };
-    const result: LevelResult = { ...base, seals: sealsOf(base) };
-    this.result = result;
-    this.phase = 'solved';
-    this.emit({ kind: 'solved', result });
+    this.#skipped = true;
+    this.solve();
   }
 
   /** Podrží splněný krok na očích; potomek mezitím nepřijímá tahy. */
@@ -284,6 +290,16 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
     );
   }
 
+  /**
+   * Hráč odešel z komnaty (nebo začal znovu, nebo přišla další část): všechny časovače hry se zruší, ať
+   * nic nedoběhne na další obrazovce. Potomek s vlastními časovači metodu rozšíří a zavolá super.dispose().
+   * Pauza tím končí, ať jde dohraná část dál prohlížet ve volné hře.
+   */
+  dispose(): void {
+    clearTimeout(this.#holdTimer);
+    this.holding = false;
+  }
+
   /** Po pauze se splněným krokem (Maska tu vyřeší úlohu, kterou maska z minulé úlohy už splňuje). */
   protected afterHold(): void {}
 
@@ -296,8 +312,8 @@ export abstract class BaseGame<L extends PuzzleLevel = PuzzleLevel> {
   /** Spočítá pečetě, přejde do fáze solved a pošle výsledek (zápis do postupu udělá obrazovka). */
   #finish(): void {
     const base = {
-      moves: this.moves,
-      par: this.par,
+      moves: this.#skipped ? 0 : this.moves,
+      par: this.#skipped ? 0 : this.par,
       hintsUsed: this.hintsUsed,
       stepHints: this.stepHints,
       quizMistakes: this.quizMistakes,

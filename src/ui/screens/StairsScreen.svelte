@@ -6,13 +6,14 @@
   nebo bez otázek act.review se Strážce neukáže, zbude jen karta a Vstoupit.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { fly } from 'svelte/transition';
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
   import { autofocus } from '../actions';
-  import { ACTS, basicRooms } from '../../content/levels';
+  import { revealQuiz } from '../reveal';
+  import { ACTS, basicRooms, floorName, isFinale } from '../../content/levels';
   import { shuffleOptions } from '../../core/random';
   import type { QuizQuestion } from '../../content/types';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
@@ -37,6 +38,7 @@
   const prev = untrack(() => ACTS[index - 1] ?? null);
   /** Nultá komnata patra: do ní schody vedou. V seznamu „co čeká“ se proto nevypisuje. */
   const first = `${act.numeral}-0`;
+  const enterLabel = isFinale(act) ? tr('Vstoupit k Srdci') : tr('Vstoupit do patra');
   const rooms = basicRooms(act).filter((l) => l.id !== first);
   /** Otázky Strážce: pevné, nebo losované generátorem, se zamíchanými možnostmi. */
   const questions: QuizQuestion[] = (act.review ?? []).map((q) => shuffleOptions(typeof q === 'function' ? q(Math.random) : q));
@@ -55,6 +57,15 @@
   let clean = $state(0);
 
   const q = $derived(questions[at]);
+
+  let quizEl: HTMLElement | undefined = $state();
+  // Strážce stojí až pod kartou patra: otázka i vysvětlení s tlačítkem se posunou do obrazu samy.
+  $effect(() => {
+    void quizEl;
+    void answered;
+    void wrong.length;
+    tick().then(() => quizEl?.isConnected && revealQuiz(quizEl, settings.reducedMotion));
+  });
 
   /** Volba možnosti k: správná otázku uzavře, špatná se jen vypne a ukáže radu (why, nebo hint). */
   function answer(k: number) {
@@ -90,13 +101,13 @@
     <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
-    <span class="place carved">{tr`Schody do patra ${act.numeral}`}</span>
+    <span class="place carved">{isFinale(act) ? tr('Schody k Finále') : tr`Schody do patra ${act.numeral}`}</span>
     <span class="spacer" aria-hidden="true"></span>
   </header>
 
   <article class="card panel" in:fly={{ y: 24, duration: 420 * m }}>
     <span class="seal" aria-hidden="true"><Glyph value={act.glyphBase} size={44} /></span>
-    <p class="eyebrow carved">{tr`Patro ${act.numeral} · ${act.theme}`}</p>
+    <p class="eyebrow carved">{floorName(act)} · {act.theme}</p>
     <h1 class="inlaid">{act.title}</h1>
     {#if act.lore}<p class="lore">{act.lore}</p>{/if}
     {#if act.preview}<p class="preview"><strong>{tr('Co tě čeká:')}</strong> {act.preview}</p>{/if}
@@ -118,7 +129,7 @@
           </div>
         {:else if phase === 'ask'}
           {#key at}
-            <div class="quiz" in:fly={{ y: 12, duration: 300 * m }}>
+            <div class="quiz" bind:this={quizEl} in:fly={{ y: 12, duration: 300 * m }}>
               <p class="count carved">{tr`Otázka ${at + 1} z ${questions.length}`}</p>
               <p class="question"><Rich text={q.question} /></p>
               <div class="options" class:long={q.options.some((o) => o.length > 8)}>
@@ -128,7 +139,7 @@
                     class="opt"
                     class:wrong={wrong.includes(k)}
                     class:right={answered && k === q.correct}
-                    disabled={answered || wrong.includes(k)}
+                    aria-disabled={answered || wrong.includes(k) ? 'true' : undefined}
                     onclick={() => answer(k)}
                     use:autofocus={k === 0}
                   >
@@ -156,13 +167,13 @@
               : tr`Strážce ustoupí. Napoprvé ${clean} z ${questions.length}. Kdyby něco vypadlo, Kodex a Shrnutí patra to připomenou.`}
           </p>
           <div class="actions">
-            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
+            <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{enterLabel}</button>
           </div>
         {/if}
       </section>
     {:else}
       <div class="actions">
-        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{tr('Vstoupit do patra')}</button>
+        <button type="button" class="btn btn-primary" onclick={enter} use:autofocus>{enterLabel}</button>
       </div>
     {/if}
   </article>
@@ -292,7 +303,7 @@
     color: var(--text);
     cursor: pointer;
   }
-  .opt:disabled {
+  .opt[aria-disabled='true'] {
     cursor: default;
   }
   .opt.wrong {

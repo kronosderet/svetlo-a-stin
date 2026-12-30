@@ -38,7 +38,7 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       ctx.failFx('.healer .bench');
       const why = healerWrong(task, state);
       ctx.echo.say([ctx.said.wrongCount++ === 0 && level.echo.wrong ? level.echo.wrong : why]);
-      ctx.announce(tr`Deska nepřijata. ${why}`);
+      ctx.announce(tr`Hlídači desku nepřijali. ${why}`);
       break;
     }
     case 'step': {
@@ -51,6 +51,12 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       if (line) ctx.echo.say([line]);
       const result = done.mode !== 'sort' && done.layout === 'circles' ? ` ${messageWords(done.good)}` : '';
       const next = state.complete ? null : cfg.tasks[state.step];
+      // Zkouška, kterou velká brána přidala po chybě (DD-09).
+      if (next?.extra) {
+        // Naváže na repliku kroku („5C. Tam cesta začíná.“), ať ji nepřepíše.
+        ctx.echo.follow([tr('Ještě jednou, s jinými čísly.')]);
+        if (line) ctx.readOn();
+      }
       ctx.announce(next ? tr`Správně.${result} ${next.say}` : tr`Správně.${result}`);
       break;
     }

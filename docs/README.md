@@ -21,6 +21,7 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 | [PLAN.md](PLAN.md) | herní design a plán vývoje: cíle, osnova pater a komnat, didaktický rámec, slovníček pojmů a značek (kap. 2.3), původní technický plán (kap. 11), historie vývoje (kap. 17) |
 | [PLAN-OPRAV.md](PLAN-OPRAV.md) | etapa oprav 0.4.4 až 0.4.8: balíky A až F a rozhodnutí autora R1 až R7 |
 | [PATRO-V.md](PATRO-V.md) | patro V, Archiv Hlasů: koncept z 29. 11. 2026 a rozhodnutí ze stavby (kap. 9): 16 komnat, co je na základní cestě a co v Hlubších síních, rozpočet police, archetypy, podklady pro učitele a otevřené otázky |
+| [FINALE.md](FINALE.md) | Finále, Srdce Observatoře: návrh z 29. 12. 2026, rozkazy Srdce, čtyři komnaty F-0 až F-3, epilog a co se při stavbě rozhodlo (kap. 7) |
 
 ## Ověřování se hráči a odborníky
 
@@ -28,7 +29,8 @@ je [CONTRIBUTING.md](../CONTRIBUTING.md).
 |---|---|
 | [PLAYTEST.md](PLAYTEST.md) | playtesty tří modelových žáků (patra I až IV) a playtest se třídou 24. 11. 2026 (kap. 11) |
 | [RECENZE.md](RECENZE.md) | souhrn recenze verze 0.4.2: didaktik, kurikulista a herní kritik ve všech 64 komnatách |
-| [recenze/](recenze/) | podrobné recenze po recenzentech a patrech (`didaktik-I.md` až `kurikulista-IV.md`) |
+| [RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md) | recenze celé hry s Finále z 29. 12. 2026, česky i anglicky: didaktik, herní designér a kodérský specialista, ověřené vysoké nálezy, balíky oprav, stav oprav (kap. 7: 75 ze 76 opravených) a odpovědi na otázky k rozhodnutí |
+| [recenze/](recenze/) | podrobné recenze po recenzentech a patrech (`didaktik-I.md` až `kurikulista-IV.md`) a k recenzi celé hry (`cela-hra-*.md`) |
 
 ## Kódy v komentářích
 
@@ -49,7 +51,7 @@ Tady je, odkud jsou a kde je najít.
 
 ## Historické dokumenty
 
-PLAN-OPRAV.md, RECENZE.md, složka recenze/ a PLAYTEST.md zachycují stav hry ve chvíli, kdy vznikly.
+PLAN-OPRAV.md, RECENZE.md, RECENZE-CELA-HRA.md (kap. 1 až 6), složka recenze/ a PLAYTEST.md zachycují stav hry ve chvíli, kdy vznikly.
 Cesty k souborům a čísla řádků v nich platí pro tehdejší verzi. Od té doby se soubory přesunuly
 a přejmenovaly: testy podle verze mají nová jména (převod je v [TESTY.md](TESTY.md)), herní třídy,
 hlášky a postup jsou v podsložkách `src/game/` a generátory po patrech (sekce 0.4.9 alpha

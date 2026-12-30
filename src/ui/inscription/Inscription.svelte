@@ -131,7 +131,7 @@
   }
 </script>
 
-<div class="inscription" class:with-ledger={level.presentation.ledger} class:with-book={!!book}>
+<div class="inscription" class:with-ledger={level.presentation.ledger} class:with-book={!!book} class:writes={!reading}>
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
   {/key}
@@ -242,7 +242,14 @@
   </section>
 
   {#if book}
-    <Book code={pointed} by={game.reading ? tr('Kotouče') : tr('Krystaly')} page={spot?.page ?? null} utf8={!!book.utf8} name={bookName(cfg, st.step, pointed)} />
+    <Book
+      code={pointed}
+      by={game.reading ? tr('Kotouče') : tr('Krystaly')}
+      page={spot?.page ?? null}
+      utf8={!!book.utf8}
+      name={bookName(cfg, st.step, pointed, 'acc')}
+      folded={reading}
+    />
   {/if}
   {#if level.presentation.ledger}
     <Ledger
@@ -444,7 +451,13 @@
       grid-column: 2;
       grid-row: 3;
     }
+    /* Vyřešený zápis: propojené kotouče stojí pod kolem s číslem, ne přes ně. */
+    .writes .main > .reader {
+      grid-row: 4;
+    }
+    /* contain: delší text porovnání (hlavně anglický) sloupec neroztáhne a krystaly zůstanou na obraze. */
     .compare {
+      contain: inline-size;
       grid-column: 2;
       grid-row: 4;
       width: min(360px, 100%);
@@ -454,10 +467,203 @@
       margin: 0;
     }
   }
+  /* Menší tablet na šířku a zúžené okno: kniha zůstává vedle, jen Potvrdit stojí pod kotouči a porovnání
+     po chybě pod nápisem i kotouči. Kniha je tak nad trámem celá i po chybném čtení. */
+  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 820px) {
+    .inscription.with-book {
+      gap: 16px;
+    }
+    /* Pevný sloupec pro kotouče: dlouhá otázka nebo zadání (hlavně anglické) by ho roztáhly na úkor krystalů. */
+    .with-book .main {
+      grid-template-columns: minmax(0, 1fr) 200px;
+      column-gap: 14px;
+      width: 100%;
+    }
+    .with-book .wall {
+      grid-row: 3;
+    }
+    .with-book .wall.reading {
+      padding: 8px 10px 10px;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --crystal-w: min(44px, 17cqi);
+      row-gap: 4px;
+    }
+    .with-book .wall.reading :global(.crystal) {
+      min-width: 0;
+    }
+    .with-book .main > .reader {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .with-book .compare {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      width: min(440px, 100%);
+    }
+    .with-book .keys {
+      display: none;
+    }
+  }
+  /* Tablet na šířku s lištami prohlížeče: nápis i kotouče nižší jako na telefonu, ať je vidět i porovnání. */
+  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 750px) {
+    .with-book .wall-label {
+      display: none;
+    }
+    .with-book .wall.reading {
+      padding: 4px 10px;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --crystal-w: min(34px, 17cqi);
+    }
+    .with-book .wall.reading :global(.crystal) {
+      padding: 8px 0 2px;
+    }
+    .with-book .reader :global(.dial) {
+      padding: 4px 16px;
+    }
+    .with-book .reader :global(.drum) {
+      height: 78px;
+    }
+    .with-book .reader :global(.ghost) {
+      display: none;
+    }
+    .with-book .compare {
+      padding: 4px 12px 6px;
+    }
+    .with-book .cmp-title {
+      margin-bottom: 4px !important;
+      font-size: var(--fs-sm);
+    }
+    .with-book .cmp-grid {
+      row-gap: 4px;
+    }
+  }
   @media (max-width: 880px) {
-    .inscription.with-ledger,
+    .inscription.with-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Kniha znaků na telefonu a tabletu (HD-20): krystaly i kotouče s Potvrdit jsou vidět naráz, kniha je pod nimi.
+     Při čtení jsou krystaly jen k pohledu, takže smí být menší než prst a stojí v jedné řadě. Úlohy bez knihy
+     (Čtení nápisů a další komnaty patra I) zůstávají, jak byly. */
+  @media (max-width: 899px), (max-height: 500px) {
     .inscription.with-book {
       grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .with-book .main {
+      gap: 10px;
+      width: 100%;
+    }
+    .with-book .task {
+      flex-flow: row wrap;
+      justify-content: center;
+      gap: 6px 22px;
+    }
+    .with-book .task-text {
+      flex-basis: 100%;
+      line-height: 1.35;
+    }
+    /* Kolo s písmenem jen malé: totéž písmeno je podtržené ve slově. Popisek zůstane jen čtečce. */
+    .with-book .side :global(.disc) {
+      width: 60px;
+      min-width: 0;
+    }
+    .with-book .side :global(.value) {
+      font-size: 1.6rem;
+    }
+    .with-book .side :global(.demand-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .with-book .wall {
+      padding: 2px 4px;
+    }
+    .with-book .wall-label {
+      display: none;
+    }
+    .with-book .wall :global(.crystals) {
+      --crystal-w: 33px;
+      row-gap: 0;
+    }
+    .with-book .wall.reading {
+      padding: 4px 8px;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --per-row: 8;
+      --crystal-w: min(34px, 9cqi);
+      column-gap: min(12px, 1.6cqi);
+    }
+    .with-book .wall.reading :global(.crystals > :nth-child(5)) {
+      margin-left: min(16px, 3cqi);
+    }
+    .with-book .wall.reading :global(.crystal) {
+      min-width: 0;
+      padding: 8px 0 2px;
+    }
+    .with-book .reader {
+      flex-wrap: nowrap;
+      gap: 14px;
+    }
+    .with-book .reader :global(.dial) {
+      padding: 2px 10px;
+    }
+    .with-book .reader :global(.drum) {
+      height: 74px;
+    }
+    .with-book .reader :global(.ghost) {
+      display: none;
+    }
+    .with-book .reader :global(.nudge) {
+      height: 44px;
+    }
+    .with-book .reader .btn {
+      padding: 0 18px;
+    }
+    .with-book .keys {
+      display: none;
+    }
+  }
+  /* Telefon na šířku: kotouče vedle krystalů, při zápisu kniha vedle krystalů. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .inscription.with-book.writes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .with-book .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 16px;
+    }
+    .with-book .main > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .with-book .task {
+      display: flex;
+    }
+    .with-book .main > .wall.reading {
+      grid-column: 1;
+      grid-row: auto;
+      width: 100%;
+    }
+    .with-book .main > .reader {
+      grid-column: 2;
+      grid-row: auto;
+    }
+    /* Porovnání po chybě přes celou šířku, od 620 px obě kombinace v jednom řádku: ať se vejde nad trám. */
+    .with-book .main > .compare {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      width: min(640px, 100%);
+    }
+  }
+  /* Na nejužších telefonech se obě kombinace do jednoho řádku nevejdou (anglicky) a zůstanou pod sebou. */
+  @media (min-width: 620px) and (max-height: 500px) and (orientation: landscape) {
+    .with-book .cmp-grid {
+      grid-template-columns: repeat(4, auto);
     }
   }
 </style>

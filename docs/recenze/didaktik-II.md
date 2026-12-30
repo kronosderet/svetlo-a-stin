@@ -1,6 +1,6 @@
 # Didaktik · patro II
 
-Skripty, kterými jsem úlohy hrál a ověřoval: `C:/Users/Kronos/AppData/Local/Temp/claude/afd7994ff7264e43/be930608-3934-4468-8fcd-4967f6c8bacc/scratchpad/sim/didaktik-II/` (gen, cascade, tide, fate, quiz, signed .test.ts). Čísla v dokladech pochází z nich (semínka 1–2000, pokud není uvedeno jinak).
+Skripty, kterými jsem úlohy hrál a ověřoval: `scratchpad/sim/didaktik-II/` (gen, cascade, tide, fate, quiz, signed .test.ts). Čísla v dokladech pochází z nich (semínka 1–2000, pokud není uvedeno jinak).
 
 ## Komnaty
 - **Strážce schodů:** Tři losované otázky (kombinace, čtení, zápis) s vlastní hláškou pro typické chyby (zrcadlo, počet světel). Funguje, jen otázka na kombinace je pro Síň Počtářů nejméně potřebná; sčítání stojí na tom, že váha je dvojnásobkem souseda (D-II-01).

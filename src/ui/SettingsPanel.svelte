@@ -6,10 +6,11 @@
   Použití: App.svelte (nad všemi obrazovkami).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import ProgressFile from './ProgressFile.svelte';
-  import { autofocus } from './actions';
+  import { autofocus, isTopModal, modal } from './actions';
   import { go, ui } from '../game/nav.svelte.ts';
   import { progress, resetProgress, setName } from '../game/progress/progress.svelte.ts';
   import { unlinkFile } from '../game/progress/progressLink.svelte.ts';
@@ -25,6 +26,20 @@
   let resetDone = $state(false);
   let pin = $state('');
   let pinWrong = $state(false);
+  /** Okno samo (kvůli Escapu: zavírá se jen to, které leží nahoře). */
+  let panel: HTMLElement | undefined = $state();
+  /**
+   * Jméno, jak ho hráč píše. Postup ukládá oříznuté: pole navázané přímo na něj by při opravě („Jan N“,
+   * smazat N) sebralo i mezeru a z dalšího písmena by bylo „JanK“.
+   */
+  let nameDraft = $state(progress.name);
+  // Jméno se změnilo jinde (smazaný nebo načtený postup): pole ho převezme.
+  $effect(() => {
+    const saved = progress.name;
+    untrack(() => {
+      if (nameDraft.trim() !== saved) nameDraft = saved;
+    });
+  });
 
   /** Zapne učitelský režim, když PIN sedí (ověření otiskem v game/teacher/pin.ts). */
   function teacherOn(e: SubmitEvent) {
@@ -83,7 +98,9 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && ui.settingsOpen) close();
+    if (e.key !== 'Escape' || !ui.settingsOpen || !isTopModal(panel)) return;
+    e.preventDefault();
+    close();
   }
 </script>
 
@@ -113,7 +130,7 @@
 {#if ui.settingsOpen}
   <div class="layer" transition:fade={{ duration: 160 * m }}>
     <button type="button" class="backdrop" tabindex="-1" aria-label={tr('Zavřít nastavení')} onclick={close}></button>
-    <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" in:fly={{ y: 20, duration: 240 * m }}>
+    <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" bind:this={panel} use:modal in:fly={{ y: 20, duration: 240 * m }}>
       <header>
         <h2 id="settings-title">{tr('Nastavení')}</h2>
         <button type="button" class="icon-btn" onclick={close} aria-label={tr('Zavřít nastavení')} use:autofocus>
@@ -138,14 +155,15 @@
           <span class="label">{tr('Tvé jméno pro učitele')}</span>
           <span class="desc">{tr('Uloží se do souboru s postupem, aby ho učitel v přehledu třídy poznal. Nepovinné.')}</span>
         </label>
+        <!-- oninput, ne onchange: Escape okno zavře dřív, než pole ztratí fokus, a rozepsané jméno by zmizelo. -->
         <input
           id="player-name"
           class="text-input"
           type="text"
           maxlength="40"
           autocomplete="off"
-          value={progress.name}
-          onchange={(e) => setName(e.currentTarget.value)}
+          bind:value={nameDraft}
+          oninput={(e) => setName(e.currentTarget.value)}
         />
       </div>
 
@@ -247,6 +265,8 @@
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     padding: 18px 22px 22px;
+    /* Tmavší kámen: okno je samý drobný text a na světlých zrnech by popisy zanikaly. */
+    background-color: var(--stone-800);
   }
   .name-row label {
     display: flex;

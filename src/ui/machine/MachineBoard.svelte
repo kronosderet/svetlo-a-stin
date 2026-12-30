@@ -4,13 +4,18 @@
   Na rozdíl od Board (Brána) stojí prvky volně v mřížce G z layout.ts a vodiče jsou křivky mezi
   kolíky podle natočení prvků. Deska se zmenší podle místa i výšky okna (nejmíň na K_MIN, na telefonu
   na šířku na --k-min z Dílny) a měřítko hlásí zpět přes bind:scale. Stav nedrží: tahy jdou přes callbacky.
-  Props: machine, inputs, runes, wires, memory; canToggle, canPlace, modern, weights, highlight, scale.
+  Točitý kámen má neviditelnou plochu pro prst nebo myš v pixelech obrazovky (../gate/hitAreas.ts); když se
+  na malou desku nevejde celá, deska to hlásí přes bind:cramped a Dílna nabídne volbu zdrojů pod deskou.
+  Props: machine, inputs, runes, wires, memory; canToggle, canPlace, modern, weights, highlight, scale;
+  picked (kámen, kterému nabídka pod deskou patří), cramped.
   Použití: Workshop.svelte.
 -->
 <script lang="ts">
   import RuneIcon from '../gate/RuneIcon.svelte';
+  import { FINGER_PX, MOUSE_PX, areaStyle, cramped as tooSmall, hitAreas } from '../gate/hitAreas';
+  import { finger } from '../finger.svelte.ts';
   import Icon from '../Icon.svelte';
-  import { ARITY, type Rune } from '../../core/logic';
+  import type { Rune } from '../../core/logic';
   import {
     LIGHT,
     PARTS,
@@ -32,7 +37,7 @@
   import { progress } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { partWords } from '../screens/level/machineEvents';
-  import { G, PART_ABBR, PIN, frameOf, partSize, sharedLetter, sourceMark, weightsOf } from './layout';
+  import { G, PART_ABBR, PIN, frameOf, partSize, pinIn, pinLamp, seatAt, sharedLetter, sourceMark, touchBoxes, weightsOf, type PinPos } from './layout';
   import { fromWords, seatWords } from '../../game/words/machineWords';
   import { tr } from '../../i18n';
 
@@ -60,6 +65,10 @@
     celebrate?: boolean;
     /** Měřítko desky (Dílna podle něj pod deskou ukáže legendu zkratek součástek). */
     scale?: number;
+    /** Točitý kámen, kterému patří nabídka zdrojů pod deskou (zlatý prstenec), jinak null. */
+    picked?: string | null;
+    /** Některý točitý kámen prst na téhle desce spolehlivě netrefí (bind, hitAreas.ts). */
+    cramped?: boolean;
     onInput?: (index: number) => void;
     /** back: o runu zpět (šipka vlevo nebo nahoru, myš se Shiftem). */
     onSlot?: (node: string, back: boolean) => void;
@@ -80,6 +89,8 @@
     highlight = null,
     celebrate = false,
     scale = $bindable(1),
+    picked = null,
+    cramped = $bindable(false),
     onInput,
     onSlot,
     onSocket,
@@ -94,8 +105,6 @@
   const SHORT_BELOW = 0.8;
 
   type P = { x: number; y: number };
-  /** Kolík: bod na okraji prvku a směr (nx, ny), kterým z něj vodič vychází nebo do něj vchází. */
-  type PinPos = P & { nx: number; ny: number };
 
   /** Ustálený stroj: co svítí na každém výstupu (values) a v každé lampě. */
   const settled = $derived(settle(machine, runes, wires, inputs, memory));
@@ -108,8 +117,6 @@
 
   /** Váha krystalu nebo lampy, která je součástí čísla. */
   const weightOf = $derived(weightsOf(machine));
-
-
 
   /** Přirozená velikost desky (W × H) a posun, aby celý stroj i s popisky začínal u okraje desky. */
   const frame = $derived(frameOf(machine));
@@ -124,27 +131,10 @@
     const p = at(i.x, i.y);
     return i.out === 'down' ? { x: p.x, y: p.y + 30, nx: 0, ny: 1 } : { x: p.x + 26, y: p.y, nx: 1, ny: 0 };
   }
-  /**
-   * Vstupní kolík k. Součástka má kolíky podél levé strany v pořadí PARTS (sloupec: A a B nahoře,
-   * přenos zprava); kámen vlevo, s turn down nahoře, dvouvstupá runa má dva kolíky kousek od sebe.
-   */
-  function nodeIn(g: MachineNode, k: number): PinPos {
-    const p = at(g.x, g.y);
-    if (g.part) {
-      const { w, h } = partSize(g);
-      if (g.turn === 'column') {
-        if (k === 0) return { x: p.x - 24, y: p.y - h / 2, nx: 0, ny: -1 };
-        if (k === 1) return { x: p.x + 24, y: p.y - h / 2, nx: 0, ny: -1 };
-        return { x: p.x + w / 2, y: p.y, nx: 1, ny: 0 };
-      }
-      const m = PARTS[g.part].ins.length;
-      return { x: p.x - w / 2, y: p.y + (k - (m - 1) / 2) * PIN, nx: -1, ny: 0 };
-    }
-    const two = ARITY[g.rune ?? g.choices?.[0] ?? 'id'] === 2;
-    const off = two ? (k === 0 ? -16 : 16) : 0;
-    if (g.turn === 'down') return { x: p.x + off, y: p.y - 34, nx: 0, ny: -1 };
-    return { x: p.x - 34, y: p.y + off, nx: -1, ny: 0 };
-  }
+  /** Kolík ze souřadnic stroje (layout.ts) na desku, která začíná až za popisky. */
+  const moved = (p: PinPos): PinPos => ({ ...p, x: p.x + frame.dx, y: p.y + frame.dy });
+  const nodeIn = (g: MachineNode, k: number): PinPos => moved(pinIn(g, k));
+  const lampPin = (l: MachineLamp): PinPos => moved(pinLamp(l));
   /** Výstupní kolík j: vpravo (s turn down dole); sloupec má součet dole a přenos vlevo. */
   function nodeOut(g: MachineNode, j: number): PinPos {
     const p = at(g.x, g.y);
@@ -159,14 +149,6 @@
     if (g.turn === 'down') return { x: p.x, y: p.y + 34, nx: 0, ny: 1 };
     return { x: p.x + 34, y: p.y, nx: 1, ny: 0 };
   }
-  /** Kolík lampy na straně, odkud do ní světlo přitéká (from). */
-  function lampPin(l: MachineLamp): PinPos {
-    const p = at(l.x, l.y);
-    if (l.from === 'top') return { x: p.x, y: p.y - 24, nx: 0, ny: -1 };
-    if (l.from === 'bottom') return { x: p.x, y: p.y + 24, nx: 0, ny: 1 };
-    return { x: p.x - 24, y: p.y, nx: -1, ny: 0 };
-  }
-
   /** Kde světlo ze zdroje vychází (null u stálého světla a stínu: ty vodič nemají). */
   function sourcePin(src: string): PinPos | null {
     if (src === SHADOW || src === LIGHT) return null;
@@ -221,7 +203,7 @@
       const src = sourceOf(pin, key, wires);
       let end = target;
       if (Array.isArray(pin)) {
-        const c = { x: target.x + target.nx * 17, y: target.y + target.ny * 17 };
+        const c = seatAt(target);
         seats.push({ key, at: c, owner, src, choices: pin });
         end = { x: c.x + target.nx * 13, y: c.y + target.ny * 13, nx: target.nx, ny: target.ny };
         // Krátký kousek vodiče od točitého kamene ke kolíku.
@@ -246,6 +228,18 @@
   let boxW = $state(0);
   /** Měřítko prvků: skutečná šířka desky proti přirozené W (do CSS jako --k). */
   const k = $derived(boxW ? Math.min(1, boxW / W) : 1);
+  /** Neviditelné plochy točitých kamenů: pro prst 44 px, pro myš aspoň 24 px, bez překrytí sousedů. */
+  const areas = $derived(
+    hitAreas(
+      layout.seats.map((s) => ({ key: s.key, ...s.at })),
+      touchBoxes(machine).map((b) => ({ x0: b.x0 + frame.dx, y0: b.y0 + frame.dy, x1: b.x1 + frame.dx, y1: b.y1 + frame.dy })),
+      finger.on ? FINGER_PX : MOUSE_PX,
+      k,
+    ),
+  );
+  $effect(() => {
+    cramped = finger.on && tooSmall(areas, k);
+  });
   // Měřítko jde přes bind:scale do Dílny: podle něj ukáže legendu zkratek pod deskou.
   $effect(() => {
     scale = k;
@@ -378,13 +372,15 @@
 
   <!-- Točité kameny ukazují zdroj: písmeno vstupu, kámen (k1), nebo krystal stálého světla či stínu. -->
   {#each layout.seats as s (s.key)}
-    <div class="slot-pos" style:left={pct(s.at.x, W)} style:top={pct(s.at.y, H)}>
+    <div class="slot-pos seat" style:left={pct(s.at.x, W)} style:top={pct(s.at.y, H)}>
       <button
         type="button"
         class="socket"
+        data-seat={s.key}
         class:set={!!s.src}
         class:lit={!!s.src && values[s.src] === 1}
         class:letter={!!s.src && machine.inputs.some((i) => i.id === s.src)}
+        class:picked={picked === s.key}
         class:hl={highlight && 'socket' in highlight && highlight.socket === s.key}
         disabled={!canPlace}
         aria-label={seatLabel(s)}
@@ -393,6 +389,7 @@
         {#if s.src}{@const lab = sourceLabel(s.src)}{#if lab.gem}<svg class="mini-gem" class:on={lab.gem === 'on'} viewBox="0 0 20 32" aria-hidden="true"
               ><polygon points="10,1.5 18.5,9 18.5,23 10,30.5 1.5,23 1.5,9" /></svg
             >{:else}{lab.text}{#if lab.sub}<sub>{lab.sub}</sub>{/if}{/if}{:else}·{/if}
+        <span class="hit" style={areaStyle(areas[s.key])} aria-hidden="true"></span>
       </button>
     </div>
   {/each}
@@ -442,7 +439,7 @@
         </button>
         {#if r}
           <span class="rune-name"
-            >{RUNE_NAME[r]}{#if g.note}<span class="note"> · {g.note}</span>{:else if translated(r)}<span class="modern"> · {RUNE_MODERN[r]}</span>{/if}</span
+            >{RUNE_NAME[r]}{#if g.note}{' '}<span class="note">· {g.note}</span>{:else if translated(r)}{' '}<span class="modern">· {RUNE_MODERN[r]}</span>{/if}</span
           >
         {/if}
       {/if}
@@ -463,6 +460,9 @@
 
 <style>
   .machine {
+    /* Drobné popisky na desce (písmena vstupů, jména run, čísla kamenů): na světlých místech kamene
+       potřebují víc než --text-muted, ať mají aspoň 4,5 : 1 (KS-21). */
+    --label: #ece2ce;
     position: relative;
     flex: none;
     margin-inline: auto;
@@ -543,13 +543,12 @@
     font-family: var(--font-display);
     font-size: var(--fs-md);
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .name sub {
     margin-left: 1px;
     font-family: var(--font-mono);
-    color: var(--lumen);
-    opacity: 0.85;
+    color: var(--lumen-glow);
   }
   .gem {
     width: 22px;
@@ -574,11 +573,10 @@
     bottom: -20px;
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
-    color: var(--text-muted);
+    color: var(--label);
   }
   .under.weight {
-    color: var(--lumen);
-    opacity: 0.8;
+    color: var(--lumen-glow);
   }
   /* Kámen s runou */
   .stone-rune {
@@ -629,7 +627,7 @@
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .rune-name {
     position: absolute;
@@ -639,16 +637,16 @@
     font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .modern {
     font-family: var(--font-mono);
-    color: var(--lumen);
+    color: var(--lumen-glow);
   }
   .note {
     font-family: var(--font-mono);
     letter-spacing: 0;
-    color: var(--lumen);
+    color: var(--lumen-glow);
   }
   /* Zmenšená deska: pod kamenem jen jméno runy, moderní značka (· XOR) by se slila se sousedy. */
   .narrow .modern {
@@ -699,7 +697,7 @@
     letter-spacing: 0.02em;
     text-align: center;
     text-transform: uppercase;
-    color: var(--stone-200);
+    color: var(--label);
   }
   /* Číslo součástky: kolíky jsou vlevo a vpravo, nahoře uprostřed je volno. U sloupce je volný roh. */
   .part .no {
@@ -739,14 +737,26 @@
     font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .pin.on {
     color: var(--lumen);
     text-shadow: 0 0 6px rgba(255, 210, 130, 0.8);
   }
-  /* Točitý kámen: malé kolečko, kliknutím se pootočí k dalšímu zdroji světla */
+  /* Točitý kámen: malé kolečko, dotykem se pootočí k dalšímu zdroji světla. Plocha pro prst a myš (.hit,
+     hitAreas.ts) leží nad součástkami a pevnými runami, ovládané prvky nezakrývá. */
+  .seat {
+    z-index: 1;
+  }
+  .hit {
+    position: absolute;
+  }
+  /* Kámen, kterému patří nabídka zdrojů pod deskou (../gate/SeatPick.svelte). */
+  .socket.picked {
+    box-shadow: 0 0 0 2px var(--stone-900), 0 0 0 5px var(--lumen);
+  }
   .socket {
+    position: relative;
     display: grid;
     place-items: center;
     min-width: 26px;
@@ -766,20 +776,6 @@
     border-color: #8a6a2a;
     color: var(--stone-200);
   }
-  /* Na dotykovém displeji má točitý kámen větší neviditelnou plochu pro prst (asi 40 px při plné
-     velikosti desky). Sousední točité kameny u jednoho kamene se překryjí jen v úzkém pásu mezi nimi. */
-  @media (pointer: coarse) {
-    .socket {
-      position: relative;
-    }
-    .socket::after {
-      content: '';
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
-    }
-  }
-
   .socket.lit {
     color: var(--lumen);
   }
@@ -863,7 +859,7 @@
     font-family: var(--font-display);
     font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--label);
   }
   .lamp-label.below {
     bottom: auto;
@@ -873,7 +869,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--stone-200);
   }
   .lamp.on .lamp-bit {
     color: #6b4410;

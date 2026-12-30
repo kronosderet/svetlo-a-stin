@@ -662,7 +662,7 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Klopné obvody RS a D, hodiny, registry a posuvné registry, čítač, odčítání doplňkem, násobička a ALU s multiplexorem. Obvody s pamětí jsou sekvenční, obvody bez paměti kombinační. Registry, hodiny, čítač a ALU tvoří jádro procesoru. Chybí řadič: ten čte program a podle kódu operace říká ALU, co má spočítat.',
     formula: 'registry + hodiny + ALU + řadič = procesor',
-    today: 'Srdci Observatoře zbývá dát program, posloupnost kódů operací, a řadič, který ho bude číst.',
+    today: 'K Srdci Observatoře patří ještě program, posloupnost kódů operací, a řadič, který ho čte.',
   },
   // Patro V: Archiv Hlasů (znak patra 64). V-1 přeloží záznam 'glyf' z I-13.
   {
@@ -718,7 +718,7 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Bezztrátová komprese zapíše totéž kratšeji a původní data jdou vrátit přesně, třeba délky stejných úseků místo úseků samých (RLE). Hodí se pro texty, programy a kresby. Ztrátová komprese zahodí, co člověk nejspíš nepozná, a zahozené už se nevrátí. Hodí se pro fotky, hudbu a video. Opakované ztrátové ukládání ztráty sčítá.',
     formula: 'AAAAAAAABBBBCCCCCCCCCC → 8A4B10C',
-    today: 'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější.',
+    today: 'Bezztrátové jsou ZIP, PNG a FLAC, ztrátové JPEG, MP3 a video ve streamu. JPEG ukládá barvu hruběji než jas, protože oko je na jas citlivější. Kopírování souboru nic neubere, ztrácí se jen při novém uložení z programu.',
   },
   {
     id: 'archiv',
@@ -817,7 +817,42 @@ export const KODEX: KodexEntry[] = localize([
     modern:
       'Paritní bit chybu odhalí, dvourozměrná parita a Hammingův kód ji i opraví. Unicode dává číslo každému znaku a UTF-8 ho zapíše jedním až čtyřmi bajty. Prefixový kód dá častým znakům krátký zápis. Adresa je číslo místa v paměti a ukazatel číslo, které na něj vede. Data se nejdřív zkrátí a teprve potom chrání.',
     formula: 'komprese, pak kontrola chyb, nakonec adresa',
-    today: 'Přesně tak leží data na disku i cestují sítí. Srdci Observatoře zbývá píseň: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
+    today: 'Přesně tak leží data na disku i cestují sítí. Stejně je zapsaná i píseň Srdce Observatoře: řada čísel, která nejsou písmena ani barvy, ale rozkazy.',
+  },
+
+  // Finále: Srdce Observatoře
+  {
+    id: 'rozkaz',
+    glyph: 0b1010001,
+    ancientName: 'Rozkaz',
+    modernName: 'Instrukce',
+    ancient: 'Jedna oktáva, jeden úder.',
+    modern:
+      'Procesor čte z paměti čísla a některá z nich bere jako instrukce. Instrukce má dvě části: operační kód (opcode) říká, co se má udělat, a operand s čím. Který kód znamená sčítání a který posun, určuje instrukční sada, tedy dohoda, podle které je procesor postavený. Tentýž bajt může být jinde číslo, znak nebo barva.',
+    formula: '25₁₆ = 0010 0101₂: kód 2 (přičti), operand 5',
+    today: 'Skutečné procesory znají stovky instrukcí. Telefon a stolní počítač mívají různé instrukční sady, a proto program přeložený pro jeden na druhém rovnou nepoběží.',
+  },
+  {
+    id: 'pisen',
+    glyph: 0b1010010,
+    ancientName: 'Píseň',
+    modernName: 'Program',
+    ancient: 'Kdo změní pořadí řádků, napíše jinou píseň.',
+    modern:
+      'Program je posloupnost instrukcí uložených v paměti za sebou. Procesor jednu provede, výsledek si nechá v registru a pokračuje další, takže záleží na pořadí. Hledání chyb se říká ladění: program se prochází krok po kroku, dokud se nenajde místo, kde se poprvé rozejde s tím, co má dělat.',
+    formula: 'vlož 3, zdvoj, přičti 1 → 7; vlož 3, přičti 1, zdvoj → 8',
+    today: 'Programy se píšou v jazycích, které přečte člověk, třeba v Pythonu. Nakonec z nich vždycky vznikne řada instrukcí, tedy čísel. Nahradit delší řadu kratší se stejným výsledkem umí dnes překladač, říká se tomu optimalizace.',
+  },
+  {
+    id: 'srdce',
+    glyph: 0b1010011,
+    ancientName: 'Srdce Observatoře',
+    modernName: 'Procesor',
+    ancient: 'Přečte, udeří, jde dál. Přestane, jen když přečte Ticho.',
+    modern:
+      'Procesor opakuje pořád totéž: přečte instrukci z paměti, provede ji a přejde k další. V registrech drží hodnoty, aritmeticko-logická jednotka počítá, řadič podle operačního kódu vybírá, která část bude pracovat, a hodiny udávají tempo. Vždycky něco přečte: i nuly v prázdné paměti bere jako instrukci. Proto musí být v programu napsané, kde má skončit. Instrukce skoku určí, že se má pokračovat jinde. Když skočí zpátky, vznikne smyčka, a ta nemusí nikdy skončit.',
+    formula: '5F 61: převrať všechny bity, skoč na řádek 1',
+    today: 'Procesor v telefonu provede za sekundu miliardy instrukcí. Je v něm to, co v Observatoři: bity, hradla, sčítačky, výběr z několika cest a paměť. A jedna smyčka v něm běží pořád: čeká, co uděláš.',
   },
 ]);
 

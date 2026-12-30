@@ -8,7 +8,7 @@ import * as cascade from '../core/puzzles/cascade';
 import * as inscription from '../core/puzzles/inscription';
 import * as tide from '../core/puzzles/tide';
 import { KODEX } from './kodex';
-import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, hasBasicPath, hasDeepHalls, instantiate, isAdvanced, isGateRoom, nextLevelId, partsOf, roomNumber } from './levels';
+import { ACTS, BASIC_PATH, GATE, LEVELS, actOf, gateNumber, gateOf, hasBasicPath, hasDeepHalls, instantiate, isAdvanced, isFinale, isGateRoom, nextLevelId, partsOf, roomNumber } from './levels';
 import { seeded } from '../core/random';
 import { ARITY } from '../core/logic';
 import * as gate from '../core/puzzles/gate';
@@ -17,7 +17,9 @@ import * as mask from '../core/puzzles/mask';
 import * as machine from '../core/puzzles/machine';
 import * as healer from '../core/puzzles/healer';
 import * as mosaic from '../core/puzzles/mosaic';
-import type { AltarLevel, CascadeLevel, GateLevel, HealerLevel, InscriptionLevel, MachineLevel, MaskLevel, MosaicLevel, PuzzleLevel, TableLevel, TideLevel } from './types';
+import * as song from '../core/puzzles/song';
+import { popcount } from '../core/bits';
+import type { AltarLevel, CascadeLevel, GateLevel, HealerLevel, InscriptionLevel, MachineLevel, MaskLevel, MosaicLevel, PuzzleLevel, SongLevel, TableLevel, TideLevel } from './types';
 
 /** Kolik vylosovaných variant projde každá kontrola u komnat na procvičování. */
 const SEEDS = 150;
@@ -522,7 +524,9 @@ function mosaicChecks(level: MosaicLevel) {
         const fits = all.filter((o) => o.octaves <= t.capacity).sort((a, b) => a.error - b.error);
         expect(fits.length).toBeGreaterThan(2);
         expect(all.length).toBeGreaterThan(fits.length);
-        expect(fits[1].error - fits[0].error).toBeGreaterThan(0.008);
+        // Barevný obraz se od předlohy liší jen málo, tam rozhoduje poměr odchylek.
+        if (t.record.kind === 'color') expect(fits[1].error / fits[0].error).toBeGreaterThan(1.3);
+        else expect(fits[1].error - fits[0].error).toBeGreaterThan(0.008);
         all.forEach((o) => expect(Number.isInteger(o.octaves)).toBe(true));
       }
       if (t.mode === 'runs') {
@@ -611,6 +615,74 @@ function healerChecks(level: HealerLevel) {
   });
 }
 
+function songChecks(level: SongLevel) {
+  check(level, 'má platná data', (level) => {
+    const known = (code: number) => song.opOf(code) !== null;
+    level.config.tasks.forEach((t) => {
+      expect(t.say.length).toBeGreaterThan(0);
+      switch (t.mode) {
+        case 'beat':
+          // Cíl není splněný hned a dojde se k němu odkudkoli, takže se nedá uvíznout.
+          expect(song.distance(t.lines, t.start, t.goal)).toBeGreaterThan(0);
+          for (let h = 0; h <= song.HEART_MAX; h++) expect(song.distance(t.lines, h, t.goal)).toBeLessThan(16);
+          break;
+        case 'tip':
+          expect(known(t.code)).toBe(true);
+          expect(song.strike(t.code, t.start)).not.toBe(t.start);
+          break;
+        case 'write': {
+          // Každé řešení jiným strojem, a jedno zbude: tři ze čtyř.
+          const all = song.commandsFor(t.start, t.goal);
+          expect(new Set(all.map((c) => c >> 4)).size).toBe(all.length);
+          expect(all.length).toBeGreaterThan(t.need);
+          break;
+        }
+        case 'order':
+          expect(song.orderSolutions(t)).toHaveLength(1);
+          break;
+        case 'fix': {
+          const flipped = t.lines.map((c, k) => c ^ t.good[k]).filter(Boolean);
+          expect(flipped).toHaveLength(1);
+          expect(popcount(flipped[0])).toBe(1);
+          expect(t.lines.every(known)).toBe(true);
+          expect(song.wanted(t)).toHaveLength(t.good.length);
+          expect(song.falseLine(t, t.lines)).toBe(t.lines.findIndex((c, k) => c !== t.good[k]));
+          break;
+        }
+        case 'short': {
+          const fits = Array.from({ length: 256 }, (_, c) => c).filter((c) => c !== 0 && song.opOf(c) !== 'again' && song.differsAt(t.lines, c) === null);
+          expect(fits).toHaveLength(1);
+          break;
+        }
+        case 'why':
+          expect(new Set(t.options.map((o) => o.label)).size).toBe(t.options.length);
+          t.options.forEach((o, k) => (k === t.correct ? expect(o.why).toBe('') : expect(o.why.length).toBeGreaterThan(10)));
+          expect(song.run(t.lines).end).toBe('silence');
+          break;
+        case 'return': {
+          const fits = Array.from({ length: 256 }, (_, c) => c).filter((c) => song.repeats(song.run([...t.lines.slice(0, -1), c]), t.want));
+          expect(fits).toEqual([t.answer]);
+          break;
+        }
+        case 'own':
+          expect(song.alternates(song.run(t.best))).toBe(true);
+          break;
+      }
+    });
+    commonChecks(level);
+  });
+
+  check(level, 'jde vyřešit podle nápověd v ideálním počtu tahů', (level) => {
+    const cfg = level.config;
+    let st = song.initSong(cfg);
+    for (let guard = 0; !st.complete && guard < 300; guard++) {
+      const h = song.hint(cfg, st);
+      st = song.act(cfg, st, h ? song.hintAction(h) : { do: 'sing' }).state;
+    }
+    expect(st).toMatchObject({ complete: true, mistakes: 0, strays: 0, moves: song.par(cfg) });
+  });
+}
+
 function puzzleChecks(level: PuzzleLevel) {
   if (level.kind === 'altar') altarChecks(level);
   else if (level.kind === 'inscription') inscriptionChecks(level);
@@ -621,6 +693,7 @@ function puzzleChecks(level: PuzzleLevel) {
   else if (level.kind === 'machine') machineChecks(level);
   else if (level.kind === 'mosaic') mosaicChecks(level);
   else if (level.kind === 'healer') healerChecks(level);
+  else if (level.kind === 'song') songChecks(level);
   else tableChecks(level);
 }
 
@@ -654,9 +727,9 @@ for (const act of ACTS) {
       });
     }
 
-    it('základní cesta má nultou komnatu a komnaty 1–7, Hlubší síně čísla 8–15 vzestupně', () => {
+    it('základní cesta má nultou komnatu a komnaty 1–7 (Finále 1–3), Hlubší síně čísla 8–15 vzestupně', () => {
       const basic = act.levels.filter((l) => !isAdvanced(l.id));
-      const ids = Array.from({ length: GATE + 1 }, (_, k) => `${act.numeral}-${k}`);
+      const ids = Array.from({ length: gateNumber(act) + 1 }, (_, k) => `${act.numeral}-${k}`);
       // Rozestavěné patro (docs/PATRO-V.md, kap. 9) má zatím jen začátek základní cesty, bez mezer.
       expect(basic.map((l) => l.id)).toEqual(hasBasicPath(act) ? ids : ids.slice(0, basic.length));
       // Nultá komnata jen ukáže nápad patra: žádný kvíz ani záznam Kodexu.
@@ -719,6 +792,10 @@ describe('celá observatoř', () => {
     expect(nextLevelId('IV-0')).toBe('IV-1');
     expect(nextLevelId('IV-7')).toBe('V-0');
     expect(nextLevelId('V-0')).toBe('V-1');
+    expect(nextLevelId('V-7')).toBe('F-0');
+    expect(nextLevelId('F-2')).toBe('F-3');
+    expect(nextLevelId('F-3')).toBeNull();
+    expect(nextLevelId('V-15')).toBeNull();
     expect(nextLevelId('IV-14')).toBe('IV-15');
     expect(nextLevelId('IV-15')).toBeNull();
     expect(nextLevelId('III-14')).toBe('III-15');
@@ -730,11 +807,13 @@ describe('celá observatoř', () => {
     expect(nextLevelId('II-14')).toBe('II-15');
     expect(nextLevelId('II-15')).toBeNull();
     expect(BASIC_PATH.filter((l) => ACTS.indexOf(actOf(l.id)) < 4)).toHaveLength(32);
-    // Patra I až IV jsou celá, patro V se staví (docs/PATRO-V.md, kap. 9).
-    expect(ACTS.slice(0, 4).every((a) => hasBasicPath(a) && hasDeepHalls(a))).toBe(true);
+    // Patra I až V jsou celá, Finále je krátké a Hlubší síně nemá.
+    expect(ACTS.slice(0, -1).every((a) => hasBasicPath(a) && hasDeepHalls(a))).toBe(true);
+    const finale = ACTS[ACTS.length - 1];
+    expect(ACTS.filter(isFinale)).toEqual([finale]);
+    expect([hasBasicPath(finale), hasDeepHalls(finale), gateOf(finale)]).toEqual([true, false, 'F-3']);
+    expect(['F-2', 'F-3', 'I-3', 'V-3', 'V-7', 'V-15'].filter(isGateRoom)).toEqual(['F-3', 'V-7', 'V-15']);
     expect(actOf('II-3').numeral).toBe('II');
-    expect(ACTS[ACTS.length - 1].nextAct).toBeDefined();
-    ACTS.slice(0, -1).forEach((a) => expect(a.nextAct).toBeUndefined());
   });
 
   const cascades = LEVELS.flatMap((l) => partsOf(l)).filter((p): p is CascadeLevel => p.kind === 'cascade');

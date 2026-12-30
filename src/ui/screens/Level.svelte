@@ -1,9 +1,10 @@
 <!--
   Komnata: hlavní herní obrazovka. Podle archetypu části vytvoří hru (src/game/archetypes/*Game)
-  a vykreslí její desku (Oltář, Nápis, Kaskáda, Příliv, Brána, Deska zákona, Maska, Dílna).
+  a vykreslí její desku (Oltář, Nápis, Kaskáda, Příliv, Brána, Deska zákona, Maska, Dílna, Mozaika,
+  Léčitel, Zpěv).
   Kolem desky drží společné věci všech komnat: lištu s názvem, Echo s replikami, nápovědy
   a pobídku k nápovědě, čtečku (živá oblast), efekty a otřesy scény, klávesy, části smíšené
-  brány, volnou hru po vyřešení a vítěznou desku s pečetěmi, případně závěrečnou kartu.
+  brány, volnou hru po vyřešení a vítěznou desku s pečetěmi, po poslední komnatě epilog.
   Události her rozdělí obsluhám archetypů v ./level/*Events.ts, které dostanou LevelCtx.
   Prop id: id komnaty („II-7“). Otevírá ji mapa, titul (první komnata), schody a dveře
   z předchozí komnaty; App.svelte ji staví znovu pro každé id i nový pokus (run).
@@ -13,7 +14,6 @@
   import { fade } from 'svelte/transition';
   import Altar from '../altar/Altar.svelte';
   import LevelComplete from '../altar/LevelComplete.svelte';
-  import EndCard from '../altar/EndCard.svelte';
   import Inscription from '../inscription/Inscription.svelte';
   import Cascade from '../cascade/Cascade.svelte';
   import Tide from '../tide/Tide.svelte';
@@ -23,10 +23,12 @@
   import Workshop from '../machine/Workshop.svelte';
   import Healer from '../healer/Healer.svelte';
   import Mosaic from '../mosaic/Mosaic.svelte';
-  import EchoBubble from '../EchoBubble.svelte';
+  import Song from '../song/Song.svelte';
+  import Epilogue from '../song/Epilogue.svelte';
+  import EchoBubble, { type Box, type EchoPlace } from '../EchoBubble.svelte';
   import FxLayer, { type Area, type Point } from '../FxLayer.svelte';
   import Icon from '../Icon.svelte';
-  import { ACTS, GATE, GREAT_GATE, actOf, advancedRooms, endsPrototype, entersByStairs, getLevel, instantiate, isLaterFloor, nextAfterSolved, partsOf, roomNumber } from '../../content/levels';
+  import { ACTS, GREAT_GATE, actOf, advancedRooms, endsGame, entersByStairs, gateOf, getLevel, instantiate, isLaterFloor, nextAfterSolved, partsOf, roomNumber } from '../../content/levels';
   import type { PuzzleLevel } from '../../content/types';
   import { kodexById } from '../../content/kodex';
   import { patternWords, toBinaryString } from '../../core/bits';
@@ -41,16 +43,17 @@
   import { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
   import { HealerGame } from '../../game/archetypes/healerGame.svelte.ts';
   import { MosaicGame } from '../../game/archetypes/mosaicGame.svelte.ts';
-  import { Echo } from '../../game/echo.svelte.ts';
+  import { SongGame } from '../../game/archetypes/songGame.svelte.ts';
+  import { Echo, EchoReader } from '../../game/echo.svelte.ts';
   import { browse } from '../../game/browse.svelte.ts';
   import { FX, fxState } from '../../game/fx.svelte.ts';
-  import { enterThroughDoors } from '../../game/doors.svelte.ts';
+  import { DOOR_OPEN_MS, doors, enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go, openKodex, ui } from '../../game/nav.svelte.ts';
-  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, unseenKodex } from '../../game/progress/progress.svelte.ts';
+  import { isCompleted, isUnlocked, progress, recordEntry, recordHint, recordResult, recordSong, unseenKodex } from '../../game/progress/progress.svelte.ts';
   import { saveSettings, settings } from '../../game/settings.svelte.ts';
   import { plainText } from '../../game/words/text';
   import * as sound from '../../audio/sound';
-  import { freshFlags, mergeSpeech, type LevelCtx } from './level/context';
+  import { freshFlags, mergeSpeech, tidyEcho, type LevelCtx } from './level/context';
   import { onAltar } from './level/altarEvents';
   import { onInscription, presentedTask } from './level/inscriptionEvents';
   import { onCascade } from './level/cascadeEvents';
@@ -60,7 +63,10 @@
   import { onMachine } from './level/machineEvents';
   import { onHealer } from './level/healerEvents';
   import { onMosaic } from './level/mosaicEvents';
-  import { puzzleKey } from './level/keys';
+  import { onSong } from './level/songEvents';
+  import { commonKey, puzzleKey } from './level/keys';
+  import { catchFocus } from '../actions';
+  import { dockTop, freeView, revealQuiz, scrollNeeded, scrollPage } from '../reveal';
   import { tr } from '../../i18n';
 
   let { id }: { id: string } = $props();
@@ -75,10 +81,10 @@
   /** Záznam Kodexu, který komnata přeloží (vítězná deska ho ukáže). */
   const kodex = room.kodex ? (kodexById(room.kodex) ?? null) : null;
   const act = actOf(room.id);
+  /** Poslední komnata hry: místo vítězné desky přijde rovnou epilog, pečetě ukáže on. */
+  const ending = endsGame(room.id);
   /** Brána patra (komnata 7): po ní deska nabídne Další patro a Hlubší síně. */
-  const isGate = roomNumber(room.id) === GATE;
-  /** Brány posledního patra: z desky se jde na závěrečnou kartu prototypu. */
-  const ending = endsPrototype(room.id);
+  const isGate = room.id === gateOf(act) && !ending;
 
   /** Šířka hádanky v bitech (krystaly, sloupce, vstupy obvodu): podle ní se píší vzory slovy. */
   const bitsOf = (l: PuzzleLevel): number => {
@@ -86,6 +92,7 @@
     if (l.kind === 'gate' || l.kind === 'table') return l.config.tasks[0].circuit.inputs.length;
     if (l.kind === 'mask') return l.config.bits;
     if (l.kind === 'mosaic' || l.kind === 'healer') return 8;
+    if (l.kind === 'song') return 4;
     if (l.kind === 'machine') return l.config.tasks[0].machine.inputs.length;
     return l.config.bits;
   };
@@ -102,8 +109,8 @@
   const deepId = $derived(isGate && result ? (advancedRooms(act).find((l) => !isCompleted(l.id) && isUnlocked(l.id))?.id ?? null) : null);
   /** Po velké bráně: všechny Hlubší síně patra jsou hotové. */
   const deepDone = $derived(roomNumber(room.id) === GREAT_GATE && !!result && advancedRooms(act).every((l) => isCompleted(l.id)));
-  /** Místo vítězné desky je otevřená závěrečná karta (z desky tlačítkem Dál, zpátky Escapem). */
-  let endOpen = $state(false);
+  /** Píseň, kterou hráč v poslední komnatě napsal: v epilogu ji zpívá Srdce. */
+  let ownSong: readonly number[] = $state.raw([]);
 
   /** Text živé oblasti pro čtečku (aria-live na konci šablony). */
   let announcement = $state('');
@@ -111,7 +118,7 @@
   let speech: string[] = [];
   /** Roste po splněné úloze, části i komnatě: deska na každou změnu odpoví pulzem světla. */
   let pulse = $state(0);
-  /** Je otevřená vítězná deska (nebo závěrečná karta). */
+  /** Je otevřená vítězná deska (nebo epilog). */
   let showComplete = $state(false);
   /** Komnata je otevřená: výsledek je zapsaný a hráč si v ní může dál zkoušet (volná hra). */
   let ready = $state(false);
@@ -120,6 +127,8 @@
    * kterým se k desce vrátí. Po vyřešení se deska ukáže sama.
    */
   let returned = $state(false);
+  /** Prvek, který měl fokus, když se výsledek otevřel. */
+  let resultFrom: Element | null = null;
   /** Po vyřešení se ještě chvíli dívá na hotovou hádanku (vlna světla, poslední úloha), pak přijde deska. */
   let resultTimer: ReturnType<typeof setTimeout> | undefined;
   /** Replika Echa po návratu z vítězné desky do otevřené komnaty. */
@@ -134,14 +143,14 @@
   let wobble = $state(0);
   /** Pauza mezi splněnou částí smíšené brány a další hádankou. */
   let partTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Po přechodu části: Echo samo přejde od závěru části k úvodu další, až se závěr dá přečíst. */
-  let readTimer: ReturnType<typeof setTimeout> | undefined;
 
   const echo = new Echo();
   /** Slova, která Kodex už přeložil, čtečka přečte. */
   const known = (key: string) => progress.kodex.includes(key);
   // Repliky Echa slyší i čtečka obrazovky: každou, která se objeví v bublině (bublina sama je jen pro oko).
   echo.onLine = (line) => announce(plainText(line, known));
+  /** Úvod komnaty, závěr části i replika posledního kroku: další věty přicházejí samy, dokud hráč nehraje. */
+  const reader = new EchoReader(echo, (line) => plainText(line).length, () => ui.kodexOpen || ui.settingsOpen || document.hidden);
 
   /**
    * Uvíznutí: kdo v úloze dvakrát chybuje, tomu se rozzáří tlačítko nápovědy (náznak nic nestojí).
@@ -193,8 +202,68 @@
   });
 
   /**
+   * Kde Echo mluví. Volná bublina nad trámem patří na vysokou obrazovku, kde se hádanka celá vejde.
+   * V nízkém okně (školní počítač) a na telefonu na šířku by zakryla ovládání nebo kvíz, proto Echo mluví
+   * přímo z trámu mezi tlačítky. Úzká obrazovka na to nemá šířku: nad trámem drží proužek o dvou řádcích.
+   */
+  const LOW = '(max-height: 820px), (max-width: 560px)';
+  const WIDE = '(min-width: 900px), (min-width: 561px) and (max-height: 500px)';
+  const media = (query: string) => typeof matchMedia !== 'undefined' && matchMedia(query).matches;
+  let low = $state(media(LOW));
+  let wide = $state(media(WIDE));
+  /** Ani na vysoké obrazovce se hádanka (nebo kvíz pod ní) s bublinou nevešla; do konce komnaty platí úsporná podoba. */
+  let tight = $state(false);
+  const echoPlace: EchoPlace = $derived(!low && !tight ? 'bubble' : wide ? 'beam' : 'strip');
+  $effect(() => {
+    const change = () => {
+      low = media(LOW);
+      wide = media(WIDE);
+      tight = false;
+      tick().then(check);
+    };
+    const check = () => {
+      if (echoPlace === 'bubble' && document.documentElement.scrollHeight > innerHeight + 2) tight = true;
+    };
+    const ro = new ResizeObserver(check);
+    // Hlídá se i celá komnata: dlouhá nápověda zvedne bublinu a scéna, která už nemá kam ustoupit, svou
+    // velikost nezmění. Bublina by pak zakryla tlačítko pod hádankou (V-5 anglicky).
+    for (const el of [stageEl, stageEl?.parentElement]) if (el) ro.observe(el);
+    addEventListener('resize', change);
+    return () => {
+      ro.disconnect();
+      removeEventListener('resize', change);
+    };
+  });
+
+  /** Roste s každým dotykem scény a klávesou hádanky: rozbalená replika Echa se před tahem sbalí. */
+  let folds = $state(0);
+  /** Zakryl by obdélník něco, čeho se hráč v úloze (nebo v kvízu) dotýká? Podle toho se replika smí rozbalit sama. */
+  function coversControls(box: Box): boolean {
+    return [...(stageEl?.querySelectorAll('button, input, [tabindex="0"], .quiz') ?? [])].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right;
+    });
+  }
+
+  // Tab nesmí nechat zaměřený prvek pod trámem: prohlížeč při posunu k fokusu počítá s tím, co drží dole.
+  $effect(() => {
+    void echoPlace;
+    const root = document.documentElement;
+    const fit = () => (root.style.scrollPaddingBottom = `${Math.max(0, Math.round(innerHeight - dockTop())) + 8}px`);
+    const ro = new ResizeObserver(fit);
+    document.querySelectorAll('[data-dock]').forEach((el) => ro.observe(el));
+    addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      removeEventListener('resize', fit);
+      root.style.scrollPaddingBottom = '';
+    };
+  });
+
+  /**
    * Telefon na šířku: hádanka se posune nahoru (hlavička odjede nad okraj), ať je nad trámem vidět
-   * celá. Stejně po další části komnaty a po otočení telefonu.
+   * celá. Stejně po další části komnaty a po otočení telefonu. Jinde se stránka posune, jen když by
+   * ovládání úlohy (hlavně tlačítko, kterým se potvrzuje) zůstalo pod trámem, a nejvýš po zadání.
    */
   const PHONE_LANDSCAPE = '(max-height: 500px) and (orientation: landscape)';
   /** Hádanky skládané pod sebe (krystaly, nápis, sloupce, páky): celé se vejdou na výšku. */
@@ -206,8 +275,15 @@
   function showStage() {
     rotateTip = false;
     clearTimeout(tipTimer);
-    if (!matchMedia(PHONE_LANDSCAPE).matches) return;
     tick().then(() => {
+      // Otevřený kvíz (otočení telefonu, zkratka rovnou k otázkám) má přednost před začátkem desky.
+      const quiz = stageEl?.querySelector<HTMLElement>('.quiz');
+      if (quiz) return revealQuiz(quiz, true);
+      if (!matchMedia(PHONE_LANDSCAPE).matches) {
+        // Kvíz uprostřed komnaty (F-3) nechal stránku posunutou dolů: další část začíná zadáním.
+        scrollPage(Math.min(0, stageEl?.getBoundingClientRect().top ?? 0), true);
+        return showControls(true);
+      }
       stageEl?.scrollIntoView({ block: 'start', behavior: 'instant' });
       const content = stageEl?.firstElementChild?.getBoundingClientRect();
       const bar = document.querySelector('.actionbar')?.getBoundingClientRect();
@@ -216,6 +292,14 @@
         tipTimer = setTimeout(() => (rotateTip = false), 7000);
       }
     });
+  }
+  /** Posune stránku dolů, aby bylo ovládání úlohy nad trámem; zadání přitom zůstane na obraze. */
+  function showControls(calm: boolean) {
+    const top = stageEl?.getBoundingClientRect().top ?? 0;
+    const bottoms = [...(stageEl?.querySelectorAll('button, input') ?? [])].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.bottom);
+    if (!bottoms.length || top <= 0) return;
+    const need = scrollNeeded([{ top, bottom: Math.max(...bottoms) }], freeView());
+    scrollPage(Math.min(need, top), calm);
   }
   // void partIndex: závislost efektu, ať se scéna posune znovu po každé další části.
   $effect(() => {
@@ -234,7 +318,7 @@
     level: () => game.level,
     bits: () => bits,
     echo,
-    readOn: () => readOn(echo.serial, echo.lines.length - 1),
+    readOn: () => reader.read(),
     announce,
     words,
     failFx,
@@ -250,6 +334,12 @@
   // $state.raw: reaktivní je jen výměna celé hry (další část, listování ve volné hře). Stav uvnitř
   // si hra drží sama ($state ve třídě).
   let game = $state.raw(createGame());
+
+  // Nová úloha může být vyšší než ta předchozí (vlastní píseň ve Finále) a tlačítko odsune pod trám.
+  const taskAt = $derived(game.phase === 'play' && !game.holding ? game.step : -1);
+  $effect(() => {
+    if (taskAt > 0) tick().then(() => showControls(settings.reducedMotion));
+  });
 
   /**
    * Ukázka kroku slovy (Dílna a Brána): mění se s každým tahem, takže ji Echo po tahu řekne znovu,
@@ -281,12 +371,14 @@
     const target = browseList[at];
     if (!target) return;
     if (target.p !== partIndex) {
+      game.dispose();
       partIndex = target.p;
       level = parts[target.p];
       bits = bitsOf(level);
       ctx.said = freshFlags();
       game = finished[target.p];
     }
+    keepBrowsing(document.activeElement?.closest('.browse button')?.getAttribute('aria-label'));
     game.freeShow(target.k);
     sound.playTick();
     announce(tr`Úloha ${at + 1} z ${browseList.length}${parts.length > 1 ? `: ${level.title}` : ''}.`);
@@ -327,85 +419,81 @@
         return new MosaicGame(level, handle);
       case 'healer':
         return new HealerGame(level, handle);
+      case 'song':
+        return new SongGame(level, handle);
     }
   }
 
   // Vstup do komnaty: úvod Echa (smíšená brána nejdřív svůj, pak úvod první části) a zápis pokusu
-  // do postupu (přehled třídy počítá vstupy).
+  // do postupu (přehled třídy počítá vstupy). Čtení úvodu začíná, až se rozjedou dveře.
   echo.say(room.kind === 'mixed' ? [...room.echo.intro, ...level.echo.intro] : level.echo.intro);
+  reader.read(doors.phase === 'idle' ? 0 : -DOOR_OPEN_MS);
   recordEntry(room.id);
 
   // Úklid časovačů při odchodu, ať nic nedoběhne do další obrazovky.
   $effect(() => () => {
     clearTimeout(partTimer);
-    clearTimeout(readTimer);
+    reader.stop();
     clearTimeout(tipTimer);
     clearTimeout(resultTimer);
+    game.dispose();
   });
-
-  /**
-   * Echo samo přejde na další repliku, až jde ta současná přečíst (vypisování a čtení zhruba 75 ms
-   * na znak, aspoň 3 s), a tak dál až k replice s pořadím until. Klik na dál nebo nová replika ho zastaví.
-   */
-  function readOn(serial: number, until: number, elapsed = 0) {
-    clearTimeout(readTimer);
-    if (echo.index >= until) return;
-    const ms = Math.max(3000, plainText(echo.current ?? '').length * 75) - elapsed;
-    readTimer = setTimeout(
-      () => {
-        if (echo.serial !== serial || !echo.hasMore) return;
-        echo.next();
-        readOn(echo.serial, until);
-      },
-      Math.max(0, ms),
-    );
-  }
 
   /**
    * Zkratka přes první část smíšené komnaty (příznak knownBoard). „Desku znám“ (III-2 až III-4): kdo
    * zákon runy zná, smí zkoumání přeskočit a desku pak vyplní zpaměti, s lampou pod závojem, takže ji
-   * nemůže opsat z obvodu. „Glyfy znám“ (V-1): kdo má glyfy přeložené z Hlubších síní, jde rovnou na oktávu.
+   * nemůže opsat z obvodu. „Glyfy znám“ (V-1): kdo má glyfy přeložené z Hlubších síní, jde rovnou na oktávu,
+   * a kdo má i Dvojznak (I-14), přeskočí s nimi i oktávu a zbudou mu jen otázky (HD-04).
    */
   let knownBoard = false;
   const KNOWN = {
     gate: { label: tr('Desku znám'), title: tr('Přeskočit zkoumání a vyplnit desku zákona zpaměti'), echo: tr('Dobře. Desku napiš zpaměti, lampu zahalím.') },
     inscription: { label: tr('Glyfy znám'), title: tr('Přeskočit čtení jednoho glyfu a jít rovnou na oktávu'), echo: tr('Dobře. Glyfy už číst umíš, jdeme rovnou na oktávu.') },
   } as const;
-  /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí. */
+  const ALL_GLYPHS = { label: KNOWN.inscription.label, title: tr('Přeskočit čtení glyfů a jít rovnou na otázky'), echo: tr('Dobře. Glyfy i oktávu už číst umíš. Zbývají otázky.') } as const;
+  /** Má hráč to, co část učí, přeložené v Kodexu? */
+  const knows = (l: PuzzleLevel | undefined): boolean => {
+    const mark = l?.presentation.knownBoard;
+    return !!mark && (mark === true || progress.kodex.includes(mark.kodex));
+  };
+  /** Smí tahle část nabídnout zkratku? Zkoumání Brány jen před deskou zákona, Nápis před další částí nebo otázkami. */
   function knownFits(l: PuzzleLevel, nextPart: PuzzleLevel | undefined): boolean {
-    if (!nextPart) return false;
+    if (!nextPart) return l.kind === 'inscription' && !!l.quiz?.length;
     if (l.kind === 'gate') return l.config.tasks.every((t) => t.mode === 'explore') && nextPart.kind === 'table';
     return l.kind === 'inscription';
   }
   // Podle game (je $state.raw), ne podle level: ten se mění spolu s hrou, ale sám reaktivní není.
-  const shortcut = $derived(game.kind === 'gate' || game.kind === 'inscription' ? KNOWN[game.kind] : null);
+  const shortcut = $derived.by(() => {
+    if (game.kind === 'inscription' && (partIndex + 1 === parts.length || knows(parts[partIndex + 1]))) return ALL_GLYPHS;
+    return game.kind === 'gate' || game.kind === 'inscription' ? KNOWN[game.kind] : null;
+  });
   const canKnow = $derived(
     !ready &&
       game.phase === 'play' &&
       game.kind === level.kind &&
       !!shortcut &&
-      !!level.presentation.knownBoard &&
-      (level.presentation.knownBoard === true || progress.kodex.includes(level.presentation.knownBoard.kodex)) &&
+      knows(level) &&
       knownFits(level, parts[partIndex + 1]),
   );
   /** Tlačítko zkratky: přeskočí část. Za zkoumáním dostane Deska zákona lampu pod závojem. */
   function knowBoard() {
-    if (!canKnow) return;
+    if (!canKnow || !shortcut) return;
     knownBoard = true;
+    if (partIndex + 1 === parts.length) echo.say([shortcut.echo]);
     game.skip();
   }
 
   /** Smíšená brána: po splněné části přijde další hádanka. */
   function nextPart() {
     const done = knownBoard && shortcut ? [shortcut.echo] : level.echo.solved;
+    /** Zkratka přeskočí i další část: hráč ji má přeloženou také a zbydou z ní otázky. */
+    const through = knownBoard && level.kind === 'inscription' && knows(parts[partIndex + 1]);
     announce(tr`Část ${partIndex + 1} z ${parts.length} splněna.`);
     // Replika posledního kroku přišla v téže chvíli: nezmizí, závěr části se za ni jen přidá.
     const kept = echo.fresh;
     if (done.length) echo.follow(done);
     const topic = echo.topic;
     const doneSerial = echo.serial;
-    /** Odkud v replikách začne úvod další části. */
-    const until = echo.lines.length;
     const said = Date.now();
     pulse += 1;
     sound.playGrind(0.8);
@@ -413,6 +501,8 @@
     partTimer = setTimeout(
       () => {
         finished[partIndex] = game;
+        // Dohraná část se odkládá na později (volná hra): nic z ní už nesmí doběhnout do další.
+        game.dispose();
         partIndex += 1;
         level = parts[partIndex];
         if (knownBoard && level.kind === 'table') {
@@ -425,13 +515,21 @@
         slips = 0;
         nudgeHint = false;
         game = createGame();
+        // Kvíz si vezme fokus sám, úvod části, kterou hráč umí, nezazní.
+        if (through) return game.skip();
+        // Tlačítko, kterým část skončila, zmizelo s deskou. Fokus dostane jméno nové části hned nad ní:
+        // Tab pokračuje prvním prvkem desky, Enter dál potvrzuje a zadání přečte čtečce jen hlášení níž.
+        focusPart();
         // Závěr části (i replika kroku před ním) často nese hlavní myšlenku („Stejná deska… Zrcadlo!“):
         // úvod další části se za něj jen přidá a Echo na něj přejde samo, až jde závěr přečíst
         // (vypisování a čtení). Kdo mezitím listoval dál sám, má na aktuální replice čas od začátku.
         if ((kept || done.length) && echo.topic === topic) {
           echo.add(level.echo.intro);
-          readOn(echo.serial, until, echo.serial === doneSerial ? Date.now() - said : 0);
-        } else echo.say(level.echo.intro);
+          reader.read(echo.serial === doneSerial ? Date.now() - said : 0);
+        } else {
+          echo.say(level.echo.intro);
+          reader.read();
+        }
         // Zadání podle první úlohy části, jako nad deskou (Oktáva začíná zápisem, H-I-19).
         announce(tr`Část ${partIndex + 1} z ${parts.length}: ${level.title}. ${presentedTask(level)}`);
       },
@@ -517,6 +615,8 @@
    * události (nápověda, kvíz, vyřešení části nebo komnaty) zpracuje komnata sama.
    */
   function handle(e: GameEvent) {
+    // Tah hráče: Echo přestane listovat úvodem samo, kdo už hraje, bublinu nečte.
+    if ('event' in e) reader.stop();
     watchSlips(e);
     switch (e.kind) {
       case 'altar':
@@ -548,6 +648,9 @@
         break;
       case 'mosaic':
         onMosaic(ctx, e.event, e.state);
+        break;
+      case 'song':
+        onSong(ctx, e.event, e.state);
         break;
       case 'hint': {
         nudgeHint = false;
@@ -591,12 +694,18 @@
           nextPart();
           break;
         }
+        if (ending && game.kind === 'song') {
+          ownSong = game.state.lines;
+          recordSong(ownSong);
+        }
         const total = combineResults(partResults);
         result = total;
         const lines = room.echo;
         sound.playSolved(bits);
         recordResult(room.id, total, room.kodex);
-        solvedLines = [...lines.solved, ...(total.seals.skill && lines.skill ? [lines.skill] : [])];
+        // S pečetí přesnosti věta navíc, po delší cestě náznak, že to šlo kratší.
+        const extra = total.seals.skill ? lines.skill : total.moves > total.par ? lines.longer : undefined;
+        solvedLines = extra ? [...lines.solved, extra] : [...lines.solved];
         pulse += 1;
         fxState.wins += 1;
         sound.playRumble();
@@ -608,11 +717,13 @@
         // z desky se do ní hráč může vrátit a dál v ní zkoušet.
         finished[partIndex] = game;
         ready = true;
-        announce(tr`Komnata otevřena. ${solvedLines.map((t) => plainText(t, known)).join(' ')}`);
-        resultTimer = setTimeout(autoResult, settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
+        // Závěr hry řekne i čtečce až epilog, tady by zazněl podruhé a jen jí.
+        announce(tr`Komnata otevřena. ${ending ? '' : solvedLines.map((t) => plainText(t, known)).join(' ')}`);
+        resultTimer = setTimeout(autoResult, ending ? END_DELAY_MS : settings.reducedMotion ? RESULT_DELAY_CALM_MS : RESULT_DELAY_MS);
         break;
       }
     }
+    if ('event' in e) tidyEcho(echo, e.event.type);
   }
 
   /** Pootočení kotouče Nápisu o delta (šipky nahoru a dolů, ovládání kotouče v Dial.svelte). */
@@ -628,6 +739,8 @@
    */
   const RESULT_DELAY_MS = 1300;
   const RESULT_DELAY_CALM_MS = 450;
+  /** Po posledním tahu hry: Srdce celé zezlátne a Echo má poslední větu, ať se dá přečíst, než přijde epilog. */
+  const END_DELAY_MS = 3200;
 
   /**
    * Vítězná deska (výsledek, pečetě, cesta dál): po vyřešení sama, po návratu do komnaty tlačítkem
@@ -636,6 +749,9 @@
   function openResult() {
     clearTimeout(resultTimer);
     if (!result || showComplete) return;
+    // Píseň puštěná ve volné hře by zněla dál pod epilogem, který zpívá svou.
+    if (game.kind === 'song') game.stop();
+    resultFrom = document.activeElement;
     showComplete = true;
     sound.playReveal();
   }
@@ -649,6 +765,10 @@
   /** Z výsledku zpátky do vyřešené komnaty, ať v ní hráč může dál experimentovat. */
   function backToRoom() {
     showComplete = false;
+    // Poprvé se deska otevřela sama, takže fokus nemá kam se vrátit: dostane ho nadpis, jako po příchodu. Podruhé
+    // prvek, ze kterého ji hráč otevřel. Samo okno (modal) si pamatuje první otevření, když ho hráč vrátí dřív, než zmizí.
+    const from = returned && resultFrom instanceof HTMLElement && resultFrom.isConnected && resultFrom !== document.body ? resultFrom : titleEl;
+    from?.focus({ preventScroll: true });
     if (returned) return;
     returned = true;
     echo.say([READY_LINE]);
@@ -672,10 +792,25 @@
   let titleEl: HTMLElement | undefined = $state();
   // Zaměřené tlačítko staré obrazovky zmizelo s ní a fokus spadl na <body>: čtečka by o nové komnatě
   // nic neřekla a Tab by začal od začátku stránky. Hádanka, která si fokus vzala sama, ho nechá.
-  onMount(() => {
-    const active = document.activeElement;
-    if (!active || active === document.body) titleEl?.focus({ preventScroll: true });
-  });
+  onMount(() => catchFocus(titleEl));
+  /** Přehled částí smíšené komnaty. */
+  let trialsEl: HTMLElement | undefined = $state();
+  /** Jméno nové části dostane fokus, když ho přechod mezi částmi vzal. */
+  function focusPart() {
+    tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));
+  }
+  /**
+   * Volná hra: fokus zůstane na tlačítku, kterým hráč listuje (used = jeho popisek), i když ho nová část vymění.
+   * Na kraji šipka zhasne a fokus převezme kosočtverec úlohy. Spadlý na stránku by další Enter otevřel výsledek.
+   */
+  function keepBrowsing(used: string | null | undefined) {
+    tick().then(() => {
+      const buttons = [...(stageEl?.querySelectorAll<HTMLButtonElement>('.browse button:not(:disabled)') ?? [])];
+      const current = buttons.find((b) => b.hasAttribute('aria-current'));
+      if (used) (buttons.find((b) => b.getAttribute('aria-label') === used) ?? current)?.focus({ preventScroll: true });
+      else catchFocus(current);
+    });
+  }
 
   /**
    * Klávesy komnaty: nejdřív klávesy hádanky (./level/keys.ts), pak společné Enter (k výsledku),
@@ -684,9 +819,11 @@
   function onKey(ev: KeyboardEvent) {
     if (ui.kodexOpen || ui.settingsOpen || showComplete) return;
     // Podržený Enter by potvrzoval pořád dokola (a z vítězné desky by přeskočil do nové komnaty).
-    if (ev.repeat && ev.key === 'Enter') return;
+    // Ani tlačítko pod fokusem: nápověda by dala všechny tři stupně a odpověď v kvízu by přeskočila vysvětlení.
+    if (ev.repeat && ev.key === 'Enter') return ev.preventDefault();
     if (puzzleKey(game, ev)) {
       ev.preventDefault();
+      folds += 1;
       return;
     }
     const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
@@ -697,12 +834,11 @@
       openResult();
       return;
     }
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+    const common = commonKey(ev);
+    if (common === 'undo') {
       ev.preventDefault();
       game.undo();
-    } else if (plain && ev.key.toLowerCase() === 'h') {
-      game.useHint();
-    }
+    } else if (common === 'hint') game.useHint();
   }
 </script>
 
@@ -740,9 +876,9 @@
 
   {#if parts.length > 1}
     <!-- Smíšená brána: kolik zkoušek je za hráčem a kolik před ním -->
-    <ol class="trials" aria-label={tr('Zkoušky brány')}>
+    <ol class="trials" aria-label={tr('Zkoušky brány')} bind:this={trialsEl}>
       {#each parts as p, k (k)}
-        <li class:done={ready || k < partIndex || (k === partIndex && game.phase === 'solved')} class:now={k === partIndex}>
+        <li class:done={ready || k < partIndex || (k === partIndex && game.phase === 'solved')} class:now={k === partIndex} tabindex="-1">
           <span class="dot" aria-hidden="true"></span>
           <span>{k + 1}. {p.title}</span>
         </li>
@@ -750,7 +886,8 @@
     </ol>
   {/if}
 
-  <div class="stage" bind:this={stageEl}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="stage" bind:this={stageEl} onpointerdowncapture={() => (folds += 1)}>
     <!-- Každá část smíšené brány dostane novou desku, i když je stejného druhu jako předchozí. -->
     {#key partIndex}
       {#if game.kind === 'altar'}
@@ -771,6 +908,8 @@
         <Mosaic {game} {pulse} />
       {:else if game.kind === 'healer'}
         <Healer {game} {pulse} />
+      {:else if game.kind === 'song'}
+        <Song {game} {pulse} />
       {:else}
         <Mask {game} {pulse} />
       {/if}
@@ -783,18 +922,25 @@
     </button>
   {/if}
 
-  <div class="echo-row">
-    <EchoBubble {echo} />
-  </div>
+  {#snippet voice()}
+    <EchoBubble {echo} {folds} place={echoPlace} quiet={game.phase !== 'play'} covers={coversControls} />
+  {/snippet}
+  {#if echoPlace !== 'beam'}
+    <div class="echo-row" class:strip={echoPlace === 'strip'} data-dock>{@render voice()}</div>
+  {/if}
 
-  <footer class="actionbar wood">
+  <footer class="actionbar wood" class:crowded={canKnow && !!shortcut} data-dock>
     <button type="button" class="btn btn-ghost" onclick={() => game.undo()} disabled={!game.canUndo} title={tr('Zpět (Ctrl+Z)')}>
       <Icon name="undo" /> <span class="label-xs">{tr('Zpět')}</span>
     </button>
     <button type="button" class="btn btn-ghost" onclick={restart} title={tr('Začít komnatu znovu')}>
-      <Icon name="restart" /> <span class="label-xs">{tr('Znovu')}</span>
+      <Icon name="restart" /> <span class="label-xs">{tr('Začít znovu')}</span>
     </button>
-    <span class="spacer"></span>
+    {#if echoPlace === 'beam'}
+      <div class="echo-beam">{@render voice()}</div>
+    {:else}
+      <span class="spacer"></span>
+    {/if}
     {#if canKnow && shortcut}
       <!-- Kdo zákon runy zná (třeba z matematiky), přeskočí zkoumání a desku vyplní zpaměti; kdo zná glyfy, jde na oktávu. -->
       <button type="button" class="btn btn-ghost" onclick={knowBoard} title={shortcut.title}>
@@ -808,14 +954,15 @@
       </button>
     {:else}
       <!-- Na 3/3 jen aria-disabled (useHint stupeň 3 sám ignoruje): fokus zůstane na tlačítku, i když
-           se po kroku podle ukázky stupeň vrátí na 2 a další krok chce další stisk (R2). -->
+           se po kroku podle ukázky stupeň vrátí na 2 a další krok chce další stisk (R2). Stejně během pauzy,
+           písně a přitékání, kdy nápověda nemá co ukázat. -->
       <button
         type="button"
         class="btn btn-ghost hint-btn"
         class:nudge={nudgeHint && game.hintLevel === 0 && game.phase === 'play'}
         onclick={() => game.useHint()}
         disabled={game.phase !== 'play'}
-        aria-disabled={game.hintLevel >= 3 ? 'true' : undefined}
+        aria-disabled={game.phase === 'play' && (game.holding || game.hintLevel >= 3) ? 'true' : undefined}
         title={tr('Nápověda (H)')}
       >
         <Icon name="hint" /> {tr('Nápověda')} <span class="count">{game.hintLevel}/3</span>
@@ -827,15 +974,9 @@
   <FxLayer bind:this={fx} />
 </div>
 
-<!-- Závěrečná karta prototypu zůstává pod showComplete: dokud je otevřená, komnata se chová jako pod deskou. -->
-{#if showComplete && result && endOpen}
-  <EndCard
-    level={room}
-    onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
-    {deepId}
-    onMap={() => go({ name: 'map' })}
-    onBack={() => (endOpen = false)}
-  />
+<!-- Epilog zůstává pod showComplete: dokud je otevřený, komnata se chová jako pod deskou. -->
+{#if showComplete && ending}
+  <Epilogue song={ownSong} onMap={() => go({ name: 'map' })} onBack={backToRoom} />
 {:else if showComplete && result}
   <LevelComplete
     level={room}
@@ -843,12 +984,11 @@
     lines={solvedLines}
     {kodex}
     hasNext={next !== null}
-    floorDone={isGate ? { numeral: act.numeral, next: next ? actOf(next).title : (act.nextAct?.title ?? null) } : null}
+    floorDone={isGate && next ? { numeral: act.numeral, next: actOf(next).title } : null}
     deepDone={deepDone ? { numeral: act.numeral, next: next ? { numeral: actOf(next).numeral, title: actOf(next).title } : null } : null}
     nextFloor={next !== null && isLaterFloor(room.id, next)}
     onDeep={deepId ? () => enterThroughDoors({ name: 'level', id: deepId! }) : undefined}
     {deepId}
-    onEnd={ending ? () => (endOpen = true) : undefined}
     onNext={() => next && enterThroughDoors(entersByStairs(next) ? { name: 'stairs', act: ACTS.indexOf(actOf(next)) } : { name: 'level', id: next })}
     onMap={() => go({ name: 'map' })}
     onReplay={restart}
@@ -894,8 +1034,9 @@
     text-overflow: ellipsis;
     max-width: 100%;
   }
-  /* Fokus na nadpisu je jen pro čtečku a klávesnici, rámeček nepotřebuje. */
-  h1:focus {
+  /* Fokus na nadpisu a na jménu části je jen pro čtečku a klávesnici, rámeček nepotřebuje. */
+  h1:focus,
+  .trials li:focus {
     outline: none;
   }
   .code {
@@ -962,18 +1103,37 @@
     min-height: 76px;
     padding-bottom: 12px;
   }
-  /* Na širší obrazovce zůstává Echo vždy vidět nad trámem, i když se scéna celá nevejde.
-     Telefon na šířku (nízká obrazovka) to nedělá: Echo by zakrylo skoro celou desku. */
-  @media (min-width: 561px) and (min-height: 501px) {
-    .echo-row {
-      position: sticky;
-      bottom: var(--bar-h);
-      z-index: 4;
-      pointer-events: none;
+  /* Echo zůstává vždy vidět nad trámem, i když se scéna celá nevejde: volná bublina na vysoké obrazovce,
+     proužek na telefonu na výšku. Kde by zakrylo ovládání, mluví z trámu (.echo-beam). */
+  .echo-row {
+    position: sticky;
+    bottom: var(--bar-h);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .echo-row > :global(*) {
+    pointer-events: auto;
+  }
+  .echo-row.strip {
+    /* Místo zůstane, i když Echo mlčí: stránka by se zkrátila a deska pod prstem uskočila. */
+    min-height: calc(var(--echo-h, 48px) + 8px);
+    margin: 0 -10px;
+    padding: 4px 0;
+  }
+  @media (min-width: 561px) {
+    .echo-row.strip {
+      --echo-h: 52px;
+      --echo-fs: var(--fs-md);
     }
-    .echo-row > :global(*) {
-      pointer-events: auto;
-    }
+  }
+  /* Mezi Znovu a Nápovědou: tolik místa, kolik tlačítka nechají. */
+  .echo-beam {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    --echo-h: 44px;
+    --echo-fs: var(--fs-md);
   }
   /* Nízká obrazovka (např. 1366 × 768 s lištami prohlížeče): úspornější okraje. */
   @media (max-height: 820px) {
@@ -985,7 +1145,6 @@
     }
     .echo-row {
       min-height: 0;
-      padding-bottom: 6px;
     }
   }
   /* Dřevěný trám s ovládáním */
@@ -1096,30 +1255,95 @@
       padding-bottom: 3px;
     }
     .actionbar .btn {
+      position: relative;
       min-height: 38px;
     }
+    /* Dotyková plocha 44 px: tlačítko má 38 px (uvnitř rámečku 36) a plocha přesáhne o 3 px do okrajů trámu
+       nad ním a pod ním. Do stran neroste, sousedy tak nepřekryje. */
+    .actionbar .btn::before {
+      content: '';
+      position: absolute;
+      inset: -4px -1px;
+    }
+    /* Echo mluví z trámu: Zpět a Znovu mu uvolní místo, popisky zůstanou čtečce (jako .label-xs v app.css). */
+    .echo-beam {
+      --echo-h: 40px;
+      --echo-fs: var(--fs-sm);
+    }
+    .actionbar .label-xs {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .actionbar .btn {
+      padding: 0 12px;
+    }
   }
-  /* Úzký displej: název komnaty se zalomí do dvou řádků místo useknutí. */
-  @media (max-width: 560px) {
+  /* Úzký displej: název komnaty se zalomí místo useknutí. Mez je 919 px: ještě tam by se nejdelší anglický
+     název (V-12) na jeden řádek nevešel, hlavně když prohlížeč ukazuje posuvník. */
+  @media (max-width: 919px) and (min-height: 501px) {
     h1 {
       font-size: clamp(var(--fs-md), 4.6vw, var(--fs-xl));
       line-height: 1.15;
       white-space: normal;
       display: -webkit-box;
       -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+  }
+  /* Menší telefon na šířku: dlouhý název má dva nižší řádky, které se vejdou do stejně vysoké hlavičky
+     (výšku potřebuje hádanka). Odsazení nahoře je pro háčky a čárky prvního řádku. */
+  @media (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
+    h1 {
+      padding-top: 3px;
+      font-size: var(--fs-base);
+      line-height: 1.1;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       line-clamp: 2;
     }
+  }
+  /* Trám se zkratkou („Desku znám“, „Glyfy znám“) má o tlačítko víc: popisky Zpět a Začít znovu zůstanou jen čtečce. */
+  @media (max-width: 620px) {
+    .crowded .label-xs {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 560px) {
     .actionbar {
       gap: 6px;
     }
     .actionbar .btn {
       gap: 6px;
+      min-width: 44px;
       padding: 0 10px;
     }
     .actionbar::before,
     .actionbar::after {
       display: none;
+    }
+    .actionbar.crowded {
+      gap: 4px;
+      padding-inline: 4px;
+    }
+    .actionbar.crowded .btn {
+      padding: 0 7px;
+    }
+    .actionbar.crowded .spacer {
+      margin: 0 -4px;
     }
   }
 </style>

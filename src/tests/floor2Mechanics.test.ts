@@ -5,7 +5,7 @@
  *   Hláška po chybném potvrzení řekne, kolik posunů dělení chce a kolik krystalů má miska zbytku,
  *   podíl ne. Ukázka kroku na cíli řekne, že stačí potvrdit, a zvýrazní Potvrdit.
  * - E7 (okamžitá část): krystal přenosu a vypínač kopie v Kaskádě mají dotykovou plochu aspoň
- *   44 × 44 px (H-II-24), vzhled zůstává.
+ *   44 × 44 px (H-II-24), vzhled zůstává. K tomu II-10 na telefonu: hodnoty kopií se vejdou na desku.
  * Původně v047priliv.test.ts (verze 0.4.7, F2 a E7 v docs/PLAN-OPRAV.md).
  */
 import { render } from 'svelte/server';
@@ -17,8 +17,10 @@ import { Echo } from '../game/echo.svelte.ts';
 import { settledHint } from '../game/words/settledHint';
 import { tideStep } from '../game/words/stepWords';
 import { TideGame } from '../game/archetypes/tideGame.svelte.ts';
+import cascadeSource from '../ui/cascade/Cascade.svelte?raw';
 import sparkSource from '../ui/cascade/Spark.svelte?raw';
 import { freshFlags, type LevelCtx } from '../ui/screens/level/context';
+import { watchFocus } from '../ui/screens/level/keyboardFocus';
 import { puzzleKey } from '../ui/screens/level/keys';
 import { onTide, tideWrongWords } from '../ui/screens/level/tideEvents';
 import Tide from '../ui/tide/Tide.svelte';
@@ -370,13 +372,34 @@ describe('F2: hláška po chybném potvrzení', () => {
 });
 
 describe('F2: Potvrdit na desce a z klávesnice', () => {
-  /** Tlačítko pro instanceof v keys.ts (testy běží bez DOM); keyboard = vybrané klávesnicí. */
+  /** Tlačítko pro instanceof v keys.ts (testy běží bez DOM); visible = co o něm prohlížeč právě říká. */
   class Button {
-    constructor(readonly keyboard: boolean) {}
+    constructor(public visible: boolean, readonly onBoard = true) {}
     matches(query: string): boolean {
-      return query === ':focus-visible' && this.keyboard;
+      return query === ':focus-visible' && this.visible;
+    }
+    closest(query: string): unknown {
+      return query === '.stage' && this.onBoard ? this : null;
     }
   }
+  /** Stránka, na které prvky dostávají fokus z klávesnice nebo kliknutím. */
+  const listeners: Record<string, (e: { target: unknown; composedPath: () => unknown[] }) => void> = {};
+  watchFocus({ addEventListener: (type: string, on: never) => void (listeners[type] = on) } as unknown as Document);
+  const send = (type: string, target: unknown) => listeners[type]({ target, composedPath: () => [target] });
+  /** Hráč na tlačítko došel klávesou Tab. */
+  const tabbed = () => {
+    const b = new Button(true);
+    send('focusin', b);
+    return b;
+  };
+  /** Hráč na tlačítko klikl. Při stisku klávesy pak prohlížeč hlásí :focus-visible i u něj. */
+  const clicked = (onBoard = true) => {
+    const b = new Button(false, onBoard);
+    send('pointerdown', b);
+    send('focusin', b);
+    b.visible = true;
+    return b;
+  };
   const enter = (target: unknown = null) => ({ key: 'Enter', ctrlKey: false, metaKey: false, altKey: false, target }) as unknown as KeyboardEvent;
 
   it('Enter potvrdí podíl; tlačítko vybrané klávesnicí si Enter nechá; jinde v Přílivu Enter nic nepotvrdí', () => {
@@ -384,14 +407,37 @@ describe('F2: Potvrdit na desce a z klávesnice', () => {
     const { g, events } = game();
     g.pull('shr');
     g.pull('shr');
-    expect(puzzleKey(g, enter(new Button(true)))).toBe(false);
+    expect(puzzleKey(g, enter(tabbed()))).toBe(false);
     expect(g.holding).toBe(false);
-    // Po dotyku páky myší zůstane fokus na páce bez :focus-visible: Enter potvrdí.
-    expect(puzzleKey(g, enter(new Button(false)))).toBe(true);
+    // Po dotyku páky myší zůstane fokus na páce, Enter ale patří hádance: potvrdí.
+    expect(puzzleKey(g, enter(clicked()))).toBe(true);
     expect(tideEvents(events).at(-1)?.type).toBe('step');
     const other = game(tideOf('II-6'));
     expect(puzzleKey(other.g, enter())).toBe(false);
     expect(other.events).toHaveLength(0);
+  });
+
+  it('kdo na tlačítko došel klávesou Tab a pak na něj klikl, potvrdí Enterem taky', () => {
+    vi.stubGlobal('HTMLButtonElement', Button);
+    const { g } = game();
+    g.pull('shr');
+    g.pull('shr');
+    const lever = tabbed();
+    expect(puzzleKey(g, enter(lever))).toBe(false);
+    // Tah prstem jinde po stránce fokus nebere, takže páka si Enter nechá.
+    send('pointerdown', {});
+    expect(puzzleKey(g, enter(lever))).toBe(false);
+    // Fokus už na páce je, focusin tedy nepřijde.
+    send('pointerdown', lever);
+    expect(puzzleKey(g, enter(lever))).toBe(true);
+  });
+
+  it('tlačítko mimo desku (Echo dál, Nápověda, Kodex) si Enter nechá i po kliknutí: nehotovou desku nepotvrdí', () => {
+    vi.stubGlobal('HTMLButtonElement', Button);
+    const { g, events } = game();
+    g.pull('shr');
+    expect(puzzleKey(g, enter(clicked(false)))).toBe(false);
+    expect(tideEvents(events).filter((e) => e.type === 'wrong')).toHaveLength(0);
   });
 
   it('deska II-11 má Potvrdit, ostatní Příliv ne', () => {
@@ -435,6 +481,20 @@ describe('E7: dotykové plochy Kaskády', () => {
     expect(spark).toContain('height: 40px;');
     // Plocha nesmí brát dotyky pod sebou: nemá pointer-events none, ale ani pozadí.
     expect(before).not.toMatch(/background|pointer-events/);
+  });
+
+  it('II-10 na 360 px: vypínače, šest sloupců i hodnoty („5 · 4“) se vejdou na desku', () => {
+    const phone = cascadeSource.slice(cascadeSource.indexOf('@media (max-width: 420px)'));
+    const board = rule(phone, '.board.wide');
+    const num = (name: string) => Number(new RegExp(`${name}:[^;]*?(\\d+)px`).exec(board)![1]);
+    // Stránka má okraje 16 px, deska rámeček 1 px a po stranách odsazení 4 px (telefon do 560 px).
+    const inside = 360 - 32 + num('width') - 2 - 8;
+    const smallest = Number(/\.grid\.tall \{\s*--cell: clamp\((\d+)px/.exec(cascadeSource)![1]);
+    // Nejširší hodnota („7 × 4“ v angličtině) má v prohlížeči i s odsazením do 38 px.
+    expect(num('--switch-w') + 6 * smallest + 38).toBeLessThanOrEqual(inside);
+    expect(num('--value-min')).toBe(0);
+    expect(cascadeSource).toContain("pick ? 'var(--switch-w, 48px)' : '28px'");
+    expect(cascadeSource).toContain('class="board stone" class:wide={pick && values}');
   });
 });
 

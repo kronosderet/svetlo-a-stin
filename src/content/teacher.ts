@@ -4,13 +4,15 @@
  *   Z dat skládá Shrnutí patra v učitelském režimu blok pro učitele (SummaryScreen.svelte), stejná
  *   tabulka po patrech je v README. Které cíle z docs/PLAN.md, kap. 1.1 jsou jen v Hlubších síních,
  *   se počítá z cílů u komnat.
- * - Pracovní list: otázky z kvízů zvolené části patra (WorksheetScreen.svelte).
- * Šablona platí i pro patro V: jeho komnaty dostanou záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
+ * - Pracovní list: otázky z kvízů zvolené části patra a slovníček patra (WorksheetScreen.svelte).
+ * Stejně patro V a Finále: komnaty mají záznam v TEACHER_ROOMS a patro v TEACHER_FLOORS.
  * Chybějící záznam nebo kvíz, který nesedí s komnatou, najde test src/tests/teacher.test.ts.
- * Data jsou tu, ne v act1.ts až act5.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
+ * Data jsou tu, ne v act1.ts až act6.ts, aby texty pro hráče a podklady pro učitele šly upravovat zvlášť.
  */
+import { qOddOctave, qPictureSize, qRunLength } from './generators5';
 import { BASIC_PATH, advancedRooms, basicRooms, partsOf } from './levels';
-import { shuffleOptions, shuffled, type Rng } from '../core/random';
+import { qDivisible, qOdd } from './quizzes';
+import { seeded, shuffleOptions, shuffled, type Rng } from '../core/random';
 import { localize } from '../i18n';
 import type { ActDef, LevelDef, QuizItem, QuizQuestion } from './types';
 
@@ -66,7 +68,8 @@ export interface TeacherRoom {
  * bráně pokračovalo do jeho Hlubších síní a 10 z nich je prošlo celé nebo skoro celé (docs/PLAYTEST.md,
  * kap. 11.1). Za 45 minut žáci dohráli 9 až 22 komnat (medián kolem 15).
  * Ostatní patra jsou odhad bez měření (modelový playtest v docs/PLAYTEST.md a recenze kurikulisty).
- * Text stojí ve větě „Odhad času: základní cesta …; Hlubší síně …“ (SummaryScreen.svelte).
+ * Text stojí ve větě „Odhad času: základní cesta …; Hlubší síně …“ (SummaryScreen.svelte). Všude stejně:
+ * nejdřív minuty, pak kolik je to vyučovacích hodin. Samotné „hodina“ znamenalo jednou 45 a jindy 60 minut.
  */
 export interface TeacherFloor {
   /** Odhad času základní cesty. */
@@ -78,14 +81,16 @@ export interface TeacherFloor {
 /** Odhad času po patrech (klíč = římská číslice patra). */
 export const TEACHER_FLOORS: Record<string, TeacherFloor> = localize({
   I: {
-    basic: 'asi 20 až 40 minut (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejší skoro celou hodinu)',
-    deep: 'asi 20 až 30 minut (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)',
+    basic: 'asi 20 až 40 minut, jedna vyučovací hodina (playtest 24. 11. 2026: za 45 minut ji dohrálo všech 18 žáků, nejpomalejším zabrala skoro celou vyučovací hodinu)',
+    deep: 'asi 20 až 30 minut, se základní cestou jedna až dvě vyučovací hodiny (týž playtest: 12 z 18 žáků po bráně pokračovalo do Hlubších síní a 10 z nich je za 45 minut prošlo celé nebo skoro celé; za tu dobu žáci dohráli 9 až 22 komnat, medián kolem 15)',
   },
-  II: { basic: '40 až 50 minut, jedna hodina, pomalejším se brána nemusí vejít (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
-  III: { basic: '12 až 45 minut, jedna hodina, pro slabší na hraně (odhad bez měření)', deep: 'jedna až dvě hodiny (odhad bez měření)' },
-  IV: { basic: '25 až 60 minut, pro běžnou třídu dvě hodiny (odhad bez měření)', deep: 'jedna až dvě hodiny, hodí se pro seminář (odhad bez měření)' },
-  // Odhad z konceptu (docs/PATRO-V.md, kap. 7), upřesní ho hodina se třídou.
-  V: { basic: 'asi 45 až 60 minut, jedna hodina (odhad bez měření)', deep: 'hodina až hodina a půl (odhad bez měření)' },
+  II: { basic: 'asi 40 až 50 minut, jedna vyučovací hodina, pomalejším se brána nemusí vejít (odhad bez měření)', deep: 'asi 60 až 90 minut, dvě vyučovací hodiny (odhad bez měření)' },
+  III: { basic: 'asi 25 až 45 minut, jedna vyučovací hodina, pomalejší dohrají bránu na začátku další (odhad bez měření)', deep: 'asi 45 až 90 minut, jedna až dvě vyučovací hodiny (odhad bez měření)' },
+  IV: { basic: 'asi 25 až 60 minut, pro běžnou třídu dvě vyučovací hodiny: IV-0 až IV-3 a IV-4 až IV-7 (odhad bez měření)', deep: 'asi 45 až 90 minut, jedna až dvě vyučovací hodiny, hodí se pro seminář (odhad bez měření)' },
+  // Šest nových témat a asi 60 úloh: látka dvou hodin (docs/PATRO-V.md, kap. 7; DD-10). Upřesní ho hodina se třídou.
+  V: { basic: 'asi 60 až 90 minut, dvě vyučovací hodiny: V-0 až V-3 a V-4 až V-7 (odhad bez měření)', deep: 'asi 60 až 90 minut, dvě vyučovací hodiny (odhad bez měření)' },
+  // Finále Hlubší síně nemá (docs/FINALE.md).
+  F: { basic: 'asi 25 až 35 minut, jedna vyučovací hodina i s povídáním o epilogu (odhad bez měření)', deep: 'žádné, Finále je nemá' },
 });
 
 /** Komnaty po id. Kvíz popisuje, co otázka ověřuje; losované otázky označí blok sám. */
@@ -437,7 +442,7 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   'V-4': {
     concept: 'Rastrový obraz: rozlišení a barevná hloubka, velikost obrazu, volba podle druhu obrazu',
     notation: 'velikost = šířka · výška · hloubka',
-    quiz: ['velikost obrazu v bajtech z rozlišení a počtu odstínů', 'jak se projeví malá barevná hloubka'],
+    quiz: ['jak se projeví malá barevná hloubka'],
     goals: ['obrazZvuk', 'velikost'],
   },
   'V-5': {
@@ -449,13 +454,13 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
   'V-6': {
     concept: 'Bezztrátová komprese (délky úseků, RLE), kdy nepomůže, a ztrátová komprese: co zahodit a kdy to nejde',
     notation: 'AAAAAAAABBBB → 8A4B',
-    quiz: ['zápis řady délkami úseků', 'proč se zkrácené fotky dál nezmenší'],
+    quiz: ['proč se zkrácené fotky dál nezmenší'],
     goals: ['komprese', 'velikost'],
   },
   'V-7': {
     concept: 'Brána: text, obraz a zvuk jako čísla, velikost záznamu a volba, co smí být ztrátové',
     notation: '0100 1000₂ = 72 = H; 8 · 8 · 2 = 128 bitů = 16 bajtů',
-    quiz: ['co znamená bajt bez znalosti kódování', 'moderní jméno znakové tabulky'],
+    quiz: ['co znamená bajt bez znalosti kódování'],
     goals: ['ascii', 'obrazZvuk', 'komprese', 'velikost'],
   },
   'V-8': {
@@ -505,6 +510,26 @@ export const TEACHER_ROOMS: Record<string, TeacherRoom> = localize({
     notation: 'komprese → kontrola chyb → adresa',
     quiz: ['pořadí komprese a ochrany proti chybám', 'moderní jméno ukazatele'],
     goals: ['parita', 'ascii', 'komprese'],
+  },
+  // Finále: Srdce Observatoře
+  'F-0': { concept: 'Úvod: stroj drží hodnotu i mezi kroky (registr), záleží na pořadí kroků' },
+  'F-1': {
+    concept: 'Instrukce: operační kód a operand v jednom bajtu, čtení i zápis; přetečení a XOR na čtyřech bitech',
+    notation: '25₁₆ = přičti 5; 31₁₆ = zdvoj',
+    quiz: ['tentýž bajt jako znak a jako instrukce', 'co říká operační kód'],
+    goals: ['program', 'sestnactkova'],
+  },
+  'F-2': {
+    concept: 'Program jako posloupnost instrukcí, ladění krok po kroku a nahrazení kratším programem se stejným výsledkem',
+    notation: 'vlož 3; zdvoj; přičti 1 → 7',
+    quiz: ['výsledek programu o třech instrukcích', 'proč záleží na pořadí instrukcí'],
+    goals: ['program'],
+  },
+  'F-3': {
+    concept: 'Proč program skončí (i nulový bajt je instrukce), skok a nekonečná smyčka, vlastní program o dvou instrukcích, části procesoru',
+    notation: '5F₁₆ = převrať bity; 61₁₆ = skoč na řádek 1',
+    quiz: ['co udělá smyčka se sčítáním na čtyřech bitech', 'co je program'],
+    goals: ['program', 'soucastky'],
   },
 });
 
@@ -566,8 +591,14 @@ export function worksheetRooms(act: ActDef, scope: WorksheetScope): LevelDef[] {
   return scope === 'basic' ? basicRooms(act) : scope === 'deep' ? advancedRooms(act) : act.levels;
 }
 
-/** Otázky z kvízů komnat, každá jen jednou (stejný generátor bývá ve víc komnatách). */
-const itemsIn = (levels: LevelDef[]): QuizItem[] => [...new Set(levels.flatMap(quizOf))];
+/**
+ * Otázky, které na list patří, i kdyby je kvíz komnaty neměl: velikost obrazu a krátký zápis učí Archiv
+ * úlohami, takže v komnatě je kvíz opakovat nemusí. Na papíře je student spočítat má (DD-11).
+ */
+const PAPER: Record<string, QuizItem[]> = localize({ 'V-4': [qPictureSize], 'V-6': [qRunLength] });
+
+/** Otázky komnat na list, každá jen jednou (stejný generátor bývá ve víc komnatách). */
+const itemsIn = (levels: LevelDef[]): QuizItem[] => [...new Set(levels.flatMap((l) => [...quizOf(l), ...(PAPER[l.id] ?? [])]))];
 
 /** Odkud list bere otázky: id komnat s kvízem. */
 export const worksheetSources = (act: ActDef, scope: WorksheetScope): string[] =>
@@ -575,32 +606,50 @@ export const worksheetSources = (act: ActDef, scope: WorksheetScope): string[] =
     .filter((l) => quizOf(l).length > 0)
     .map((l) => l.id);
 
+/** Otázka na papíře. written: student píše výpočet a odpověď sám, možnosti se netisknou. */
+export type WorksheetQuestion = QuizQuestion & { written: boolean };
+
+/** Losované otázky, které se ptají na jednu z možností („Které z těchto čísel…“): bez nich nedávají smysl. */
+const NEEDS_OPTIONS: ReadonlySet<QuizItem> = new Set(localize([qOdd, qDivisible, qOddOctave]));
+
+/** Odpověď, kterou jde rovnou napsat: číslo, nápis, glyfy, řada čísel nebo krátký zápis (7A2B6C). */
+const VALUE = /^(asi |about )?(?=.*\d|[A-F]{1,2}$)[\dA-Z₂₁₆ →(),.]+$/;
+
 /**
- * Vybere až count otázek s možnostmi v náhodném pořadí. Žádná otázka se neopakuje. Když jich část
+ * Losované číselné otázky se na papíře tisknou bez možností: učitel z nich pozná, jestli student převod
+ * nebo velikost obrazu opravdu spočítá, a výsledek neprozradí ani délka odpovědi (DD-11).
+ */
+const isWritten = (item: QuizItem, q: QuizQuestion): boolean => typeof item === 'function' && !NEEDS_OPTIONS.has(item) && VALUE.test(q.options[q.correct]);
+
+/**
+ * Vybere až count otázek v náhodném pořadí, možnosti zamíchá. Aspoň polovina jsou otázky, u kterých
+ * student odpověď píše (když jich část patra tolik má). Žádná otázka se neopakuje. Když jich část
  * patra má málo (základ patra I), losované otázky přijdou znovu s jinými čísly.
  */
-function draw(items: QuizItem[], count: number, rng: Rng): QuizQuestion[] {
-  const out: QuizQuestion[] = [];
+function draw(items: QuizItem[], count: number, rng: Rng): WorksheetQuestion[] {
+  const out: WorksheetQuestion[] = [];
   const seen = new Set<string>();
   const add = (item: QuizItem) => {
     for (let t = 0; t < 6 && out.length < count; t++) {
       const q = typeof item === 'function' ? item(rng) : item;
       if (!seen.has(q.question)) {
         seen.add(q.question);
-        out.push(shuffleOptions(q, rng));
+        out.push({ ...shuffleOptions(q, rng), written: isWritten(item, q) });
         return;
       }
       if (typeof item !== 'function') return;
     }
   };
-  for (const item of shuffled(rng, items)) add(item);
+  // Druh otázky je u každého losu stejný, stačí ho poznat z jednoho.
+  const toWrite = shuffled(rng, items.filter((i) => typeof i === 'function' && isWritten(i, i(seeded(1))))).slice(0, Math.ceil(count / 2));
+  for (const item of [...toWrite, ...shuffled(rng, items.filter((i) => !toWrite.includes(i)))]) add(item);
   const drawn = items.filter((i) => typeof i === 'function');
   for (let round = 0; round < 3 && out.length < count; round++) for (const item of shuffled(rng, drawn)) add(item);
-  return out;
+  return shuffled(rng, out);
 }
 
 /** Otázky pracovního listu. U „Vše“ půl ze základní cesty a půl z Hlubších síní (když jedna část nestačí, doplní ji druhá). */
-export function drawWorksheet(act: ActDef, scope: WorksheetScope, count: number, rng: Rng): QuizQuestion[] {
+export function drawWorksheet(act: ActDef, scope: WorksheetScope, count: number, rng: Rng): WorksheetQuestion[] {
   if (scope !== 'all') return draw(itemsIn(worksheetRooms(act, scope)), count, rng);
   const deep = draw(itemsIn(advancedRooms(act)), Math.floor(count / 2), rng);
   const basic = draw(itemsIn(basicRooms(act)), count - deep.length, rng);
@@ -608,3 +657,117 @@ export function drawWorksheet(act: ActDef, scope: WorksheetScope, count: number,
   const more = rest > 0 ? draw(itemsIn(advancedRooms(act)), count, rng).filter((q) => !deep.some((d) => d.question === q.question)) : [];
   return shuffled(rng, [...basic, ...deep, ...more.slice(0, rest)]);
 }
+
+/**
+ * Slovníček do záhlaví listu: slova Lumenitů z otázek patra a jejich dnešní jména („oktáva = bajt“).
+ * Otázky jsou ve slovech hry, bez slovníčku by učitel nepoznal, jestli student nezná bajt, nebo jen slovo oktáva.
+ */
+const WORDS: Record<string, { basic: string[]; deep: string[] }> = localize({
+  I: {
+    basic: ['krystal = bit', 'světlo = 1, stín = 0', 'nápis = číslo ve dvojkové soustavě', 'váha = poziční hodnota'],
+    deep: ['oktáva = bajt (osm bitů)', 'čtveřice = čtyři bity (půlbajt)', 'glyf = šestnáctková číslice', 'tichý krok = krok v Grayově kódu'],
+  },
+  II: {
+    basic: ['krystal = bit', 'světlo = 1, stín = 0', 'sloupec = řád', 'předání doleva = přenos (carry)', 'nádoba = pevný počet bitů', 'co se do nádoby nevejde = přetečení (overflow)'],
+    deep: ['doplněk = dvojkový doplněk', 'kopie = částečný součin', 'zdvojit, rozpůlit = posun o jedno místo'],
+  },
+  III: {
+    basic: [
+      'runa = logické hradlo',
+      'světlo = 1, stín = 0',
+      'lampa = výstup',
+      'deska zákona = pravdivostní tabulka',
+      'Obraceč = NOT',
+      'Pouto = AND',
+      'Rozcestí = OR',
+      'Výluka = XOR',
+      'Zlomené pouto = NAND',
+      'Zavřené rozcestí = NOR',
+      'Rovnost = XNOR',
+    ],
+    deep: ['Důsledek = implikace', 'Hlas většiny = funkce většiny', 'čtveřice = čtyři bity (půlbajt)'],
+  },
+  IV: {
+    basic: [
+      'lampa = výstup',
+      'Obraceč = NOT',
+      'Pouto = AND',
+      'Rozcestí = OR',
+      'Výluka = XOR',
+      'Rovnost = XNOR',
+      'Malý počtář = poloviční sčítačka',
+      'Velký počtář = úplná sčítačka',
+      'Strážce shody = porovnávač (komparátor)',
+      'výhybka = multiplexor',
+      'rozdělovač = dekodér',
+    ],
+    deep: [
+      'Zlomené pouto = NAND',
+      'tep = hodinový signál',
+      'ozvěna = klopný obvod RS',
+      'ozvěna s tepem = klopný obvod D',
+      'řada ozvěn = registr',
+      'počítadlo hvězd = čítač',
+      'násobicí stroj = násobička',
+    ],
+  },
+  V: {
+    basic: [
+      'krystal = bit',
+      'oktáva = bajt (osm bitů)',
+      'glyf = šestnáctková číslice',
+      'Kniha znaků = tabulka ASCII',
+      'mřížka = rozlišení',
+      'bod = pixel',
+      'odstíny = barevná hloubka',
+      'měření = vzorek',
+    ],
+    deep: [
+      'hlídač = paritní bit',
+      'kříž hlídačů = dvourozměrná parita',
+      'kruhy = Hammingův kód',
+      'kódy písmen = prefixový kód',
+      'police = místo v paměti',
+      'odkaz = ukazatel',
+    ],
+  },
+  F: {
+    basic: [
+      'krystal = bit',
+      'oktáva = bajt (osm bitů)',
+      'glyf = šestnáctková číslice',
+      'Srdce = procesor s jedním registrem',
+      'rozkaz = instrukce',
+      'Kniha rozkazů = instrukční sada',
+      'píseň = program',
+      'řádek = adresa instrukce',
+    ],
+    deep: [],
+  },
+});
+
+/**
+ * Dvojice slovníčku pro zvolenou část patra. Dnešní jméno, na které se některá otázka listu ptá, vynechá, a vynechá
+ * i jména tolika dalších možností, aby správná nezbyla jako jediná, kterou slovníček nevysvětluje.
+ */
+export function worksheetWords(act: ActDef, scope: WorksheetScope, questions: readonly WorksheetQuestion[]): string[] {
+  const words = WORDS[act.numeral] ?? { basic: [], deep: [] };
+  // Hlubší síně stojí na základu patra, jejich list proto dostane i jeho slova.
+  const pairs = [...words.basic, ...(scope === 'basic' ? [] : words.deep)];
+  const hidden = new Set<string>();
+  /** Dvojice, které možnost vysvětlují. Krátké možnosti (čísla, písmena) žádné jméno nenesou. */
+  const naming = (option: string) =>
+    /\p{L}{3}/u.test(option) ? pairs.filter((pair) => !hidden.has(pair) && pair.split(' = ').slice(1).join(' = ').toLowerCase().includes(option.toLowerCase())) : [];
+  for (const q of questions.filter((x) => !x.written)) {
+    const answer = naming(q.options[q.correct]);
+    if (answer.length === 0) continue;
+    for (const pair of answer) hidden.add(pair);
+    // Zůstat smí nejvýš jedno jméno špatné možnosti, a to nejzákladnější (slovníček začíná krystalem a oktávou).
+    const others = q.options.flatMap(naming).sort((a, b) => pairs.indexOf(a) - pairs.indexOf(b));
+    for (const pair of others.slice(1)) hidden.add(pair);
+  }
+  return pairs.filter((pair) => !hidden.has(pair));
+}
+
+/** Potřebuje list Knihu rozkazů? Otázky Finále se ptají na oktávy, které jinak přečte jen hra. */
+export const needsCommandBook = (act: ActDef, scope: WorksheetScope): boolean => worksheetRooms(act, scope).some((l) => partsOf(l).some((p) => p.kind === 'song'));

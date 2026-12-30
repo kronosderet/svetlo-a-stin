@@ -1,6 +1,7 @@
 <!--
   Titulní obrazovka: znak se dvěma krystaly, název hry, pochodně a jediné hlavní tlačítko. Nový hráč
-  jde rovnou do první komnaty, rozehraný na mapu. Pod tlačítkem je nahrání souboru s postupem
+  jde rovnou do první komnaty, rozehraný na mapu. Kdo Srdce rozezněl, čte pod názvem jinou větu. Pod
+  tlačítkem je nahrání souboru s postupem
   (pokračování na jiném počítači), v rohu přepínač jazyka, v patičce Nastavení, verze, instalace hry
   a licence.
   Otevírá ji App.svelte jako výchozí obrazovku (nav.screen = title), bez props.
@@ -10,16 +11,18 @@
   import LangSwitch from '../LangSwitch.svelte';
   import ProgressFile from '../ProgressFile.svelte';
   import { go, ui } from '../../game/nav.svelte.ts';
-  import { hasStarted } from '../../game/progress/progress.svelte.ts';
+  import { hasStarted, isCompleted } from '../../game/progress/progress.svelte.ts';
   import { install, pwa } from '../../game/pwa.svelte.ts';
   import { AUTHOR, LICENSE_NAME, VERSION, YEAR } from '../../content/about';
-  import { ACTS, BASIC_PATH, LEVELS } from '../../content/levels';
+  import { ACTS, BASIC_PATH, LEVELS, gateOf } from '../../content/levels';
   import { plural } from '../../game/words/text';
   import { playDoor, unlock } from '../../audio/sound';
   import { tr } from '../../i18n';
 
   /** Hráč už něco rozehrál (podle uloženého postupu): mění popisek i cíl hlavního tlačítka. */
   const started = $derived(hasStarted());
+  /** Hráč dohrál Finále: Lumenité už záhadně nezmizeli a Srdce nemlčí. */
+  const ended = $derived(isCompleted(gateOf(ACTS[ACTS.length - 1])));
   /** Úhly 32 rysek na okraji znaku (po 11,25°). */
   const ticks = Array.from({ length: 32 }, (_, k) => k * 11.25);
 
@@ -90,7 +93,9 @@
     <span class="shade">{tr('Stín')}</span>
   </h1>
   <p class="tagline carved">
-    {tr('Lumenité znali jen dva stavy: světlo a stín. Postavili z nich celou svou vědu. Pak záhadně zmizeli.')}
+    {ended
+      ? tr('Lumenité znali jen dva stavy: světlo a stín. Postavili z nich celou svou vědu. A Srdce zase zpívá.')
+      : tr('Lumenité znali jen dva stavy: světlo a stín. Postavili z nich celou svou vědu. Pak záhadně zmizeli.')}
   </p>
 
   <div class="cta">
@@ -106,7 +111,7 @@
       <button type="button" class="icon-btn" onclick={() => (ui.settingsOpen = true)} aria-label={tr('Nastavení')} title={tr('Nastavení')}>
         <Icon name="settings" />
       </button>
-      <span class="carved">{tr`Verze ${VERSION} · Patra I až ${ACTS[ACTS.length - 1].numeral}, ${LEVELS.length} ${plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}`}</span>
+      <span class="carved">{tr`Verze ${VERSION} · Patra I až ${ACTS[ACTS.length - 2].numeral} a Finále, ${LEVELS.length} ${plural(LEVELS.length, 'komnata', 'komnaty', 'komnat')}`}</span>
       {#if pwa.canInstall && !pwa.installed}
         <button type="button" class="btn btn-ghost install" onclick={install}>
           <Icon name="install" size={18} /> {tr('Nainstalovat hru')}

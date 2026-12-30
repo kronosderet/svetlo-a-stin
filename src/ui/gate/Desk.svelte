@@ -101,7 +101,7 @@
   }
 </script>
 
-<div class="desk-room">
+<div class="desk-room" class:fills={fill}>
   <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
@@ -131,7 +131,7 @@
       </div>
     {/key}
 
-    <div class="side">
+    <div class="side" class:fill>
       <p class="side-title carved">{tr('Deska zákona')}</p>
       <p class="desk-note">{tr('Vyber řádek a obvod ukáže jeho kombinaci.')}</p>
       <!-- Jen pro čtečku: hlášení vybraného řádku (sayRow). -->
@@ -204,7 +204,7 @@
                 onclick={() => game.pick(rune)}
               >
                 <RuneIcon {rune} size={28} />
-                <span>{RUNE_NAME[rune]}{#if translated(rune)}<span class="modern"> · {RUNE_MODERN[rune]}</span>{/if}</span>
+                <span>{RUNE_NAME[rune]}{#if translated(rune)}{' '}<span class="modern">· {RUNE_MODERN[rune]}</span>{/if}</span>
               </button>
             {/each}
           </div>
@@ -287,10 +287,16 @@
     color: var(--text-muted);
   }
   .desk {
+    /* Výška řádku. S mezerou pod ním je to i výška dotykové plochy lampy (.cell::before). */
+    --row: 40px;
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
+    /* Tmavší kámen pod číslicemi: světlá místa textury by z nul a hlaviček udělala nečitelnou šeď (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.5),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .drow {
     display: grid;
@@ -298,7 +304,7 @@
     grid-auto-columns: 44px;
     align-items: center;
     justify-items: center;
-    min-height: 40px;
+    min-height: var(--row);
     border-radius: 6px;
   }
   /* Číslo řádku: malé a tlumené, ať neruší čtení vstupů. */
@@ -309,6 +315,11 @@
   }
   .drow.head .rowno {
     font-family: var(--font-mono);
+  }
+  /* Vybraný řádek má světlejší podklad, na něm by tlumené číslo i nula zanikly (KS-21). */
+  .drow.now .rowno,
+  .drow.now .bit:not(.one) {
+    color: var(--text);
   }
   .drow.head {
     min-height: 26px;
@@ -346,12 +357,13 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);
   }
   .cell {
+    position: relative;
     display: block;
     width: 30px;
     height: 30px;
@@ -361,6 +373,17 @@
     background: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
     cursor: pointer;
+  }
+  /* Dotyková plocha: celá šířka sloupce a výška řádku i s mezerou, takže se sousední lampy nepřekryjí.
+     Vzhled lampy se nemění. */
+  button.cell::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: calc(var(--row) + 2px);
+    transform: translate(-50%, -50%);
   }
   .cell:disabled,
   .cell.static {
@@ -418,6 +441,19 @@
     font-family: var(--font-mono);
     color: var(--lumen);
   }
+  /* Telefon: těsnější tlačítka, ať i s moderní značkou nepřibude řada. */
+  @media (max-width: 560px) {
+    .choices {
+      gap: 6px;
+    }
+    .choice {
+      gap: 6px;
+      padding-inline: 6px 10px;
+    }
+    .many .choice {
+      padding-inline: 5px 8px;
+    }
+  }
   .hl {
     outline: 3px solid var(--ok);
     outline-offset: 3px;
@@ -427,8 +463,8 @@
     .board-wrap {
       padding: 6px 0 18px;
     }
-    .drow {
-      min-height: 32px;
+    .desk {
+      --row: 32px;
     }
     .pick {
       gap: 4px;
@@ -438,6 +474,44 @@
     }
     .side {
       gap: 8px;
+    }
+  }
+  /* Pro prst jsou řádky s lampami k rozsvícení tak vysoké, aby plocha lampy měla 44 × 44 px. Menší kameny
+     celé Zahrady mají plochu 44 px na výšku: 36 a po čtyřech nahoře a dole, tedy půl mezery mezi řadami. */
+  @media (pointer: coarse) {
+    .fill .desk {
+      --row: 42px;
+    }
+    .choices.many {
+      row-gap: 8px;
+    }
+    .many .choice {
+      position: relative;
+      min-height: 36px;
+    }
+    .many .choice::before {
+      content: '';
+      position: absolute;
+      inset: -5px -1px;
+    }
+  }
+  /* Telefon: o co řádky povyrostly, to uspoří okraje kolem nich, ať Potvrdit neklesne pod trám. */
+  @media (pointer: coarse) and (max-width: 560px), (pointer: coarse) and (max-height: 500px) {
+    .work {
+      row-gap: 14px;
+    }
+    .side.fill {
+      gap: 4px;
+    }
+    .fill .desk-note {
+      margin: -4px 0 0;
+      line-height: 1.3;
+    }
+    .fill .desk {
+      padding-block: 4px;
+    }
+    .fill .drow.head {
+      min-height: 20px;
     }
   }
   /* Menší políčka jen pro myš: na dotykové obrazovce zůstávají velká pro prst. */
@@ -466,6 +540,49 @@
       max-width: min(260px, 34vw);
       max-height: calc(100dvh - 52px);
       overflow-y: auto;
+    }
+    /* Vyplňování: panel začíná až nahoře vedle zadání, ne pod ním. Řádky pro prst jsou vysoké a Potvrdit by
+       jinak zůstalo pod trámem. */
+    .desk-room.fills {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      gap: 10px 14px;
+      align-items: start;
+    }
+    /* Záře po splněném kroku leží přes celou desku: zarovnání na střed by ji smrsklo na nulu. */
+    .fills > :global(:not(.pulse)) {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+    .fills .work {
+      display: contents;
+    }
+    .fills .task,
+    .fills .board-wrap {
+      grid-column: 1;
+    }
+    .fills .side {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    /* Potvrdit se vejde nad trám: vysvětlivka jde až pod něj. */
+    .fill .desk-note {
+      order: 1;
+      margin: 2px 0 0;
+    }
+    .fill .btn {
+      min-height: 44px;
+    }
+  }
+  /* Telefon na šířku s lištou prohlížeče: nadpis desky ustoupí, ať je Potvrdit celé nad trámem. Tabulka se
+     pro čtečku jmenuje stejně. */
+  @media (max-height: 345px) and (orientation: landscape) {
+    .fill .side-title {
+      display: none;
+    }
+    .fill .desk {
+      padding-block: 2px;
     }
   }
 </style>

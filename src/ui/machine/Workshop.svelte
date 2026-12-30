@@ -2,7 +2,8 @@
   Deska komnaty Dílna (game.kind 'machine'): stroj (MachineBoard), pod ním živá čísla a tlačítko Tep
   a vedle panel podle úlohy: deska objevů (explore), cíle stroje (goals), nebo co Brána žádá se
   Zkouškou (build): tabulka lamp, u velkých strojů pravidlo slovy, u paměti zkušební posloupnost.
-  Deska se zmenšuje podle šířky i výšky okna; na telefonu na šířku jde zadání do bočního panelu.
+  Deska se zmenšuje podle šířky i výšky okna; na telefonu na šířku jde zadání do bočního panelu. Kde se
+  na malé desce točité kameny prstem spolehlivě netrefí, je pod deskou volba zdrojů (gate/SeatPick).
   Props: game (stav MachineGame), pulse (každá změna přehraje záblesk po splněném kroku).
   Použití: Level.svelte (deska komnaty Dílna). Zdroják čte jako text i src/tests/stepHintPlaythrough
   (řádek s popiskem pod chybným krokem zkoušky paměti).
@@ -10,6 +11,8 @@
 <script lang="ts">
   import { fly } from 'svelte/transition';
   import MachineBoard from './MachineBoard.svelte';
+  import SeatPick from '../gate/SeatPick.svelte';
+  import { SeatTurn } from '../gate/seatTurn.svelte.ts';
   import MiniPattern from '../MiniPattern.svelte';
   import Icon from '../Icon.svelte';
   import Pips from '../Pips.svelte';
@@ -18,9 +21,9 @@
   import { inputOn, numberValue, rowOf, settle, type MachineLamp } from '../../core/puzzles/machine';
   import { settings } from '../../game/settings.svelte.ts';
   import type { MachineGame } from '../../game/archetypes/machineGame.svelte.ts';
-  import { lampsWords, rowWords } from '../../game/words/machineWords';
-  import { scrollable } from '../scrollable';
-  import { PART_ABBR, PART_FULL } from './layout';
+  import { fromWords, lampsWords, rowWords, seatWords } from '../../game/words/machineWords';
+  import { scrollable, showInside } from '../scrollable';
+  import { PART_ABBR, PART_FULL, seatOrder, sourceMark } from './layout';
   import { tr } from '../../i18n';
 
   let { game, pulse }: { game: MachineGame; pulse: number } = $props();
@@ -56,6 +59,38 @@
     if ('pulse' in h) return null;
     return 'node' in h ? { node: h.node } : { socket: h.socket };
   });
+  /**
+   * Volba zdrojů pro točitý kámen: jen když se plocha 44 px pro prst na desku nevejde (KS-10). Patří kameni,
+   * kterého se hráč dotkl naposledy, nebo na který ukazuje ukázka kroku; na začátku úlohy prvnímu.
+   */
+  const seats = $derived(task.mode === 'build' ? seatOrder(machine) : []);
+  let cramped = $state(false);
+  const turn = new SeatTurn();
+  const turning = $derived(turn.in(task));
+  const seatAt = $derived(Math.max(0, seats.findIndex((s) => s.key === turning)));
+  const seat = $derived(cramped && (game.phase === 'play' || game.free) ? (seats[seatAt] ?? null) : null);
+  const hintSeat = $derived(hl && 'socket' in hl ? hl.socket : null);
+  $effect(() => {
+    if (hintSeat) turn.pick(task, hintSeat);
+  });
+  /** Obal desky: na úzkém displeji se posune ke kameni, který nabídka nebo ukázka kroku právě ukazuje. */
+  let wrapEl: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
+  });
+  /**
+   * Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu.
+   * Točitý kámen patří i sem: turning se nezmění, když ukázka míří na kámen, kterého se hráč dotkl naposledy.
+   */
+  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : `zdroj ${hl.socket}`);
+  $effect(() => {
+    if (hintSpot) showInside(wrapEl, '.hl');
+  });
+  /** Dotek na točitý kámen: pootočí se a nabídka pod deskou patří jemu. */
+  function onSocket(key: string) {
+    turn.pick(task, key);
+    game.cycleWire(key);
+  }
   const hlPulse = $derived(!!game.hintTarget && 'pulse' in game.hintTarget);
 
   /** Ustálený stroj s tím, co je teď na desce (i paměť): z něj se počítají živá čísla. */
@@ -143,11 +178,30 @@
       {/if}
   {/snippet}
 
+  <!-- Volba zdrojů pro točitý kámen (malý displej). Na telefonu na šířku drží u spodního kraje panelu. -->
+  {#snippet seatChoice(compact: boolean)}
+    {#if seat}
+      {@const h = game.hintTarget}
+      <SeatPick
+        at={seatAt + 1}
+        total={seats.length}
+        place={seatWords(machine, seat.key)}
+        options={seat.choices.map((source) => ({ source, ...sourceMark(machine, source), words: fromWords(machine, source) }))}
+        current={view.wires[seat.key] ?? null}
+        hint={h && 'socket' in h && h.socket === seat.key ? h.source : null}
+        disabled={!touch}
+        {compact}
+        onStep={(d) => turn.pick(task, seats[(seatAt + d + seats.length) % seats.length].key)}
+        onPick={(source) => game.chooseWire(seat.key, source)}
+      />
+    {/if}
+  {/snippet}
+
   <div class="work">
     <!-- Deska se zmenší podle výšky okna; řada s čísly a tlačítkem Tep pod ní potřebuje místo navíc. -->
-    <div class="bench" style:--under="{(readouts.length && values) || game.canBeat ? 58 : 0}px">
+    <div class="bench" class:asked={game.phase === 'quiz'} style:--under="{(readouts.length && values) || game.canBeat ? 58 : 0}px">
       {#key task}
-        <div class="board-wrap" in:fly={{ y: -12, duration: 360 * m }} use:scrollable={(v) => (wide = v)}>
+        <div class="board-wrap" bind:this={wrapEl} in:fly={{ y: -12, duration: 360 * m }} use:scrollable={(v) => (wide = v)}>
           <MachineBoard
             {machine}
             inputs={view.inputs}
@@ -161,12 +215,15 @@
             highlight={hl}
             celebrate={game.phase === 'solved'}
             bind:scale={boardScale}
+            picked={seat?.key ?? null}
+            bind:cramped
             onInput={(i) => game.toggleInput(i)}
             onSlot={(id, back) => game.cycleRune(id, back)}
-            onSocket={(key) => game.cycleWire(key)}
+            {onSocket}
           />
         </div>
       {/key}
+      {#if seat}<div class="bench-pick">{@render seatChoice(false)}</div>{/if}
       <!-- Malá deska ukazuje zkratky součástek (SHORT_BELOW v MachineBoard), tady je jejich význam. -->
       {#if boardScale < 0.8 && legend.length}
         <p class="legend-short">
@@ -314,15 +371,21 @@
             {tr('Od tmy')}
           </button>
         {/if}
-        {#if game.phase === 'play'}
-          <button
-            type="button"
-            class="btn btn-primary btn-lg"
-            class:hl={game.hintTest}
-            aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
-            onclick={() => game.test()}
-            disabled={!game.playing}>{tr('Zkouška')}</button
-          >
+        {#if seat || game.phase === 'play'}
+          <!-- Telefon na šířku: Zkouška a volba zdrojů drží u spodního kraje panelu, posouvá se jen zadání nad nimi. -->
+          <div class="side-dock">
+            {#if seat}<div class="side-pick">{@render seatChoice(true)}</div>{/if}
+            {#if game.phase === 'play'}
+              <button
+                type="button"
+                class="btn btn-primary btn-lg"
+                class:hl={game.hintTest}
+                aria-label={game.hintTest ? tr('Zkouška, ukázka kroku') : undefined}
+                onclick={() => game.test()}
+                disabled={!game.playing}>{tr('Zkouška')}</button
+              >
+            {/if}
+          </div>
         {/if}
       </div>
     {/if}
@@ -513,7 +576,7 @@
   .unknown {
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .dots {
     display: inline-flex;
@@ -543,6 +606,10 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    /* Tmavší kámen pod číslicemi: světlá místa textury by z nul a hlaviček udělala nečitelnou šeď (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.5),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .goal {
     display: flex;
@@ -550,14 +617,10 @@
     gap: 10px;
     font-size: var(--fs-sm);
     color: var(--text-muted);
-    opacity: 0.55;
   }
   .goal.now {
-    opacity: 1;
+    font-weight: 700;
     color: var(--text);
-  }
-  .goal.done {
-    opacity: 0.85;
   }
   .mark {
     flex: none;
@@ -584,6 +647,10 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
+    /* Tmavší kámen pod číslicemi: světlá místa textury by z nul a hlaviček udělala nečitelnou šeď (KS-21). */
+    box-shadow:
+      inset 0 0 0 240px rgba(12, 9, 6, 0.5),
+      0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .trow {
     display: grid;
@@ -641,7 +708,7 @@
   .bit {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--stone-400);
+    color: var(--text-muted);
   }
   .bit.one {
     color: var(--lumen);
@@ -655,6 +722,7 @@
   }
   .rule p + p {
     margin-top: 6px;
+    color: var(--text);
   }
   .small {
     font-size: var(--fs-xs);
@@ -733,8 +801,15 @@
    * Telefon na šířku: panel s cíli vedle desky a deska tak velká, aby se vešla na výšku celá
    * (nad trámem). Smí jít až na 60 %: najednou vidět celý stroj je tu důležitější než větší písmo.
    */
-  .side-task {
+  .side-task,
+  .side-pick {
     display: none;
+  }
+  .bench-pick {
+    width: 100%;
+  }
+  .side-dock {
+    display: contents;
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .workshop {
@@ -763,8 +838,32 @@
       --bench-reserve: 80px;
       --k-min: 0.6;
     }
-    .bench-under {
+    /* Vedle kvízu pevný díl místa. Podle obsahu by ho měnila rada pod deskou: s ní se deska vejde, rada zmizí,
+       deska se zase nevejde, a obraz s kvízem by blikal (IV-9 na 740 × 360). */
+    .bench.asked {
+      flex: 1 0 40%;
+    }
+    .bench-under,
+    .bench-pick {
       display: none;
+    }
+    /* Zkouška a volba zdrojů zůstanou na očích, i když se zadání a tabulka nad nimi posouvají. */
+    .side-pick {
+      display: block;
+      width: 100%;
+    }
+    .side-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      width: 100%;
+      padding: 4px 0 6px;
+      background: var(--stone-900);
+      border-top: 1px solid var(--line);
     }
     .niche {
       min-height: 40px;
@@ -795,7 +894,7 @@
       padding: 0;
     }
     .side :global(.btn-lg) {
-      min-height: 42px;
+      min-height: 44px;
     }
   }
 </style>

@@ -1,6 +1,6 @@
 # Herní kritik · patro IV
 
-Prošel jsem schody, IV-0 až IV-15 a konec hry tak, jak je potká hráč. Úlohy, hlášky a kvízy jsem hrál skriptem: C:/Users/Kronos/AppData/Local/Temp/claude/afd7994ff7264e43/be930608-3934-4468-8fcd-4967f6c8bacc/scratchpad/sim/kritik-IV/a.test.ts a b.test.ts. Skript počítá ideál, řešení, popisky točitých kamenů, hlášky po typických chybách, losované kvízy a zkoušky navíc. Funkce `lampsWords`, `rowWords` a hlášku po chybě jsem z `machineEvents.ts` zkopíroval, protože soubor nejde kvůli zvuku importovat.
+Prošel jsem schody, IV-0 až IV-15 a konec hry tak, jak je potká hráč. Úlohy, hlášky a kvízy jsem hrál skriptem: scratchpad/sim/kritik-IV/a.test.ts a b.test.ts. Skript počítá ideál, řešení, popisky točitých kamenů, hlášky po typických chybách, losované kvízy a zkoušky navíc. Funkce `lampsWords`, `rowWords` a hlášku po chybě jsem z `machineEvents.ts` zkopíroval, protože soubor nejde kvůli zvuku importovat.
 
 ## Komnaty
 - **Schody a Strážce schodů (před IV-0):** Karta patra je stručná, otázky jsou rychlé a dají se přeskočit. Strážce ale slíbí „tři zákony z minulého patra (Zahrada Bran)“ a třetí otázka je čtení nápisu z Předsíně (H-IV-22).

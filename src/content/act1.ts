@@ -46,8 +46,10 @@ const levels: LevelDef[] = [
       'Dotkni se krystalu.',
     ],
     echo: {
-      intro: ['…{{ticho|archiv}}… {{věky|archiv}} ticha…', 'Jsem {{Echo|sifra,kniha}}. Hlas, který tu zůstal.', 'Někdo přišel. Dotkni se krystalu.'],
-      solved: ['Světlo. Po tak dlouhé době.', 'Observatoř se probouzí.'],
+      // Ve tmě je Echo skoro celé nečitelné: první slova přeloží až V-7, jméno V-2 (nebo III-13). Kdo je, řekne
+      // srozumitelně na vítězné desce, kterou nikdo nemine; další repliky úvodu první dotek přepíše (HD-05).
+      intro: ['…{{ticho|archiv}}… {{věky|archiv}} ticha…', 'Někdo přišel. {{Echo|sifra,kniha}} tě slyší. Dotkni se krystalu.'],
+      solved: ['Světlo. Po tak dlouhé době.', 'Jsem Echo, hlas, který tu zůstal.', 'Observatoř se probouzí.'],
     },
   },
   {
@@ -199,6 +201,7 @@ const levels: LevelDef[] = [
       ],
       firstReveal: 'Osm. Sedí to s tvým odhadem?',
       step: { 2: 'Osm, čtyři, dvě, jedna. Víc vah tu není.' },
+      complete: 'Čtvrté číslo sedí. Víc jich oltář nechce.',
       solved: [
         'Čtyři krystaly: šestnáct kombinací, váhy od nuly do patnácti.',
         'Předsíň se probouzí.',
@@ -249,6 +252,7 @@ const levels: LevelDef[] = [
         3: 'Čteš rychleji než já.',
       },
       wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
+      complete: 'Stěna je přečtená. Zbývá jedna otázka.',
       solved: ['Číst světlo je snadné: sečti váhy krystalů, které svítí.', 'Stín neváží nic.'],
       skill: 'Každý nápis napoprvé.',
     },
@@ -284,7 +288,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Brána Předsíně. Projde jen ten, kdo umí světlem číst i psát.',
+        'Tyhle dveře neotevře síla. Projde jen ten, kdo umí světlem číst i psát.',
         'Pět zkoušek, čtyři krystaly, žádné váhy ani součet.',
       ],
       step: { 0: 'Zapsáno. Teď čti.', 1: 'Správně. Brána se pohnula.', 3: 'Teď nejtěžší světlo čtyř krystalů.' },
@@ -441,7 +445,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Tichý krok. Tudy Lumenité chodili po špičkách: každým krokem jediná změna.',
+        'Tudy Lumenité chodili po špičkách: každým krokem jediná změna.',
         'Šestnáct kombinací a ani jedna dvakrát. Krystal, který vede na známou kombinaci, se nepohne.',
       ],
       // Odmítnutý tah. Když deska zná všechny sousední kombinace, pošle altarWords.refuseLine ke Zpět.
@@ -491,7 +495,7 @@ const levels: LevelDef[] = [
       'Čtení: sečti váhy svítících krystalů. Zápis: začni u 128 a ber každou váhu, která se ještě vejde.',
     ],
     echo: {
-      intro: ['Velký nápis. Celá oktáva v jediném slově.', 'Tři kotouče, osm krystalů. Váhy už znáš až po sto dvacet osm.'],
+      intro: ['Nápis přes celou stěnu: oktáva v jediném slově.', 'Tři kotouče, osm krystalů. Váhy už znáš až po sto dvacet osm.'],
       step: { 0: 'Zapsáno. Teď čti.', 2: 'Poslední nápis plyne zleva. Kolik krystalů přijde, nevíš.' },
       wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
       complete: 'Celý nápis se rozsvítil. Každý nový krystal zdvojil váhu všeho vlevo od sebe.',
@@ -539,11 +543,12 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Řeč glyfů. Podívej se na dveře komnat: čtyři strany, čtyři světla.',
+        'Podívej se na dveře komnat: čtyři strany, čtyři světla.',
         'Každá čtveřice krystalů má svůj glyf. Šestnáct kombinací, šestnáct znaků.',
       ],
       step: { 0: 'Kotouč zapadl. Glyf sedí.', 1: 'Teď opačně: z glyfu rozsviť krystaly.' },
       wrong: 'Kotouč nezapadl. Porovnej obě kombinace.',
+      complete: 'Glyf a čtveřice jsou jedno a totéž, jen jinak napsané.',
       solved: [
         'Glyfy Lumenitů jsou šestnáctková soustava. Moderně se píšou 0 až 9 a A až F.',
         'Číslo komnaty na dveřích teď umíš přečíst.',
@@ -586,7 +591,7 @@ const levels: LevelDef[] = [
       'Levá čtveřice patří na levý kotouč, pravá na pravý. Každou čti zvlášť: 8, 4, 2, 1.',
     ],
     echo: {
-      intro: ['Dvojznak. Celá oktáva se dá napsat dvěma glyfy.', 'Levá čtveřice, pravá čtveřice. Dva znaky místo osmi světel.'],
+      intro: ['Kolik glyfů unese celou oktávu? Stačí jeden dvojznak.', 'Levá čtveřice, pravá čtveřice. Dva znaky místo osmi světel.'],
       step: { 0: 'Dva glyfy, jedna oktáva.', 3: 'Poslední dvojznak.' },
       wrong: 'Kotouče nezapadly. Porovnej obě kombinace.',
       // Před kvízem: druhá otázka chce dvojznak desítkově a komnata převádí jen čtveřice (D-I-20).
@@ -619,7 +624,7 @@ const levels: LevelDef[] = [
     // Vrchol Hlubších síní nemá být menší než komnaty před ním (H-I-15): tichý krok na čtyřech
     // krystalech, oktáva a glyfy po čtyřech úlohách a navíc druh čísla (Sudé a liché, Nejvyšší světlo).
     echo: {
-      intro: ['Velká brána Předsíně. Tudy prošli jen ti nejzvídavější z Lumenitů.', 'Čtyři zkoušky: tichý krok, druh čísla, oktáva a glyfy.'],
+      intro: ['Práh téhle brány je skoro neošlapaný. Prošli tudy jen ti nejzvídavější z Lumenitů.', 'Čtyři zkoušky: tichý krok, druh čísla, oktáva a glyfy.'],
       solved: [
         'Velká brána Předsíně se otevírá. Na dveřích svítí celý glyf.',
         'Umíš chodit tichým krokem z kterékoli kombinace, poznat druh čísla podle krystalů, číst oktávu a psát ji glyfy.',

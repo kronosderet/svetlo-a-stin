@@ -3,7 +3,7 @@
  * a že se pro každou úlohu každé brány s generátorem opravdu nějaká najde.
  */
 import { describe, expect, it } from 'vitest';
-import { extraTaskFor, pickExtraTask } from './extraTask';
+import { extraPool, extraTaskFor, pickExtraTask } from './extraTask';
 import { LEVELS, instantiate, isGateRoom, partsOf } from '../content/levels';
 import { seeded } from '../core/random';
 import type { PuzzleLevel } from '../content/types';
@@ -63,7 +63,7 @@ describe('zkouška navíc v bráně', () => {
         const rng = seeded(seed);
         const level = instantiate(part, rng) as PuzzleLevel;
         const tasks = (level.config as { tasks: object[] }).tasks;
-        const generate = () => (part.generate!(rng) as { tasks: object[] }).tasks;
+        const generate = () => extraPool(part.generate!(rng));
         tasks.forEach((task, step) => {
           const extra = extraTaskFor(tasks, generate, step);
           expect(extra, `seed ${seed}, úloha ${step}`).not.toBeNull();

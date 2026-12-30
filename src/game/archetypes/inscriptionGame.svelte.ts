@@ -5,6 +5,7 @@
  * desku kreslí ui/inscription/Inscription.svelte.
  */
 import {
+  bookSpot,
   confirm as confirmDial,
   currentTask,
   dialTarget,
@@ -118,11 +119,19 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
   }
 
   /**
-   * Nápovědy plynoucího nápisu (presentation.streamHints), když je zrovna na řadě; jinak null
-   * a platí nápovědy komnaty.
+   * Vlastní nápovědy úlohy na desce: plynoucí nápis (presentation.streamHints), zápis v části, která střídá
+   * čtení a zápis (writeHints), a znak nebo místo v knize s odkazy (bookHints). Jinak null a platí nápovědy komnaty.
    */
   get taskHints(): readonly (string | undefined)[] | null {
-    return (this.streaming && this.level.presentation.streamHints) || null;
+    const { streamHints, writeHints, bookHints } = this.level.presentation;
+    if (this.phase !== 'play') return null;
+    if (this.streaming) return streamHints ?? null;
+    if (bookHints) {
+      const spot = bookSpot(this.level.config, this.state.step);
+      if (!spot || spot.lead) return null;
+      return (spot.page === null ? bookHints.plain : bookHints.place) ?? null;
+    }
+    return (this.writing && writeHints) || null;
   }
 
   /**
@@ -200,6 +209,12 @@ export class InscriptionGame extends BaseGame<InscriptionLevel> {
     this.state = { ...this.history[this.history.length - 1], moves: this.state.moves, strays: this.state.strays };
     this.history = this.history.slice(0, -1);
     this.#watchSlip();
+  }
+
+  /** Odchod z komnaty: hláška o typické chybě, na kterou hra čekala, už nepřijde. */
+  dispose(): void {
+    clearTimeout(this.#slipTimer);
+    super.dispose();
   }
 
   protected taskCount(cfg: InscriptionConfig): number {

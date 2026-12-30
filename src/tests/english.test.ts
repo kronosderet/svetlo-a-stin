@@ -15,7 +15,7 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { KODEX } from '../content/kodex';
 import kodexSource from '../content/kodex.ts?raw';
-import { ACTS, LEVELS, gateOf, getLevel, partsOf } from '../content/levels';
+import { ACTS, LEVELS, getLevel, partsOf } from '../content/levels';
 import { GOALS, TEACHER_FLOORS, TEACHER_ROOMS, drawWorksheet } from '../content/teacher';
 import type { PuzzleLevel, QuizItem } from '../content/types';
 import { seeded } from '../core/random';
@@ -23,7 +23,8 @@ import { columnName, crystalName, plural, typoCz } from '../game/words/text';
 import { lang, missing } from '../i18n';
 import { EN } from '../i18n/en';
 import Altar from '../ui/altar/Altar.svelte';
-import EndCard from '../ui/altar/EndCard.svelte';
+import Epilogue from '../ui/song/Epilogue.svelte';
+import Song from '../ui/song/Song.svelte';
 import LevelComplete from '../ui/altar/LevelComplete.svelte';
 import Cascade from '../ui/cascade/Cascade.svelte';
 import Desk from '../ui/gate/Desk.svelte';
@@ -64,7 +65,8 @@ const visible = (html: string): string =>
     .replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<table[^>]*translate="no"[\s\S]*?<\/table>/g, '')
     .replace(/Čeština|Jazyk \/ Language/g, '')
     .replace(/<[^>]*?((?:\s(?:aria-label|title|placeholder|aria-valuetext)="[^"]*")*)[^>]*>/g, (tag) =>
-      [...tag.matchAll(/\s(?:aria-label|title|placeholder|aria-valuetext)="([^"]*)"/g)].map((m) => ` | ${m[1]} | `).join(''),
+      // Mezera místo značky: „lamp</li><li>A distributor“ by se jinak slilo na „lampA“, a to vypadá česky.
+      [...tag.matchAll(/\s(?:aria-label|title|placeholder|aria-valuetext)="([^"]*)"/g)].map((m) => ` | ${m[1]} | `).join('') || ' ',
     );
 
 const found = new Set<string>();
@@ -77,8 +79,8 @@ const check = (where: string, raw: string) => {
   for (const w of words(text)) if (CZECH_WORDS.has(w)) found.add(`${where} [${w}]: ${text.slice(0, 160)}`);
 };
 
-/** Pole s id: jména záznamů, cílů, předloh Mozaiky a zdrojů světla („na“ je kámen v obvodu). */
-const ID_FIELDS = new Set(['id', 'kodex', 'goals', 'from', 'scene']);
+/** Pole s id: jména záznamů, cílů, předloh Mozaiky, zdrojů světla („na“ je kámen v obvodu), druhů úloh a rozkazů. */
+const ID_FIELDS = new Set(['id', 'kodex', 'goals', 'from', 'scene', 'mode', 'book']);
 /** Všechny řetězce v datech do hloubky, bez id (cíle stroje jsou objekty, ty se projdou). */
 function strings(o: unknown): string[] {
   if (typeof o === 'string') return [o];
@@ -112,6 +114,8 @@ function board(g: Game): string {
       return show(Mosaic, { game: g, pulse: 0 });
     case 'healer':
       return show(Healer, { game: g, pulse: 0 });
+    case 'song':
+      return show(Song, { game: g, pulse: 0 });
   }
 }
 
@@ -149,7 +153,7 @@ describe('anglická verze', () => {
     }
     for (const text of strings([KODEX, GOALS, TEACHER_FLOORS, TEACHER_ROOMS])) check('Kodex a učitel', text);
     for (const act of ACTS) {
-      for (const text of strings([act.title, act.theme, act.lore, act.preview, act.nextAct])) check(`patro ${act.numeral}`, text);
+      for (const text of strings([act.title, act.theme, act.lore, act.preview])) check(`patro ${act.numeral}`, text);
       for (const item of act.review ?? []) for (const q of samples(item)) for (const text of strings(q)) check(`schody ${act.numeral}`, text);
       for (const scope of ['basic', 'deep', 'all'] as const) for (const text of strings(drawWorksheet(act, scope, 8, seeded(5)))) check(`list ${act.numeral}`, text);
     }
@@ -184,7 +188,7 @@ describe('anglická verze', () => {
     expect([...missing]).toEqual([]);
   }, 120_000);
 
-  it('obrazovky, Nastavení, Kodex, vítězná deska a závěrečná karta', () => {
+  it('obrazovky, Nastavení, Kodex, vítězná deska a epilog', () => {
     const show = (where: string, c: unknown, props: Record<string, unknown> = {}) => check(where, visible(render(c as Component<Record<string, unknown>>, { props }).body));
     const noop = () => {};
     show('titul', Title);
@@ -206,9 +210,16 @@ describe('anglická verze', () => {
     });
     const result = { moves: 5, par: 4, hintsUsed: 2, stepHints: 1, quizMistakes: 1, seals: { solved: true, skill: false, pure: false } };
     for (const id of ['I-3', 'I-7', 'IV-7', 'IV-15', 'V-7', 'V-15'])
-      show(`vítězná deska ${id}`, LevelComplete, { level: getLevel(id)!, result, nextFloor: true, onNext: noop, onMap: noop, onReplay: noop, onBack: noop, onDeep: noop, onEnd: noop });
-    const last = ACTS[ACTS.length - 1];
-    show('závěrečná karta', EndCard, { level: getLevel(gateOf(last))!, onMap: noop, onBack: noop, onDeep: noop });
+      show(`vítězná deska ${id}`, LevelComplete, { level: getLevel(id)!, result, nextFloor: true, onNext: noop, onMap: noop, onReplay: noop, onBack: noop, onDeep: noop });
+    // Epilog po obrazovkách, i s větami pro toho, kdo má Hlubší síně, a mapa s písní a zlatem.
+    progress.levels = Object.fromEntries(LEVELS.map((l) => [l.id, { seals: { solved: true, skill: true, pure: true } }]));
+    for (const start of [0, 1, 2, 3]) show(`epilog ${start}`, Epilogue, { song: [0x5f, 0x61], onMap: noop, onBack: noop, start });
+    progress.song = [0x5f, 0x61];
+    ui.mapAct = ACTS.length - 1;
+    show('mapa po dohrání', MapScreen);
+    show('titul po dohrání', Title);
+    progress.levels = {};
+    progress.song = undefined;
     settings.teacher = false;
     expect([...found]).toEqual([]);
     expect([...missing]).toEqual([]);

@@ -20,8 +20,8 @@ src/
   game/        reaktivní stav (Svelte 5 runy) a texty skládané z dat
     archetypes/  herní třídy: BaseGame a jedna třída na archetyp
     words/       hlášky, ukázky kroku, sazba
-    progress/    postup, statistiky komnat, převod rozvržení, soubor s postupem, odemykání
-    teacher/     PIN učitelského režimu a přehled třídy
+    progress/    postup, statistiky komnat, slučování karet, převod rozvržení, soubor s postupem, odemykání
+    teacher/     PIN učitelského režimu, čtení souborů třídy a přehled třídy
   ui/          komponenty a obrazovky (Svelte 5, SVG)
     screens/     obrazovky; screens/level/ = obsluha komnaty po archetypech
   audio/       procedurální zvuk
@@ -36,11 +36,11 @@ jeden modul. Operace dostane zadání (`config`) a stav (`state`) a vrátí nov�
 Každý modul počítá i ideální počet tahů (`par`) a krok pro nápovědu (`hintBit`, `bestOp`, `hint`
 a podobně).
 
-**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act5.ts`, generátory úloh
-v `generators1.ts` až `generators5.ts` (jeden soubor na patro), kvízy v `quizzes.ts` (losované kvízy patra V u jeho generátorů, společný
+**`src/content/`** jsou data. Komnaty pater jsou v `act1.ts` až `act6.ts` (`act6.ts` je krátké Finále), generátory úloh
+v `generators1.ts` až `generators6.ts` (jeden soubor na patro), kvízy v `quizzes.ts` (losované kvízy patra V u jeho generátorů, společný
 pomocník `make` v `makeQuiz.ts`), Kodex
 v `kodex.ts`, stroje Dílny v `machines.ts`, jména run v `runes.ts`, podklady pro učitele
-v `teacher.ts`, závěrečná karta prototypu v `ending.ts` a autorství v `about.ts`. Typy dat jsou
+v `teacher.ts`, texty epilogu a souhrny pater v `ending.ts` a autorství v `about.ts`. Typy dat jsou
 v `types.ts`, seznam pater a pomocníci (`ACTS`, `instantiate`, `partsOf`, `nextLevelId`…)
 v `levels.ts` a pravidla herních textů v `textRules.ts`.
 
@@ -53,8 +53,12 @@ aplikace (`pwa.svelte.ts`).
 
 **`src/ui/`** kreslí. Obrazovky jsou v `ui/screens/` (titul, mapa, komnata, schody, Shrnutí patra,
 přehled třídy, pracovní list), desky archetypů v `ui/altar/`, `ui/inscription/`, `ui/cascade/`,
-`ui/tide/`, `ui/gate/` a `ui/machine/`. Společné prvky (krystal, bublina Echa, Kodex, Nastavení,
-pečeť, vrstva efektů) leží přímo v `ui/`.
+`ui/tide/`, `ui/gate/`, `ui/machine/`, `ui/mosaic/`, `ui/healer/` a `ui/song/` (tam je i epilog). Společné prvky (krystal, bublina Echa, Kodex, Nastavení,
+pečeť, vrstva efektů) leží přímo v `ui/`. Kde Echo mluví, rozhodne `Level.svelte` podle místa: volná bublina
+nad trámem jen tam, kde se hádanka celá vejde, jinak přímo na trámu (nízké okno počítače, telefon na šířku)
+nebo v proužku o dvou řádcích nad ním (telefon na výšku). Prvky, které drží dole přes obsah, mají atribut
+`data-dock`; `ui/reveal.ts` podle nich posouvá kvíz a hlavní tlačítko úlohy do obrazu. Okna přes hru
+(`role="dialog"`) používají akci `modal` z `ui/actions.ts`: drží Tab uvnitř, vrátí fokus a ví, které leží nahoře.
 
 **Vstup:** `index.html` načte `src/main.ts`. Ten načte písma a `app.css`, připojí `App.svelte`
 a zapne českou sazbu `typoCz` nad celým dokumentem (předložky a čísla nezůstanou na konci řádku).
@@ -90,19 +94,24 @@ Příklad: hráč v Přílivu (II-6) sklopí páku posunu vlevo.
 6. **Obsluha archetypu:** zahraje zvuk (`src/audio/sound.ts`), spustí efekty (prach, vlna světla),
    nechá Echo říct repliku z dat komnaty (`echo.step`, `echo.spill`…) a pošle hlášení čtečce
    (`ctx.announce`). Co obsluha od obrazovky potřebuje, popisuje `LevelCtx` v
-   `src/ui/screens/level/context.ts`.
+   `src/ui/screens/level/context.ts`. Výtka a nápověda patří jen k rozdělané úloze: jakmile je
+   splněná, `tidyEcho()` je z bubliny uklidí, i když úloha vlastní repliku nemá.
 7. **Hlášení:** `announce()` v `Level.svelte` sebere všechna hlášení z jedné chvíle, `mergeSpeech()`
    z nich udělá jeden text bez opakování a ten jde do živé oblasti `aria-live="polite"`. Každá
-   replika, která se objeví v bublině Echa, jde čtečce také.
+   replika, která se objeví v bublině Echa, jde čtečce také. Dalšími větami úvodu listuje `EchoReader`
+   sám, dokud hráč neudělá první tah.
 8. **Výsledek:** po poslední části přijde událost `solved`. `Level.svelte` sečte výsledky částí
    (`combineResults`), zapíše je do postupu (`recordResult`), přeloží záznam Kodexu a ukáže
    vítěznou desku s pečetěmi (`src/ui/altar/LevelComplete.svelte`).
 
 Klávesy hádanky (číslice na kotouče, šipky na páky, Enter na potvrzení a Zkoušku, T na tep) obsluhuje
-`puzzleKey()` v `src/ui/screens/level/keys.ts`.
+`puzzleKey()` v `src/ui/screens/level/keys.ts`. Komu patří Enter, rozhoduje `ownsEnter()`
+v `keyboardFocus.ts`: tlačítku, na které hráč došel klávesnicí, a vždycky tlačítkům, která na odpovědi nic nemění (Echo,
+trám, lišta, poslech, úder). Po kliknutí nebo doteku na krystal, kámen či volbu potvrzuje Enter hádanku. Nové vedlejší
+tlačítko na desce patří do seznamu `ASIDE`, hlídá to `src/tests/roomUi.test.ts`.
 
 Hra se vytváří v `Level.svelte` (`createGame()`) při každém vstupu do komnaty. `App.svelte` obaluje
-komnatu blokem `{#key}`, takže nový pokus (Znovu) postaví komnatu od nuly, s novou hrou a novým
+komnatu blokem `{#key}`, takže nový pokus (Začít znovu) postaví komnatu od nuly, s novou hrou a novým
 losem.
 
 ## 3. Archetypy
@@ -121,12 +130,16 @@ Archetyp je typ hádanky. Každý má modul jádra, herní třídu, komponentu d
 | Dílna | `machine.ts` | `machineGame.svelte.ts` | `machine/Workshop.svelte` | `machineEvents.ts` | všechny komnaty patra IV (IV-0 až IV-15) |
 | Mozaika | `mosaic.ts` | `mosaicGame.svelte.ts` | `mosaic/Mosaic.svelte` | `mosaicEvents.ts` | V-3 až V-6, V-12 až V-14, části V-7, V-11, V-15 |
 | Léčitel | `healer.ts` | `healerGame.svelte.ts` | `healer/Healer.svelte` | `healerEvents.ts` | V-8 až V-10, část V-15 |
+| Zpěv | `song.ts` | `songGame.svelte.ts` | `song/Song.svelte` | `songEvents.ts` | F-0 až F-3 |
 
 Počítadlo není samostatný archetyp: je to Oltář s `presentation.counter`. Oltář s glyfem (V-0) je Oltář s `presentation.glyphDoor`: cíl je glyf na dveřích a vedle něj svítí glyf z krystalů. Kniha znaků (V-2) je Nápis s `config.book`:
 vedle kotoučů leží tabulka ASCII (`src/core/ascii.ts`), s `book.utf8` (V-11) i další knihy podle UTF-8
 (`src/core/utf8.ts`). Mozaika má deset druhů úloh: kreslení, výšky měření, police, krátký zápis, mísič
 barev, volba, cesta po adresách, čtení stromu kódů, osazení stromu a odhad. Předlohy obrazu, zvuku
-a barev bere z `src/core/media.ts`. Léčitel má tři rozložení desky (oktáva, kříž, tři kruhy). Režimy uvnitř archetypu
+a barev bere z `src/core/media.ts`. Léčitel má tři rozložení desky (oktáva, kříž, tři kruhy).
+Zpěv je malý počítač: řádek písně je rozkaz o jedné oktávě a `run()` píseň odehraje celou. Srdce má jen
+šestnáct hodnot, takže se smyčka pozná podle opakovaného stavu a hra se nemůže zaseknout. Píseň zní v čase
+(`SongGame.sing`, `playback`) a vyhodnotí se, teprve když dozní. Režimy uvnitř archetypu
 (Tichý krok, plynoucí nápis, Váhy Osudu, tip na kotouči, točité kameny…) popisuje hlavička
 modulu jádra.
 
@@ -150,8 +163,9 @@ Každá komnata má v datech `hints`: první stupeň je náznak, druhý strategi
 proč právě ten (vlastnost `stepHint` herní třídy, věty ze `src/game/words/`). Třetí text v `hints`
 mají jen komnaty, kde ukázka kroku vlastní větu nemá (váhy, které hráč teprve objevuje, zkoumání,
 cíle v Dílně). Že třetí text je tam a jen tam, hlídá `src/content/levels.test.ts`
-a `src/tests/stepHintPlaythrough.test.ts`. Brána, Nápis a Dílna mohou mít nápovědy po úlohách
-(`taskHints`).
+a `src/tests/stepHintPlaythrough.test.ts`. Kde část skládá různé druhy úloh, má úloha vlastní nápovědy
+(`taskHints` herní třídy): Brána, Dílna, Mozaika, Léčitel a Zpěv v poli `hints` úlohy, Nápis v `presentation`
+(`streamHints`, `writeHints`, `bookHints`).
 
 Jak to běží (`BaseGame.useHint()`):
 
@@ -161,11 +175,14 @@ Jak to běží (`BaseGame.useHint()`):
   Další krok ukáže až další stisk a započítá se znovu (třeba `TideGame.pull()`:
   `if (shown === op) this.hintLevel = 2`). Splněná úloha vrací stupeň na 0. Rozhodnutí R2 je
   v [PLAN-OPRAV.md](PLAN-OPRAV.md), kap. 3.1.
+- **Během pauzy** (splněný krok, znějící píseň, přitékání; `holding`) nápověda nic neukáže ani nezapočítá
+  a tlačítko je `aria-disabled`.
 - **Hotová deska (`settledHint`):** když deska sedí a chybí jen potvrzení nebo Zkouška, třetí stisk
   nic neukáže ani nezapočítá. Hra jen řekne, co zbývá („Všechno sedí. Stačí potvrdit.“), a stupeň
   zůstane na 2. Texty jsou v `src/game/words/settledHint.ts`.
 - **Zkouška navíc v bráně:** po ukázce kroku v bráně patra (7) nebo velké bráně (15) přidá hra na
-  konec části jednu podobnou losovanou úlohu, nejvýš jednu za část (`src/game/extraTask.ts`).
+  konec části jednu podobnou losovanou úlohu, nejvýš jednu za část (`src/game/extraTask.ts`). Totéž
+  udělá po chybné volbě v rozhodnutí, které by šlo proklikat (`retry` u úloh Mozaiky a Léčitele).
 - **Pomoc při uvíznutí** (`Level.svelte`): po dvou chybách v úloze se tlačítko Nápovědy rozzáří,
   po 45 s bez akce hra sama vezme první stupeň a Echo řekne náznak.
 
@@ -196,20 +213,31 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 
 - **Kde:** `src/game/progress/progress.svelte.ts`. Postup je `$state` uložený v `localStorage`
   prohlížeče (klíč `svetlo-stin.progress.v1`). Obsahuje pečetě komnat, statistiky, výsledky Strážce
-  schodů (`stairs`), jméno pro učitele, přeložené a viděné záznamy Kodexu a číslo rozvržení komnat.
-  Nastavení je zvlášť v `src/game/settings.svelte.ts`.
+  schodů (`stairs`), jméno pro učitele, přeložené a viděné záznamy Kodexu, píseň z poslední komnaty
+  (`song`) a číslo rozvržení komnat. Nastavení je zvlášť v `src/game/settings.svelte.ts`.
+- **Více karet:** hra otevřená dvakrát (dvě karty, nebo karta a nainstalovaná hra) má jedno úložiště.
+  Karta si proto pamatuje poslední společný stav (`base`), před každou změnou převezme, co zapsaly
+  ostatní (`sync()`), a cizí zápis převezme i na událost `storage`. Slučuje `src/game/progress/merge.ts`:
+  komnaty, pečetě a Kodex se sjednotí, k počtům se přičte jen vlastní přírůstek, u jména a písně platí
+  novější změna. Smazání postupu a načtení souboru se neslučují: změní značku období (klíč
+  `svetlo-stin.progress.epoch`, zapisuje se před postupem) a ostatní karty podle ní svůj starý postup
+  zahodí a odpojí soubor předchozího hráče. Postup měňte jen funkcemi z `progress.svelte.ts` (uvnitř
+  `change()` nebo `replace()`), přímý zápis do `progress` by sloučení obešel.
 - **Odemykání:** `src/game/progress/unlock.ts`. Základní cesta se otevírá po jedné komnatě napříč
   patry, Hlubší síně patra po jeho bráně a pak zase po jedné. Hotová komnata je vždy otevřená.
   Učitelský režim otevře všechno.
-- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` (dnes 6) říká, jak jsou komnaty
-  očíslované. Když se komnaty přečíslují, přibude krok převodu a postup v prohlížeči i v souboru se
-  převede sám. S patrem V se `LAYOUT` zvýšil na 6 i bez přečíslování: starší verze soubor
-  odmítne, místo aby komnaty, které nezná, zahodila (PLAN.md, kap. 11.6).
+- **Převod rozvržení:** `src/game/progress/migrate.ts`. `LAYOUT` říká, jak jsou komnaty očíslované.
+  Současné číslo i co které znamenalo je v komentáři u `LAYOUT`, tady se nepíše, aby nezastaralo. Když
+  se komnaty přečíslují, přibude krok převodu a postup v prohlížeči i v souboru se převede sám. S novým
+  patrem se `LAYOUT` zvyšuje i bez přečíslování (patro V, Finále): starší verze soubor odmítne, místo
+  aby komnaty, které nezná, zahodila (PLAN.md, kap. 11.6). Postup z novějšího rozvržení se v prohlížeči
+  nepřevádí ani neslučuje, jen převezme.
 - **Soubor s postupem:** `src/game/progress/progressFile.ts` zapisuje a kontroluje soubor JSON
   (značka formátu `svetlo-a-stin-postup-2`), ponechá jen známé komnaty a záznamy a soubor z novější
   verze odmítne. `src/game/progress/progressLink.svelte.ts` v Edge a Chrome drží spojení se
-  souborem, který si hráč vybral, a po každém uložení ho doplní. Jinde se soubor stáhne. Spojení
-  platí do zavření stránky.
+  souborem, který si hráč vybral, a po každém uložení ho doplní, i když komnatu dohrála jiná karta.
+  Jinde se soubor stáhne. Spojení platí do zavření stránky a skončí i tehdy, když postup v jiné kartě
+  někdo smaže nebo nahradí, a to i uprostřed ukládání.
 - **Nová pole** v postupu jsou vždy volitelná: starší soubor se načte a starší verze hry pole
   přeskočí.
 
@@ -220,8 +248,8 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
   `shuffled`, `until` (losuje, dokud výsledek nesplní podmínku), `sequence` a `shuffleOptions`
   (zamíchá možnosti kvízu).
 - **Komnaty na procvičování a zkoušky** mají v datech `generate: (rng) => config`. Při každém vstupu
-  i po Znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
-  Generátory jsou v `src/content/generators1.ts` až `generators5.ts`, jeden soubor na patro.
+  i po Začít znovu je `instantiate()` v `src/content/levels.ts` zavolá a komnata dostane nové úlohy.
+  Generátory jsou v `src/content/generatorsN.ts`, jeden soubor na patro (Finále má `generators6.ts`).
 - **Kvízy** mohou mít místo pevné otázky generátor `(rng) => QuizQuestion` (`src/content/quizzes.ts`).
   Herní třída ho zavolá při vstupu a možnosti zamíchá.
 - **Proč některé úlohy zůstávají pevné:** generátor musí držet stejné podmínky jako ručně vybraná
@@ -245,12 +273,20 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **Shrnutí patra** (`src/ui/screens/SummaryScreen.svelte`) tiskne zákony patra. V učitelském režimu
   přidá kartu patra pro učitele z `src/content/teacher.ts` (`TEACHER_ROOMS`, `TEACHER_FLOORS`):
   nový pojem, formální zápis a co ověřuje kvíz u každé komnaty, odhad času a cíle patra. Tabulka
-  „Patra pro učitele“ v README říká totéž.
+  „Patra pro učitele“ v README říká totéž. Čas se píše všude stejně: minuty a zvlášť počet
+  vyučovacích hodin (`src/tests/playtestUi.test.ts`).
 - **Pracovní list** (`src/ui/screens/WorksheetScreen.svelte`) losuje otázky z kvízů zvolené části
-  patra (`drawWorksheet` v `teacher.ts`).
-- **Přehled třídy** (`src/ui/screens/TeacherScreen.svelte`, logika v
-  `src/game/teacher/classOverview.ts`) čte soubory s postupem, které učitel přetáhne. Všechno se
-  počítá v paměti stránky a nic se neodesílá.
+  patra (`drawWorksheet` v `teacher.ts`). U losovaných otázek s číselnou odpovědí student píše výpočet
+  a výsledek sám, možnosti mají jen ostatní. Která otázka to je, se pozná z tvaru správné odpovědi;
+  losovaná otázka, která se ptá na jednu z možností („Které z těchto čísel…“), patří do `NEEDS_OPTIONS`.
+  Co komnata učí úlohami a v kvízu se na to neptá, ale na papír to patří, je v `PAPER`. V záhlaví je
+  slovníček patra (`WORDS`), který neprozradí odpověď ani vylučováním, a u Finále Kniha rozkazů. Nové
+  patro potřebuje vlastní slovníček.
+- **Přehled třídy** (`src/ui/screens/TeacherScreen.svelte`) čte soubory s postupem, které učitel
+  přetáhne nebo vybere, i celou složku. Čtení a zařazení do přehledu je v
+  `src/game/teacher/classFiles.ts`: každý soubor se čte zvlášť, znovu nahraný soubor nahradí svou starší
+  podobu a cizí postup pod stejným názvem zůstane vedle. Výpočty jsou v
+  `src/game/teacher/classOverview.ts`. Všechno se počítá v paměti stránky a nic se neodesílá.
 - **Učitelský režim** se zapíná PINem v Nastavení. V kódu je jen otisk PINu
   (`src/game/teacher/pin.ts`), PIN posílá učitelům autor. Nejde o zabezpečení, jen o pojistku,
   aby si žáci režim nezapnuli sami.
@@ -262,7 +298,9 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **Webová aplikace:** `npm run build` sestaví `dist/` s relativními cestami (`base: './'`), takže
   hra běží v kořeni domény i v podsložce. `vite-plugin-pwa` přidá manifest a service worker, který
   uloží celou hru (skripty, styly a latinková písma) do zařízení. Nová verze se nenačte sama:
-  `src/game/pwa.svelte.ts` a `src/ui/UpdateToast.svelte` ji nabídnou mimo komnatu. Licence
+  `src/game/pwa.svelte.ts` a `src/ui/UpdateToast.svelte` ji nabídnou mimo komnatu. Service worker se
+  přepne ve všech kartách naráz. Karta, ve které hráč novou verzi potvrdil, se načte hned, ostatní až
+  na mapě nebo na úvodní obrazovce (karta se spojeným souborem jen nabídne načtení). Licence
   přibalených knihoven a písem jdou do `licence-knihoven.md`.
 - **Verze hry** je v `package.json`. Vite ji předá jako `__APP_VERSION__` a `versionLabel()`
   v `src/content/about.ts` ji ukáže bez pomlčky a bez nulové opravy (`0.5.0-beta` jako „0.5 beta“, `0.4.9-alpha` jako „0.4.9 alpha“).
@@ -275,12 +313,14 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **CI:** `.github/workflows/deploy.yml` po každém pushi do `main` spustí `npm run check`,
   `npm test` a `npm run build` a nasadí `dist/` na GitHub Pages
   (<https://kronosderet.github.io/svetlo-a-stin/>). Na pull requestech spustí stejné tři kroky
-  `.github/workflows/ci.yml`, bez nasazení.
+  `.github/workflows/ci.yml`, bez nasazení. Průchod v prohlížeči (`npm run pruchod`) se pouští ručně před vydáním
+  ([TESTY.md](TESTY.md)).
 
 ## 10. Jak přidat komnatu
 
 1. **Číslo:** 0 až 7 je základní cesta (0 nultá komnata, 7 brána patra), 8 až 15 Hlubší síně
-   (15 velká brána). Volné číslo je na mapě zapečetěné. Číslo je zároveň glyf komnaty.
+   (15 velká brána). Volné číslo je na mapě zapečetěné. Číslo je zároveň glyf komnaty. Krátké patro
+   má v `ActDef` vlastní `gate` (Finále 3) a Hlubší síně mít nemusí.
 2. **Data:** komnatu zapište do `src/content/actN.ts` na místo podle čísla: `id`, `title`, `kind`,
    `config` (zadání archetypu, typy v `src/core/puzzles/*.ts`), `presentation` (zadání a opory),
    `hints` (náznak a strategie), `echo` (úvod, repliky, závěr), případně `quiz` a `kodex`.
@@ -294,7 +334,8 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 6. **Učitel:** záznam v `TEACHER_ROOMS` v `src/content/teacher.ts`. Chybějící záznam najde
    `src/tests/teacher.test.ts`.
 7. **Přečíslování:** když se mění čísla existujících komnat, zvyšte `LAYOUT` a přidejte krok převodu
-   v `src/game/progress/migrate.ts` s testem v `migrate.test.ts`.
+   v `src/game/progress/migrate.ts` s testem v `migrate.test.ts`. Co číslo znamená, dopište do
+   komentáře u `LAYOUT`.
 8. **Texty:** podle slovníčku v PLAN.md, kap. 2.3 a pravidel v [CONTRIBUTING.md](../CONTRIBUTING.md).
    Text smí jmenovat jen komnaty a záznamy, které hráč na cestě už potkal.
 9. **Testy:** `npm test`. Komnatu samy projdou `src/content/levels.test.ts` (platná data, řešení
@@ -323,8 +364,10 @@ většinu z nich.
    klávesy v `src/ui/screens/level/keys.ts`, v `Level.svelte` větve v `createGame()`, `handle()`,
    `bitsOf()` a ve vykreslení desky.
 6. **Testy celé hry:** `createGame`, `look`, `act`, `spoil` a `finish` v
-   `src/tests/stepHintPlaythrough.test.ts`, stejné větve v `src/tests/texts.test.ts` a kontroly
+   `src/tests/stepHintPlaythrough.test.ts`, stejné větve v `src/tests/playRoom.ts` (společný hráč
+   testů texts, english a randomPlay), vykreslení desky v `board()` v `src/tests/english.test.ts` a kontroly
    archetypu v `puzzleChecks()` v `src/content/levels.test.ts`.
+   Krátkou komnatu nového archetypu přidejte do `ARCHETYPES` v `scripts/pruchod.mjs`.
 7. **Přístupnost:** popisky pro čtečku (`aria-label`), hlášení po tahu, ovládání klávesnicí, dotykové
    cíle aspoň 44 px. Komponenty jdou vykreslit v testu přes `svelte/server`
    (vzor v `src/tests/screenReaderFloors34.test.ts`).

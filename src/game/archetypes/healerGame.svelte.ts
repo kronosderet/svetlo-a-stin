@@ -1,7 +1,8 @@
 /**
  * Herní třída Léčitele (Hlubší síně Archivu): doplnit hlídače, najít prasklinu, označit poškozené
  * oktávy. Nad core/puzzles/healer.ts drží Zpět, pauzu se splněnou úlohou a ukázku kroku; texty skládá
- * words/healerWords.ts, desku kreslí ui/healer/Healer.svelte.
+ * words/healerWords.ts, desku kreslí ui/healer/Healer.svelte. Ve velké bráně přidá podobnou úlohu i po
+ * chybně označeném krystalu.
  */
 import {
   act,
@@ -73,6 +74,11 @@ export class HealerGame extends BaseGame<HealerLevel> {
     return h && healerStep(this.view.task, this.state, h);
   }
 
+  /** Nápovědy úlohy, když je má: v části s více druhy úloh by nápovědy části radily k jiné úloze. */
+  get taskHints(): readonly (string | undefined)[] | null {
+    return this.view.task.hints ?? null;
+  }
+
   get canUndo(): boolean {
     return this.playing && this.history.length > 0;
   }
@@ -119,13 +125,14 @@ export class HealerGame extends BaseGame<HealerLevel> {
     if (!this.playing) return;
     const shown = this.hintTarget;
     const before = this.state;
+    const task = currentTask(cfg, before);
     const r = act(cfg, before, action);
     if (r.events.length === 0) return;
     if (r.events.some((e) => e.type === 'step')) {
       this.hintLevel = 0;
       this.history = [];
-      const task = shownTask(cfg, before);
-      this.held = { task, board: { ...before, ...solvedBoard(task) }, done: true };
+      const done = shownTask(cfg, before);
+      this.held = { task: done, board: { ...before, ...solvedBoard(done) }, done: true };
       this.hold();
     } else {
       if (action.do === 'touch' && r.state.moves === before.moves) this.history = [...this.history, before];
@@ -133,6 +140,8 @@ export class HealerGame extends BaseGame<HealerLevel> {
       if (shown && action.do === 'touch' && action.at === ('cell' in shown ? shown.cell : shown.board)) this.hintLevel = 2;
     }
     this.state = r.state;
+    // Sedm krystalů by šlo proklikat: po chybném přijdou v bráně ještě jedny kruhy, nejvýš jednou (DD-09).
+    if (task?.mode === 'find' && task.retry && r.events.some((e) => e.type === 'pick' && !e.correct)) this.addExtraTask();
     for (const event of r.events) this.emit({ kind: 'healer', event, state: r.state });
     if (r.state.complete) this.solve();
   }

@@ -10,12 +10,16 @@ import type { ProgressData } from '../progress/progress.svelte.ts';
 import { emptyStats, type RoomStats, type StairsResult } from '../progress/roomStats';
 import { tr } from '../../i18n';
 
-/** Jeden přetažený soubor s postupem. */
+/** Jeden přetažený soubor s postupem. Jestli dva soubory patří témuž studentovi, rozhodne classFiles.ts. */
 export interface Student {
-  /** Jméno ze souboru, nebo název souboru, když jméno chybí. */
+  /** Jméno z postupu, nebo z názvu souboru. Prázdné, když není ani tam (přehled pak napíše „Beze jména“). */
   name: string;
-  /** Název souboru: klíč studenta v přehledu (znovu přetažený soubor nahradí ten starší). */
+  /** Název souboru. Není jedinečný: všichni beze jména mají soubor stejně pojmenovaný. */
   file: string;
+  /** Kde soubor ležel v přetažené složce, včetně názvu. */
+  path?: string;
+  /** Kdy hra soubor uložila (ISO čas z obalu souboru). */
+  saved?: string;
   data: ProgressData;
 }
 
@@ -27,7 +31,7 @@ export interface FloorProgress {
   deepTotal: number;
 }
 
-/** Hlubší síně mají čísla 8–15 (viz progress/migrate.ts). */
+/** Hlubší síně mají čísla 8–15 (viz progress/migrate.ts), Finále je nemá. */
 const isDeep = (id: string): boolean => Number(id.slice(id.indexOf('-') + 1)) > 7;
 
 /** Kolik komnat základu a Hlubších síní má student v patře hotových. */

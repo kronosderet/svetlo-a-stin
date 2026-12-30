@@ -13,6 +13,7 @@ import type { TideConfig } from '../core/puzzles/tide';
 import type { MachineConfig } from '../core/puzzles/machine';
 import type { HealerConfig } from '../core/puzzles/healer';
 import type { MosaicConfig } from '../core/puzzles/mosaic';
+import type { SongConfig } from '../core/puzzles/song';
 import type { Rng } from '../core/random';
 
 /** Otázka kvízu se čtyřmi možnostmi (pořadí možností zamíchá hra, viz shuffleOptions). */
@@ -43,8 +44,8 @@ export interface Presentation {
   /**
    * Zkratka, která přeskočí první část smíšené komnaty. „Desku znám“ u zkoumání před deskou zákona
    * (III-2 až III-4): zkoumání jde přeskočit a desku pak hráč píše zpaměti. „Glyfy znám“ u Nápisu
-   * (V-1): kdo glyfy umí z Hlubších síní, jde rovnou na oktávu. S kodex se zkratka nabídne, jen když
-   * je ten záznam Kodexu přeložený.
+   * (V-1): kdo glyfy umí z Hlubších síní, jde rovnou na oktávu, a kdo umí i oktávu, rovnou na otázky.
+   * S kodex se zkratka nabídne, jen když je ten záznam Kodexu přeložený.
    */
   knownBoard?: true | { kodex: string };
   /**
@@ -65,6 +66,13 @@ export interface Presentation {
   streamTask?: string;
   /** Nápovědy 1. a 2. stupně, dokud je na řadě plynoucí nápis (místo nápověd komnaty). */
   streamHints?: [string, string];
+  /** Nápovědy 1. a 2. stupně při zápisu, když část čtení a zápis střídá a nápovědy komnaty mluví o kotoučích. */
+  writeHints?: [string, string];
+  /**
+   * Kniha s odkazy (V-11, V-15): nápovědy podle toho, co oktáva dělá. plain = celý znak z první knihy, place = místo
+   * v knize, kterou otevřel odkaz. Odkaz sám (a co tu chybí) má nápovědy komnaty.
+   */
+  bookHints?: { plain?: [string, string]; place?: [string, string] };
   /** Číslice 0/1 pod krystaly (po „překladu“ v Kodexu). */
   showDigits: boolean;
   /** Živý součet vah. */
@@ -131,7 +139,7 @@ interface LevelBase {
     intro: string[];
     /** Replika po splnění úlohy s daným pořadím (od nuly). */
     step?: Record<number, string>;
-    /** Replika po n-té nalezené kombinaci (Oltář, zkoumání v Bráně a Dílně; v cílech Dílny po n-tém cíli). */
+    /** Replika po n-té nalezené kombinaci (Oltář, zkoumání v Bráně a Dílně; v cílech Dílny po n-tém cíli; Zpěv po n-tém rozkazu). */
     found?: Record<number, string>;
     /** Oltář: kombinace, kterou deska už zná. */
     repeat?: string;
@@ -153,6 +161,8 @@ interface LevelBase {
     solved: string[];
     /** Přidá se po vyřešení v ideálním počtu tahů. */
     skill?: string;
+    /** Přidá se po vyřešení delší cestou, než jaká stačila (místo skill). */
+    longer?: string;
   };
   /** Závěrečný kvíz; otázky s čísly jsou generátory, které čísla při každém vstupu vylosují. */
   quiz?: QuizItem[];
@@ -160,6 +170,8 @@ interface LevelBase {
   kodex?: string;
   /** Nadpis kvízu ve smíšené komnatě: jméno celé komnaty (doplní ho instantiate). */
   quizTitle?: string;
+  /** Část smíšené komnaty, za kterou přijde další (doplní ho instantiate): kvíz pak neslibuje otevření komnaty. */
+  more?: boolean;
 }
 
 /**
@@ -237,8 +249,15 @@ export interface HealerLevel extends LevelBase {
   generate?: (rng: Rng) => HealerConfig;
 }
 
+/** Komnata se Zpěvem (píseň jako program, Finále). */
+export interface SongLevel extends LevelBase {
+  kind: 'song';
+  config: SongConfig;
+  generate?: (rng: Rng) => SongConfig;
+}
+
 /** Komnata s jedinou hádankou. */
-export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel | MosaicLevel | HealerLevel;
+export type PuzzleLevel = AltarLevel | InscriptionLevel | CascadeLevel | TideLevel | GateLevel | TableLevel | MaskLevel | MachineLevel | MosaicLevel | HealerLevel | SongLevel;
 
 /**
  * Smíšená komnata (brány): několik hádanek různých archetypů za sebou.
@@ -253,7 +272,10 @@ export interface MixedLevel {
     /** Úvod komnaty (před úvodem první části). */
     intro: string[];
     solved: string[];
+    /** Závěr zve k poslechu („Poslouchej: jeden úder“): na vítězné desce jednou udeří Srdce (IV-7). */
+    beat?: true;
     skill?: string;
+    longer?: string;
   };
   kodex?: string;
 }
@@ -271,7 +293,7 @@ export interface ActDef {
   /**
    * Znak patra uprostřed glyfů komnat (bity 4 až 6, ui/Glyph.svelte): patro I má prázdný střed (0),
    * Síň Počtářů rozsvícený (16), Zahrada Bran kosočtverec (32), Hlubina Strojů čtvereček (48),
-   * Archiv Hlasů tři řádky zápisu (64).
+   * Archiv Hlasů tři řádky zápisu (64), Finále srdce (80).
    */
   glyphBase: number;
   /**
@@ -280,8 +302,8 @@ export interface ActDef {
    * 8–15 pokročilé Hlubší síně (15 = velká brána). Chybějící čísla jsou zatím zapečetěná.
    */
   levels: LevelDef[];
-  /** Další patro observatoře, které v prototypu ještě není. */
-  nextAct?: { numeral: string; title: string; theme: string };
+  /** Číslo brány. Patra I až V ho nepíšou (7), krátké Finále končí komnatou 3 a Hlubší síně nemá. */
+  gate?: number;
   /** Karta patra na schodech: věta z příběhu a co v patře čeká. */
   lore?: string;
   preview?: string;

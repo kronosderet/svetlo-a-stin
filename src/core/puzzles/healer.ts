@@ -54,9 +54,16 @@ export function withGuards(layout: HealerLayout, data: readonly number[]): numbe
 }
 const flip = (cells: readonly number[], cell: number): number[] => cells.map((c, k) => (k === cell ? 1 - c : c));
 
-interface BoardTask {
+/** Společné texty úlohy. */
+interface TaskBase {
   /** Zadání úlohy nad deskou. */
   say: string;
+  /** Vlastní nápovědy (1. a 2. stisk), když část skládá různé druhy úloh; jinak platí nápovědy části. */
+  hints?: readonly [string, string];
+  /** Úloha, kterou brána přidala na konec části (značku dává BaseGame.addExtraTask). */
+  extra?: true;
+}
+interface BoardTask extends TaskBase {
   layout: HealerLayout;
   /** Správná deska i s hlídači. */
   good: number[];
@@ -70,17 +77,20 @@ export interface FindTask extends BoardTask {
   mode: 'find';
   flaw: number;
   silent?: boolean;
+  /** Po chybně označeném krystalu přidá velká brána ještě jedny kruhy: sedm krystalů by šlo proklikat (DD-09). */
+  retry?: true;
 }
 /** Označit poškozené oktávy (rozložení row, hlídač vlevo). */
-export interface SortTask {
+export interface SortTask extends TaskBase {
   mode: 'sort';
-  say: string;
   boards: number[][];
 }
 export type HealerTask = GuardTask | FindTask | SortTask;
 
 export interface HealerConfig {
   tasks: HealerTask[];
+  /** Zásoba pro zkoušku navíc tam, kde úlohy vyprávějí příběh a nemají se opakovat (V-15: adresa záznamu). */
+  spare?: HealerTask[];
 }
 
 /** Rozehraný Léčitel (neměnný; každý tah vrací nový). */

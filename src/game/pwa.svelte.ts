@@ -2,10 +2,12 @@
  * Hra jako webová aplikace (PWA). Service worker uloží celou hru do zařízení, takže po první
  * návštěvě běží i bez internetu, a hra jde nainstalovat na plochu počítače i telefonu.
  * Nová verze se nenačte sama: hráč dostane nabídku a potvrdí ji, až se mu to hodí
- * (ne uprostřed komnaty).
+ * (ne uprostřed komnaty). Potvrzení v jedné kartě přepne na novou verzi všechny, ostatní se ale
+ * načtou, až když v nich hráč nic nerozehrál (KS-15).
  * Spouští ho App.svelte, stav čtou ui/UpdateToast.svelte, ui/SettingsPanel.svelte a titulní obrazovka.
  */
 import { registerSW } from 'virtual:pwa-register';
+import { nav, ui } from './nav.svelte.ts';
 
 /** Událost, kterou Chrome a Edge nabízejí instalaci (ve standardních typech DOM zatím není). */
 interface InstallPromptEvent extends Event {
@@ -21,6 +23,8 @@ export const pwa = $state({
   update: false,
   /** Hráč nabídku nové verze zatím odložil. */
   later: false,
+  /** Novou verzi už načetla jiná karta, tahle ještě běží na staré a načte se v klidné chvíli. */
+  stale: false,
   /** Celá hra je uložená v zařízení a poběží i bez internetu. */
   offline: false,
   /** Prohlížeč umí hru nainstalovat jedním tlačítkem (Chrome, Edge, Android). */
@@ -35,6 +39,8 @@ export const pwa = $state({
 let installEvent: InstallPromptEvent | null = null;
 /** Od registerSW: aktivuje čekající service worker a načte stránku znovu. */
 let reloadToUpdate: (() => Promise<void>) | null = null;
+/** Novou verzi chtěl hráč v téhle kartě: načte se hned, i kdyby na ni klepl uprostřed komnaty. */
+let asked = false;
 let started = false;
 
 const HOUR = 60 * 60 * 1000;
@@ -69,6 +75,12 @@ export function startPwa() {
 
   reloadToUpdate = registerSW({
     onNeedRefresh: () => (pwa.update = true),
+    // Nová verze převzala hru. Přijde do všech otevřených karet, ne jen do té, kde ji hráč potvrdil.
+    onNeedReload: () => {
+      if (asked) return location.reload();
+      // Nabídka se vrátí i po Později: kdo má spojený soubor s postupem, načte novou verzi až sám.
+      Object.assign(pwa, { stale: true, update: true, later: false });
+    },
     onOfflineReady: () => (pwa.offline = true),
     onRegisteredSW(_url, reg) {
       if (!reg) return;
@@ -99,5 +111,23 @@ export async function install() {
 /** Načte novou verzi hry (postup je uložený v prohlížeči, nic se neztratí). */
 export function applyUpdate() {
   pwa.update = false;
-  void reloadToUpdate?.();
+  asked = true;
+  // Novou verzi už spustila jiná karta: stačí načíst stránku.
+  if (pwa.stale) location.reload();
+  else {
+    void reloadToUpdate?.();
+    // První návštěva: stránku ještě service worker neřídí, o převzetí se nedozví a sama by se nenačetla.
+    if (!navigator.serviceWorker?.controller) setTimeout(() => location.reload(), 1000);
+  }
+}
+
+/**
+ * Má se karta, kterou předběhla jiná, načíst teď? Jen na mapě a na úvodní obrazovce bez otevřeného okna:
+ * jinde by hráč přišel o rozehranou komnatu nebo otázky na schodech a učitel o načtenou třídu.
+ */
+export const calmForReload = (): boolean => (nav.screen.name === 'map' || nav.screen.name === 'title') && !ui.settingsOpen && !ui.kodexOpen;
+
+/** Načte stránku, když na ni čeká nová verze a hráč zrovna nic nedělá. Volá ui/UpdateToast.svelte po každém přechodu. */
+export function reloadWhenCalm() {
+  if (pwa.stale && calmForReload()) location.reload();
 }

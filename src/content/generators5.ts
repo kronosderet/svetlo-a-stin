@@ -4,15 +4,15 @@
  * Používá ho act5.ts, řešitelnost hlídá content/levels.test.ts a testy patra src/tests/floor5*.test.ts.
  */
 import { CASE_BIT, codeOf } from '../core/ascii';
-import { plantBest, plantCost } from '../core/puzzles/mosaic';
+import { huffmanCost, plantBest, plantCost } from '../core/puzzles/mosaic';
 import type { InscriptionConfig, InscriptionTask } from '../core/puzzles/inscription';
-import { CHANNELS, channelOf, halfSize, hexColor, landscape, measure, rgb, sharedColor, withChannel, type SceneId, type Wave } from '../core/media';
-import { CELLS, isGuard, withGuards, type FindTask, type GuardTask, type HealerConfig, type HealerLayout, type SortTask } from '../core/puzzles/healer';
+import { CHANNELS, LIGHT_LEVELS, channelOf, hexColor, measure, rgb, withChannel, type SceneId, type Wave } from '../core/media';
+import { CELLS, isGuard, withGuards, type FindTask, type GuardTask, type HealerConfig, type HealerLayout, type HealerTask, type SortTask } from '../core/puzzles/healer';
 import type { ChoiceTask, DrawTask, LevelsTask, MixTask, MosaicConfig, RunsTask, ShelfTask, AddressShelf, WalkTask, DecodeTask, EstimateTask, PlantTask } from '../core/puzzles/mosaic';
 import { bytesOf } from '../core/utf8';
 import { toHex } from '../core/bits';
 import { int, pick, sequence, shuffled, until, type Rng } from '../core/random';
-import { STRENGTHS, colorWords, runWords } from '../game/words/mosaicWords';
+import { colorWords, runWords, strengthName } from '../game/words/mosaicWords';
 import { plural } from '../game/words/text';
 import { mixedInscription } from './generators1';
 import { make } from './makeQuiz';
@@ -23,14 +23,14 @@ import { lang, tr } from '../i18n';
 const hasLetter = (value: number): boolean => value >> 4 >= 10 || (value & 15) >= 10;
 
 /**
- * V-1, Šestnáct znaků, druhá část: oktáva dvěma glyfy, čtení a zápis střídavě. Aspoň dvě oktávy mají
- * glyf s písmenem, ať se písmena A až F z první části zopakují, a aspoň jedna má obě čtveřice bez
+ * V-1, Šestnáct znaků, druhá část: oktáva dvěma glyfy, čtení a zápis střídavě. Dvě oktávy mají
+ * glyf s písmenem, ať se písmena A až F z první části zopakují, a jedna má obě čtveřice bez
  * písmen, ať je vidět, že glyfy jsou i obyčejné číslice.
  */
 export function genV1Octave(rng: Rng): InscriptionConfig {
   return until(
-    () => mixedInscription(rng, 8, ['read', 'write', 'read', 'write'], 17, 254, 16),
-    (cfg) => cfg.tasks.filter((t) => hasLetter(t.value)).length >= 2 && cfg.tasks.some((t) => !hasLetter(t.value)),
+    () => mixedInscription(rng, 8, ['read', 'write', 'read'], 17, 254, 16),
+    (cfg) => cfg.tasks.filter((t) => hasLetter(t.value)).length === 2,
   );
 }
 
@@ -44,6 +44,12 @@ const bookConfig = (words: string[], task: (code: number) => InscriptionTask): I
 
 /** V-2: slova, která chrám rozsvítí a hráč je přečte. */
 export const bookRead = (...words: string[]): InscriptionConfig => bookConfig(words, (value) => ({ dir: 'read', value }));
+/** V-7: slovo, jehož začátek už svítí přečtený a hráč čte jen posledních count znaků (HD-04). */
+export function bookTail(word: string, count: number): InscriptionConfig {
+  const cfg = bookRead(word);
+  const given = Math.max(0, cfg.tasks.length - count);
+  return { ...cfg, tasks: cfg.tasks.slice(given), book: { words: [word], given } };
+}
 /** V-2: slova, která hráč zapíše krystaly od tmy. */
 export const bookWrite = (...words: string[]): InscriptionConfig => bookConfig(words, (value) => ({ dir: 'write', value }));
 /** V-2: slova, která vzniknou změnou velikosti písmen: svítí opačné písmeno a stačí jediný krystal. */
@@ -54,18 +60,17 @@ const words = (list: string): string[] => list.split(' ');
 /** Seznam dvojic a trojic slov: skupiny oddělené svislítkem. */
 const groups = (list: string): string[][] => list.split('|').map(words);
 
-/** Krátká slova bez háčků (do knihy se nevejdou) a bez dvou stejných písmen za sebou. */
-export const BOOK_WORDS: readonly string[] = words(tr('TMA KOD HRA SAL DAR BOD TEP KRB LUK VZOR'));
+/** Písmena na značky polic: ne A až F, ať si značku nikdo nesplete se dvěma glyfy. */
+export const SIGN_LETTERS: readonly string[] = [...'GHKLMNPRSTVZ'];
 
-/** V-2, Kniha znaků, druhá část: krátké slovo a za ním číslice, ať je vidět, že i číslice je znak. */
+/** V-2, Kniha znaků, druhá část: značka police, písmeno a číslice, ať je vidět, že i číslice je znak. */
 export function genV2Write(rng: Rng): InscriptionConfig {
-  return bookWrite(pick(rng, BOOK_WORDS), String(int(rng, 1, 9)));
+  return bookWrite(pick(rng, SIGN_LETTERS) + String(int(rng, 1, 9)));
 }
 
 // --- V-3 Barvy světla ---
 
-const [NONE, , HALF, , FULL] = STRENGTHS.map((x) => x.value);
-const nameOf = (v: number): string => STRENGTHS.find((x) => x.value === v)!.name;
+const [NONE, , HALF, , FULL] = LIGHT_LEVELS;
 
 /** Tip: která barva patří ke kódu. Špatné karty řeknou, u které oktávy se s kódem rozcházejí. */
 export function tipTask(value: number, others: readonly [number, number], at: 0 | 1 | 2): ChoiceTask {
@@ -81,62 +86,64 @@ export function tipTask(value: number, others: readonly [number, number], at: 0 
       return {
         label: colorWords(c),
         view: { kind: 'color', value: c },
-        why: i === at ? '' : tr`${k + 1}. oktáva patří ${CHANNELS[k].genitive}: ${code} znamená ${nameOf(channelOf(value, k))}, ne ${nameOf(channelOf(c, k))}.`,
+        why: i === at ? '' : tr`${k + 1}. oktáva patří ${CHANNELS[k].genitive}: ${code} znamená ${strengthName(channelOf(value, k))}, ne ${strengthName(channelOf(c, k))}.`,
       };
     }),
     correct: at,
-    because: tr`Čti kód po oktávách: ${CHANNELS.map((c, k) => tr`${c.name} ${hexColor(value).slice(1 + 2 * k, 3 + 2 * k)} je ${nameOf(channelOf(value, k))}`).join(', ')}.`,
+    because: tr`Čti kód po oktávách: ${CHANNELS.map((c, k) => tr`${c.name} ${hexColor(value).slice(1 + 2 * k, 3 + 2 * k)} je ${strengthName(channelOf(value, k))}`).join(', ')}.`,
   };
 }
 
-/** Namíchat barvu podle slov; blind = barva se ukáže až po potvrzení. */
+/** Namíchat barvu okem podle dlaždice; blind = jen podle slov a barva se ukáže až po potvrzení. */
 export const mixTask = (value: number, blind = false): MixTask => ({
   mode: 'mix',
-  say: blind ? tr`Teď poslepu, jen kódem: ${colorWords(value)}. Barvu uvidíš, až ji potvrdíš.` : tr`Namíchej barvu: ${colorWords(value)}.`,
+  say: blind ? tr`Teď poslepu, jen podle slov: ${colorWords(value)}. Barvu uvidíš, až ji potvrdíš.` : 'Namíchej stejnou barvu, jakou má dlaždice.',
   value,
   ...(blind ? { blind } : {}),
 });
 
 const color = (rng: Rng, levels: readonly number[]): number => rgb(pick(rng, levels), pick(rng, levels), pick(rng, levels));
+const color3 = ([r, g, b]: readonly number[]): number => rgb(r, g, b);
 /** Kolik různých sil barva má: jednobarevná šedá nic neučí. */
 const varied = (c: number): number => new Set([0, 1, 2].map((k) => channelOf(c, k))).size;
 
-/** V-3, první část: dva tipy. Špatné karty mají prohozené kanály, nebo jeden kanál jiný. */
+/** V-3, první část: tip. Špatné karty mají prohozené kanály, nebo jeden kanál jiný. */
 export function genV3Tip(rng: Rng): MosaicConfig {
   const levels = [NONE, HALF, FULL];
-  const tip = (): ChoiceTask => {
-    const value = until(() => color(rng, levels), (c) => varied(c) >= 2);
-    const turned = rgb(channelOf(value, 2), channelOf(value, 0), channelOf(value, 1));
-    const k = int(rng, 0, 2);
-    const changed = withChannel(value, k, pick(rng, levels.filter((l) => l !== channelOf(value, k))));
-    const other = changed === turned ? withChannel(value, (k + 1) % 3, channelOf(value, (k + 1) % 3) === NONE ? FULL : NONE) : changed;
-    return tipTask(value, [turned, other], int(rng, 0, 2) as 0 | 1 | 2);
-  };
-  return { tasks: sequence(rng, 2, tip, () => true, (t) => JSON.stringify(t.show)) };
+  const value = until(() => color(rng, levels), (c) => varied(c) >= 2);
+  const turned = rgb(channelOf(value, 2), channelOf(value, 0), channelOf(value, 1));
+  const k = int(rng, 0, 2);
+  const changed = withChannel(value, k, pick(rng, levels.filter((l) => l !== channelOf(value, k))));
+  const other = changed === turned ? withChannel(value, (k + 1) % 3, channelOf(value, (k + 1) % 3) === NONE ? FULL : NONE) : changed;
+  return { tasks: [tipTask(value, [turned, other], int(rng, 0, 2) as 0 | 1 | 2)] };
 }
 
-/** V-3, druhá část: nejdřív žlutá (červená a zelená), pak dvě losované barvy, poslední poslepu. */
+/**
+ * V-3, druhá část: okem žlutá (červená a zelená) a jedna losovaná barva, pak poslepu podle slov. Okem jen
+ * ze sil nic, půl a naplno, každé světlo jiné: takové barvy se na dlaždici zřetelně liší. Poslepu ze všech pěti.
+ */
 export function genV3Mix(rng: Rng): MosaicConfig {
-  const all = STRENGTHS.map((x) => x.value);
-  const yellow = rgb(FULL, FULL, NONE);
-  const [a, b] = sequence(rng, 2, () => color(rng, all), (c) => varied(c) === 3);
-  return { tasks: [mixTask(yellow), mixTask(a), mixTask(b, true)] };
+  const byEye = color3(shuffled(rng, [NONE, HALF, FULL]));
+  const blind = until(() => color(rng, LIGHT_LEVELS), (c) => varied(c) === 3 && c !== byEye);
+  return { tasks: [mixTask(rgb(FULL, FULL, NONE)), mixTask(byEye), mixTask(blind, true)] };
 }
 
 // --- V-4 Obrazy ze světla ---
 
-/** Písmena v mřížce 8 × 8: osm řádků po dvou glyfech. */
+/**
+ * Písmena v mřížce 8 × 8: osm řádků po dvou glyfech. Jen taková, která nejsou souměrná podle vodorovné osy:
+ * u O nebo E by stačilo dokreslit horní polovinu zrcadlově a glyfy nečíst (HD-31).
+ */
 export const LETTERS: Readonly<Record<string, readonly number[]>> = {
   A: [0x18, 0x24, 0x42, 0x42, 0x7e, 0x42, 0x42, 0x00],
-  E: [0x7e, 0x40, 0x40, 0x7c, 0x40, 0x40, 0x7e, 0x00],
-  H: [0x42, 0x42, 0x42, 0x7e, 0x42, 0x42, 0x42, 0x00],
-  C: [0x3c, 0x42, 0x40, 0x40, 0x40, 0x42, 0x3c, 0x00],
-  K: [0x44, 0x48, 0x50, 0x60, 0x50, 0x48, 0x44, 0x00],
+  G: [0x3c, 0x42, 0x40, 0x40, 0x4e, 0x42, 0x3c, 0x00],
   L: [0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x7e, 0x00],
   N: [0x42, 0x62, 0x52, 0x4a, 0x46, 0x42, 0x42, 0x00],
-  O: [0x3c, 0x42, 0x42, 0x42, 0x42, 0x42, 0x3c, 0x00],
+  P: [0x7c, 0x42, 0x42, 0x7c, 0x40, 0x40, 0x40, 0x00],
   R: [0x7c, 0x42, 0x42, 0x7c, 0x48, 0x44, 0x42, 0x00],
   S: [0x3c, 0x42, 0x40, 0x3c, 0x02, 0x42, 0x3c, 0x00],
+  U: [0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x3c, 0x00],
+  V: [0x42, 0x42, 0x42, 0x42, 0x24, 0x24, 0x18, 0x00],
   Z: [0x7e, 0x04, 0x08, 0x10, 0x20, 0x40, 0x7e, 0x00],
 };
 
@@ -155,10 +162,10 @@ export const drawLetter = (letter: string): DrawTask => ({
 });
 
 /** Odhad velikosti: kolik oktáv zabere mřížka. */
-const sizeTip = (say: string, right: number, wrong: readonly (readonly [number, string])[], because: string, at: number): ChoiceTask => {
+const sizeTip = (say: string, right: number, wrong: readonly (readonly [number, string])[], because: string, at: number, hints: readonly [string, string]): ChoiceTask => {
   const options = wrong.map(([n, why]) => ({ label: octaveCount(n), why }));
   options.splice(at, 0, { label: octaveCount(right), why: '' });
-  return { mode: 'choice', say, options, correct: at, because };
+  return { mode: 'choice', say, options, correct: at, because, hints };
 };
 const octaveCount = (n: number): string => `${n} ${plural(n, 'oktáva', 'oktávy', 'oktáv')}`;
 
@@ -174,6 +181,7 @@ export const firstSize = (at = 1): ChoiceTask =>
     ],
     '8 · 8 = 64 krystalů a oktáva jich má osm, takže 64 : 8 = 8 oktáv.',
     at,
+    ['Spočítej body celé mřížky. Na každý je jeden krystal (bit).', 'Oktáva (bajt) je osm krystalů. Kolikrát se osm vejde do počtu všech bodů?'],
   );
 
 /** Dvakrát jemnější mřížka zabere čtyřikrát víc. */
@@ -188,18 +196,19 @@ export const finerSize = (at = 2): ChoiceTask =>
     ],
     'Z každého bodu budou čtyři: 16 · 16 = 256 krystalů, tedy 32 oktáv, čtyřikrát víc.',
     at,
+    ['Počítej krystaly (bity): kolik je bodů a kolik krystalů má jeden bod.', 'Dvakrát jemnější je mřížka na šířku i na výšku. Na kolik menších se rozdělí každý bod?'],
   );
 
 const SHARP_16: readonly SceneId[] = ['runa', 'klic', 'hvezda'];
 const SHARP_32: readonly SceneId[] = ['brana', 'mapa', 'spirala'];
-const SOFT: readonly SceneId[] = ['mesic', 'usvit', 'hladina'];
+const SOFT: readonly SceneId[] = ['usvit', 'hladina'];
 
 /** Police s obrazem: 8, 16 nebo 32 bodů na stranu a 1, 2 nebo 4 krystaly na bod. */
 export const pictureShelf = (scene: SceneId, capacity: number, hidden = false): ShelfTask => ({
   mode: 'shelf',
   say: hidden
-    ? tr`Police unese ${capacity} oktáv. Velikost spočítej předem, police ji ukáže až po uložení.`
-    : tr`Police unese ${capacity} oktáv. Zvol mřížku a počet krystalů na bod tak, aby byl obraz co nejvěrnější a vešel se.`,
+    ? tr`Police unese ${capacity} oktáv (bajtů). Velikost spočítej předem, police ji ukáže až po uložení.`
+    : tr`Police unese ${capacity} oktáv (bajtů). Zvol mřížku a počet krystalů na bod tak, aby byl obraz co nejvěrnější a vešel se.`,
   record: { kind: 'picture', scene },
   capacity,
   sizes: [8, 16, 32],
@@ -209,11 +218,13 @@ export const pictureShelf = (scene: SceneId, capacity: number, hidden = false): 
 
 export const genV4Draw = (rng: Rng): MosaicConfig => ({ tasks: [drawLetter(pick(rng, Object.keys(LETTERS))), firstSize(int(rng, 0, 3))] });
 export const genV4Finer = (rng: Rng): MosaicConfig => ({ tasks: [finerSize(int(rng, 0, 3)), pictureShelf(pick(rng, SHARP_16), 32)] });
-/** Dva obrazy na stejně velké polici: měkký chce odstíny, kresba mřížku. Poslední dva s velikostí předem. */
-export function genV4Shelves(rng: Rng): MosaicConfig {
-  const [a, b] = shuffled(rng, SOFT);
-  return { tasks: [pictureShelf(a, 32), pictureShelf(pick(rng, SHARP_32), 128, true), pictureShelf(b, 128, true)] };
-}
+/**
+ * Dva obrazy na stejně velké polici: měkký chce odstíny, kresba mřížku. Poslední dva s velikostí předem.
+ * První je vždy měsíc v mlze, protože o mlze mluví Echo.
+ */
+export const genV4Shelves = (rng: Rng): MosaicConfig => ({
+  tasks: [pictureShelf('mesic', 32), pictureShelf(pick(rng, SHARP_32), 128, true), pictureShelf(pick(rng, SOFT), 128, true)],
+});
 
 // --- V-5 Hlas v číslech ---
 
@@ -225,12 +236,14 @@ export const waveLevels = (wave: Wave): LevelsTask => ({
   target: measure(wave, 8, 8),
   wave,
 });
-/** Přečíst zápis: osm glyfů, každý je jedna výška. */
-export const glyphLevels = (wave: Wave): LevelsTask => ({
+/** Přečíst zápis: osm glyfů, každý je jedna výška. Srdce hlas pozná a odpoví úderem. say = V-7 má vlastní zadání. */
+export const glyphLevels = (wave: Wave, say = 'Teď bez předlohy. Každý glyf je jedna výška od 0 do 15. Nastav podle nich vlnu.'): LevelsTask => ({
   mode: 'levels',
-  say: 'Teď bez předlohy. Každý glyf je jedna výška od 0 do 15. Nastav podle nich vlnu.',
+  say,
   levels: 16,
   target: measure(wave, 8, 16),
+  beat: true,
+  hints: ['Každý glyf patří jednomu sloupci, zleva doprava.', 'Glyf přečti jako číslo: A je 10, F je 15. Tak vysoko patří značka.'],
 });
 /** Málo měření: vlna, která kmitne častěji než jednou za dvě měření, zní níž. */
 export const aliasTask = (cycles: 5 | 6 | 7, at = 1): ChoiceTask => {
@@ -247,12 +260,16 @@ export const aliasTask = (cycles: 5 | 6 | 7, at = 1): ChoiceTask => {
     options,
     correct: at,
     because: tr`Měření je míň než dvě na jeden kmit. Spojené body kmitnou jen ${cycles === 7 ? tr('jednou') : tr`${8 - cycles}krát`}, a tak zní hlubší tón.`,
+    hints: [
+      'Spoj v duchu body měření (vzorky). Kolikrát čára kmitne?',
+      'Srdce přehraje jen čáru mezi měřeními. Kmitá rychleji, nebo pomaleji než vlna? Rychlejší kmity zní výš.',
+    ],
   };
 };
 /** Police se zvukem: 8, 16 nebo 32 měření po dvou nebo čtyřech krystalech. */
 export const soundShelf = (wave: Wave, capacity = 8): ShelfTask => ({
   mode: 'shelf',
-  say: tr`Police unese ${capacity} oktáv. Zvol, kolikrát hlas změřit a jak jemně, aby zněl co nejvěrněji a vešel se.`,
+  say: tr`Police unese ${capacity} oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně, aby zněl co nejvěrněji a vešel se.`,
   record: { kind: 'sound', wave },
   capacity,
   sizes: [8, 16, 32],
@@ -261,18 +278,27 @@ export const soundShelf = (wave: Wave, capacity = 8): ShelfTask => ({
 
 /** Začátek vlny po osminách kmitu, ať měření padnou na různé výšky. */
 const phase = (rng: Rng): number => int(rng, 0, 7) / 8;
+/**
+ * Začátek je o šestnáctinu kmitu posunutý a vlna plně silná: v žádném sloupci tak neprochází uprostřed mezi dvěma
+ * výškami, kde by o správné výšce rozhodlo zaokrouhlení, a ne oko hráče.
+ */
 export const genV5Measure = (rng: Rng): MosaicConfig => ({
-  tasks: sequence(rng, 2, (k) => waveLevels({ cycles: k + 1, amp: pick(rng, k ? [0.75, 0.9] : [0.8, 1]), phase: phase(rng) }), (t) => new Set(t.target).size >= 3),
+  tasks: [until(() => waveLevels({ cycles: pick(rng, [1, 2]), amp: 1, phase: phase(rng) + 1 / 16 }), (t) => new Set(t.target).size >= 3)],
 });
+/**
+ * Rychlá vlna na polici: 9 nebo 10 kmitů, takže 16 měření podle pravidla komnaty (víc než dvě na kmit) nestačí
+ * a jediná správná volba je 32 po 2 krystalech. S 5 nebo 6 kmity by 16 × 4 bylo ve skutečnosti věrnější (DD-01).
+ */
+export const FAST_CYCLES = [9, 10] as const;
 export const genV5Shelf = (rng: Rng): MosaicConfig => ({
   tasks: [
     aliasTask(pick(rng, [5, 6, 7] as const), int(rng, 0, 3)),
-    soundShelf({ cycles: pick(rng, [5, 6]), amp: 1, phase: pick(rng, [0, 0.1]) }),
+    soundShelf({ cycles: pick(rng, FAST_CYCLES), amp: 1, phase: pick(rng, [0, 0.1]) }),
     soundShelf({ cycles: 2, amp: pick(rng, [0.8, 0.9]), phase: pick(rng, [0, 0.25]) }),
   ],
 });
-export const genV5Glyphs = (rng: Rng): MosaicConfig => ({
-  tasks: [until(() => glyphLevels({ cycles: pick(rng, [1, 2]), amp: pick(rng, [0.8, 0.9, 1]), phase: phase(rng) / 2 }), (t) => new Set(t.target).size >= 4)],
+export const genV5Glyphs = (rng: Rng, say?: string): MosaicConfig => ({
+  tasks: [until(() => glyphLevels({ cycles: pick(rng, [1, 2]), amp: pick(rng, [0.8, 0.9, 1]), phase: phase(rng) / 2 }, say), (t) => new Set(t.target).size >= 4)],
 });
 
 // --- V-6 Krátký zápis ---
@@ -300,6 +326,10 @@ export const unpackTask = (rows: readonly (readonly number[])[]): DrawTask => ({
   target: rows.flatMap(rowOf),
   colors: 2,
   from: 'runs',
+  hints: [
+    'Čísla u řádku jsou délky úseků zleva: tmavé říká, kolik je stínů, světlé, kolik je světel.',
+    'Jdi po řádcích. Kolik bodů zleva zůstane ve stínu, říká první číslo, kolik jich rozsvítit, další.',
+  ],
 });
 
 /** Který řádek krátký zápis prodlouží: šachovnice má za každým bodem nový úsek. */
@@ -333,53 +363,51 @@ export const messageTask = (at = 0): ChoiceTask => {
     options,
     correct: at,
     because: 'Text se musí vrátit přesně, znak po znaku. Zkrátit se smí jen zápis, ne obsah.',
+    hints: [
+      'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.',
+      'U každé možnosti si představ, že zprávu někdo otevře. Přečte si totéž, co v ní stálo?',
+    ],
   };
 };
 
-const PHOTO = landscape(16);
-/** Ztrátově: co z barevného obrazu zahodit, aby se vešel a ztráta byla poznat nejmíň. */
-export const lossyTask = (at = 1): ChoiceTask => {
-  const options = [
-    {
-      label: 'Nezahodit nic',
-      note: '768 oktáv',
-      view: { kind: 'colors' as const, width: 16, cells: PHOTO },
-      why: 'Věrnější být nemůže, ale 768 oktáv se na polici nevejde.',
-    },
-    {
-      label: 'Poloviční mřížka',
-      note: '192 oktáv',
-      view: { kind: 'colors' as const, width: 16, cells: halfSize(PHOTO, 16) },
-      why: 'Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou.',
-    },
-  ];
-  options.splice(at, 0, {
-    label: 'Barvu mít po blocích 2 × 2',
-    note: '384 oktáv',
-    view: { kind: 'colors' as const, width: 16, cells: sharedColor(PHOTO, 16) },
-    why: '',
-  });
-  return {
-    mode: 'choice',
-    say: 'Barevný obraz má 768 oktáv, police unese 400. Co zahodit, aby to bylo poznat co nejmíň?',
-    show: { kind: 'colors', width: 16, cells: PHOTO },
-    options,
-    correct: at,
-    because: 'Oko pozná hlavně jas. Když si každý bod nechá svůj jas a jen barvu má společnou s blokem, hrany zůstanou ostré.',
-  };
-};
+/**
+ * Kolik oktáv police unese pod barevným obrazem. Od 384 do 575 je nejvěrnější záznam pokaždé tentýž, jas pro každý
+ * bod a barva po blocích 2 × 2: nic jemnějšího se nevejde, ať oko váží jas jakkoli. Od 576 by se vešla i jemná
+ * barva s hrubým jasem a o věrnosti by rozhodla jen váha, na které hodnocení stojí.
+ */
+export const COLOR_CAPACITIES = [384, 400, 448, 512] as const;
+/**
+ * Ztrátově: barevný obraz jako jas a barva zvlášť, dvě páčky s bloky a police, na kterou se celý nevejde (HD-18).
+ * Páčky začínají u nejhrubšího záznamu.
+ */
+export const colorShelf = (capacity: number = 400): ShelfTask => ({
+  mode: 'shelf',
+  say: tr`Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese ${capacity}. Zjemňuj záznam a rozhodni, co nechat hrubší, aby to bylo poznat co nejmíň.`,
+  record: { kind: 'color' },
+  capacity,
+  // Od nejhrubšího jako ostatní police: hráč nejdřív uvidí rozpadlé hrany a pak zjemňuje, kolik se vejde.
+  sizes: [2, 1],
+  depths: [4, 2, 1],
+  hints: [
+    'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?',
+    'Jas drží hrany a chce jednu oktávu (bajt), barva dvě. Co z toho mohou mít sousední body společné?',
+  ],
+});
 
 export function genV6Runs(rng: Rng): MosaicConfig {
   const rows = sequence(rng, 4, () => split(rng, 8, int(rng, 2, 3)));
-  return { tasks: [runsTask(split(rng, 16, 3)), runsTask(split(rng, 16, 5)), unpackTask(rows)] };
+  return { tasks: [runsTask(split(rng, 16, 3)), unpackTask(rows)] };
 }
 export const genV6Longer = (rng: Rng): MosaicConfig => ({
-  tasks: [longerTask([split(rng, 16, 2, 3), split(rng, 16, 3, 3)], int(rng, 0, 2)), messageTask(int(rng, 0, 2)), lossyTask(int(rng, 0, 2))],
+  tasks: [longerTask([split(rng, 16, 2, 3), split(rng, 16, 3, 3)], int(rng, 0, 2)), messageTask(int(rng, 0, 2)), colorShelf(pick(rng, COLOR_CAPACITIES))],
 });
 
 // --- V-7 Poslední zpráva ---
 
-/** Obrazy se čtyřmi barvami (PALETTE): řádek po řádku číslo barvy. Hráč dokreslí tři dolní řádky. */
+/**
+ * Obrazy se čtyřmi barvami (PALETTE): řádek po řádku číslo barvy. Hráč dokreslí tři dolní řádky. V komnatě je
+ * vždy srdce, most k Finále; ostatní jsou zásoba pro zkoušku navíc po ukázce kroku.
+ */
 export const PICTURES: Readonly<Record<string, readonly string[]>> = {
   srdce: ['01100110', '12211221', '12322221', '12322221', '12222221', '01222210', '00122100', '00011000'],
   majak: ['00033000', '00322300', '00333300', '00022000', '00033000', '00022000', '00111100', '11111111'],
@@ -397,27 +425,15 @@ export const paintPicture = (name: string): DrawTask => ({
   given: 5,
 });
 
-/** Kolik zabere barevný obraz: dva krystaly na bod. Větší obraz přijde ve zkoušce navíc nebo losem. */
-export const paletteSize = (at = 1, size: 8 | 16 = 8): ChoiceTask => {
-  const cells = size * size;
-  return sizeTip(
-    tr`${size === 8 ? tr('Obraz') : tr('Větší obraz')} má ${size} × ${size} bodů a čtyři barvy. Kolik oktáv na polici zabere?`,
-    cells / 4,
-    [
-      [cells / 8, 'Tolik oktáv by stačilo, kdyby měl bod jediný krystal. Čtyři barvy chtějí dva.'],
-      [cells / 2, 'Čtyři barvy neznamenají čtyři krystaly. Dva krystaly mají čtyři kombinace.'],
-      [cells * 2, 'Tolik je krystalů. Oktáva jich má osm.'],
-    ],
-    tr`${size} · ${size} = ${cells} bodů po dvou krystalech je ${cells * 2} krystalů, tedy ${cells * 2} : 8 = ${cells / 4} oktáv.`,
-    at,
-  );
-};
-
 /** Hlas na polici, velikost až po uložení. */
 export const hiddenSound = (wave: Wave): ShelfTask => ({
   ...soundShelf(wave),
-  say: 'Police unese 8 oktáv. Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.',
+  say: 'Police unese 8 oktáv (bajtů). Zvol, kolikrát hlas změřit a jak jemně. Velikost spočítej předem, police ji ukáže až po uložení.',
   hidden: true,
+  hints: [
+    'Každý kmit chce víc než dvě měření. Teprve místo, které pak na polici zbude, patří jemným výškám.',
+    'U police počítej: počet měření krát krystalů na měření, děleno osmi. Každý kmit chce víc než dvě měření.',
+  ],
 });
 
 /** Jediný převrácený krystal: obraz a hlas to snesou, zpráva ne. */
@@ -433,6 +449,10 @@ export const flippedCrystal = (at = 0): ChoiceTask => {
     options,
     correct: at,
     because: 'Jiný krystal je v knize jiné písmeno a jiné písmeno může dát jiné slovo. Obraz a hlas drobnou chybu snesou.',
+    hints: [
+      'Ptej se, co se musí vrátit přesně a co oko nebo ucho nepozná.',
+      'Převrať v duchu jeden krystal v písmenu, v jednom bodu a v jednom měření. Co se změní na něco jiného a co jen trochu ujede?',
+    ],
   };
 };
 
@@ -444,7 +464,10 @@ export const LAST_SIZES: readonly (readonly [number, number, number])[] = [
   [48, 32, 16],
 ];
 
-/** Uložení celé zprávy: co smí být ztrátové. Polovina zprávy by se vešla také, jen by nedávala smysl. */
+/**
+ * Uložení celé zprávy: co smí být ztrátové. Polovina zprávy by se vešla také, jen by nedávala smysl. Klíčové
+ * rozhodnutí brány: kdo ho zkusí napřed špatně, dostane ho ještě jednou s jinými čísly (DD-09).
+ */
 export function lastShelf([text, image, voice]: readonly [number, number, number], at = 1): ChoiceTask {
   const room = text + (image + voice) / 2;
   const onlyVoice = text + image + voice / 2;
@@ -467,11 +490,16 @@ export function lastShelf([text, image, voice]: readonly [number, number, number
     options,
     correct: at,
     because: tr`Obraz a hlas snesou hrubší zápis, zpráva ne. ${text} + ${image / 2} + ${voice / 2} = ${room} oktáv a tolik police unese.`,
+    retry: true,
   };
 }
 
-export const genV7Picture = (rng: Rng): MosaicConfig => ({ tasks: [paintPicture(pick(rng, Object.keys(PICTURES))), paletteSize(int(rng, 0, 3), pick(rng, [8, 16] as const))] });
-export const genV7Voice = (rng: Rng): MosaicConfig => ({ tasks: [...genV5Glyphs(rng).tasks, hiddenSound({ cycles: pick(rng, [2, 5, 6]), amp: pick(rng, [0.9, 1]), phase: 0 })] });
+export const genV7Picture = (rng: Rng): MosaicConfig => ({ tasks: [paintPicture('srdce')], spare: shuffled(rng, ['majak', 'lod']).map(paintPicture) });
+/** Zadání hlasu v bráně: žádná předloha tu nebyla, zbyly jen glyfy (HD-21). */
+export const VOICE_SAY = 'Z hlasu zbylo osm glyfů. Každý je jedna výška od 0 do 15. Nastav podle nich vlnu a pusť ji Srdci.';
+export const genV7Voice = (rng: Rng): MosaicConfig => ({
+  tasks: [...genV5Glyphs(rng, VOICE_SAY).tasks, hiddenSound({ cycles: pick(rng, [2, ...FAST_CYCLES]), amp: pick(rng, [0.9, 1]), phase: 0 })],
+});
 export const genV7Shelf = (rng: Rng): MosaicConfig => ({ tasks: [flippedCrystal(int(rng, 0, 2)), lastShelf(pick(rng, LAST_SIZES), int(rng, 0, 2))] });
 
 // --- V-8 Hlídač ---
@@ -490,6 +518,10 @@ export const sortOctaves = (chars: string, cracks: readonly (number | null)[]): 
   mode: 'sort',
   say: 'Tyhle oktávy přišly odjinud, první je vždy hlídač. Označ ty, které cestou poškodila prasklina.',
   boards: [...chars].map((c, k) => withGuards('row', letterCells(c)).map((v, i) => (i === cracks[k] ? 1 - v : v))),
+  hints: [
+    'Celá oktáva má i s hlídačem (paritním bitem) sudý počet světel. Prasklina jedno přidá, nebo ubere.',
+    'Spočítej světla v každé oktávě zvlášť, hlídače vlevo také. Kde je jich lichý počet?',
+  ],
 });
 const ABC = 'ABCDEFGHIJKLMNOPRSTUVZ';
 /** Kolik světel má znak bez hlídače. */
@@ -568,6 +600,10 @@ export const guardCircles = (glyph: number): GuardTask => ({
   say: 'V každém kruhu je jeden hlídač, na místech 1, 2 a 4. Nastav hlídače tak, aby v každém kruhu svítil sudý počet krystalů.',
   layout: 'circles',
   good: withGuards('circles', circleData(glyph)),
+  hints: [
+    'Hlídač (paritní bit) leží jen ve svém kruhu, a tak ostatním dvěma nic nepokazí. Nastavuj jeden kruh po druhém.',
+    'Spočítej v kruhu světla bez hlídače. Když je jich lichý počet, hlídač má svítit, jinak má mlčet.',
+  ],
 });
 /** Kolik hlídačů desky svítí. */
 const guardsOn = (glyph: number): number => [0, 1, 3].reduce((n, k) => n + withGuards('circles', circleData(glyph))[k], 0);
@@ -641,6 +677,10 @@ export const garbledBook = (garbled: string, right: string, at = 1): ChoiceTask 
     options,
     correct: at,
     because: tr`Ã, Ä a Å jsou oktávy C3, C4 a C5, tedy odkazy na další knihy. S nimi vyjde „${right}“.`,
+    hints: [
+      'Ã je oktáva C3, Ä je C4 a Å je C5. Kde už takové oktávy byly?',
+      'Ve které knize zabere písmeno s háčkem nebo čárkou dvě oktávy, odkaz a místo?',
+    ],
   };
 };
 export const genV11Garbled = (rng: Rng): MosaicConfig => {
@@ -666,6 +706,10 @@ export const decodeWord = (letters: string, text: string, first = false): Decode
       : 'Větší strom, zase bez mezer. Přečti zprávu.',
     codes: [...letters].map((char, k) => ({ char, code: codes[k] })),
     text,
+    hints: [
+      'Písmena sedí jen na koncích cest. Jakmile k nějakému dojdeš, začni znovu od kořene.',
+      'Při čtení začni u kořene, stín vede vlevo a světlo vpravo. Za každým písmenem začni znovu.',
+    ],
   };
 };
 /** Rozmístit písmena: counts jsou počty písmen, order začátek (které písmeno sedí na kterém listu). */
@@ -678,12 +722,25 @@ export const plantTree = (letters: string, counts: readonly number[], order: rea
   letters: [...letters].map((char, k) => ({ char, count: counts[k] })),
   order: [...order],
   ...(hidden ? { hidden } : {}),
+  hints: [
+    'Časté písmeno patří na krátkou cestu, vzácné na dlouhou.',
+    'Každé písmeno zabere tolik krystalů, kolik má cesta k němu, a to pokaždé, když ve zprávě je. Které má mít cestu nejkratší?',
+  ],
 });
-/** Častá česká písmena první, vzácná poslední; počty klesají, začátek je zamíchaný a zbytečně dlouhý. */
+/** Klesající počty písmen, pro které je tvar stromu na desce nejlepší možný: kratší zprávu nedá ani Huffmanův strom. */
+const drawCounts = (rng: Rng, size: 4 | 5): number[] =>
+  until(
+    () => {
+      const counts: number[] = [];
+      for (let n = int(rng, 1, 2); counts.length < size; n += int(rng, 1, 3)) counts.unshift(n);
+      return counts;
+    },
+    (counts) => counts.reduce((n, c, k) => n + c * (size === 4 ? TREES.rebrik : TREES.dlouhy)[k].length, 0) === huffmanCost(counts),
+  );
+/** Častá česká písmena první, vzácná poslední; začátek je zamíchaný a zbytečně dlouhý. */
 const drawPlant = (rng: Rng, size: 4 | 5, hidden: boolean): PlantTask => {
   const letters = [pick(rng, [...'EO']), pick(rng, [...'AN']), pick(rng, [...'KTS']), ...(size === 5 ? [pick(rng, [...'MDP'])] : []), pick(rng, [...'FGX'])];
-  const counts: number[] = [];
-  for (let n = int(rng, 1, 2); counts.length < size; n += int(rng, 1, 3)) counts.unshift(n);
+  const counts = drawCounts(rng, size);
   return until(
     () => plantTree(letters.join(''), counts, shuffled(rng, letters.map((_, k) => k)), hidden),
     (t) => plantCost(t, t.order) >= plantBest(t) + 4,
@@ -711,8 +768,11 @@ interface EstimateItem {
   wrong: readonly (readonly [string, string])[];
   disks: readonly number[];
   count: (gb: number) => number;
-  sum: (gb: number, result: string) => string;
+  /** Výpočet: rovnítko jen před přesným číslem, u zaokrouhleného „asi“ (DD-08). */
+  sum: (gb: number, exact: number, about: string) => string;
 }
+/** Výsledek dělení, které vyjde přesně: „128 000, tedy asi 130 000“, nebo jen číslo, když se zaokrouhlením nezmění. */
+const exactly = (exact: number, about: string): string => (thousands(exact) === about ? about : tr`${thousands(exact)}, tedy asi ${about}`);
 /** Co se na disk ukládá. Základy jsou zaokrouhlené, jde o řád. */
 export const ESTIMATES: Readonly<Record<string, EstimateItem>> = {
   fotky: {
@@ -724,7 +784,7 @@ export const ESTIMATES: Readonly<Record<string, EstimateItem>> = {
     ],
     disks: [64, 128, 256, 512],
     count: (gb) => (gb * 1000) / 4,
-    sum: (gb, r) => tr`${gb} GB je ${thousands(gb * 1000)} MB a ${thousands(gb * 1000)} : 4 = ${r}.`,
+    sum: (gb, n, r) => tr`${gb} GB je ${thousands(gb * 1000)} MB a ${thousands(gb * 1000)} : 4 = ${exactly(n, r)}.`,
   },
   hudba: {
     ask: (disk) => tr`Kolik hodin hudby se vejde na ${disk}?`,
@@ -735,7 +795,7 @@ export const ESTIMATES: Readonly<Record<string, EstimateItem>> = {
     ],
     disks: [16, 32, 64, 128],
     count: (gb) => (gb * 1000) / 60,
-    sum: (gb, r) => tr`${gb} GB je ${thousands(gb * 1000)} MB, tedy ${thousands(gb * 1000)} minut, a ${thousands(gb * 1000)} : 60 je asi ${r}.`,
+    sum: (gb, _, r) => tr`${gb} GB je ${thousands(gb * 1000)} MB, tedy ${thousands(gb * 1000)} minut, a ${thousands(gb * 1000)} : 60 je asi ${r}.`,
   },
   text: {
     ask: (disk) => tr`Kolik stran textu se vejde na ${disk}?`,
@@ -746,7 +806,7 @@ export const ESTIMATES: Readonly<Record<string, EstimateItem>> = {
     ],
     disks: [1, 2, 4, 8],
     count: (gb) => (gb * 1_000_000) / 2,
-    sum: (gb, r) => tr`${gb} GB je ${thousands(gb * 1_000_000)} kB a ${thousands(gb * 1_000_000)} : 2 = ${r}.`,
+    sum: (gb, n, r) => tr`${gb} GB je ${thousands(gb * 1_000_000)} kB a ${thousands(gb * 1_000_000)} : 2 = ${exactly(n, r)}.`,
   },
   film: {
     ask: (disk) => tr`Kolik hodin filmu se vejde na ${disk}?`,
@@ -757,7 +817,7 @@ export const ESTIMATES: Readonly<Record<string, EstimateItem>> = {
     ],
     disks: [128, 256, 512],
     count: (gb) => gb / 3,
-    sum: (gb, r) => tr`${gb} : 3 je asi ${r}.`,
+    sum: (gb, _, r) => tr`${gb} GB : 3 GB je asi ${r}.`,
   },
 };
 /** Odhad: z čeho vyjít (at = místo správného základu) a řád výsledku (below = kolik menších voleb). */
@@ -773,7 +833,7 @@ export function estimateTask(id: string, gb: number, at: 0 | 1 | 2 | number, bel
     base: at,
     values: [0, 1, 2, 3].map((k) => thousands(Math.round(result * 10 ** (k - below)))),
     value: below,
-    sum: item.sum(gb, thousands(result)),
+    sum: item.sum(gb, item.count(gb), thousands(result)),
   };
 }
 export const genV13 = (rng: Rng): MosaicConfig => ({
@@ -832,6 +892,10 @@ export function insertTask(rng: Rng, [from, to]: readonly string[], at: number):
     options,
     correct: at,
     because: tr`Po písmenu ${from[0]} má přijít ${to[1]}. Police ${name(a)} tedy musí poslat na ${name(fresh)} a ta už posílá na ${name(b)}.`,
+    hints: [
+      'Pořadí písmen drží odkazy (ukazatele), ne místo na polici. Po kterém písmenu má přijít to nové?',
+      'Čti nové slovo po odkazech od prvního písmene. Která police zatím posílá jinam, než má?',
+    ],
   };
 }
 export const genV14 = (rng: Rng): MosaicConfig => {
@@ -843,14 +907,18 @@ export const genV14 = (rng: Rng): MosaicConfig => {
 
 /** Adresa, kterou dá opravená zpráva: levý glyf z prvních kruhů, pravý z druhých. */
 export const GATE_ADDRESS = 0x5c;
-/** Dvoje kruhy bez ozvání; opravené dají adresu GATE_ADDRESS. */
-export const gateCircles = (flaws: readonly [number, number]): HealerConfig => ({
+/** Glyfy, které v adrese nejsou: pro kruhy ze zásoby. */
+const OTHER_GLYPHS = GLYPHS.filter((g) => g !== GATE_ADDRESS >> 4 && g !== (GATE_ADDRESS & 15));
+/** Dvoje kruhy bez ozvání; opravené dají adresu GATE_ADDRESS. Zkouška navíc (spare) adresu neopakuje. */
+export const gateCircles = (flaws: readonly [number, number], spare: HealerTask[] = []): HealerConfig => ({
   tasks: [
-    { ...findCrack('circles', circleData(GATE_ADDRESS >> 4), flaws[0], true), say: 'Adresa záznamu je poškozená a hlídači mlčí. Spočítej světla v kruzích a oprav její levý glyf.' },
-    { ...findCrack('circles', circleData(GATE_ADDRESS & 15), flaws[1], true), say: 'Teď pravý glyf adresy.' },
+    { ...findCrack('circles', circleData(GATE_ADDRESS >> 4), flaws[0], true), say: 'Adresa záznamu je poškozená a hlídači mlčí. Spočítej světla v kruzích a oprav její levý glyf.', retry: true },
+    { ...findCrack('circles', circleData(GATE_ADDRESS & 15), flaws[1], true), say: 'Teď pravý glyf adresy.', retry: true },
   ],
+  spare,
 });
-export const genV15Circles = (rng: Rng): HealerConfig => gateCircles([int(rng, 0, 6), int(rng, 0, 6)]);
+export const genV15Circles = (rng: Rng): HealerConfig =>
+  gateCircles([int(rng, 0, 6), int(rng, 0, 6)], [findCrack('circles', circleData(pick(rng, OTHER_GLYPHS)), int(rng, 0, 6), true)]);
 /** Cesta od opravené adresy: leží na ní slovo HLAS a tři odkazy. */
 export const gateWalk = (rng: Rng): MosaicConfig => ({ tasks: [walkShelves(rng, tr('HLAS'), 3, GATE_ADDRESS)] });
 /** Poslední slovo: strom ze čtyř písmen, na kterém pokaždé sedí jinak. */
@@ -861,7 +929,7 @@ export const genV15Tree = (rng: Rng): MosaicConfig => gateTree(shuffled(rng, [..
 
 // --- Kvízy patra V ---
 
-/** V-4: velikost obrazu v oktávách. */
+/** Velikost obrazu v oktávách. V-4 totéž učí úlohami, a tak ji kvíz nemá (HD-18); je tu pro pracovní list (DD-11). */
 export function qPictureSize(rng: Rng): QuizQuestion {
   const size = pick(rng, [8, 16]);
   const depth = pick(rng, [2, 4]);
@@ -880,12 +948,12 @@ export function qPictureSize(rng: Rng): QuizQuestion {
   );
 }
 
-/** V-6: krátký zápis řady písmen. */
+/** Krátký zápis řady písmen. V-6 totéž učí úlohami, a tak ho kvíz nemá (HD-18); je tu pro pracovní list (DD-11). */
 export function qRunLength(rng: Rng): QuizQuestion {
   const [a, b, c] = until(() => [int(rng, 2, 9), int(rng, 2, 9), int(rng, 2, 9)], (n) => new Set(n).size === 3);
   const text = 'A'.repeat(a) + 'B'.repeat(b) + 'C'.repeat(c);
   return make(
-    tr`Jak krátce zapíšeš ${text}?`,
+    tr`Jak krátce zapíšeš ${text}? Vzor: AAAB je 3A1B.`,
     `${a}A${b}B${c}C`,
     [
       ['ABC', 'Počty se ztratily. Z ABC už původní řadu nikdo nevrátí.'],
@@ -910,7 +978,7 @@ export function qOddOctave(rng: Rng): QuizQuestion {
     text(bad),
     good.slice(1).map((g) => [text(g), tr`Svítí v ní ${count(g)} ${plural(count(g), 'krystal', 'krystaly', 'krystalů')}, to je sudý počet. Hlídač mlčí.`] as const),
     'Spočítej v každé oktávě světla i s hlídačem.',
-    tr`V oktávě ${text(bad)} svítí ${count(bad)} ${plural(count(bad), 'krystal', 'krystaly', 'krystalů')}, lichý počet. Jeden krystal se tedy převrátil, hlídač ale neřekne který.`,
+    tr`V oktávě ${text(bad)} svítí ${count(bad)} ${plural(count(bad), 'krystal', 'krystaly', 'krystalů')}, lichý počet. Něco se cestou převrátilo, nejspíš jediný krystal. Který, hlídač neřekne.`,
   );
 }
 

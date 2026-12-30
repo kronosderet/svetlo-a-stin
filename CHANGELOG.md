@@ -7,6 +7,100 @@ Co se měnilo ve verzích hry, nejnovější nahoře. Podrobnosti jsou v popisec
 Starší dokumenty a commity používají dřívější jména souborů. Jak se jmenují dnes, říká
 [docs/TESTY.md](docs/TESTY.md) (testy) a sekce 0.4.9 alpha níže.
 
+## 0.6 beta (30. 12. 2026)
+
+Hra má konec. Přibylo **Finále, Srdce Observatoře**, čtyři komnaty o tom, co je program, a epilog. Celkem má teď
+84 komnat, česky i anglicky. Celou hru zároveň prošli tři virtuální odborníci (didaktik, herní designér
+a kodérský specialista, [docs/RECENZE-CELA-HRA.md](docs/RECENZE-CELA-HRA.md)). Ze 76 nálezů je 75 opravených,
+jeden (HD-19, hlídači už v bráně V-7) zůstává záměrně bez změny. Postup hráčů zůstává, soubor s postupem z téhle
+verze ale starší verze nepřečte (rozvržení 7).
+
+**Finále, Srdce Observatoře** (návrh a rozhodnutí v [docs/FINALE.md](docs/FINALE.md)):
+
+- **Nový archetyp Zpěv:** Srdce má čtyři krystaly a drží číslo i mezi údery. Řádek písně je rozkaz o jedné
+  oktávě, levý glyf vybírá stroj a pravý mu dává číslo (Vlož, Přičti, Zdvoj, Rozpul, Výluka, Znovu, Ticho).
+  Píseň zní úder po úderu a každá hodnota má svůj tón.
+- F-0 První úder: Srdce začíná tam, kde skončilo, a záleží na tom, co zazní první.
+- F-1 Rozkaz: přečíst instrukci podle knihy rozkazů a zapsat tři různé, které vedou ke stejnému číslu.
+- F-2 Píseň: složit z karet, najít řádek, od kterého zní falešně, a nahradit několik stejných řádků jedním.
+- F-3 Zpěv Srdce: proč Srdce utichlo, návrat na dřívější řádek (smyčka) a vlastní píseň, která nikdy neskončí.
+  Vlastní píseň je poslední tah hry. Delší než dva řádky Srdce přijme, Echo ale naznačí, že to jde kratší.
+- **Epilog** místo závěrečné karty prototypu, tři krátké obrazovky: Srdce zpívá píseň hráče, slova Lumenitů
+  dostanou dnešní jména a Echo se rozloučí. Z mapy se k němu dá vrátit.
+- Srdce je velký kruhový stroj, který se s každým úderem sevře a s každou komnatou svítí víc.
+- Kodex má tři nové záznamy (Instrukce, Program, Procesor), schody k Finále Strážce s otázkami na glyfy,
+  posun a Výluku a karta pro učitele poprvé pokrývá cíl „program jako posloupnost bitů“.
+
+**Postup a data:**
+
+- Hra otevřená ve dvou kartách, nebo v kartě a jako nainstalovaná aplikace, si už nepřepisuje postup. Dohrané
+  komnaty, pečetě, Kodex i statistiky se sloučí. Smazaný postup druhá karta nevrátí a soubor předchozího
+  hráče se odpojí, takže se do něj další nezapíše.
+- Nová verze hry nepřeruší komnatu rozehranou v jiné kartě. Načte se, až hráč odejde na mapu nebo na úvod.
+- Jméno pro učitele se ukládá při psaní, takže se neztratí po Escape.
+
+**Echo a ovládání:**
+
+- Echo je na telefonu vždy vidět: na výšku mluví z proužku nad trámem, na šířku z trámu. V nízkém okně školního
+  počítače mluví z trámu také a nezakrývá hádanku, otázky ani hlavní tlačítko.
+- Otázka s odpověďmi, vysvětlení i tlačítko dál se po vyřešení samy posunou do obrazu, i po otočení telefonu.
+- Další část komnaty začíná zadáním na obraze a hráč s klávesnicí nebo čtečkou zůstane u nové desky.
+- Echo listuje úvodem samo, dokud hráč neudělá první tah, a po každé splněné úloze zmizí stará hláška o chybě.
+  Závěrečnou repliku má každá komnata, ve které by jinak přes kvíz svítila stará. Hned po I-0 se představí.
+- Nápověda během pauzy, znějící písně a přitékání nic nezapočítá. Podržená klávesa H nebo Enter vezme jen jednu.
+- Točité kameny v Bráně a Dílně mají větší plochu. Na malém displeji je u desky volba, odkud do kamene teče světlo,
+  a ukázka kroku posune desku tak, aby byl zvýrazněný kámen nebo krystal vidět.
+- Lampy a runy na Desce zákona a tlačítka na trámu telefonu na šířku mají dotykovou plochu 44 px a Potvrdit je na desce
+  vidět bez posouvání.
+- Deska II-10 Násobení po lumenitsku se od 360 px vejde na šířku telefonu celá a dlouhé názvy komnat nejsou useknuté.
+- Kniha znaků, Poslední zpráva a Háčky a čárky: na telefonu jsou při čtení vidět krystaly i kotouče naráz.
+- Mapa na telefonu a tabletu: všech šest záložek pater se vejde na pergamen, kompas nestojí v nápisu Finále
+  a razítko Vstoupit nezakrývá názvy Hlubších síní.
+- Klávesnice a čtečka: Tab neuteče z otevřeného okna, fokus se vrátí, odkud hráč přišel, a po chybě v kvízu
+  zůstane na odpovědi. Číslice jdou psát i horní řadou české klávesnice bez Shiftu. Enter potvrdí desku i po
+  kliknutí na krystal, kámen nebo volbu a ve volné hře jde Enterem listovat úlohami přes všechny části komnaty.
+- Čitelnější popisky na kameni a dřevě, nuly v tabulkách a váhy u strojů.
+- Tlačítko na trámu se jmenuje Začít znovu, protože Znovu je teď rozkaz Srdce.
+
+**Komnaty:**
+
+- IV-5 Výhybka: úloha s voličem už nemůže uvíznout na cíli, který je splněný předem.
+- **Archiv Hlasů je kratší:** základní cesta má 48 úloh místo 61 a 11 otázek místo 14. Kdo zná glyfy i dvojznak
+  z Hlubších síní, přejde v Šestnácti znacích rovnou k otázkám.
+- V-3: barvu míchá hráč okem podle dlaždice, popis slovy je na jedno tlačítko zdarma.
+- V-6: ztrátový zápis barevného obrazu už není výběr ze tří hotových odpovědí. Hráč nastaví zvlášť jas
+  a zvlášť barvu, buď pro každý bod, nebo společně pro celý blok. Hned vidí záznam vedle předlohy i to, kolik oktáv
+  zabere jas a kolik barva.
+- Nápovědy v Archivu radí k úloze, která je právě na obrazovce, i v částech s více druhy úloh.
+- V-5 a V-7: police s rychlou vlnou sedí s pravidlem o víc než dvou měřeních na kmit. Vlnu jde nakreslit jedním
+  tahem a celý tah vrátí jedno Zpět. Čára, kterou má hráč ve V-5 změřit, už v žádném sloupci neprochází uprostřed
+  mezi dvěma výškami, takže je jasné, která je správná.
+- V-7 a V-15: po chybě v rozhodnutí přijde jedna podobná úloha s jinými čísly.
+- Echo v Archivu a ve Finále vedle lumenitských slov říká i dnešní, třeba oktáva (bajt) nebo hlídač (paritní bit).
+- Opravené výpočty a vysvětlení: 512 GB fotek, velikost obrazu s barvou po blocích, lichý počet světel u hlídače,
+  purpurová barva, kopírování fotek.
+- Příběh patra IV: Srdce kdysi utichlo a po Bráně Hlubiny (IV-7) opravdu jednou udeří.
+- Patro se všemi pečetěmi základní cesty má na mapě zlatý rám a větu Echa, celé patro i s Hlubšími síněmi rám dvojitý.
+
+**Pro učitele:**
+
+- Karty pater a tabulka v README uvádějí zvlášť minuty a zvlášť vyučovací hodiny. Patro V počítá se dvěma
+  (V-0 až V-3 a V-4 až V-7).
+- Přehled třídy: soubory stejného jména tabulku neshodí a žádný student z ní potichu nezmizí. Funguje přetažení
+  celé složky i s vnořenými a soubor, který nejde přečíst, se vypíše.
+- Pracovní list: u otázek s vylosovanými čísly píše student výpočet sám, v záhlaví je slovníček patra a k listu
+  Finále patří Kniha rozkazů.
+- Správnou odpověď v kvízu už neprozradí její délka, v žádném patře a v žádném jazyce.
+
+**Angličtina:** opravy chyb používají učebnicové error, detect, correct a position, hlášky Kaskády nemíchají left
+ve významu zbývá se směrem vlevo a V-12 se jmenuje Short Paths for Common Letters.
+
+**Pro vývojáře:** `npm run pruchod` před vydáním otevře v nainstalovaném Edge nebo Chrome všech 84 komnat, česky
+i anglicky, na počítači i telefonu, a z každého archetypu aspoň jednu komnatu dohraje. Hlídá konzoli, rozložení, okna
+s fokusem a úklid po odchodu z komnaty ([docs/TESTY.md](docs/TESTY.md)). Náhodný hráč projde v testech všechny
+komnaty náhodnými tahy a pak je dohraje podle ukázky kroku (`src/tests/randomPlay.test.ts`), rozhraní komnaty hlídá
+`src/tests/roomUi.test.ts` a postup ve více kartách `src/game/progress/tabs.test.ts`.
+
 ## 0.5 beta (29. 12. 2026)
 
 Hra má páté patro, **Archiv Hlasů**: 16 komnat o tom, jak se do krystalů zapíše písmeno, barva, obraz

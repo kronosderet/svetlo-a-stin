@@ -1,7 +1,7 @@
 # Patro V: Archiv Hlasů (koncept)
 
-**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, je ve hře od verze 0.5 beta, Finále
-zatím ne (kap. 9, tam jsou i rozhodnutí, ve kterých se stavba od konceptu liší). Nahrazuje osnovu Aktu V ze 17. 11. 2026
+**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, je ve hře od verze 0.5 beta, Finále od verze 0.6 beta
+([FINALE.md](FINALE.md)). Rozhodnutí, ve kterých se stavba od konceptu liší, jsou v kap. 9. Nahrazuje osnovu Aktu V ze 17. 11. 2026
 (docs/PLAN.md, kap. 6, tam zůstal jen přehled). Podklady:
 - hodiny sexty „Šestnáctková soustava a kódování“ a „Digitalizace a komprese“ (ŠVP 7.2.3, září);
 - osnova ze 17. 11. a rozhodnutí, která čekala na přípravu patra V (docs/PLAN-OPRAV.md, kap. 3.3);
@@ -99,8 +99,8 @@ Základní cesta Archivu počítá jen se základními cestami Aktů I až IV (t
 kap. 6, Akt V). Z toho plyne:
 - **Oktáva jsou dva glyfy.** Váhy 128 až 16 hráč nepotřebuje. Barva FF 88 00 se čte po glyfech
   (F je nejvíc světla), ne desítkově.
-- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1, ve V-2 Echo
-  naváže na Tajnou řeč (tohle je kniha, ze které byla písmena), ve V-8 Echo odliší hlídače od
+- **Kdo prošel Hlubšími síněmi, nedělá totéž podruhé:** zkratka Glyfy znám ve V-1 (s Dvojznakem i přes
+  oktávu), ve V-2 Echo své jméno řekne jinak než v Tajné řeči, ve V-8 Echo odliší hlídače od
   Sudé a liché (tam rozhodoval pravý krystal čísla, tady počet světel).
 - **Hlubší síně Archivu** se otevřou i hráči základní cesty. Staví proto jen na základních cestách
   a na základní cestě Archivu.
@@ -204,9 +204,12 @@ otevřou: glyf je čtveřice krystalů. Beze změny proti osnově ze 17. 11.
   1. **bezztrátově:** řádek obrazu zapsat jako „tři stíny, dvě světla, tři stíny“ (jako
      AAAAAAAABBBBCCCCCCCCCC → 8A4B10C) a podle krátkého zápisu obraz přesně vrátit;
   2. šachovnice se krátkým zápisem prodlouží: hráč pozná, na co se hodí a na co ne;
-  3. **ztrátově (zahodit, co oko nepozná):** barevný obraz se nevejde ani zkrácený. Hráč volí, co
-     zahodit: barvu po blocích 2 × 2 (jas zůstane), nebo rozlišení. Porovná oba výsledky
-     a vybere ten, na kterém je ztráta poznat méně.
+  3. zpráva se nevejde o kousek: text se smí zapsat kratšeji, ale nic se z něj nezahazuje;
+  4. **ztrátově (zahodit, co oko nepozná):** barevný obraz 16 × 16 má na bod tři oktávy, jednu pro jas a dvě
+     pro barvu, dohromady 768, a police unese 400. Hráč nastaví dvě volby: jas (každý bod, nebo blok 2 × 2) a barvu
+     (každý bod, blok 2 × 2, blok 4 × 4). Začíná nejhrubším záznamem, takže nejdřív uvidí rozpadlé hrany a pak
+     zjemňuje, kolik se vejde. Vedle předlohy vidí živý záznam a velikost jako součet, třeba
+     „jas 256 + barva 128 = 384 oktáv“. To je také nejvěrnější záznam, který se vejde.
 - **Aha:** oko je citlivější na jas než na barvu, proto JPEG ukládá barvu hruběji. Co ztrátová
   komprese zahodí, už se nevrátí.
 - **Echo:** fotka uložená padesátkrát za sebou ztrácí pokaždé, proto se pracovní verze drží
@@ -323,8 +326,9 @@ o to, co patro učí na základní cestě: „znak, barva, obraz a zvuk jako č�
 obrazu a zvuku, bezztrátová a ztrátová komprese, odhad velikosti“. Parita a oprava chyb zůstanou
 v cílech, které pokrývají jen Hlubší síně.
 
-Odhad času (bez měření): základní cesta asi 45 až 60 minut (jedna hodina, odpovídá dvěma
-hodinám sexty), Hlubší síně hodina až hodina a půl. Upřesní ho hodina se třídou.
+Odhad času ukazuje karta pro učitele (`TEACHER_FLOORS`). Původní odhad jedné hodiny pro základní cestu
+byl podle recenze celé hry (DD-10, HD-04) krátký, cesta se proto ve verzi 0.6 zkrátila (kap. 9). Upřesní ho
+hodina se třídou.
 
 ## 8. Otevřené otázky
 
@@ -351,8 +355,8 @@ Patro V se stavělo ve větvi `patro-v` a do `main` přišlo až hotové jako ve
 | 4 | Mozaika s policí: V-4 obraz, V-5 zvuk (Web Audio), V-6 komprese | hotovo (29. 12. 2026) |
 | 5 | V-7 Poslední zpráva, konec prototypu po bráně Archivu | hotovo (29. 12. 2026) |
 | 6 | Hlubší síně V-8 až V-15 (nový archetyp Léčitel) | hotovo (29. 12. 2026) |
-| 7 | Finále, Zpěv Srdce | |
-| 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přijde v další verzi |
+| 7 | Finále, Zpěv Srdce | hotovo (29. 12. 2026), viz [FINALE.md](FINALE.md) |
+| 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přišlo v 0.6 beta |
 
 Rozhodnutí etapy 1, která koncept nechal otevřená:
 - **Znak patra na glyfu:** základ 64, maska znaku patra 112 (bity 4 až 6). Archiv má uprostřed glyfu tři
@@ -382,7 +386,7 @@ Rozhodnutí etap 2 až 5:
 - **Police počítá věrnost z předlohy.** Každý záznam se porovná s předlohou a nejlepší, který se vejde,
   je právě jeden. Test hlídá, že je od druhého nejlepšího zřetelně vzdálený.
 - **Barvy se míchají z pěti sil** (00, 44, 88, CC, FF), ať jdou říct slovy: nic, trochu, půl, hodně, naplno.
-- **V-6 porovnává obrazy v barvách** vedle sebe: barva po blocích 2 × 2 proti poloviční mřížce.
+- **V-6 porovnává obrazy v barvách** vedle sebe, předlohu a záznam (od 0.6 police s volbou jasu a barvy, viz níž).
 - **V-7, zpráva Lumenitů je „Zpivej“** (bez čárky, tu kniha nezná). Srdce se nerozbilo, došla mu píseň,
   a píseň je program: to je most k Finále.
 - **V-7, uložení:** polovina zprávy by ušetřila stejně místa jako hrubší obraz a hlas. Rozhoduje tedy
@@ -415,3 +419,43 @@ Rozhodnutí při překladu do angličtiny:
 - **V-11 má v angličtině jiná písmena:** místo háčků písmena jako ê, ñ, ö nebo ō, a tak i jiný rejstřík.
 - **Jméno archivářky** je anglicky Zoë (má tečky, které v první knize nejsou), poslední slovo záznamu ECHO
   a slovo na policích VOICE. Zpráva Lumenitů je „Sing“.
+
+Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HRA.md`):
+- **Základní cesta má 48 úloh místo 61 a 11 otázek místo 14** (HD-04, HD-18). V-2 má osm úloh (ECHO, značka police,
+  velké a malé písmeno), ve V-7 začátek slova už svítí a hráč čte čtyři písmena, ve V-1 ubyla úloha v každé
+  části. K tomu odešly úlohy, které jen opakovaly jinou: druhý tip ve V-3, druhá vlna ve V-5, druhá řada ve V-6
+  a velikost obrazu ve V-7 (říká ji závěr části). Z kvízů vypadly otázky, které učí totéž co úloha: velikost obrazu
+  ve V-4, krátký zápis řady ve V-6 a jméno tabulky ve V-7. První dvě zůstaly v `generators5.ts`: kvíz je
+  nepoužívá, hodí se do pracovního listu (DD-11).
+- **Ztrátový zápis ve V-6 je police, ne výběr ze tří karet** (HD-18, DD-17). Začíná nejhrubším záznamem jako
+  ostatní police: hráč nejdřív uvidí rozpadlé hrany a ke správné volbě vedou dva tahy, ne jediný. Pod každou volbou stojí, kolik zabere („Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv“).
+  Los mění jen velikost police (384, 400, 448 nebo 512). Od 384 do 575 oktáv vyjde pokaždé 256 + 128, ať se jas proti
+  barvě váží jakkoli: jemnější v jasu ani v barvě se nic nevejde. Větší police by unesla i hrubý jas s jemnou barvou
+  (64 + 512 = 576) a o věrnosti by rozhodla jen váha v hodnocení, proto ji hra nedá. Odchylka váží jas a dvě čísla
+  barvy 6 : 1 : 1. Předloha je krajina při západu slunce: přes hrany se mění hlavně jas a barva je po obou stranách
+  blízká, aby i na velkých bodech platilo, že hrubší barvu oko sotva pozná. Zadání říká „místo tří světel“, protože
+  ve V-3 měl bod červenou, zelenou a modrou.
+- **Nápověda radí k úloze na obrazovce.** Kde část skládá různé druhy úloh, má každá úloha vlastní dvojici (`hints`
+  u úloh Mozaiky a Léčitele), nebo nápovědy části patří jedinému druhu, který vlastní nemá. Ve V-1 má vlastní dvojici
+  zápis oktávy (`writeHints`) a ve V-11 a V-15 znak z první knihy a místo v další knize (`bookHints`).
+- **Glyfy znám s Dvojznakem:** kdo prošel I-14, přeskočí ve V-1 i oktávu a zbudou mu otázky.
+- **Rychlá vlna má 9 nebo 10 kmitů** (DD-01). S 5 nebo 6 kmity bylo podle vzorkovací věty věrnější 16 měření po
+  4 krystalech, ale hra chtěla 32 po 2. Teď vyjde táž volba, ať se měření spojí rovně, nebo podle vzorkovací věty,
+  a hláška mluví pravidlem „víc než dvě měření na kmit“. Test počítá obojí.
+- **Barvu hráč míchá okem podle dlaždice** (HD-17). Slova řekne tlačítko Popsat slovy, zdarma, a druhá nápověda;
+  čtečka je slyší hned. Okem jsou jen síly nic, půl a naplno a nastavená hodnota platí za nejbližší sílu, takže
+  oko stačí; platí to i pro ukázku kroku, takže po ní další světlo zase chce nový stisk (R2). Třetí barva zůstala
+  poslepu podle slov.
+- **Vlnu kreslí jen jeden prst** (HD-30): druhý prst nebo dlaň na desce tah nepřetáhne a tah skončí i s úlohou.
+- **Zkouška navíc po chybné volbě** (DD-09) je v uložení zprávy (V-7) a v kruzích velké brány (V-15): obojí by
+  jinak šlo proklikat. Převrácený krystal ve V-7 se neopakuje, jiná čísla nemá. Strom, cesta a jméno ve V-15
+  chtějí stavbu nebo výpočet, tam zůstala jen zkouška po ukázce kroku. Kruhy navíc mají jiný glyf než adresa.
+- **V-7 je vždy srdce** a hlas má vlastní zadání (HD-21). Majáku a lodi patří zkouška navíc.
+- **Srdce odpoví úderem** na poznaný hlas ve V-5 a ve V-7 (HD-06, HD-22). Úder je i ve slovech Echa.
+- **Strom má jen počty, pro které je jeho tvar nejlepší** (DD-19): kratší zprávu nedá ani Huffmanův postup.
+- **Písmena ve V-4 nejsou souměrná podle vodorovné osy** (HD-31), jinak stačilo horní polovinu zrcadlit.
+- **Moderní jména zazní i mimo Kodex** (DD-02): v nápovědách, závěrech a vysvětleních, vždy vedle lumenitského.
+  Paritní bit tak smí stát i v komnatách hlídačů, jinde slovo parita dál patří jen Kodexu.
+- **Kříž hlídačů do V-7 nepřišel** (HD-19): brána ověřuje, co hráč zná, a hlídače potká až v Hlubších síních.
+- **Kniha znaků na telefonu:** při čtení stojí krystaly v jedné řadě nad kotouči a kniha je sbalená, při zápisu je
+  otevřená. Mimo komnaty s knihou se Nápis nezměnil (HD-20).

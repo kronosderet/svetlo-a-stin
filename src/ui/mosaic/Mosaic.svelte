@@ -48,7 +48,7 @@
   </header>
 
   <!-- Poslední úloha zůstane vidět i během kvízu: otázky se na ni často ptají. -->
-  <div class="bench" class:quiz={game.phase === 'quiz' && !game.holding}>
+  <div class="bench">
     {#if task.mode === 'draw'}
       <DrawGrid {game} {task} {board} />
     {:else if task.mode === 'levels'}

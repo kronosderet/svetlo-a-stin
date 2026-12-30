@@ -3,8 +3,15 @@
  * přeložené záznamy Kodexu. Reaktivní objekt progress čtou mapa, komnata i Kodex; zapisuje se jen
  * funkcemi tohoto modulu (každá hned uloží). Starší číslování převádí migrate.ts, otevírání komnat
  * počítá unlock.ts a soubor s postupem (progressFile.ts, progressLink.svelte.ts) se napojuje přes onProgressSaved.
+ *
+ * Hra může běžet ve více kartách naráz a úložiště mají společné. Každá změna proto nejdřív převezme, co
+ * zapsaly ostatní (sync a merge.ts), teprve pak se zapíše. Co přibylo v jiné kartě, dorazí i událostí storage.
+ * Smazání a načtení souboru se neslučují: začínají nové období (EPOCH_KEY) a ostatní karty svůj starý
+ * postup zahodí.
  */
-import { LAYOUT, mergeCounts, mergeSeals, mergeStairs, migrateKodexIds, migrateLevelIds } from './migrate';
+import { untrack } from 'svelte';
+import { mergeStairs } from './migrate';
+import { emptyProgress, isBlank, joinProgress, readStored, sameProgress } from './merge';
 import { settings } from '../settings.svelte.ts';
 import { emptyStats, type RoomStats, type StairsResult } from './roomStats';
 import { unlockedIn } from './unlock';
@@ -12,6 +19,11 @@ import { unlockedIn } from './unlock';
 const KEY = 'svetlo-stin.progress.v1';
 /** Klíč z doby, kdy se hra jmenovala Lumen & Umbra; postup se z něj převezme. */
 const LEGACY_KEY = 'lumen-umbra.progress.v1';
+/**
+ * Období postupu: náhodná značka, kterou změní jen smazání postupu a načtení souboru. Karta podle ní pozná,
+ * jestli v úložišti něco chybí schválně, nebo to přepsala jiná karta. Do postupu ani do souboru nepatří.
+ */
+const EPOCH_KEY = 'svetlo-stin.progress.epoch';
 
 /** Tři pečetě komnaty (pravidla viz sealsOf v archetypes/baseGame.svelte.ts). */
 export interface Seals {
@@ -51,57 +63,69 @@ export interface ProgressData {
   kodex: string[];
   /** Záznamy, které hráč už v Kodexu viděl. */
   seen: string[];
+  /** Píseň, kterou hráč v poslední komnatě napsal Srdci (oktávy po řádcích). Volitelné pole: mají ho až ti, kdo hru dohráli. */
+  song?: number[];
 }
 
-function empty(): ProgressData {
-  return { version: 1, layout: LAYOUT, levels: {}, stats: {}, stairs: {}, name: '', kodex: [], seen: [] };
+/** Text pod klíčem, nebo null, když tam nic není nebo je úložiště nedostupné. */
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
+
+/** Zapíše text pod klíč; false, když to nejde (plné nebo nedostupné úložiště). */
+function put(key: string, text: string): boolean {
+  try {
+    localStorage.setItem(key, text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Text postupu, který tahle karta v úložišti naposledy viděla nebo zapsala. */
+let known: string | null = null;
+/** Období, do kterého postup v téhle kartě patří. */
+let epoch: string | null = null;
 
 /** Načte postup z prohlížeče (i ze starého klíče) a převede staré číslování komnat; při chybě začne načisto. */
 function load(): ProgressData {
-  try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
-    if (!raw) return empty();
-    const data = JSON.parse(raw);
-    if (data?.version !== 1) return empty();
-    const loaded: ProgressData = { ...empty(), ...data };
-    // Postup z novější verze hry (stejný prohlížeč, starší uložená verze): nepřevádět a nepřepsat starším číslem.
-    if (typeof data.layout === 'number' && data.layout > LAYOUT) return loaded;
-    if (data.layout !== LAYOUT) {
-      // Postup ze staršího rozvržení komnat: komnaty dostanou nová čísla a hned se uloží.
-      loaded.levels = migrateLevelIds(loaded.levels, data.layout, mergeSeals);
-      loaded.stats = migrateLevelIds(loaded.stats, data.layout, mergeCounts);
-      loaded.kodex = migrateKodexIds(loaded.kodex);
-      loaded.seen = migrateKodexIds(loaded.seen);
-      loaded.layout = LAYOUT;
-      localStorage.setItem(KEY, JSON.stringify(loaded));
-    }
-    return loaded;
-  } catch {
-    return empty();
+  epoch = read(EPOCH_KEY);
+  known = read(KEY);
+  const stored = readStored(known ?? read(LEGACY_KEY));
+  if (!stored) return emptyProgress();
+  if (stored.older) {
+    // Postup ze staršího rozvržení komnat: komnaty dostaly nová čísla a hned se uloží.
+    const text = JSON.stringify(stored.data);
+    if (put(KEY, text)) known = text;
   }
+  return stored.data;
 }
 
 /** Postup hráče (načtený při startu). Jen ke čtení: měnit ho přes funkce níže, ať se uloží. */
 export const progress: ProgressData = $state(load());
 
-/** Kdo chce vědět o každém uložení (průběžné ukládání do souboru s postupem). */
-const saveListeners = new Set<() => void>();
+/** Poslední stav, který tahle karta s úložištěm sdílela: rozdíl proti němu je její vlastní přírůstek. */
+let base: ProgressData = progressSnapshot();
 
-/** Zavolá fn po každém uložení postupu; vrací funkci, která odběr zruší. */
+/** Kdo chce vědět o každé změně postupu (průběžné ukládání do souboru s postupem). */
+const saveListeners = new Set<() => void>();
+/** Kdo chce vědět, že postup v jiné kartě někdo smazal nebo nahradil souborem. */
+const replaceListeners = new Set<() => void>();
+
+/** Zavolá fn po každém uložení postupu, i když ho uložila jiná karta; vrací funkci, která odběr zruší. */
 export function onProgressSaved(fn: () => void): () => void {
   saveListeners.add(fn);
   return () => saveListeners.delete(fn);
 }
 
-/** Uloží postup do prohlížeče a dá vědět odběratelům (soubor s postupem). */
-function save(): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
-  } catch {
-    /* úložiště nedostupné, postup vydrží do zavření stránky */
-  }
-  for (const fn of saveListeners) fn();
+/** Zavolá fn, když postup v jiné kartě někdo smazal nebo nahradil souborem; vrací funkci, která odběr zruší. */
+export function onProgressReplaced(fn: () => void): () => void {
+  replaceListeners.add(fn);
+  return () => replaceListeners.delete(fn);
 }
 
 /** Obyčejná kopie postupu (pro zápis do souboru). */
@@ -109,35 +133,132 @@ export function progressSnapshot(): ProgressData {
   return $state.snapshot(progress) as ProgressData;
 }
 
+/** Přepíše celý postup v paměti jiným, i s poli, která tahle verze hry nezná. */
+function assign(next: ProgressData): void {
+  const now = progress as unknown as Record<string, unknown>;
+  for (const key of Object.keys(now)) if (!(key in next)) delete now[key];
+  // Kopie, ať postup nesdílí objekty s base: podle rozdílu mezi nimi se počítá vlastní přírůstek.
+  Object.assign(now, structuredClone(next));
+}
+
+/** Zapíše postup do prohlížeče. Když to nejde, vydrží do zavření stránky a zkusí se to při další změně. */
+function write(): void {
+  const text = JSON.stringify(progress);
+  if (!put(KEY, text)) return;
+  known = text;
+  base = progressSnapshot();
+}
+
+/**
+ * Převezme, co do úložiště od posledně zapsaly jiné karty. Vrací, co se stalo: nic, postup téhož hráče se
+ * sloučil, nebo ho jiná karta smazala či nahradila souborem.
+ * Čte se vždy to, co v úložišti je teď, ne obsah události: ta může přijít pozdě, až po dalším zápisu.
+ */
+function sync(): 'same' | 'joined' | 'replaced' {
+  const text = read(KEY);
+  // Nové období bez nového postupu: jiná karta právě zapisuje, postup dorazí hned po značce.
+  if (text === known) return 'same';
+  const mark = read(EPOCH_KEY);
+  const changed = mark !== epoch;
+  const stored = readStored(text);
+  known = text;
+  epoch = mark;
+  // Vyčištěné nebo poškozené úložiště: postup v téhle kartě je jediný, který zbyl, a příště se zapíše celý.
+  if (!stored) return 'same';
+  const theirs = stored.data;
+  // Starší verze hry období nezná a slučovat neumí: prázdný postup od ní znamená, že ho v ní někdo smazal.
+  const replaced = changed || (stored.older && isBlank(theirs));
+  if (replaced || theirs.layout > progress.layout) {
+    // Postup z novější verze (vyšší rozvržení) už tenhle obsahuje a může mít jiná čísla komnat: jen převzít.
+    assign(theirs);
+    base = theirs;
+    if (replaced) for (const fn of replaceListeners) fn();
+    return replaced ? 'replaced' : 'joined';
+  }
+  const mine = progressSnapshot();
+  assign(joinProgress(base, mine, theirs));
+  base = joinProgress(base, base, theirs);
+  return 'joined';
+}
+
+/** Změna postupu: převezme cizí zápisy, provede ji a všechno zapíše. Volá se i z efektů, proto untrack. */
+function change(edit: () => void): void {
+  untrack(() => {
+    sync();
+    edit();
+    write();
+    for (const fn of saveListeners) fn();
+  });
+}
+
+/** Nahradí postup jiným: nové období, ať ho ostatní karty nesloučí se starým. */
+function replace(next: ProgressData): void {
+  untrack(() => {
+    assign(next);
+    // Značka jde před postupem: karta, která ji uvidí první, na postup počká (sync). Stejný postup období nemění.
+    if (JSON.stringify(progress) !== read(KEY)) {
+      const mark = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      if (put(EPOCH_KEY, mark)) epoch = mark;
+    }
+    write();
+    for (const fn of saveListeners) fn();
+  });
+}
+
+/** Postup změnila jiná karta: převzít ho hned, ať mapa i Kodex ukážou totéž ve všech kartách. */
+function takeOver(): void {
+  untrack(() => {
+    if (sync() !== 'joined') return;
+    // Cizí zápis přepsal něco, o čem ta karta nevěděla: vrátit to do úložiště.
+    const stored = readStored(known);
+    if (!stored || stored.older || !sameProgress(stored.data, progressSnapshot())) write();
+    for (const fn of saveListeners) fn();
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === EPOCH_KEY) takeOver();
+  });
+  // Stránka vrácená z historie (tlačítko Zpět) události zmeškala.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) takeOver();
+  });
+}
+
 /** Nahradí postup v prohlížeči jiným (načteným ze souboru). */
 export function replaceProgress(data: ProgressData): void {
-  progress.levels = data.levels;
-  progress.stats = data.stats;
-  progress.stairs = data.stairs ?? {};
-  progress.name = data.name;
-  progress.kodex = data.kodex;
-  progress.seen = data.seen;
-  save();
+  replace({ ...emptyProgress(), ...data });
+}
+
+/** Píseň, kterou hráč napsal Srdci v poslední komnatě: zpívá ji epilog a mapa ji ukáže i později. */
+export function recordSong(lines: readonly number[]): void {
+  change(() => {
+    progress.song = [...lines];
+  });
 }
 
 /** Jméno pro přehled třídy. */
 export function setName(name: string): void {
-  progress.name = name.trim().slice(0, 40);
-  save();
+  change(() => {
+    progress.name = name.trim().slice(0, 40);
+  });
 }
 
 /** Hráč vstoupil do komnaty (přehled třídy pak ukáže, kde se zasekl). */
 export function recordEntry(levelId: string): void {
-  const st = progress.stats[levelId] ?? emptyStats();
-  progress.stats[levelId] = { ...st, entered: st.entered + 1 };
-  save();
+  change(() => {
+    const st = progress.stats[levelId] ?? emptyStats();
+    progress.stats[levelId] = { ...st, entered: st.entered + 1 };
+  });
 }
 
 /** Nápověda se zapíše hned: přehled třídy pak ukáže i nápovědy těch, kdo komnatu nedokončili. */
 export function recordHint(levelId: string, step: boolean): void {
-  const st = progress.stats[levelId] ?? emptyStats();
-  progress.stats[levelId] = { ...st, hints: st.hints + 1, stepHints: st.stepHints + (step ? 1 : 0) };
-  save();
+  change(() => {
+    const st = progress.stats[levelId] ?? emptyStats();
+    progress.stats[levelId] = { ...st, hints: st.hints + 1, stepHints: st.stepHints + (step ? 1 : 0) };
+  });
 }
 
 /** Co recordResult potřebuje z výsledku komnaty (LevelResult z baseGame; počty jsou nepovinné). */
@@ -155,31 +276,33 @@ export interface ResultForRecord {
  * a přeloží záznam Kodexu, který komnata odemyká. Nápovědy se zapsaly už průběžně (recordHint).
  */
 export function recordResult(levelId: string, result: ResultForRecord, kodexId?: string): void {
-  const st = progress.stats[levelId] ?? emptyStats();
-  progress.stats[levelId] = {
-    ...st,
-    solved: st.solved + 1,
-    extra: st.extra + Math.max(0, (result.moves ?? 0) - (result.par ?? 0)),
-    quizMistakes: st.quizMistakes + (result.quizMistakes ?? 0),
-  };
-  const prev = progress.levels[levelId];
-  progress.levels[levelId] = {
-    seals: {
-      solved: true,
-      skill: result.seals.skill || !!prev?.seals.skill,
-      pure: result.seals.pure || !!prev?.seals.pure,
-    },
-  };
-  if (kodexId && !progress.kodex.includes(kodexId)) progress.kodex.push(kodexId);
-  save();
+  change(() => {
+    const st = progress.stats[levelId] ?? emptyStats();
+    progress.stats[levelId] = {
+      ...st,
+      solved: st.solved + 1,
+      extra: st.extra + Math.max(0, (result.moves ?? 0) - (result.par ?? 0)),
+      quizMistakes: st.quizMistakes + (result.quizMistakes ?? 0),
+    };
+    const prev = progress.levels[levelId];
+    progress.levels[levelId] = {
+      seals: {
+        solved: true,
+        skill: result.seals.skill || !!prev?.seals.skill,
+        pure: result.seals.pure || !!prev?.seals.pure,
+      },
+    };
+    if (kodexId && !progress.kodex.includes(kodexId)) progress.kodex.push(kodexId);
+  });
 }
 
 /** Strážce schodů do patra `floor` (číslice patra): kolik z `total` otázek hráč trefil napoprvé. */
 export function recordStairs(floor: string, clean: number, total: number): void {
-  const fresh: StairsResult = { clean, total, tries: 1 };
-  const prev = progress.stairs?.[floor];
-  progress.stairs = { ...progress.stairs, [floor]: prev ? mergeStairs(prev, fresh) : fresh };
-  save();
+  change(() => {
+    const fresh: StairsResult = { clean, total, tries: 1 };
+    const prev = progress.stairs?.[floor];
+    progress.stairs = { ...progress.stairs, [floor]: prev ? mergeStairs(prev, fresh) : fresh };
+  });
 }
 
 /** Komnata je hotová (aspoň jednou vyřešená). */
@@ -217,18 +340,12 @@ export function unseenKodex(): string[] {
 export function markKodexSeen(): void {
   const fresh = unseenKodex();
   if (fresh.length === 0) return;
-  progress.seen.push(...fresh);
-  save();
+  change(() => {
+    progress.seen.push(...fresh.filter((id) => !progress.seen.includes(id)));
+  });
 }
 
 /** Smaže celý postup v prohlížeči (Nastavení). Číslování komnat zůstane aktuální. */
 export function resetProgress(): void {
-  const e = empty();
-  progress.levels = e.levels;
-  progress.stats = e.stats;
-  progress.stairs = e.stairs;
-  progress.name = e.name;
-  progress.kodex = e.kodex;
-  progress.seen = e.seen;
-  save();
+  replace(emptyProgress());
 }

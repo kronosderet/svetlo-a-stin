@@ -112,7 +112,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Obraceč. První runa Zahrady.',
+        'První runa Zahrady je Obraceč. Co asi obrací?',
         'Panel Brána žádá ukazuje, kdy má lampa svítit. Zkus, co runa se světlem udělá.',
       ],
       step: { 0: 'Obraceč: kde bylo světlo, je stín. A naopak.', 1: 'Dva Obraceče za sebou se navzájem zruší.' },
@@ -143,7 +143,7 @@ const levels: LevelDef[] = [
     title: 'Pouto',
     kind: 'mixed',
     echo: {
-      intro: ['Pouto. Dvě cesty světla se tu spojují v jednu.'],
+      intro: ['Dvě cesty světla se tu spojují v jednu. Runa mezi nimi je Pouto.'],
       solved: ['Pouto pustí světlo, jen když svítí oba vstupy.', 'Lumenité ho tesali jako stříšku: ∧.'],
       skill: 'Bez jediného zbytečného kroku.',
     },
@@ -202,7 +202,7 @@ const levels: LevelDef[] = [
     title: 'Rozcestí',
     kind: 'mixed',
     echo: {
-      intro: ['Rozcestí. Tady se cesty světla rozbíhají i sbíhají.'],
+      intro: ['Kudy světlo půjde? Na Rozcestí se cesty rozbíhají i sbíhají.'],
       solved: ['Rozcestí pustí světlo, když svítí aspoň jeden vstup.', 'Lumenité ho tesali jako písmeno V: ∨.'],
       skill: 'Bez jediného zbytečného kroku.',
     },
@@ -273,7 +273,7 @@ const levels: LevelDef[] = [
     title: 'Jen jeden',
     kind: 'mixed',
     echo: {
-      intro: ['Jen jeden. Tahle runa je vybíravá.', 'Vzpomínáš na Síň Počtářů? Jedna a jedna tam dala dole stín.'],
+      intro: ['Tahle runa je vybíravá.', 'Vzpomínáš na Síň Počtářů? Jedna a jedna tam dala dole stín.'],
       solved: [
         'Výluka pustí světlo, když svítí právě jeden vstup.',
         'Dvě světla se v ní vyruší jako při sčítání jedna a jedna: dole zůstane stín.',
@@ -386,7 +386,7 @@ const levels: LevelDef[] = [
       'Pouto svítí jen v řádku 1 1, Rozcestí ve všech kromě 0 0, Výluka v řádcích 0 1 a 1 0.',
     ],
     echo: {
-      intro: ['Které pravidlo? Lumenité si runy zakrývali závojem.', 'Deska zákona ale prozradí, co se pod ním skrývá.'],
+      intro: ['Lumenité si runy zakrývali závojem.', 'Deska zákona ale prozradí, co se pod ním skrývá.'],
       step: { 0: 'Ano. Deska runu prozradila.' },
       wrong: 'Deska nesedí. Jak tahle runa pouští světlo?',
       complete: 'Pět desek, tři runy.',
@@ -423,7 +423,7 @@ const levels: LevelDef[] = [
       'Najdi runu, která dá desku přesně obráceně, a za ni postav Obraceč.',
     ],
     echo: {
-      intro: ['Řetězy. Světlo projde jednou runou a hned další.', 'Ze známých run tu vznikají nové.'],
+      intro: ['Světlo tu projde jednou runou a hned další, článek po článku.', 'Ze známých run tu vznikají nové.'],
       step: {
         0: 'Runa a za ní Obraceč: deska runy se obrátí.',
         1: 'Pouto s Obracečem je Zlomené pouto, Rozcestí s Obracečem Zavřené rozcestí.',
@@ -484,7 +484,7 @@ const levels: LevelDef[] = [
     title: 'Brána Zahrady',
     kind: 'mixed',
     echo: {
-      intro: ['Brána Zahrady. Projde jen ten, kdo runy zná a umí je skládat.', 'Tři zkoušky: deska, kameny a závoj.'],
+      intro: ['Bránu obrostly runy. Projde jen ten, kdo je zná a umí je skládat.', 'Tři zkoušky: deska, kameny a závoj.'],
       solved: [
         'Brána Zahrady se otevírá. Runy už mluví tvou řečí.',
         'Na dveřích se rozsvítila čtvrtá strana glyfu. Hlubší síně Zahrady se probouzejí.',
@@ -629,7 +629,7 @@ const levels: LevelDef[] = [
           'Zrcadlo platí i obráceně. Co když obrátíš oba vstupy?',
           'Lampa má svítit, jen když oba vstupy mlčí, tedy když oba obrácené vstupy svítí. Která runa chce oba?',
         ],
-        echo: { intro: ['Druhé zrcadlo postavíš ty.'], wrong: 'Brána se nepohnula. Kdy mají svítit oba obrácené vstupy?', solved: [] },
+        echo: { intro: ['Druhé zrcadlo postavíš ty.'], wrong: 'Brána se nepohnula. Kdy mají svítit oba obrácené vstupy?', complete: 'I druhé zrcadlo drží. Lampa nepozná, který obvod ji rozsvítil.', solved: [] },
         quiz: [
           {
             question: 'Jak jinak zapíšeš ¬(A ∨ B)?',
@@ -667,7 +667,7 @@ const levels: LevelDef[] = [
     title: 'Rovnost a Důsledek',
     kind: 'mixed',
     echo: {
-      intro: ['Rovnost a Důsledek. Dvě runy, které znáš z matematiky, jen v kamenném šatu.'],
+      intro: ['Dvě runy, které znáš z matematiky, jen v kamenném šatu.'],
       solved: ['Rovnost svítí, když se vstupy shodují. Důsledek mlčí, jen když A platí a B ne.', 'Lumenité je tesali jako ⇔ a ⇒.'],
       skill: 'Bez jediného zbytečného kroku.',
     },
@@ -679,7 +679,7 @@ const levels: LevelDef[] = [
         config: { tasks: [{ mode: 'explore', circuit: single('xnor') }] },
         presentation: { task: 'Vyzkoušej všechny čtyři kombinace. Kdy Rovnost pustí světlo?', showDigits: true, showSum: false, sizes: 'equal', ledger: false },
         hints: EXPLORE_HINTS,
-        echo: { intro: ['Rovnost. Kdy asi svítí?'], found: { 3: 'Ještě jedna kombinace chybí.' }, solved: ['Rovnost svítí, když jsou oba vstupy stejné. Teď Důsledek.'] },
+        echo: { intro: ['Kdy asi svítí Rovnost?'], found: { 3: 'Ještě jedna kombinace chybí.' }, solved: ['Rovnost svítí, když jsou oba vstupy stejné. Teď Důsledek.'] },
       },
       {
         id: 'III-9',
@@ -715,7 +715,7 @@ const levels: LevelDef[] = [
           'Kdy by neplatil slib „Když prší, je mokro“? A kdy svítila Rovnost?',
           'Rovnost svítí, když se vstupy shodují. Důsledek mlčí jen v řádku 1 0: prší a mokro není.',
         ],
-        echo: { intro: ['Desky zákona Rovnosti a Důsledku. Lampa je pod závojem: piš, co víš ze zkoumání.'], wrong: 'Deska nesedí. Kdy runa svítí?', solved: [] },
+        echo: { intro: ['Desky zákona Rovnosti a Důsledku. Lampa je pod závojem: piš, co víš ze zkoumání.'], wrong: 'Deska nesedí. Kdy runa svítí?', complete: 'Obě desky sedí, i se zahalenou lampou.', solved: [] },
         quiz: [
           {
             question: 'Kdy neplatí důsledek „Když prší, je mokro“?',
@@ -753,7 +753,7 @@ const levels: LevelDef[] = [
     title: 'Hlas většiny',
     kind: 'mixed',
     echo: {
-      intro: ['Hlas většiny. Tři strážci hlasují a brána poslechne většinu.'],
+      intro: ['Tři strážci hlasují a brána poslechne většinu.'],
       solved: [
         'Hlas většiny svítí, když svítí aspoň dva ze tří vstupů.',
         'Hlas většiny jde složit z Pout u dvojic vstupů a Rozcestí za nimi. Funguje to i obráceně: Rozcestí u dvojic a za nimi Pouta.',
@@ -784,7 +784,7 @@ const levels: LevelDef[] = [
           'Většina znamená: svítí A a B, nebo A a C, nebo B a C.',
           'Levé kameny hlídají dvojice vstupů, pravé je slévají dohromady.',
         ],
-        echo: { intro: ['Pět kamenů, dvě runy. Hlas většiny je na tobě.'], wrong: 'Brána se nepohnula. Které dvojice musí svítit obě?', solved: [] },
+        echo: { intro: ['Pět kamenů, dvě runy. Hlas většiny je na tobě.'], wrong: 'Brána se nepohnula. Které dvojice musí svítit obě?', complete: 'Většina rozhodla a brána poslechla.', solved: [] },
         quiz: [
           {
             question: 'V kolika řádcích desky svítí Hlas většiny se třemi vstupy?',
@@ -822,7 +822,7 @@ const levels: LevelDef[] = [
     ],
     echo: {
       intro: [
-        'Prapečeť. Lumenité tvrdili, že z jediné runy postaví všechny ostatní.',
+        'Jde z jediné runy postavit všechny ostatní? Lumenité tvrdili, že ano.',
         'Tady máš jen Zlomená pouta. Kolečka u jejich vstupů jsou točité kameny: vybírají, odkud do runy teče světlo, a dotek kámen pootočí.',
       ],
       step: { 0: 'Zlomené pouto se dvěma stejnými světly je Obraceč.', 1: 'Obraceč za Zlomeným poutem: zase Pouto.' },
@@ -896,7 +896,7 @@ const levels: LevelDef[] = [
       'Pouto: kde maska mlčí, výsledek zhasne. Rozcestí: kde maska svítí, výsledek se rozsvítí. Výluka: kde maska svítí, krystal se přepne.',
     ],
     echo: {
-      intro: ['Masky. Lumenité nepřepínali krystaly po jednom, ale všech osm naráz.', 'Maska řekne runě, kde má zasáhnout.'],
+      intro: ['Lumenité nepřepínali krystaly po jednom, ale všech osm naráz.', 'Maska řekne runě, kde má zasáhnout.'],
       // Po poslední masce přijde step i complete naráz a complete repliku kroku přebije: patří do závěru.
       // Úloha 1 je druhý nápis se stejnou maskou (F4), repliky dalších kroků se proto posunuly o jednu.
       step: {
@@ -957,7 +957,7 @@ const levels: LevelDef[] = [
       'Výluka s klíčem písmeno zašifruje a stejný klíč ho vrátí. Neznámý klíč svítí právě tam, kde se šifra a písmeno E liší.',
     ],
     echo: {
-      intro: ['Tajná řeč. Tady si Lumenité posílali zprávy, které nikdo jiný nepřečetl.', 'Nejdřív jedno písmeno zašifruj.'],
+      intro: ['Tady si Lumenité posílali zprávy, které nikdo jiný nepřečetl.', 'Nejdřív jedno písmeno zašifruj.'],
       // Klíč nalezený z písmene E rozšifruje celou druhou zprávu EXIL (F4, D-III-10). Závěr jen naznačí:
       // slovo může rozvést patro V.
       step: {
@@ -1006,7 +1006,7 @@ const levels: LevelDef[] = [
       'Najdi runu se stejnou deskou. Pomůžou zrcadla: obrácené vstupy a obrácený výstup prohodí Pouto s Rozcestím.',
     ],
     echo: {
-      intro: ['Méně je víc. Staré obvody Lumenitů byly zbytečně dlouhé.', 'Kde stačí jedna runa, nestav čtyři.', 'Desku brány uvidíš až po první Zkoušce.'],
+      intro: ['Staré obvody Lumenitů byly zbytečně dlouhé.', 'Kde stačí jedna runa, nestav čtyři.', 'Desku brány uvidíš až po první Zkoušce.'],
       // Starý obvod se losuje (dvě až čtyři runy), replika proto počet neříká.
       step: { 0: 'Celý obvod, a přitom stačila jediná runa.' },
       wrong: 'Brána se nepohnula. Porovnej desku runy s deskou brány.',
@@ -1050,7 +1050,7 @@ const levels: LevelDef[] = [
     title: 'Velká brána Zahrady',
     kind: 'mixed',
     echo: {
-      intro: ['Velká brána Zahrady. Tudy prošli jen ti nejzvídavější z Lumenitů.', 'Tři zkoušky: závoj, Prapečeť a maska.'],
+      intro: ['Za touhle bránou už runy nemají tajemství. Prošli jí jen ti nejzvídavější z Lumenitů.', 'Tři zkoušky: závoj, Prapečeť a maska.'],
       solved: [
         'Velká brána Zahrady se otevírá. Na dveřích svítí celý glyf.',
         'Znáš všechny runy, umíš je zrcadlit, stavět z jediné a pouštět na všech osm krystalů naráz.',

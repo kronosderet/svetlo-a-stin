@@ -309,16 +309,25 @@ export function playRumble(dur = 1.4): void {
   tone(41, { dur: dur * 0.9, gain: 0.04, attack: 0.3 });
 }
 
-/** Tep Srdce: dva tupé údery jako tlukot srdce. */
-export function playBeat(): void {
-  tone(55, { dur: 0.22, gain: 0.3, attack: 0.012 });
-  noiseBurst({ dur: 0.12, gain: 0.28, freq: 180, q: 0.8, type: 'lowpass' });
-  tone(48, { at: 0.2, dur: 0.26, gain: 0.22, attack: 0.012 });
-  noiseBurst({ at: 0.2, dur: 0.14, gain: 0.2, freq: 150, q: 0.8, type: 'lowpass' });
+/** Tep Srdce: dva tupé údery jako tlukot srdce. at = za kolik sekund (třeba až dozní přehraný hlas). */
+export function playBeat(at = 0): void {
+  tone(55, { at, dur: 0.22, gain: 0.3, attack: 0.012 });
+  noiseBurst({ at, dur: 0.12, gain: 0.28, freq: 180, q: 0.8, type: 'lowpass' });
+  tone(48, { at: at + 0.2, dur: 0.26, gain: 0.22, attack: 0.012 });
+  noiseBurst({ at: at + 0.2, dur: 0.14, gain: 0.2, freq: 150, q: 0.8, type: 'lowpass' });
+}
+
+/** Úder písně (Finále): tlumený tep a nad ním tón hodnoty, kterou Srdce drží. Nula zní jako tma v akordu, nízko. */
+export function playHeart(value: number): void {
+  tone(55, { dur: 0.16, gain: 0.16, attack: 0.012 });
+  if (value === 0) tone(BASE / 2, { at: 0.02, dur: 0.7, gain: 0.09, type: 'triangle' });
+  else bell(bitFrequency(value - 1), { at: 0.02, dur: 0.9, gain: 0.12 });
 }
 
 let samplesSource: AudioBufferSourceNode | null = null;
 
+/** Jak dlouho zní přehraný zápis hlasu, v sekundách. */
+export const SAMPLES_SECONDS = 1.3;
 /**
  * Srdce přehraje zápis hlasu (V-5): řada výšek 0 až levels − 1 se opakuje jako vlna. Okno měření trvá
  * 1/110 s, takže vlna se dvěma kmity v okně zní 220 Hz. Mezi měřeními zůstane výška stát, proto je hrubý
@@ -328,15 +337,14 @@ export function playSamples(heights: readonly number[], levels: number): void {
   const g = audio();
   if (!g || heights.length === 0) return;
   const WINDOW_HZ = 110;
-  const SECONDS = 1.3;
   const rate = g.ctx.sampleRate;
-  const buffer = g.ctx.createBuffer(1, Math.ceil(rate * SECONDS), rate);
+  const buffer = g.ctx.createBuffer(1, Math.ceil(rate * SAMPLES_SECONDS), rate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) {
     const t = i / rate;
     const at = (t * WINDOW_HZ) % 1;
     // Náběh a dozvuk, ať tón necvakne.
-    const env = Math.min(1, t / 0.02, (SECONDS - t) / 0.25);
+    const env = Math.min(1, t / 0.02, (SAMPLES_SECONDS - t) / 0.25);
     data[i] = ((heights[Math.floor(at * heights.length)] / (levels - 1)) * 2 - 1) * env;
   }
   try {

@@ -137,7 +137,7 @@ export const ACT4: Record<string, string> = {
   'Přenos do nejlehčího sloupce má váhu 1. Přesně tak počítač přičítá jedničku. Stejný trik pomáhá i při odčítání.':
     'The carry into the lightest column has weight 1. This is exactly how a computer adds one. The same trick also helps with subtraction.',
   'Strážce shody': 'The Match Keeper',
-  'Strážce shody. Stroj, který pozná dvě stejná čísla.': 'The Match Keeper. A machine that can tell when two numbers are the same.',
+  'Jsou dvě čísla stejná? Tenhle stroj to pozná naráz.': 'Are two numbers the same? This machine can tell at once.',
   'Strážce shody hlídá každý sloupec zvlášť. Dnes se mu říká porovnávač, odborně komparátor.':
     'The Match Keeper watches each column separately. Today it is called a comparator.',
   'Počítač takhle pozná třeba správné heslo.': 'This is how a computer can tell, for example, that a password is right.',
@@ -147,8 +147,8 @@ export const ACT4: Record<string, string> = {
   'Přepínej krystaly po jednom a sleduj lampu.': 'Flip the crystals one at a time and watch the lamp.',
   'Kombinace jsou čtyři. Lampa svítí ve dvou z nich. Co mají společného?':
     'There are four combinations. The lamp is lit in two of them. What do they have in common?',
-  'Rovnost. V Řetězech to byla Výluka a za ní Obraceč, tady je to jeden kámen. Kdy svítí?':
-    'The Equality. In Chains it was an Exclusion followed by a Reverser, here it is one stone. When is it lit?',
+  'V Řetězech tvořily Rovnost dvě runy, Výluka a za ní Obraceč. Tady je to jeden kámen. Kdy svítí?':
+    'In Chains, the Equality was an Exclusion followed by a Reverser. Here it is one stone. When is it lit?',
   'Jedno světlo a jeden stín: lampa mlčí.': 'One light and one shadow: the lamp is dark.',
   'Rovnost svítí, když jsou obě světla stejná. Je to obrácená Výluka (XOR), moderně XNOR.':
     'The Equality is lit when both lights are the same. It is the Exclusion (XOR) reversed, today called XNOR.',
@@ -177,7 +177,7 @@ export const ACT4: Record<string, string> = {
     'An Equality (XNOR) is lit in a column where the crystals are the same. How many such columns are there? And what does the Bond (AND) want?',
   'Sedm sloupců se shoduje, sedm Rovností (XNOR) svítí. Pouto (AND) ale chce všech osm, takže lampa „stejné“ mlčí. Stačí jediný rozdíl.':
     'Seven columns match, so seven Equalities (XNOR) are lit. But the Bond (AND) wants all eight, so the “same” lamp is dark. A single difference is enough.',
-  'Výhybka. Volič V určuje, kterou cestou světlo poteče.': 'The Switch. The selector V decides which path the light will take.',
+  'Dvě cesty a jedna lampa. Volič V určuje, kterou cestou světlo poteče.': 'Two paths and one lamp. The selector V decides which path the light will take.',
   'Volič rozhoduje, kterou cestou teče světlo.': 'The selector decides which path the light takes.',
   'Inženýři výhybce říkají multiplexor. Takhle si procesor vybírá, s čím bude počítat.':
     'Engineers call the switch a multiplexer. This is how a processor chooses what it will compute with.',
@@ -185,7 +185,7 @@ export const ACT4: Record<string, string> = {
   'Volič': 'Selector',
   'Rozsviť lampu krystalem A.': 'Light the lamp with crystal A.',
   'Rozsviť volič V. Co udělá lampa?': 'Light the selector V. What does the lamp do?',
-  'Rozsviť lampu znovu. Volič ať svítí dál.': 'Light the lamp again. Keep the selector lit.',
+  'Rozsviť lampu znovu. Krystaly A a V ať přitom svítí.': 'Light the lamp again while both A and V are lit.',
   'Zhasni A. Svítí lampa pořád?': 'Put out A. Is the lamp still lit?',
   'Splň cíle stroje. Sleduj, kterou cestou teče světlo.': 'Meet the goals of the machine. Watch which path the light takes.',
   'Přepínej krystaly a sleduj, které Pouto (AND) propouští světlo.': 'Flip the crystals and watch which Bond (AND) lets the light through.',
@@ -225,7 +225,7 @@ export const ACT4: Record<string, string> = {
     'Each Bond (AND) lights one lamp. When should lamp 0 be lit, and when lamp 3?',
   'Lampa 3 chce oba krystaly ve světle, lampa 0 oba ve stínu. Stín obrátí Obraceč (NOT): Pouto (AND) pak bere světlo z něj.':
     'Lamp 3 wants both crystals in light, lamp 0 both in shadow. The Reverser (NOT) turns shadow into light: the Bond (AND) then takes its light from there.',
-  'Rozdělovač. Dva krystaly, čtyři lampy.': 'The Distributor. Two crystals, four lamps.',
+  'Dva krystaly, čtyři lampy.': 'Two crystals, four lamps.',
   'Každé číslo od 0 do 3 má rozsvítit jinou lampu.': 'Each number from 0 to 3 should light a different lamp.',
   'Lampa 0 chce dvakrát stín, lampa 3 dvakrát světlo.': 'Lamp 0 wants shadow twice, lamp 3 wants light twice.',
   'Každé číslo má svou lampu.': 'Every number has its own lamp.',
@@ -248,7 +248,8 @@ export const ACT4: Record<string, string> = {
   'Tři krystaly zapíšou čísla 0 až 7, to je osm lamp. S n krystaly je to 2ⁿ lamp.':
     'Three crystals write the numbers 0 to 7, and that makes eight lamps. With n crystals it is 2ⁿ lamps.',
   'Brána Hlubiny': 'Gate of the Depths',
-  'Brána Hlubiny. Tři zkoušky, každá s jiným strojem.': 'Gate of the Depths. Three trials, each with a different machine.',
+  'Brána je složená z toho, co už umíš postavit. Tři zkoušky, každá s jiným strojem.':
+    'This gate is made of things you can already build. Three trials, each with a different machine.',
   'Brána Hlubiny je otevřená.': 'The Gate of the Depths is open.',
   'Sčítačka, výhybka (multiplexor), rozdělovač (dekodér) a porovnávač. Z takových součástek je složený každý počítač.':
     'Adder, switch (multiplexer), distributor (decoder) and comparator. Every computer is built from components like these.',
@@ -273,6 +274,7 @@ export const ACT4: Record<string, string> = {
   'Porovnávač': 'Comparator',
   'Třetí zkouška: vlož runy tak, aby lampa svítila podle svého jména.': 'Third trial: put in runes so that the lamp is lit as its name says.',
   'Třetí zkouška: porovnávač.': 'Third trial: the comparator.',
+  'Brána tě pustila třikrát. Teď se dvakrát zeptá.': 'The gate has let you pass three times. Now it has two questions.',
   'Jak se dnes říká stroji, který podle voliče pustí dál jeden ze dvou vstupů?':
     'What is the modern name for a machine that passes on one of two inputs, as its selector says?',
   'multiplexor': 'multiplexer',
@@ -299,7 +301,7 @@ export const ACT4: Record<string, string> = {
   'Rozsviť S, pak R, a vždy je zase zhasni. Sleduj lampu.': 'Light S and put it out again, then do the same with R. Watch the lamp.',
   'Obě Zavřená rozcestí (NOR) si vracejí světlo do kruhu. Když vstupy mlčí, kruh drží, co v něm bylo.':
     'The two Closed Crossroads (NOR) pass the light back to each other in a ring. When the inputs are dark, the ring holds what was in it.',
-  'Ozvěna. Dvě runy, které si navzájem vracejí světlo.': 'The resonator. Two runes that pass the light back to each other.',
+  'Dvě runy si tu navzájem vracejí světlo, jako ozvěna.': 'Here two runes pass the light back to each other. They make a resonator.',
   'Lampa svítí.': 'The lamp is lit.',
   'S zhaslo, a lampa svítí dál. Stroj si pamatuje.': 'S went out, and the lamp is still lit. The machine remembers.',
   'R lampu zhasne.': 'R puts the lamp out.',
@@ -331,12 +333,12 @@ export const ACT4: Record<string, string> = {
   'Když vstupy mlčí, kruh drží poslední stav. Právě proto je ozvěna paměť.':
     'When the inputs are dark, the ring holds its last state. That is exactly why the resonator is memory.',
   'Tep Srdce': 'Pulse of the Heart',
-  'Srdce Observatoře tluče. Paměť se tu mění jen v rytmu tepu.':
-    'The Heart of the Observatory is beating. Here, memory changes only in the rhythm of its pulse.',
-  'Ozvěna s tepem se mění jen v rytmu Srdce. Dnes se jí říká klopný obvod D.':
-    'The pulsed resonator changes only in the rhythm of the Heart. Today it is called a D flip-flop.',
-  'V počítači tluče takové srdce miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.':
-    'In a computer, such a heart beats billions of times a second. It is called the clock signal, or just the clock.',
+  'Srdce Observatoře kdysi utichlo, ale jeho tep tu zůstal. Paměť se mění jen v jeho rytmu.':
+    'The Heart of the Observatory fell silent long ago, but its pulse has stayed here. Memory changes only in its rhythm.',
+  'Ozvěna s tepem se mění jen ve chvíli tepu. Dnes se jí říká klopný obvod D.':
+    'The pulsed resonator changes only at the moment of a pulse. Today it is called a D flip-flop.',
+  'V počítači přijde takový tep miliardkrát za sekundu. Říká se mu hodinový signál, krátce hodiny.':
+    'In a computer, such a pulse comes billions of times a second. It is called the clock signal, or just the clock.',
   'Brána tepu napoprvé, ani jeden tep navíc.': 'The pulse gate on the first try, and not one pulse too many.',
   'Brána tepu': 'Pulse Gate',
   'Natoč točité kameny tak, aby si ozvěna zapamatovala D jen ve chvíli, kdy svítí T. Pak spusť Zkoušku.':
@@ -363,6 +365,7 @@ export const ACT4: Record<string, string> = {
   'Tep. Ozvěna převzala světlo z D.': 'A pulse. The resonator took in the light from D.',
   'D zhaslo, lampa svítí dál. Mění se jen při tepu.': 'D went out, the lamp is still lit. It changes only on a pulse.',
   'Další tep převzal stín.': 'The next pulse took in shadow.',
+  'D svítí a ozvěna si toho nevšimla. Zatím.': 'D is lit and the resonator has not noticed. Not yet.',
   'D svítí, ale tep zatím neudeřil. Co ukazuje lampa ozvěny s tepem?':
     'D is lit, but there has been no pulse yet. What does the lamp of the pulsed resonator show?',
   'stav D při posledním tepu': 'the state of D at the last pulse',
@@ -378,8 +381,7 @@ export const ACT4: Record<string, string> = {
   'Jen při tepu. Mezi tepy drží, co převzala naposledy, ať se D mění, jak chce.':
     'Only on a pulse. Between pulses it holds what it last took in, however much D changes.',
   'Řada ozvěn': 'A Row of Resonators',
-  'Řada ozvěn. Tři ozvěny s tepem nad sebou drží celé číslo.':
-    'A row of resonators. Three pulsed resonators, one above another, hold an entire number.',
+  'Jedna ozvěna udrží jedno světlo. Řada ozvěn udrží celé číslo.': 'One resonator can hold one light. A row of resonators can hold an entire number.',
   'Posun o patro výš násobí dvěma, jako páka ×2 v Přílivu.': 'A shift one level up multiplies by two, like the ×2 lever in Flow and Ebb.',
   'Řadě ozvěn se dnes říká registr. Když číslo posouvá, je to posuvný registr.':
     'Today a row of resonators is called a register. When it shifts the number, it is a shift register.',
@@ -421,7 +423,7 @@ export const ACT4: Record<string, string> = {
   'Každé světlo stoupne o patro, tedy 3 · 2 = 6. Zespoda přiteče stín z X: 011₂ → 110₂.':
     'Every light climbs one level, so 3 × 2 = 6. Shadow flows in from below, from X: 011₂ → 110₂.',
   'Počítadlo hvězd': 'The Star Counter',
-  'Počítadlo hvězd. Lumenité jím počítali noci na obloze.': 'The Star Counter. With it the Lumenites counted the nights under the sky.',
+  'Lumenité tu počítali hvězdy. S každým tepem přibude jedna.': 'Here the Lumenites counted stars. Every pulse adds one.',
   'Ozvěny s tepem (klopné obvody D) drží číslo, sčítačky k němu přičtou jedna a tep uloží nový součet.':
     'Pulsed resonators (D flip-flops) hold the number, adders add one to it, and the pulse stores the new sum.',
   'Dnes je to čítač. Počítá kroky programu i sekundy v hodinkách.':
@@ -452,7 +454,7 @@ export const ACT4: Record<string, string> = {
   'Odčítačka': 'The Subtractor',
   'Natoč točité kameny tak, aby stroj počítal podle brány. Pak spusť Zkoušku.':
     'Set the turning stones so that the machine computes as the gate demands. Then run the Trial.',
-  'Odčítačka. Sčítačky umí jen přičítat, a přesto z nich jde odčítat.': 'The Subtractor. Adders can only add, and yet you can subtract with them.',
+  'Sčítačky umí jen přičítat, a přesto z nich jde odčítat.': 'Adders can only add, and yet you can subtract with them.',
   'Tři krystaly počítají dokola: po 7 přijde 0. Odečíst 1 je tu totéž jako přičíst 7.':
     'Three crystals count in a circle: after 7 comes 0. Here, subtracting 1 is the same as adding 7.',
   'Převrácené B a jednička v přenosu. Sčítačky odečítají.': 'Flipped B and a 1 in the carry. The adders subtract.',
@@ -496,8 +498,7 @@ export const ACT4: Record<string, string> = {
     'The operation code is the number O with weights 2 and 1. Set a code and watch which path the light takes.',
   'Výhybka (multiplexor) pustí horní cestu ○, když její volič mlčí, a dolní ●, když svítí. Nastav kód a jdi od lampy zpátky po cestě, kterou výhybky pustí: runa na jejím konci patří k tomu kódu.':
     'A switch (multiplexer) opens its upper path ○ when its selector is dark, and its lower path ● when it is lit. Set a code and go back from the lamp along the path that the switches open: the rune at its end belongs to that code.',
-  'Volič operace. Čtyři runy, tři výhybky a kód, který vybere, co se spočítá.':
-    'The Operation Selector. Four runes, three switches and a code that picks what is computed.',
+  'Čtyři runy, tři výhybky a kód, který vybere, co se spočítá.': 'Four runes, three switches and a code that picks what is computed.',
   'Výhybka je tu zabalená do jednoho kamene, stejně jako sčítačka v Řetězu sčítaček.':
     'Here the switch is wrapped into one stone, just like the adder in A Chain of Adders.',
   'Výhybky ve dvou patrech vyberou jednu ze čtyř cest.': 'Switches on two levels pick one of four paths.',
@@ -533,10 +534,11 @@ export const ACT4: Record<string, string> = {
     'Each Bond (AND) is a copy: one A crystal times one B crystal. The weight of a copy is the product of the weights. For example, A₂ × B₁ has weight 2.',
   'Lampa s váhou 2 dostane součet dvou prostředních Pout (AND) ze sčítačky 5. Přenos sčítačky 5 a horní Pouto sečte sčítačka 6: dají lampy 4 a 8.':
     'The lamp with weight 2 gets the sum of the two middle Bonds (AND) from adder 5. Adder 6 adds the carry of adder 5 and the top Bond: they give lamps 4 and 8.',
-  'Násobicí stroj. Násobí se kopiemi a sčítáním: kopie udělají Pouta, sečtou je sčítačky.':
-    'The Multiplying Machine. It multiplies by copying and adding: the Bonds make the copies, the adders add them up.',
+  'Násobí se tu kopiemi a sčítáním: kopie udělají Pouta, sečtou je sčítačky.':
+    'Here you multiply by copying and adding: the Bonds make the copies, the adders add them up.',
   'Součin nesedí. Nastav příklad, kde se stroj plete, a sleduj, které kopie se sčítají.':
     'The product is wrong. Set the example where the machine goes wrong and watch which copies are added.',
+  'Stroj násobí a žádnou násobilku nezná.': 'The machine multiplies, and it does not know any times tables.',
   'Kopie sečtené podle vah. Tak se násobí i na papíře.': 'Copies added by their weights. You multiply the same way on paper.',
   'Stejně násobí procesor, jen s mnohem víc sloupci. Takovému stroji se dnes říká násobička.':
     'A processor multiplies the same way, only with many more columns. Today such a machine is called a multiplier.',
@@ -549,8 +551,8 @@ export const ACT4: Record<string, string> = {
   'Každý krystal A se násobí s každým krystalem B.': 'Each A crystal is multiplied by each B crystal.',
   'Každý krystal A s každým krystalem B: 3 · 3 = 9 kopií.': 'Each A crystal with each B crystal: 3 × 3 = 9 copies.',
   'Velká brána Hlubiny': 'Great Gate of the Depths',
-  'Velká brána Hlubiny. Za ní tluče Srdce Observatoře.': 'Great Gate of the Depths. Behind it beats the Heart of the Observatory.',
-  'Brána chce stroje, jaké má Srdce: paměť, tep a runy v jednom.': 'The gate wants machines like those in the Heart: memory, pulse and runes in one.',
+  'Srdce Observatoře kdysi utichlo, ale jeho stroje znáš.': 'The Heart of the Observatory fell silent long ago, but you know its machines.',
+  'Brána chce totéž, co má ono: paměť, tep a runy v jednom.': 'The gate wants what the Heart has: memory, pulse and runes in one.',
   'Velká brána Hlubiny je otevřená.': 'The Great Gate of the Depths is open.',
   'Volič operace teď i sčítá a lampa přenos hlásí vyšší řád. Takhle vypadá skutečná aritmeticko-logická jednotka (ALU), jen má víc operací a víc krystalů.':
     'Now the operation selector can add too, and the carry lamp shows the higher digit. This is what a real arithmetic logic unit (ALU) looks like, only with more operations and more crystals.',
@@ -597,8 +599,8 @@ export const ACT4: Record<string, string> = {
     'The star counter holds its number in pulsed resonators (D flip-flops). It is a sequential circuit: its output also depends on what came before. The adder, the comparator and the operation selector (ALU) are combinational circuits: they compute only from what is flowing into them right now.',
   'Hlubina Strojů': 'Depths of Machines',
   'Obvody a paměť': 'Circuits and memory',
-  'Nejhlubší patro. Z run tu Lumenité stavěli stroje, které počítají a pamatují si. Největší z nich, Srdce Observatoře, už dlouho mlčí.':
-    'The deepest floor. Here the Lumenites built machines from runes, machines that count and remember. The greatest of them, the Heart of the Observatory, has long been silent.',
+  'Patro hluboko pod Zahradou. Z run tu Lumenité stavěli stroje, které počítají a pamatují si. Největší z nich, Srdce Observatoře, už dlouho mlčí.':
+    'A floor deep below the Garden. Here the Lumenites built machines from runes, machines that count and remember. The greatest of them, the Heart of the Observatory, has long been silent.',
   'Sčítačky z run, porovnávač, výhybka, rozdělovač a v Hlubších síních paměť a tep.':
     'Adders made of runes, the comparator, the switch, the distributor, and in the Deeper Halls memory and the pulse.',
   'Archiv Hlasů': 'Archive of Voices',

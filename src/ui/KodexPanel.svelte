@@ -12,12 +12,14 @@
   import Arrow from './Arrow.svelte';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
+  import { isTopModal, modal } from './actions';
   import { KODEX, kodexById } from '../content/kodex';
-  import { ACTS, actOf } from '../content/levels';
+  import { ACTS, actOf, isFinale } from '../content/levels';
   import type { KodexEntry } from '../content/types';
   import { nav, ui } from '../game/nav.svelte.ts';
   import { markKodexSeen, progress, unseenKodex } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { plural } from '../game/words/text';
   import { lang, tr } from '../i18n';
 
   let drawer: HTMLElement | undefined = $state();
@@ -58,7 +60,10 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && ui.kodexOpen) close();
+    if (e.key !== 'Escape' || !ui.kodexOpen || !isTopModal(drawer)) return;
+    // Okno pod Kodexem (vítězná deska) si z téhož stisku nic nevezme.
+    e.preventDefault();
+    close();
   }
 </script>
 
@@ -73,6 +78,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="kodex-title"
+      use:modal
       transition:fly={{ x: 48, duration: 260 * m }}
     >
       <div class="pages parchment">
@@ -89,9 +95,9 @@
       <div class="entries">
         <!-- Kapitola, ve které hráč ještě nic nepřeložil, se sbalí do jednoho řádku s počtem stránek. -->
         {#each chapters as ch (ch.numeral)}
-          <h3 class="chapter">{tr`Kapitola ${ch.numeral} · ${ch.title}`}</h3>
+          <h3 class="chapter">{isFinale(ch) ? `${tr('Finále')} · ${ch.title}` : tr`Kapitola ${ch.numeral} · ${ch.title}`}</h3>
           {#if !ch.entries.some((e) => progress.kodex.includes(e.id))}
-            <p class="chapter-locked">{tr`${ch.entries.length} nepřeložených stránek. Otevřou se v komnatách tohoto patra.`}</p>
+            <p class="chapter-locked">{tr`${ch.entries.length} ${plural(ch.entries.length, 'nepřeložená stránka', 'nepřeložené stránky', 'nepřeložených stránek')}. Otevřou se v komnatách tohoto patra.`}</p>
           {:else}
         {#each ch.entries as entry (entry.id)}
           {#if progress.kodex.includes(entry.id)}
