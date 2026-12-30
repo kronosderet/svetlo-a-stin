@@ -167,7 +167,7 @@
               aria-label={`${floorName(a)}${floorOpen(k) ? '' : tr(', zamčeno')}${golds[k] ? (golds[k] === 'all' ? tr(', všechny pečetě') : tr(', všechny pečetě základní cesty')) : ''}`}
             >
               {#if !floorOpen(k)}<Icon name="lock" size={14} />{:else if golds[k]}<span class="star"><Icon name="hint" size={14} /></span>{/if}
-              {#if isFinale(a)}<span class="word">{tr('Finále')}</span><span class="short">{a.numeral}</span>{:else}<span class="word">{tr('Patro')}</span>&nbsp;{a.numeral}{/if}
+              {#if isFinale(a)}<span class="word">{tr('Finále')}</span><span class="short">{a.numeral}</span>{:else}<span class="word">{tr('Patro')}&nbsp;</span>{a.numeral}{/if}
             </button>
           {/each}
         </div>
@@ -821,6 +821,15 @@
   }
   /* Malý telefon: na liště jen ikony, razítko u komnaty užší, ať nezakryje konec názvu. */
   @media (max-width: 420px) {
+    /* Šest záložek se zámkem nebo hvězdou se vejde na pergamen. */
+    .floors {
+      gap: 4px;
+    }
+    .floor {
+      gap: 2px;
+      min-width: 44px;
+      padding: 0 2px;
+    }
     .spacer-xs {
       display: block;
       flex: 1;

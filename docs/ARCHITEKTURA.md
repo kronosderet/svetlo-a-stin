@@ -310,7 +310,8 @@ kroků udělal nad ideál a kolik chyb měl v kvízu (`recordResult`).
 - **CI:** `.github/workflows/deploy.yml` po každém pushi do `main` spustí `npm run check`,
   `npm test` a `npm run build` a nasadí `dist/` na GitHub Pages
   (<https://kronosderet.github.io/svetlo-a-stin/>). Na pull requestech spustí stejné tři kroky
-  `.github/workflows/ci.yml`, bez nasazení.
+  `.github/workflows/ci.yml`, bez nasazení. Průchod v prohlížeči (`npm run pruchod`) se pouští ručně před vydáním
+  ([TESTY.md](TESTY.md)).
 
 ## 10. Jak přidat komnatu
 
@@ -363,6 +364,7 @@ většinu z nich.
    `src/tests/stepHintPlaythrough.test.ts`, stejné větve v `src/tests/playRoom.ts` (společný hráč
    testů texts, english a randomPlay), vykreslení desky v `board()` v `src/tests/english.test.ts` a kontroly
    archetypu v `puzzleChecks()` v `src/content/levels.test.ts`.
+   Krátkou komnatu nového archetypu přidejte do `ARCHETYPES` v `scripts/pruchod.mjs`.
 7. **Přístupnost:** popisky pro čtečku (`aria-label`), hlášení po tahu, ovládání klávesnicí, dotykové
    cíle aspoň 44 px. Komponenty jdou vykreslit v testu přes `svelte/server`
    (vzor v `src/tests/screenReaderFloors34.test.ts`).

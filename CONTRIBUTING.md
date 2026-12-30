@@ -34,6 +34,7 @@ npm run dev           # vývojový server na http://localhost:5173
 | `npm run test:watch` | testy při každé změně |
 | `npm run check` | typová kontrola (svelte-check) |
 | `npm run i18n` | vypíše texty, které nemají anglický překlad |
+| `npm run pruchod` | projde hru v nainstalovaném Edge nebo Chrome, před vydáním (docs/TESTY.md) |
 | `npm run build` | webová aplikace (PWA) do `dist/` |
 | `npm run preview` | vyzkoušet build na http://localhost:4173, i offline režim |
 | `npm run build:single` | jeden samostatný soubor `release/Svetlo-a-Stin.html` |
@@ -53,7 +54,7 @@ src/
   i18n/        jazyk hry a anglický slovník
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma
+scripts/       samostatný HTML soubor, výpis chybějících překladů, průchod v prohlížeči, výřez písma
 ```
 
 Herní pojmy mají v kódu anglická jména:
@@ -189,6 +190,9 @@ Hlavička testu česky řekne verzi, položku plánu nebo nález recenze a co te
 zkouší přes mnoho semínek (`seeded()` ze `src/core/random.ts`). Seznam všech testů je
 v [docs/TESTY.md](docs/TESTY.md).
 
+Testy běží bez prohlížeče. Rozložení, okna s fokusem, konzoli a úklid po odchodu z komnaty hlídá
+`npm run pruchod`: hru sestaví a projde v Edge nebo Chrome, který už na počítači je. Trvá asi minutu a v CI neběží.
+
 ## Jak poslat změnu
 
 1. U větší změny (nová komnata, mechanika, změna textů, které něco učí) nejdřív založte issue
@@ -199,6 +203,8 @@ v [docs/TESTY.md](docs/TESTY.md).
 3. Před pull requestem spusťte `npm run check`, `npm test` a `npm run build`. Všechno musí projít.
    Na pull requestu je spustí i workflow `.github/workflows/ci.yml`. Po sloučení do `main` je
    `.github/workflows/deploy.yml` spustí znovu a hru nasadí jen tehdy, když projdou.
+   Když se mění obrazovky, okna, časovače nebo styly, a vždycky před sloučením do `main` (to je vydání),
+   pusťte i `npm run pruchod`.
 4. Do [CHANGELOG.md](CHANGELOG.md) pod Nevydáno připište, co se změnilo.
 5. Popis commitu česky, první řádek říká, co se změnilo.
 
