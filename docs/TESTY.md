@@ -58,7 +58,8 @@ neběží.
 | komnaty | česky i anglicky, na počítači 1366 × 650 (displej 1366 × 768 s lištami prohlížeče) i telefonu 360 × 740: titul, mapa všech pater a vstup do každé komnaty; žádná chyba ani varování v konzoli, nic nepřetéká do strany, Echo je vidět |
 | mapa | šířky 360, 430, 568, 768, 1024 a 1366 px, nový i dohraný postup: každá záložka patra je na obraze i na pergamenu a dotek v jejím středu patří jí |
 | okna | Kodex, Nastavení a epilog (i Kodex nad epilogem): fokus je po otevření uvnitř, Tab ani Shift+Tab neuteče, Escape okno zavře a vrátí fokus na tlačítko, které ho otevřelo |
-| odchod uprostřed děje | odchod uprostřed úvodu, který Echo čte, uprostřed písně, přitékání, pauzy, před hláškou o chybě a před vítěznou deskou: na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
+| odchod uprostřed děje | odchod uprostřed úvodu, který Echo čte, uprostřed písně, přitékání, pauzy v úloze a pauzy mezi dvěma částmi smíšené komnaty (III-2), před hláškou o chybě a před vítěznou deskou; na telefonu na šířku 740 × 360 odchod s výzvou otočit telefon na obraze, po otočení na výšku a zpátky (I-4): na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
+| kvíz po otočení telefonu | kvíz v I-3 otevřený na telefonu na šířku 844 × 390, otočený na výšku a zpátky: otázka i všechny možnosti jsou pokaždé na obraze nad trámem |
 | hra | jedna komnata z každého archetypu (`ARCHETYPES`) dohraná podle ukázky kroku až k vítězné desce na počítači, I-7 dotyky na telefonu; v I-1 i cesta z desky zpátky do komnaty a dveřmi do další |
 | hra F-3 | na telefonu 375 × 667 začíná každá úloha zadáním na obraze, i po kvízu uprostřed komnaty |
 
@@ -68,14 +69,14 @@ Svelte píše do konzole jen vývojové. Prohlížeč na neobvyklém místě mu 
 server i dočasnou složku po sobě skript uklidí i po chybě a po Ctrl+C.
 
 **Co nehlídá:** vzhled (obrázky neporovnává), Firefox a Safari, čtečku obrazovky, tisk, schody, Shrnutí patra
-a obrazovky učitele, hru bez internetu a nabídku nové verze, telefon na šířku uvnitř komnat a plynulost na pomalém
-počítači. Komnaty mimo `ARCHETYPES` jen otevře, nehraje je: to dělají testy `stepHintPlaythrough` a `randomPlay`.
-Píseň a přitékání zastavuje při odchodu deska i `game.dispose()`, takže odebrání jedné z těch dvou pojistek na nich
-poznat není. Odebrání `game.dispose()` ohlásí zkoušky v III-13 a I-7, kde druhá pojistka není.
+a obrazovky učitele, hru bez internetu a nabídku nové verze, telefon na šířku uvnitř komnat (kromě kvízu v I-3 a výzvy
+otočit telefon v I-4) a plynulost na pomalém počítači. Komnaty mimo `ARCHETYPES` jen otevře, nehraje je: to dělají
+testy `stepHintPlaythrough` a `randomPlay`. Píseň a přitékání zastavuje při odchodu deska i `game.dispose()`, takže
+odebrání jedné z těch dvou pojistek na nich poznat není. Odebrání `game.dispose()` ohlásí zkoušky v III-13, III-2 a I-7, kde druhá pojistka není.
 
 Nový archetyp potřebuje řádek v `ARCHETYPES`, bez něj průchod skončí chybou. Zvýrazněný prvek ukázky kroku musí
 být tlačítko se třídou `highlight` nebo `hl` a potvrzení `.btn-primary`, jinak ho průchod nenajde
-(`scripts/pruchod/inPage.mjs`).
+(`scripts/pruchod/inPage.mjs`). Proto zatím nedohraje třeba II-3 (krystal přenosu) a F-1 (tip na kotouči).
 
 ## Kam patří nový test
 
