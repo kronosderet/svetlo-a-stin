@@ -467,28 +467,76 @@
       margin: 0;
     }
   }
-  /* Menší tablet na šířku a zúžené okno: vedle knihy by se nápis nevešel, stojí pod ním jako na tabletu na výšku. */
-  @media (min-width: 900px) and (max-width: 1100px) and (max-height: 820px) {
+  /* Menší tablet na šířku a zúžené okno: kniha zůstává vedle, jen Potvrdit stojí pod kotouči a porovnání
+     po chybě pod nápisem i kotouči. Kniha je tak nad trámem celá i po chybném čtení. */
+  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 820px) {
     .inscription.with-book {
-      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
-    /* Porovnání po chybě stojí přes celou šířku pod kotouči: ve sloupci vedle nich by knihu odsunulo pod trám. */
-    .with-book .wall.reading {
+    /* Pevný sloupec pro kotouče: dlouhá otázka nebo zadání (hlavně anglické) by ho roztáhly na úkor krystalů. */
+    .with-book .main {
+      grid-template-columns: minmax(0, 1fr) 200px;
+      column-gap: 14px;
+      width: 100%;
+    }
+    .with-book .wall {
       grid-row: 3;
     }
+    .with-book .wall.reading {
+      padding: 8px 10px 10px;
+    }
     .with-book .wall.reading :global(.crystals) {
-      --per-row: 8;
-      --crystal-w: min(52px, 9cqi);
+      --crystal-w: min(44px, 17cqi);
+      row-gap: 4px;
+    }
+    .with-book .wall.reading :global(.crystal) {
+      min-width: 0;
+    }
+    .with-book .main > .reader {
+      flex-direction: column;
+      gap: 10px;
     }
     .with-book .compare {
       grid-column: 1 / -1;
-      width: min(640px, 100%);
-    }
-    .with-book .cmp-grid {
-      grid-template-columns: repeat(4, auto);
+      grid-row: 4;
+      width: min(440px, 100%);
     }
     .with-book .keys {
       display: none;
+    }
+  }
+  /* Tablet na šířku s lištami prohlížeče: nápis i kotouče nižší jako na telefonu, ať je vidět i porovnání. */
+  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 720px) {
+    .with-book .wall-label {
+      display: none;
+    }
+    .with-book .wall.reading {
+      padding: 4px 10px;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --crystal-w: min(34px, 17cqi);
+    }
+    .with-book .wall.reading :global(.crystal) {
+      padding: 8px 0 2px;
+    }
+    .with-book .reader :global(.dial) {
+      padding: 4px 16px;
+    }
+    .with-book .reader :global(.drum) {
+      height: 78px;
+    }
+    .with-book .reader :global(.ghost) {
+      display: none;
+    }
+    .with-book .compare {
+      padding: 4px 12px 6px;
+    }
+    .with-book .cmp-title {
+      margin-bottom: 4px !important;
+      font-size: var(--fs-sm);
+    }
+    .with-book .cmp-grid {
+      row-gap: 4px;
     }
   }
   @media (max-width: 880px) {
@@ -499,7 +547,7 @@
   /* Kniha znaků na telefonu a tabletu (HD-20): krystaly i kotouče s Potvrdit jsou vidět naráz, kniha je pod nimi.
      Při čtení jsou krystaly jen k pohledu, takže smí být menší než prst a stojí v jedné řadě. Úlohy bez knihy
      (Čtení nápisů a další komnaty patra I) zůstávají, jak byly. */
-  @media (max-width: 880px), (max-height: 500px) {
+  @media (max-width: 899px), (max-height: 500px) {
     .inscription.with-book {
       grid-template-columns: minmax(0, 1fr);
       gap: 10px;
@@ -604,6 +652,15 @@
     .with-book .main > .reader {
       grid-column: 2;
       grid-row: auto;
+    }
+    /* Porovnání po chybě: obě kombinace v jednom řádku, ať se vejde nad trám. */
+    .with-book .main > .compare {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      width: min(640px, 100%);
+    }
+    .with-book .cmp-grid {
+      grid-template-columns: repeat(4, auto);
     }
   }
 </style>

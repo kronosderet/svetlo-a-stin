@@ -30,7 +30,7 @@
   let { code, by, name, page = null, utf8 = false, folded = false }: Props = $props();
 
   /** Úzký displej, nebo telefon na šířku: kniha stojí pod kotouči, ne vedle nich (stejná mez jako v Inscription.svelte). */
-  const narrow = new MediaQuery('(max-width: 880px), (max-height: 500px)', false);
+  const narrow = new MediaQuery('(max-width: 899px), (max-height: 500px)', false);
   /** Volba hráče; dokud žádná není, rozhoduje folded. */
   let choice: boolean | null = $state(null);
   const open = $derived(!narrow.current || (choice ?? !folded));
@@ -130,7 +130,7 @@
     font-weight: 400;
     color: var(--ink-muted);
   }
-  @media (max-width: 880px), (max-height: 500px) {
+  @media (max-width: 899px), (max-height: 500px) {
     .book {
       padding: 0 12px 8px;
     }

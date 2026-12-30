@@ -1268,8 +1268,9 @@
       padding: 0 12px;
     }
   }
-  /* Úzký displej: název komnaty se zalomí místo useknutí. Na telefonu na šířku zůstává jeden řádek, výšku potřebuje hádanka. */
-  @media (max-width: 820px) and (min-height: 501px) {
+  /* Úzký displej: název komnaty se zalomí místo useknutí. Mez je 919 px: ještě tam by se nejdelší anglický
+     název (V-12) na jeden řádek nevešel, hlavně když prohlížeč ukazuje posuvník. */
+  @media (max-width: 919px) and (min-height: 501px) {
     h1 {
       font-size: clamp(var(--fs-md), 4.6vw, var(--fs-xl));
       line-height: 1.15;
@@ -1278,6 +1279,20 @@
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
       line-clamp: 3;
+    }
+  }
+  /* Menší telefon na šířku: dlouhý název má dva nižší řádky, které se vejdou do stejně vysoké hlavičky
+     (výšku potřebuje hádanka). Odsazení nahoře je pro háčky a čárky prvního řádku. */
+  @media (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
+    h1 {
+      padding-top: 3px;
+      font-size: var(--fs-base);
+      line-height: 1.1;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
     }
   }
   /* Trám se zkratkou („Desku znám“, „Glyfy znám“) má o tlačítko víc: popisky Zpět a Začít znovu zůstanou jen čtečce. */

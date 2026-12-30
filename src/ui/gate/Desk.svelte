@@ -101,7 +101,7 @@
   }
 </script>
 
-<div class="desk-room">
+<div class="desk-room" class:fills={fill}>
   <!-- Záblesk po splněném kroku: key blok ho při každé změně pulse přehraje znovu. -->
   {#key pulse}
     {#if pulse > 0}<div class="pulse" aria-hidden="true"></div>{/if}
@@ -528,6 +528,30 @@
       max-height: calc(100dvh - 52px);
       overflow-y: auto;
     }
+    /* Vyplňování: panel začíná až nahoře vedle zadání, ne pod ním. Řádky pro prst jsou vysoké a Potvrdit by
+       jinak zůstalo pod trámem. */
+    .desk-room.fills {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      gap: 10px 14px;
+      align-items: start;
+    }
+    .fills > :global(*) {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+    .fills .work {
+      display: contents;
+    }
+    .fills .task,
+    .fills .board-wrap {
+      grid-column: 1;
+    }
+    .fills .side {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
     /* Potvrdit se vejde nad trám: vysvětlivka jde až pod něj. */
     .fill .desk-note {
       order: 1;
@@ -535,6 +559,16 @@
     }
     .fill .btn {
       min-height: 44px;
+    }
+  }
+  /* Telefon na šířku s lištou prohlížeče: nadpis desky ustoupí, ať je Potvrdit celé nad trámem. Tabulka se
+     pro čtečku jmenuje stejně. */
+  @media (max-height: 345px) and (orientation: landscape) {
+    .fill .side-title {
+      display: none;
+    }
+    .fill .desk {
+      padding-block: 2px;
     }
   }
 </style>

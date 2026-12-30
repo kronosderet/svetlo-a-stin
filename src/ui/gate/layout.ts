@@ -14,6 +14,11 @@ export const PY = 56;
 /** Deska se nezmenší pod tenhle zlomek: popisky by byly nečitelné. Užší místo ji posouvá do strany. */
 export const K_MIN = 0.72;
 
+/** Sloupec lampy: za poslední runou. Bez run (Cesta světla) vede světlovod ze vstupu rovnou do lampy o dva sloupce dál. */
+export const lampColumn = (c: Circuit): number => (c.nodes.length ? Math.max(...c.nodes.map((g) => g.col)) + 1 : 2);
+/** Přirozená šířka desky v px. */
+export const boardWidth = (c: Circuit): number => PX * 2 + lampColumn(c) * CW;
+
 export const inputPos = (i: number) => ({ x: PX, y: PY + i * RH });
 export const nodePos = (g: GateNode) => ({ x: PX + g.col * CW, y: PY + g.row * RH });
 
