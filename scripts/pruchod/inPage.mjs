@@ -49,6 +49,8 @@ export function install({ storage, seed }) {
   /** Časovače založené v komnatě, které ještě neskončily, a ty, které doběhly až po odchodu. */
   const running = new Map();
   const late = [];
+  /** Na co komnata čekala při posledním kliknutí, tedy ve chvíli odchodu, a byl v ní ještě vidět zkoušený děj? */
+  let atClick = { waits: [], there: false };
 
   const start = AudioScheduledSourceNode.prototype.start;
   AudioScheduledSourceNode.prototype.start = function (...args) {
@@ -75,18 +77,25 @@ export function install({ storage, seed }) {
     };
   }
 
-  /** Volá se na mapě: zapisuje časovače komnaty, do které hráč vejde. Až komnata ze stránky zmizí, začne „potom“. */
-  function watchRoom() {
+  /**
+   * Volá se na mapě: zapisuje časovače komnaty, do které hráč vejde. Až komnata ze stránky zmizí, začne „potom“.
+   * Výběr sign je prvek, který má v komnatě být ještě ve chvíli odchodu (null = nezáleží na tom).
+   */
+  function watchRoom(sign = null) {
     left = false;
     running.clear();
     late.length = 0;
     lateSounds = 0;
+    // Zapíše se dřív, než klik dostane hra: ta už při odchodu časovače uklízí.
+    const click = () => (atClick = { waits: [...running.values()].filter((t) => t.once).map((t) => t.ms), there: !sign || !!document.querySelector(sign) });
+    addEventListener('click', click, true);
     let entered = false;
     const watch = new MutationObserver(() => {
       if (document.querySelector('.level')) entered = true;
       else if (entered) {
         left = true;
         watch.disconnect();
+        removeEventListener('click', click, true);
       }
     });
     watch.observe(document.body, { childList: true, subtree: true });
@@ -119,13 +128,25 @@ export function install({ storage, seed }) {
       return effect.getComputedTiming().endTime !== Infinity && effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k);
     });
 
+  /**
+   * Do kdy hra nejspíš plynule posouvá stránku (kvíz do obrazu). Posun se rozjíždí pomalu a prvních pár snímků
+   * stránka stojí: prvek by vypadal, že je v klidu. Konec ohlásí scrollend, posun na místě ho ale nepošle.
+   */
+  let glides = 0;
+  const scrollBy = window.scrollBy;
+  window.scrollBy = function (...args) {
+    if (args[0]?.behavior === 'smooth') glides = performance.now() + 700;
+    return scrollBy.apply(this, args);
+  };
+  addEventListener('scrollend', () => (glides = 0));
+
   /** Počká, až se prvek přestane hýbat (přílet desky, plynulý posun stránky). */
   async function still(el) {
     let last = '';
     for (let k = 0, same = 0; k < 150 && same < 3; k++) {
       const r = el.getBoundingClientRect();
       const now = [r.left, r.top, r.width, r.height].map(Math.round).join();
-      same = now === last && !carried(el) ? same + 1 : 0;
+      same = now === last && !carried(el) && performance.now() > glides ? same + 1 : 0;
       last = now;
       await frame();
     }
@@ -264,15 +285,30 @@ export function install({ storage, seed }) {
     return { want: [...value.toString(radix).padStart(wheels, '0')].map((d) => parseInt(d, radix)), now, radix };
   }
 
-  /** Zadání úlohy na začátku úlohy: celé mezi horním okrajem a trámem a nic ho nezakrývá. Null = v pořádku. */
+  /** Leží prvek celý mezi horním okrajem a trámem a nic ho nezakrývá? Null = v pořádku, jinak co je špatně. */
+  function inView(el, what) {
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > dockTop() + 1) return `${what} není na obraze (výška ${Math.round(r.top)} až ${Math.round(r.bottom)} px, vidět je 0 až ${Math.round(dockTop())})`;
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return el.contains(hit) ? null : `${what} zakrývá ${label(hit)}`;
+  }
+
+  /** Zadání na začátku úlohy. Null = je vidět. */
   async function taskInView() {
     const el = document.querySelector('.stage .task-text');
     if (!el) return 'zadání na stránce není';
     await still(el);
-    const r = el.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > dockTop() + 1) return `zadání „${task()}“ není na obraze (výška ${Math.round(r.top)} až ${Math.round(r.bottom)} px, vidět je 0 až ${Math.round(dockTop())})`;
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return el.contains(hit) ? null : `zadání „${task()}“ zakrývá ${label(hit)}`;
+    return inView(el, `zadání „${task()}“`);
+  }
+
+  /** Kvíz, který čeká na odpověď: otázka a každá možnost. Null = všechno je vidět. */
+  async function quizInView() {
+    const question = document.querySelector('.stage .quiz .question');
+    const options = [...document.querySelectorAll('.stage .quiz .opt')];
+    if (!question || !options.length) return 'kvíz na stránce není';
+    await still(question);
+    const said = (el) => `„${el.textContent.replace(/\s+/g, ' ').trim()}“`;
+    return inView(question, `otázka ${said(question)}`) ?? options.map((el) => inView(el, `možnost ${said(el)}`)).find(Boolean) ?? null;
   }
 
   window.walk = {
@@ -283,12 +319,16 @@ export function install({ storage, seed }) {
     look,
     task,
     taskInView,
+    quizInView,
     label,
     tag,
     watchRoom,
-    /** Kolik tónů už zaznělo a na co komnata právě čeká (délky časovačů v ms, bez opakovaných). */
-    now: () => ({ sounds, waits: [...running.values()].filter((t) => t.once).map((t) => t.ms) }),
-    /** Co se stalo po odchodu z komnaty: tóny, časovače, které doběhly, a ty, které běží dál. */
-    afterRoom: () => ({ sounds: lateSounds, late: [...late], running: [...running.values()].map((t) => t.ms) }),
+    /** Kolik tónů už zaznělo. */
+    sounds: () => sounds,
+    /**
+     * Odchod z komnaty: na co čekala, když hráč klikl na cestu ven (délky časovačů v ms, bez opakovaných), jestli
+     * v ní zkoušený děj ještě byl, a co se stalo potom: tóny, časovače, které doběhly, a ty, které běží dál.
+     */
+    afterRoom: () => ({ ...atClick, sounds: lateSounds, late: [...late], running: [...running.values()].map((t) => t.ms) }),
   };
 }

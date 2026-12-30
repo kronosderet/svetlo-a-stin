@@ -26,6 +26,7 @@ const SEED = 20;
 /** Školní počítač (displej 1366 × 768, kus výšky vezmou lišty prohlížeče a systému) a běžný telefon. */
 const DESKTOP = { width: 1366, height: 650 };
 const PHONE = { width: 360, height: 740, touch: true };
+const PHONE_WIDE = { width: 740, height: 360, touch: true };
 const LANG_NAME = { cs: 'česky', en: 'anglicky' };
 
 /* ───────────── hra: data, sestavení a server ───────────── */
@@ -364,58 +365,30 @@ const windows = (lang) => ({
   },
 });
 
-/** Odchod z komnaty uprostřed děje: nic už nezazní, žádný časovač nedoběhne a postup se nezmění. */
-const leaving = {
-  name: 'odchod uprostřed děje',
-  open: (game) => ({ ...DESKTOP, storage: storage(game, 'cs', { done: allRooms(game) }) }),
+/**
+ * Odchod z komnaty uprostřed děje: nic už nezazní, žádný časovač nedoběhne a postup se nezmění.
+ * @param moments id komnaty, kdy z ní hráč odejde, jak dlouho se pak hlídá mapa (ms), co se v komnatě stane před
+ * odchodem a případně výběr prvku, který v ní při odchodu ještě má být
+ */
+const leaving = (name, screen, moments) => ({
+  name,
+  open: (game) => ({ ...screen, storage: storage(game, 'cs', { done: allRooms(game) }) }),
   async run(page, game, url) {
-    /** Komnata něco přehrává nebo drží: Nápověda je na tu dobu vypnutá. */
-    const busy = async (sounds) => {
-      const from = (await page.eval(() => walk.now())).sounds;
-      await page.until('v komnatě se nic nezačalo dít', (n) => walk.now().sounds >= n && walk.look().at === 'wait', [from + sounds]);
-    };
-    const moments = [
-      // Echo listuje úvodem samo: další větu by po odchodu řeklo mapě.
-      ['I-7', 'uprostřed úvodu, který Echo čte', 500, async () => {}],
-      ['F-3', 'uprostřed znějící písně', 2000, async () => {
-        await page.click('.stage .btn-primary');
-        await busy(2);
-      }],
-      ['II-13', 'uprostřed přitékání', 2500, async () => {
-        // Dvacet jedniček je nejdelší přitékání: přeteče, mine a nádoba se teprve vrací na start.
-        for (const digit of '20') await page.press(digit);
-        await page.click('.stage .pour');
-        await busy(2);
-      }],
-      // Klíč zůstane v masce a další písmeno se po pauze rozluští samo: nahlas a s replikou Echa.
-      ['III-13', 'v pauze před písmenem, které se rozluští samo', 2000, () => play(page, { until: 'wait' })],
-      // Hláška o typické chybě přijde, až se hráč na 2,5 s zastaví: svítí všechno až na jeden krystal.
-      ['I-7', 'před hláškou o typické chybě', 3200, async () => {
-        const bits = await page.eval(() => {
-          const value = Number(document.querySelector('.demand .value')?.textContent);
-          const count = document.querySelectorAll('.wall .crystal').length;
-          return Array.from({ length: count }, (_, k) => k + 1).filter((k) => (value >> (count - k)) & 1);
-        });
-        if (bits.length < 2) throw new Error('první úloha komnaty I-7 na tuhle zkoušku nestačí');
-        for (const k of bits.slice(1)) await page.click(`.wall .crystal:nth-child(${k})`);
-      }],
-      ['I-1', 'mezi vyřešením a vítěznou deskou', 2000, () => play(page, { until: 'solved' })],
-    ];
-    for (const [id, when, watch, prepare] of moments) {
+    for (const [id, when, watch, prepare, sign = null] of moments) {
       page.where = `${id}, odchod ${when}`;
       try {
         await page.goto(url);
         await toMap(page);
         await showFloor(page, game, game.floors.find((f) => f.rooms.includes(id)));
-        await page.eval(() => walk.watchRoom());
+        await page.eval((s) => walk.watchRoom(s), sign);
         await enter(page, id);
-        await prepare();
-        const { waits } = await page.eval(() => walk.now());
-        if (!waits.length) throw new Error('zkouška nic nehlídá, při odchodu na nic nečekal žádný časovač');
+        await prepare(page);
         await leave(page);
         const saved = await page.eval(savedProgress);
         await sleep(watch);
         const after = await page.eval(() => walk.afterRoom());
+        if (!after.waits.length) page.fail('zkouška nic nehlídá, při odchodu na nic nečekal žádný časovač');
+        if (!after.there) page.fail(`zkouška nic nehlídá, při odchodu už v komnatě nebylo ${sign}`);
         if (after.sounds) page.fail(`na mapě ještě zazněly tóny z komnaty (${after.sounds})`);
         if (after.late.length) page.fail(`časovač komnaty doběhl až na mapě (${after.late.join(', ')} ms), hra po odchodu neuklidila`);
         if (after.running.length) page.fail(`časovač komnaty na mapě běží dál (${after.running.join(', ')} ms), hra po odchodu neuklidila`);
@@ -424,6 +397,75 @@ const leaving = {
       } catch (e) {
         page.fail(e.message);
       }
+    }
+  },
+});
+
+/** Komnata něco přehrává nebo drží: Nápověda je na tu dobu vypnutá. Počká i na tolik nových tónů. */
+async function busy(page, sounds) {
+  const from = await page.eval(() => walk.sounds());
+  await page.until('v komnatě se nic nezačalo dít', (n) => walk.sounds() >= n && walk.look().at === 'wait', [from + sounds]);
+}
+
+const LEAVING = [
+  // Echo listuje úvodem samo: další větu by po odchodu řeklo mapě.
+  ['I-7', 'uprostřed úvodu, který Echo čte', 500, async () => {}],
+  ['F-3', 'uprostřed znějící písně', 2000, async (page) => {
+    await page.click('.stage .btn-primary');
+    await busy(page, 2);
+  }],
+  ['II-13', 'uprostřed přitékání', 2500, async (page) => {
+    // Dvacet jedniček je nejdelší přitékání: přeteče, mine a nádoba se teprve vrací na start.
+    for (const digit of '20') await page.press(digit);
+    await page.click('.stage .pour');
+    await busy(page, 2);
+  }],
+  // Klíč zůstane v masce a další písmeno se po pauze rozluští samo: nahlas a s replikou Echa.
+  ['III-13', 'v pauze před písmenem, které se rozluští samo', 2000, (page) => play(page, { until: 'wait' })],
+  // Hláška o typické chybě přijde, až se hráč na 2,5 s zastaví: svítí všechno až na jeden krystal.
+  ['I-7', 'před hláškou o typické chybě', 3200, async (page) => {
+    const bits = await page.eval(() => {
+      const value = Number(document.querySelector('.demand .value')?.textContent);
+      const count = document.querySelectorAll('.wall .crystal').length;
+      return Array.from({ length: count }, (_, k) => k + 1).filter((k) => (value >> (count - k)) & 1);
+    });
+    if (bits.length < 2) throw new Error('první úloha komnaty I-7 na tuhle zkoušku nestačí');
+    for (const k of bits.slice(1)) await page.click(`.wall .crystal:nth-child(${k})`);
+  }],
+  // Zkoumání je hotové a deska zákona teprve přijde: bez úklidu by se postavila, až je hráč na mapě.
+  ['III-2', 'v pauze mezi dvěma částmi smíšené komnaty', 2000, (page) => play(page, { until: 'solved' }), '.trials .now.done:not(:last-child)'],
+  ['I-1', 'mezi vyřešením a vítěznou deskou', 2000, (page) => play(page, { until: 'solved' })],
+];
+
+/** Výzva otočit telefon zmizí po 7 s sama. Na to se nečeká, časovač zapomenutý v komnatě je na mapě vidět hned. */
+const ROTATE_TIP = '.rotate-tip';
+const LEAVING_PHONE = [
+  ['I-4', 's výzvou otočit telefon', 500, async (page) => {
+    // Čeká se kratší dobu, než za jakou by výzva zmizela sama.
+    const tip = (shown) => page.until(`výzva otočit telefon ${shown ? 'na šířku nepřišla' : 'na výšku nezmizela'}`, (css, want) => !!document.querySelector(css) === want, [ROTATE_TIP, shown], 2000);
+    await tip(true);
+    // Hráč poslechne a telefon zase vrátí: nová výzva smí mít jen jeden časovač, ten starý se ruší.
+    await page.resize(PHONE_WIDE.height, PHONE_WIDE.width);
+    await tip(false);
+    await page.resize(PHONE_WIDE.width, PHONE_WIDE.height);
+    await tip(true);
+  }, ROTATE_TIP],
+];
+
+/** Kvíz otevřený na telefonu na šířku: i po otočení na výšku a zpátky je nad trámem otázka se všemi možnostmi. */
+const turning = {
+  name: 'kvíz po otočení telefonu 844 × 390',
+  open: (game) => ({ width: 844, height: 390, touch: true, storage: storage(game, 'cs', { done: allRooms(game) }) }),
+  async run(page, game, url) {
+    page.where = 'I-3';
+    await openRoom(page, game, url, 'I-3');
+    await play(page, { until: 'quiz' });
+    for (const [how, width, height] of [['na šířku', 844, 390], ['po otočení na výšku', 390, 844], ['po otočení zpátky na šířku', 844, 390]]) {
+      page.where = `I-3, kvíz ${how}`;
+      await page.resize(width, height);
+      await page.until('okno nemá správnou velikost', (w) => innerWidth === w, [width]);
+      const trouble = await page.eval(() => walk.quizInView());
+      if (trouble) page.fail(trouble);
     }
   },
 };
@@ -502,7 +544,9 @@ const WALKS = [
   scan('en', PHONE, 'dohraný postup'),
   windows('cs'),
   windows('en'),
-  leaving,
+  leaving('odchod uprostřed děje', DESKTOP, LEAVING),
+  leaving(`odchod uprostřed děje na telefonu ${PHONE_WIDE.width} × ${PHONE_WIDE.height}`, PHONE_WIDE, LEAVING_PHONE),
+  turning,
   finale,
   phoneRoom,
   ...Object.entries(ARCHETYPES).map(played),
