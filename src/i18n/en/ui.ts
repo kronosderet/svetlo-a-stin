@@ -435,6 +435,7 @@ export const UI: Record<string, string> = {
   'schody jsou volné': 'the stairs are clear',
   'otevře se po bráně patra': 'opens after the floor\'s gate',
   'Jít dál': 'Go on',
+  'Sever': 'North',
   'Hlubší síně': 'Deeper Halls',
   'Nepovinné komnaty pro zvídavé. Na dveřích svítí i čtvrtá strana glyfu.':
     'Optional chambers for the curious. On their doors, the fourth side of the glyph is lit too.',

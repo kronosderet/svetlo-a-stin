@@ -13,7 +13,7 @@
 <script lang="ts">
   import RuneIcon from './RuneIcon.svelte';
   import { FINGER_PX, MOUSE_PX, areaStyle, cramped as tooSmall, hitAreas } from './hitAreas';
-  import { CW, K_MIN, PX, PY, RH, arity, inputPos, nodePos, pinY, seatPos, seatSpots, touchAreas } from './layout';
+  import { CW, K_MIN, PX, PY, RH, arity, boardWidth, inputPos, lampColumn, nodePos, pinY, seatPos, seatSpots, touchAreas } from './layout';
   import { finger } from '../finger.svelte.ts';
   import type { Rune } from '../../core/logic';
   import { evaluate, socketKey, sourcesOf, type Circuit, type GateNode } from '../../core/puzzles/gate';
@@ -85,17 +85,15 @@
   const numbered = $derived(circuit.nodes.some((g) => g.free));
   const nodeNo = (id: string) => circuit.nodes.findIndex((g) => g.id === id) + 1;
   const sourceName = (src: string) => (circuit.inputs.includes(src) ? src : String(nodeNo(src)));
-  // Obvod bez run (Cesta světla): světlovod vede ze vstupu rovnou do lampy o dva sloupce dál.
-  const lampCol = $derived(circuit.nodes.length ? Math.max(...circuit.nodes.map((g) => g.col)) + 1 : 2);
   const outNode = $derived(circuit.nodes.find((g) => g.id === circuit.output) ?? null);
   const maxRow = $derived(Math.max(n - 1, ...circuit.nodes.map((g) => g.row)));
   /** Přirozená velikost desky v px (i viewBox SVG s vodiči). */
-  const W = $derived(PX * 2 + lampCol * CW);
+  const W = $derived(boardWidth(circuit));
   const H = $derived(PY * 2 + maxRow * RH);
 
   /** Lampa stojí v řádku výstupní runy; v obvodu bez run v řádku vstupu, který do ní svítí. */
   const lampPos = $derived({
-    x: PX + lampCol * CW,
+    x: PX + lampColumn(circuit) * CW,
     y: outNode ? nodePos(outNode).y : inputPos(Math.max(0, circuit.inputs.indexOf(circuit.output))).y,
   });
   /** Pevná runa kamene, nebo ta, kterou do něj hráč vložil. */

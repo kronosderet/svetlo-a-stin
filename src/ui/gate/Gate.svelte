@@ -13,6 +13,7 @@
   import Board from './Board.svelte';
   import RuneIcon from './RuneIcon.svelte';
   import SeatPick from './SeatPick.svelte';
+  import { K_MIN, boardWidth } from './layout';
   import { SeatTurn } from './seatTurn.svelte.ts';
   import MiniPattern from '../MiniPattern.svelte';
   import Pips from '../Pips.svelte';
@@ -130,7 +131,7 @@
         <div class="board-wrap" bind:this={wrapEl} class:with-ref={!!task.reference} in:fly={{ y: -12, duration: 360 * m }}>
           {#if task.reference}
             <!-- Starý obvod Lumenitů: hráč ho nahradí kratším se stejnou deskou. -->
-            <div class="reference">
+            <div class="reference" style:--least="{Math.round(boardWidth(task.reference) * K_MIN)}px">
               <p class="side-title carved">{tr`Obvod Lumenitů · ${task.reference.nodes.length} runy`}</p>
               <Board circuit={task.reference} inputs={0} runes={{}} canToggle={false} canPlace={false} {modern} staticInputs={true} />
             </div>
@@ -346,6 +347,26 @@
     gap: 4px;
     opacity: 0.85;
   }
+  /* Starý obvod se čtyřmi runami se do 380 px nevejde ani zmenšený: místo by mu chybělo a ležel by pod šipkou. */
+  @media (min-width: 561px) {
+    .reference {
+      width: max(min(100%, 380px), var(--least));
+    }
+  }
+  /* Vedle sebe se pak oba obvody vejdou, když se hráčův o kousek zmenší. Telefon na šířku má vedle nich ještě
+     panel, tam zůstávají pod sebou. */
+  @media (min-width: 920px) and (min-height: 501px) {
+    .board-wrap.with-ref {
+      flex-wrap: nowrap;
+      gap: 8px 12px;
+    }
+    .board-wrap.with-ref > :global(*) {
+      flex: none;
+    }
+    .board-wrap.with-ref > :global(.circuit) {
+      flex: 0 1 auto;
+    }
+  }
   .side {
     display: flex;
     flex-direction: column;
@@ -474,14 +495,16 @@
     }
   }
   @media (min-width: 900px) and (max-width: 1195px) and (min-height: 501px) and (max-height: 820px) {
+    .board-wrap.with-ref {
+      padding-bottom: 10px;
+    }
+    .board-wrap.with-ref > :global(.circuit) {
+      max-width: 372px;
+    }
     .bench.with-ref + .side {
       flex-flow: row wrap;
       justify-content: center;
       gap: 6px 24px;
-    }
-    .bench.with-ref + .side .side-title {
-      flex-basis: 100%;
-      text-align: center;
     }
   }
   /* Nabídka run pod deskou (kámen s mnoha runami), stejná jako výběr run na Desce zákona. */
@@ -525,6 +548,12 @@
   .modern {
     font-family: var(--font-mono);
     color: var(--lumen);
+  }
+  /* Nízké okno: šest run do dvou řad místo tří, ať nabídka nekončí pod trámem. */
+  @media (min-width: 900px) and (max-height: 820px) {
+    .choices {
+      max-width: 860px;
+    }
   }
   /* Ukázka kroku: obvod je hotový, zbývá Zkouška. */
   .hl {

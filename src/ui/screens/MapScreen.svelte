@@ -147,11 +147,12 @@
     <div class="sheet parchment" class:gold={!!gold} class:full={gold === 'all'}>
       <span class="pin tl" aria-hidden="true"></span>
       <span class="pin tr" aria-hidden="true"></span>
+      <!-- Kompas ukazuje první písmeno severu. Samotné „S“ se do slovníku nehodí: přeložilo by i písmena úloh. -->
       <svg class="compass" viewBox="-50 -50 100 100" aria-hidden="true">
         <circle r="44" />
         <circle r="36" />
         <path d="M0 -46 L7 0 L0 46 L-7 0Z M-46 0 L0 -7 L46 0 L0 7Z" />
-        <text y="-31" text-anchor="middle">S</text>
+        <text y="-31" text-anchor="middle">{tr('Sever')[0]}</text>
       </svg>
 
       {#if ACTS.length > 1}
@@ -781,8 +782,9 @@
   .floor {
     white-space: nowrap;
   }
-  /* Kompas jen na široké mapě: na užší by dole ležel přes poslední síně. */
-  @media (max-width: 899px) {
+  /* Kompas jen na široké mapě: na užší by dole ležel přes poslední síně. Do 919 px, protože posuvník
+     prohlížeče ubere mapě dalších 15 px. */
+  @media (max-width: 919px) {
     .compass {
       display: none;
     }
