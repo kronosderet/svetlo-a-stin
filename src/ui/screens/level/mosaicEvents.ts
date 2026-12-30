@@ -92,7 +92,10 @@ export function onMosaic(ctx: LevelCtx, ev: MosaicEvent, state: MosaicState): vo
       if (line) ctx.echo.say([line]);
       const next = state.complete ? null : cfg.tasks[state.step];
       // Rozhodnutí, které napoprvé nevyšlo, přijde v bráně ještě jednou (DD-09).
-      if (next?.extra && next.mode === 'choice') ctx.echo.say([tr('Ještě jednou, s jinými čísly.')]);
+      if (next?.extra && next.mode === 'choice') {
+        ctx.echo.follow([tr('Ještě jednou, s jinými čísly.')]);
+        if (line) ctx.readOn();
+      }
       const result = done.mode === 'estimate' ? ` ${done.sum}` : done.mode === 'decode' ? tr` Zpráva je ${done.text}.` : done.mode === 'walk' ? tr` Slovo je ${lettersOn(done, walkPath(done))}.` : done.mode === 'mix' ? tr` Vznikla barva: ${colorWords(done.value)}.` : '';
       ctx.announce(next ? tr`Správně.${result} ${spokenSay(next)}` : tr`Správně.${result}`);
       break;

@@ -85,11 +85,14 @@ import type { AltarLevel, HealerLevel, InscriptionLevel, MixedLevel, MosaicLevel
 
 const SEEDS = Array.from({ length: 200 }, (_, k) => k + 1);
 
+/** Echo z posledního hear(): co má právě v bublině. */
+let heard: Echo | undefined;
 /** Odehraje část se skutečnou obsluhou komnaty a vrátí, co Echo řeklo a co slyšela čtečka. */
 function hear(level: PuzzleLevel, act: (game: MosaicGame | HealerGame) => void): { said: string[]; announced: string[] } {
   const said: string[] = [];
   const announced: string[] = [];
   const echo = new Echo();
+  heard = echo;
   const say = echo.say.bind(echo);
   const add = echo.add.bind(echo);
   echo.say = (lines, tone) => {
@@ -508,7 +511,7 @@ describe('V-3 až V-6: záznam čísly', () => {
       // Závěr části mluví o jasu, který zůstal, a barvě, která zhrubla: jiné řešení los dát nesmí.
       const best = bestShelf(task);
       expect([task.sizes[best.size], task.depths[best.depth]]).toEqual([1, 2]);
-      // Nejde jen potvrdit: na začátku se nic nezahodilo a obraz se nevejde.
+      // Nejde jen potvrdit: začíná se nejhrubším záznamem.
       expect(isRight(task, initMosaic({ tasks: [task] }))).toBe(false);
     }
     expect(new Set(drawn.map((t) => (t[2] as ShelfTask).capacity)).size).toBe(COLOR_CAPACITIES.length);
@@ -523,41 +526,41 @@ describe('V-3 až V-6: záznam čísly', () => {
     expect(loadWords(task, 1, 2)).toBe('jas 256 + barva 128 = 384 oktáv');
     const game = new MosaicGame({ ...level }, () => {});
     const show = (size: number, depth: number, done = false) => render(Shelf, { props: { game, task, board: { ...game.state, step: 2, size, depth }, done } }).body;
-    const start = show(0, 0);
-    expect(start).toContain('Záznam: jas 256 + barva 512 = 768 oktáv. Police unese 400, nevejde se.');
-    expect(start).toContain('aria-label="Předloha: barevná krajina s věží a sluncem"');
-    expect(start).toContain('aria-label="Záznam: jas pro každý bod, barva pro každý bod. Od předlohy se neliší."');
-    expect(start.match(/aria-pressed="true"/g)).toHaveLength(2);
-    expect(start.match(/>(každý bod|blok \d × \d)<\/button>/g)).toHaveLength(5);
-    const best = show(0, 1);
+    const whole = show(1, 2);
+    expect(whole).toContain('Záznam: jas 256 + barva 512 = 768 oktáv. Police unese 400, nevejde se.');
+    expect(whole).toContain('aria-label="Předloha: barevná krajina s věží a sluncem"');
+    expect(whole).toContain('aria-label="Záznam: jas pro každý bod, barva pro každý bod. Od předlohy se neliší."');
+    expect(whole.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(whole.match(/>(každý bod|blok \d × \d)<\/button>/g)).toHaveLength(5);
+    // Co se s obrazem stalo, řekne čtečce i živá oblast police, nejen popisek obrázku.
+    expect(whole.slice(whole.indexOf('role="status"'))).toContain('Od předlohy se neliší.');
+    const best = show(1, 1);
     expect(best).toContain('Záznam: jas 256 + barva 128 = 384 oktáv. Police unese 400.');
     expect(best).toContain('barva po blocích 2 × 2. Hrany zůstaly, barva kolem nich trochu přetéká."');
     expect(best).toContain('2 · 64 = 128 oktáv');
-    expect(show(1, 2)).toContain('jas po blocích 2 × 2, barva po blocích 4 × 4. Hrany se rozpadly."');
+    expect(show(0, 0)).toContain('jas po blocích 2 × 2, barva po blocích 4 × 4. Hrany se rozpadly."');
   });
 
   it('barevný obraz: každá špatná volba dostane vlastní důvod a ukázka kroku vede ke správné', () => {
     const task = part<MosaicLevel>('V-6', 1).config.tasks[2] as ShelfTask;
     const wrong = (size: number, depth: number) => mosaicWrong(task, { ...initMosaic({ tasks: [task] }), size, depth });
-    expect(wrong(0, 0)).toBe('Nevejde se. Jas 256 + barva 512 = 768 oktáv. Police unese 400 oktáv.');
-    expect(wrong(1, 0)).toBe('Nevejde se. Jas 64 + barva 512 = 576 oktáv. Police unese 400 oktáv.');
-    expect(wrong(0, 2)).toBe('Vejde se a na polici ještě zbývá místo. Barva může být jemnější.');
-    for (const depth of [1, 2]) expect(wrong(1, depth)).toBe('Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou. Drží hrany jas, nebo barva?');
+    expect(wrong(1, 2)).toBe('Nevejde se. Jas 256 + barva 512 = 768 oktáv. Police unese 400 oktáv.');
+    expect(wrong(0, 2)).toBe('Nevejde se. Jas 64 + barva 512 = 576 oktáv. Police unese 400 oktáv.');
+    expect(wrong(1, 0)).toBe('Vejde se a na polici ještě zbývá místo. Barva může být jemnější.');
+    for (const depth of [0, 1]) expect(wrong(0, depth)).toBe('Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou. Drží hrany jas, nebo barva?');
 
     const game = new MosaicGame({ ...part<MosaicLevel>('V-6', 1), config: { tasks: [task] } }, () => {});
-    game.choose('size', 1);
-    game.choose('depth', 2);
     for (let k = 0; k < 3; k++) game.useHint();
-    expect(game.hintTarget).toEqual({ param: 'size', choice: 0 });
+    expect(game.hintTarget).toEqual({ param: 'size', choice: 1 });
     expect(game.stepHint).toBe('Oko pozná hlavně jas, a proto má mít každý bod svůj. Jas 256 + barva 128 = 384 oktáv. To police unese. Zvol jas pro každý bod.');
-    game.choose('size', 0);
+    game.choose('size', 1);
     expect(game.hintLevel).toBe(2);
     game.useHint();
     expect(game.stepHint).toBe('Oko pozná hlavně jas, a proto má mít každý bod svůj. Jas 256 + barva 128 = 384 oktáv. To police unese. Zvol barvu po blocích 2 × 2.');
     game.choose('depth', 1);
     expect(game.settledHint).toBe('Věrnější záznam se na polici nevejde. Stačí uložit.');
     game.undo();
-    expect(game.state.depth).toBe(2);
+    expect(game.state.depth).toBe(0);
     game.choose('depth', 1);
     game.confirm();
     expect(game.state).toMatchObject({ complete: true, mistakes: 0, moves: 1 });
@@ -654,6 +657,19 @@ describe('V-3 až V-6: záznam čísly', () => {
     expect(game.taskHints).toBeNull();
     const size = part<MosaicLevel>('V-4', 0).config.tasks[1];
     expect(size.hints?.[0]).toContain('body celé mřížky');
+    const v4 = part<MosaicLevel>('V-4', 0);
+    expect(new MosaicGame({ ...v4, config: { ...v4.config, tasks: [size] } }, () => {}).taskHints).toEqual(size.hints);
+    // Úlohy, u kterých nápovědy části patří jiné: pár radí, jen když ho úloha má u sebe.
+    const own: [MosaicLevel, MosaicTask['mode'][]][] = [
+      [part<MosaicLevel>('V-7', 2), ['levels', 'shelf']],
+      [getLevel('V-12') as MosaicLevel, ['decode', 'plant']],
+      [part<MosaicLevel>('V-15', 3), ['decode', 'plant']],
+    ];
+    for (const [p, modes] of own) {
+      for (const config of [p.config, p.generate!(seeded(4))]) {
+        for (const t of config.tasks.filter((x) => modes.includes(x.mode))) expect(t.hints, `${p.id} ${t.mode}`).toHaveLength(2);
+      }
+    }
     const circles = new HealerGame(getLevel('V-10') as HealerLevel, () => {});
     expect(circles.taskHints).toEqual((getLevel('V-10') as HealerLevel).config.tasks[0].hints);
     expect(circles.taskHints![1]).toContain('hlídač má svítit');
@@ -1001,6 +1017,32 @@ describe('V-15 Velká brána Archivu', () => {
     for (const s of SEEDS) expect((genV15Tree(seeded(s)).tasks[1] as DecodeTask).text).toBe('JSEM');
     expect(getLevel('V-15')!.kodex).toBe('archiv-hloub');
     expect(ACT_V.levels.filter((l) => l.kodex).map((l) => KODEX.find((e) => e.id === l.kodex)!.glyph).slice(1)).toEqual(Array.from({ length: 14 }, (_, k) => 66 + k));
+  });
+});
+
+describe('repliky kroku patří ke své úloze, i když brána přidá zkoušku navíc', () => {
+  it('V-7 Obraz, V-15 Oprava a Poslední slovo mluví po kroku, ne až na konci části', () => {
+    expect(part<PuzzleLevel>('V-7', 1).echo.step?.[0]).toBe('Tohle chtěli, aby po nich zůstalo.');
+    expect(part<PuzzleLevel>('V-15', 0).echo.step?.[1]).toBe('5C. Tam cesta začíná.');
+    expect(part<PuzzleLevel>('V-15', 3).echo.step?.[1]).toContain('Jsem.');
+    for (const [id, k] of [['V-7', 1], ['V-15', 0], ['V-15', 3]] as const) expect(part<PuzzleLevel>(id, k).echo.solved.join(' ')).not.toMatch(/chtěli, aby|5C|Jsem/);
+  });
+
+  it('V-15: po chybě zazní „5C. Tam cesta začíná.“ a teprve za ní „Ještě jednou“', () => {
+    const level = part<HealerLevel>('V-15', 0);
+    const { said } = hear(level, (g) => {
+      const game = g as HealerGame;
+      const flaw = () => (game.view.task as FindTask).flaw;
+      game.touch((flaw() + 1) % 7);
+      for (let k = 0; k < 2; k++) {
+        game.touch(flaw());
+        vi.advanceTimersByTime(1500);
+      }
+      expect(game.phase).toBe('play');
+      // Druhá replika první nepřepíše: v bublině je pořád 5C a „Ještě jednou“ na ni čeká.
+      expect(heard?.lines).toEqual(['5C. Tam cesta začíná.', 'Ještě jednou, s jinými čísly.']);
+    });
+    expect(said.slice(-2)).toEqual(['5C. Tam cesta začíná.', 'Ještě jednou, s jinými čísly.']);
   });
 });
 

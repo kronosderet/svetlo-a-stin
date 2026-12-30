@@ -472,6 +472,24 @@
     .inscription.with-book {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* Porovnání po chybě stojí přes celou šířku pod kotouči: ve sloupci vedle nich by knihu odsunulo pod trám. */
+    .with-book .wall.reading {
+      grid-row: 3;
+    }
+    .with-book .wall.reading :global(.crystals) {
+      --per-row: 8;
+      --crystal-w: min(52px, 9cqi);
+    }
+    .with-book .compare {
+      grid-column: 1 / -1;
+      width: min(640px, 100%);
+    }
+    .with-book .cmp-grid {
+      grid-template-columns: repeat(4, auto);
+    }
+    .with-book .keys {
+      display: none;
+    }
   }
   @media (max-width: 880px) {
     .inscription.with-ledger {

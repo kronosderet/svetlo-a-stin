@@ -329,7 +329,7 @@ export const shownTask = (cfg: MosaicConfig, st: MosaicState): MosaicTask => cfg
 /** Délky úseků řady (krátký zápis). */
 export const runLengths = (cells: number[]): number[] => runsOf(cells).map((r) => r.length);
 
-/** Prázdná deska úlohy: tma, výšky na nule, první volby (nejmenší, u barevného obrazu nic nezahozeno). */
+/** Prázdná deska úlohy: tma, výšky na nule, první volby (nejhrubší záznam). */
 function blank(task: MosaicTask | undefined): Pick<MosaicState, 'cells' | 'values' | 'size' | 'depth' | 'color' | 'trail' | 'tried' | 'strays'> {
   const base = { cells: [], values: [], size: 0, depth: 0, color: 0, trail: [], tried: [], strays: 0 };
   if (task?.mode === 'walk') return { ...base, trail: [task.start] };

@@ -77,7 +77,7 @@ export const ACT1: Record<string, string> = {
     '{{Glyphs|glyf}}, quartets of crystals, are carved on the chamber doors. Perhaps one day you will read them.',
   'Osm. Sedí to s tvým odhadem?': 'Eight. Does it match your estimate?',
   'Osm, čtyři, dvě, jedna. Víc vah tu není.': 'Eight, four, two, one. There are no more weights here.',
-  'Čtyři váhy. Víc oltář nechce.': 'Four weights. The altar asks for nothing more.',
+  'Čtvrté číslo sedí. Víc jich oltář nechce.': 'The fourth number is right. The altar asks for no more.',
   'Čtyři krystaly: šestnáct kombinací, váhy od nuly do patnácti.': 'Four crystals: sixteen combinations, weights from zero to fifteen.',
   'Předsíň se probouzí.': 'The Antechamber is waking.',
   'Bez jediného zbytečného doteku. Lumenité by byli spokojeni.': 'Without a single wasted touch. The Lumenites would be pleased.',

@@ -11,7 +11,7 @@ Slovníček platí pro všechny texty, i pro patro V a Finále: jedno české sl
   čísla míst: `'Žádáno {0}.': '{0} demanded.'`. Překlad smí místa přeházet nebo vynechat.
   `{0|move|moves}` vybere tvar podle čísla na místě 0, `{0^}` napíše hodnotu s velkým písmenem.
 - **V datech obsahu** (`act1.ts` až `act6.ts`, `kodex.ts`, `quizzes.ts`, `generators*.ts`, `teacher.ts`) se obyčejné
-  věty neobalují, přeloží je `localize()`. Obalují se jen šablony s `${…}`.
+  věty neobalují, přeloží je `localize()`. Obalují se jen šablony s `${…}`
   a slova, která se do šablon vkládají (`tr('dvě místa')`). Zapomenuté najde `src/tests/english.test.ts`.
 - **Slova, se kterými úloha hraje** (Kniha znaků, stromy, police), se nepřekládají doslova. Celý seznam je jeden
   text (`tr('KOS KLOS|BOK BLOK')`) a anglický protějšek musí držet stejná pravidla. Hlídá je

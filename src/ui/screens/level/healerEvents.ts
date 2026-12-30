@@ -52,7 +52,11 @@ export function onHealer(ctx: LevelCtx, ev: HealerEvent, state: HealerState): vo
       const result = done.mode !== 'sort' && done.layout === 'circles' ? ` ${messageWords(done.good)}` : '';
       const next = state.complete ? null : cfg.tasks[state.step];
       // Zkouška, kterou velká brána přidala po chybě (DD-09).
-      if (next?.extra) ctx.echo.say([tr('Ještě jednou, s jinými čísly.')]);
+      if (next?.extra) {
+        // Naváže na repliku kroku („5C. Tam cesta začíná.“), ať ji nepřepíše.
+        ctx.echo.follow([tr('Ještě jednou, s jinými čísly.')]);
+        if (line) ctx.readOn();
+      }
       ctx.announce(next ? tr`Správně.${result} ${next.say}` : tr`Správně.${result}`);
       break;
     }

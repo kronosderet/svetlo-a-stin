@@ -47,6 +47,9 @@ Testy ve Vitestu vykreslují komponenty na serveru: nespouštějí efekty, nezna
 neukážou z konzole. `scripts/pruchod.mjs` proto hru sestaví, podá ji vlastním serverem na volném portu a projde
 ji v nainstalovaném Edge nebo Chrome bez okna, skutečnými kliknutími, dotyky a klávesami. Nic se neinstaluje.
 
+**Měření rozložení v pracovní kopii** (`git worktree` uvnitř repozitáře): vývojový server v ní nenačte písma, protože
+`node_modules` leží nad ní, a měřilo by se s náhradním písmem. Měřte na sestavené hře (`npm run build` a `npm run preview`).
+
 **Kdy ho pustit:** před každým vydáním a po větší změně rozložení, oken, časovačů nebo obrazovky komnaty. V CI
 neběží.
 

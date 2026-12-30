@@ -70,9 +70,15 @@
   let answersEl: HTMLElement | undefined = $state();
   let actionsEl: HTMLElement | undefined = $state();
   const fresh = $derived(!game.playing ? undefined : game.offered ? actionsEl : answers ? answersEl : undefined);
+  /** Úloha, u které stránka k možnostem už sjela: při dalším poslechu zůstane tam, kde ji hráč má. */
+  let answered: typeof task | null = null;
   $effect(() => {
     const el = fresh;
     if (!el) return;
+    if (!game.offered) {
+      if (answered === task) return;
+      answered = task;
+    }
     tick().then(() => {
       const box = el.getBoundingClientRect();
       // data-dock: co všechno drží nad spodním okrajem (trám, případně Echo nad ním).

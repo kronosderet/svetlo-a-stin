@@ -54,10 +54,10 @@ nahrát na libovolný statický hosting (Nasazení v části Pro vývojáře).
 
 - Běží v prohlížeči na počítači, tabletu i telefonu.
 - Jde nainstalovat jako aplikace s vlastní ikonou, která se spouští v celém okně: v Chrome a Edge
-  tlačítkem Nainstalovat hru (na úvodní obrazovce nebo v Nastavení), na Androidu i z nabídky
+  tlačítkem Nainstalovat hru na úvodní obrazovce (v Nastavení Nainstalovat), na Androidu i z nabídky
   prohlížeče, na iPhonu a iPadu v Safari přes Sdílet → Přidat na plochu.
 - Po první návštěvě běží i bez internetu: service worker uloží celou hru (asi 2 MB).
-- Novou verzi nabídne sama. Načte se, až ji hráč potvrdí, a nikdy ne uprostřed komnaty.
+- Novou verzi nabídne sama, a to až mimo komnatu. Načte se, až ji hráč potvrdí.
 - Postup zůstává jen v zařízení. Hra nemá server ani účty a nic neodesílá.
 - Safari na iPhonu a iPadu maže data webů, které nikdo delší dobu neotevřel. Hry přidané
   na plochu se to netýká, proto tam doporučte instalaci a zálohu postupu do souboru.
@@ -77,8 +77,8 @@ se otevírá špatně, tam patří webová verze. Po každé úpravě hry soubor
 - **Postup na jiném počítači:** v Nastavení → Uložit do souboru si ho hráč uloží třeba do svého
   školního OneDrive. V Edge a Chrome si vybere místo sám a hra pak po každé komnatě soubor sama
   doplňuje. Jinde se soubor stáhne. Na jiném počítači ho načte tlačítkem Načíst postup ze souboru
-  na úvodní obrazovce (nebo v Nastavení) a v Edge a Chrome může zapnout průběžné ukládání do téhož
-  souboru. Spojení se souborem platí do zavření stránky a smazání postupu ho zruší.
+  na úvodní obrazovce (v Nastavení Načíst ze souboru) a v Edge a Chrome může zapnout průběžné ukládání
+  do téhož souboru. Spojení se souborem platí do zavření stránky a smazání postupu ho zruší.
 - **Jméno pro učitele:** v Nastavení si hráč může vyplnit jméno. Uloží se do souboru s postupem
   a soubor se podle něj i jmenuje, takže se soubory od celé třídy nepletou.
 - **Učitelský režim:** v Nastavení po zadání PINu, který učitelům posílá autor
@@ -146,6 +146,7 @@ npm run check      # typová kontrola (svelte-check)
 npm run build      # webová aplikace (PWA) do dist/
 npm run preview    # vyzkoušet build na http://localhost:4173 (i s offline režimem)
 npm run build:single  # jeden samostatný HTML soubor do release/
+npm run pruchod    # projde hru v nainstalovaném Edge nebo Chrome, před vydáním
 ```
 
 ### Struktura
@@ -157,9 +158,10 @@ src/
   game/        stav hry: herní třídy, hlášky, postup, učitel, Echo, navigace, PWA
   ui/          komponenty a obrazovky (Svelte 5, SVG)
   audio/       procedurální zvuk (Web Audio, pentatonika)
+  i18n/        jazyk hry a anglický slovník
   tests/       testy celé hry a obsahu po patrech
 docs/          design, plán oprav, playtesty, recenze, architektura, testy
-scripts/       samostatný HTML soubor, výpis chybějících překladů, výřez písma pro logické znaky
+scripts/       samostatný HTML soubor, průchod hrou v prohlížeči, výpis chybějících překladů, výřez písma pro logické znaky
 public/        ikony aplikace
 ```
 

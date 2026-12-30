@@ -38,7 +38,7 @@ const levels: LevelsTask = { mode: 'levels', say: '', levels: 8, target: [3, 7, 
 const runs: RunsTask = { mode: 'runs', say: '', cells: [0, 0, 0, 1, 1, 0] };
 const mix: MixTask = { mode: 'mix', say: '', value: 0xff8800 };
 const shelf: ShelfTask = { mode: 'shelf', say: '', record: { kind: 'picture', scene: 'mesic' }, capacity: 32, sizes: [8, 16, 32], depths: [1, 2, 4] };
-const colored: ShelfTask = { mode: 'shelf', say: '', record: { kind: 'color' }, capacity: 400, sizes: [1, 2], depths: [1, 2, 4] };
+const colored: ShelfTask = { mode: 'shelf', say: '', record: { kind: 'color' }, capacity: 400, sizes: [2, 1], depths: [4, 2, 1] };
 const choice: ChoiceTask = { mode: 'choice', say: '', options: [{ label: 'a', why: 'ne' }, { label: 'b', why: '' }], correct: 1, because: '' };
 const all: MosaicConfig = { tasks: [draw, palette, levels, runs, mix, shelf, colored, choice] };
 
@@ -142,13 +142,13 @@ describe('police s barevným obrazem (V-6, HD-18)', () => {
   const pairs = colored.sizes.flatMap((light) => colored.depths.map((color) => ({ light, color })));
 
   it('jas má jednu oktávu na blok, barva dvě', () => {
-    expect(pairs.map((p) => octavesOf(colored.record, p.light, p.color))).toEqual([256 + 512, 256 + 128, 256 + 32, 64 + 512, 64 + 128, 64 + 32]);
+    expect(pairs.map((p) => octavesOf(colored.record, p.light, p.color))).toEqual([64 + 32, 64 + 128, 64 + 512, 256 + 32, 256 + 128, 256 + 512]);
   });
 
   it('nejvěrnější záznam, který se vejde, je jediný: jas pro každý bod a barva po blocích 2 × 2, ať oko váží jas jakkoli', () => {
     for (const capacity of [384, 400, 575]) {
       const task = { ...colored, capacity };
-      expect(bestShelf(task)).toEqual({ size: 0, depth: 1 });
+      expect(bestShelf(task)).toEqual({ size: 1, depth: 1 });
       for (const weight of [0.5, 1, 2, 6, 20]) {
         const fits = pairs.filter((p) => octavesOf(colored.record, p.light, p.color) <= capacity).map((p) => ({ ...p, error: photoError(p.light, p.color, weight) }));
         fits.sort((a, b) => a.error - b.error);
@@ -164,9 +164,15 @@ describe('police s barevným obrazem (V-6, HD-18)', () => {
     expect(errorOf(colored.record, 2, 1)).toBeGreaterThan(9 * errorOf(colored.record, 1, 2));
   });
 
-  it('na začátku se nic nezahodilo: záznam je předloha sama a na polici se nevejde', () => {
+  it('začíná nejhrubším záznamem: hrany jsou rozpadlé a ke správné volbě vedou dva tahy', () => {
     const st = initMosaic({ tasks: [colored] });
-    expect([colored.sizes[st.size], colored.depths[st.depth]]).toEqual([1, 1]);
+    expect([colored.sizes[st.size], colored.depths[st.depth]]).toEqual([2, 4]);
+    const best = bestShelf(colored);
+    expect(best.size).not.toBe(st.size);
+    expect(best.depth).not.toBe(st.depth);
+  });
+
+  it('bez zahození je záznam předloha sama a na polici se nevejde', () => {
     expect(photoRecord(1, 1)).toEqual(PHOTO);
     expect(photoError(1, 1)).toBe(0);
     expect(octavesOf(colored.record, 1, 1)).toBeGreaterThan(colored.capacity);

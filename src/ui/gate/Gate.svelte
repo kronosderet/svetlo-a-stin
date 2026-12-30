@@ -93,7 +93,11 @@
   let wrapEl: HTMLElement | undefined = $state();
   $effect(() => {
     if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
-    if (hl && 'node' in hl) showInside(wrapEl, '.hl');
+  });
+  /** Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu. */
+  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : null);
+  $effect(() => {
+    if (hintSpot) showInside(wrapEl, '.hl');
   });
   const nodeNo = (id: string) => circuit.nodes.findIndex((g) => g.id === id) + 1;
   const seatPlace = $derived(seat ? tr`${Number(seat.key.split(':')[1]) + 1}. vstup runy ${nodeNo(seat.node)}` : '');
@@ -462,8 +466,14 @@
       min-height: 26px;
     }
   }
-  /* Nízké okno školního počítače, úloha s předlohou (III-14): runy vedle Zkoušky, ať není pod trámem. */
-  @media (min-width: 900px) and (min-height: 501px) and (max-height: 820px) {
+  /* Nízké okno školního počítače, úloha s předlohou (III-14): panel se Zkouškou stojí vedle obvodů i s poznámkou
+     o závoji. V užším okně se vedle nich nevejde, runy proto stojí vedle Zkoušky, ať není pod trámem. */
+  @media (min-width: 1196px) and (min-height: 501px) and (max-height: 820px) {
+    .bench.with-ref + .side .veil-note {
+      max-width: 160px;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1195px) and (min-height: 501px) and (max-height: 820px) {
     .bench.with-ref + .side {
       flex-flow: row wrap;
       justify-content: center;

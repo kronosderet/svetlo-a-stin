@@ -1,7 +1,7 @@
 # Patro V: Archiv Hlasů (koncept)
 
-**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, je ve hře od verze 0.5 beta, Finále
-zatím ne (kap. 9, tam jsou i rozhodnutí, ve kterých se stavba od konceptu liší). Nahrazuje osnovu Aktu V ze 17. 11. 2026
+**Stav:** koncept z 29. 11. 2026. Celé patro, V-0 až V-15, je ve hře od verze 0.5 beta, Finále od verze 0.6 beta
+([FINALE.md](FINALE.md)). Rozhodnutí, ve kterých se stavba od konceptu liší, jsou v kap. 9. Nahrazuje osnovu Aktu V ze 17. 11. 2026
 (docs/PLAN.md, kap. 6, tam zůstal jen přehled). Podklady:
 - hodiny sexty „Šestnáctková soustava a kódování“ a „Digitalizace a komprese“ (ŠVP 7.2.3, září);
 - osnova ze 17. 11. a rozhodnutí, která čekala na přípravu patra V (docs/PLAN-OPRAV.md, kap. 3.3);
@@ -207,7 +207,8 @@ otevřou: glyf je čtveřice krystalů. Beze změny proti osnově ze 17. 11.
   3. zpráva se nevejde o kousek: text se smí zapsat kratšeji, ale nic se z něj nezahazuje;
   4. **ztrátově (zahodit, co oko nepozná):** barevný obraz 16 × 16 má na bod tři oktávy, jednu pro jas a dvě
      pro barvu, dohromady 768, a police unese 400. Hráč nastaví dvě volby: jas (každý bod, nebo blok 2 × 2) a barvu
-     (každý bod, blok 2 × 2, blok 4 × 4). Vedle předlohy vidí živý záznam a velikost jako součet, třeba
+     (každý bod, blok 2 × 2, blok 4 × 4). Začíná nejhrubším záznamem, takže nejdřív uvidí rozpadlé hrany a pak
+     zjemňuje, kolik se vejde. Vedle předlohy vidí živý záznam a velikost jako součet, třeba
      „jas 256 + barva 128 = 384 oktáv“. To je také nejvěrnější záznam, který se vejde.
 - **Aha:** oko je citlivější na jas než na barvu, proto JPEG ukládá barvu hruběji. Co ztrátová
   komprese zahodí, už se nevrátí.
@@ -354,7 +355,7 @@ Patro V se stavělo ve větvi `patro-v` a do `main` přišlo až hotové jako ve
 | 4 | Mozaika s policí: V-4 obraz, V-5 zvuk (Web Audio), V-6 komprese | hotovo (29. 12. 2026) |
 | 5 | V-7 Poslední zpráva, konec prototypu po bráně Archivu | hotovo (29. 12. 2026) |
 | 6 | Hlubší síně V-8 až V-15 (nový archetyp Léčitel) | hotovo (29. 12. 2026) |
-| 7 | Finále, Zpěv Srdce | |
+| 7 | Finále, Zpěv Srdce | hotovo (29. 12. 2026), viz [FINALE.md](FINALE.md) |
 | 8 | Vydání 0.5 beta: README, CHANGELOG, playtest v prohlížeči, překlad do angličtiny, sloučení do `main` | hotovo (29. 12. 2026), Finále přišlo v 0.6 beta |
 
 Rozhodnutí etapy 1, která koncept nechal otevřená:
@@ -426,8 +427,8 @@ Rozhodnutí při opravách po recenzi celé hry (0.6 beta, `docs/RECENZE-CELA-HR
   a velikost obrazu ve V-7 (říká ji závěr části). Z kvízů vypadly otázky, které učí totéž co úloha: velikost obrazu
   ve V-4, krátký zápis řady ve V-6 a jméno tabulky ve V-7. První dvě zůstaly v `generators5.ts`: kvíz je
   nepoužívá, hodí se do pracovního listu (DD-11).
-- **Ztrátový zápis ve V-6 je police, ne výběr ze tří karet** (HD-18, DD-17). Začíná u obrazu, ze kterého se nic
-  nezahodilo (768 oktáv). Pod každou volbou stojí, kolik zabere („Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv“).
+- **Ztrátový zápis ve V-6 je police, ne výběr ze tří karet** (HD-18, DD-17). Začíná nejhrubším záznamem jako
+  ostatní police: hráč nejdřív uvidí rozpadlé hrany a ke správné volbě vedou dva tahy, ne jediný. Pod každou volbou stojí, kolik zabere („Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv“).
   Los mění jen velikost police (384, 400, 448 nebo 512). Od 384 do 575 oktáv vyjde pokaždé 256 + 128, ať se jas proti
   barvě váží jakkoli: jemnější v jasu ani v barvě se nic nevejde. Větší police by unesla i hrubý jas s jemnou barvou
   (64 + 512 = 576) a o věrnosti by rozhodla jen váha v hodnocení, proto ji hra nedá. Odchylka váží jas a dvě čísla

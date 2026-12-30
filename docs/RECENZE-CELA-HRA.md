@@ -111,3 +111,37 @@ KS-09 (fokus v dialozích), KS-13 až KS-16, KS-18, KS-21 až KS-24 a zbylé ní
   a čtením textů.
 - Střední a nízké nálezy jsem ověřil namátkou (DD-02 až DD-08, DD-12, DD-13, HD-04, HD-06, HD-12, HD-16, KS-04
   až KS-07, KS-11, KS-12). U ostatních platí jistota, kterou uvádí jejich autor.
+
+## 7. Stav oprav
+
+Stav k 30. 12. 2026. Kapitoly 1 až 6 popisují hru před opravami a zůstávají beze změny.
+
+**Ze 76 nálezů je 75 opravených a všechny opravy vyšly ve verzi 0.6 beta** spolu s Finále. Co se změnilo pro hráče
+a pro učitele, je v [CHANGELOG.md](../CHANGELOG.md), rozhodnutí při opravách v [PATRO-V.md](PATRO-V.md), kap. 9, a ve
+[FINALE.md](FINALE.md), kap. 7.
+
+**HD-19 zůstává záměrně bez změny.** Návrh chtěl dát nejlehčí úlohu z Kříže hlídačů (V-9) do brány V-7. Brána ale
+ověřuje, co hráč zná ze základní cesty, a hlídače potká až v Hlubších síních. Nová mechanika v bráně by navíc
+prodloužila patro, které se kvůli HD-04 zkracovalo.
+
+**Odpovědi na otázky z kapitoly 5:**
+
+1. **Opravit nejdřív vydanou verzi?** Ne, verze 0.5.1 nevznikla. Všech šest vysokých nálezů je opravených společně
+   s Finále v 0.6 beta.
+2. **Zkracovat patro V, nebo přiznat dvě hodiny?** Obojí. Základní cesta má 48 úloh místo 61 a 11 otázek místo 14
+   a karta pro učitele počítá se dvěma vyučovacími hodinami (V-0 až V-3 a V-4 až V-7). Další úlohu po chybném
+   rozhodnutí (DD-09) brány V-7 a V-15 přidají, ale jen tomu, kdo chyboval, takže patro ostatním neprodlouží.
+3. **Jak má hra skončit?** Vlastní píseň je poslední tah hry: otázky jsou před ní a hned po ní přijde epilog. Delší
+   píseň Srdce přijme, Echo naznačí, že jde kratší, a hráč si vybere, jestli ji zkrátí. Epilog má tři krátké obrazovky
+   a z mapy se k němu dá vrátit. Původní rozhodnutí tím mění [FINALE.md](FINALE.md), kap. 7.
+
+**Co zůstává neověřené** (opravy jsou zkontrolované testy, čtením a v prohlížeči Edge bez okna):
+
+- zvuk poslechem,
+- skutečný telefon a tablet,
+- Safari a Firefox,
+- čtečka obrazovky,
+- slabý školní počítač,
+- tisk shrnutí a pracovních listů na papír,
+- hodina se třídou: patro V a Finále žáci ještě nehráli a časy jsou odhady,
+- angličtina očima rodilého mluvčího.

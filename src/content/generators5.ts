@@ -378,15 +378,16 @@ export const messageTask = (at = 0): ChoiceTask => {
 export const COLOR_CAPACITIES = [384, 400, 448, 512] as const;
 /**
  * Ztrátově: barevný obraz jako jas a barva zvlášť, dvě páčky s bloky a police, na kterou se celý nevejde (HD-18).
- * Páčky začínají u obrazu, ze kterého se nic nezahodilo.
+ * Páčky začínají u nejhrubšího záznamu.
  */
 export const colorShelf = (capacity: number = 400): ShelfTask => ({
   mode: 'shelf',
   say: tr`Každý z 256 bodů obrazu má místo tří světel jednu oktávu (bajt) pro jas a dvě pro barvu. Police unese ${capacity}. Co zapsat hruběji, aby to bylo poznat co nejmíň?`,
   record: { kind: 'color' },
   capacity,
-  sizes: [1, 2],
-  depths: [1, 2, 4],
+  // Od nejhrubšího jako ostatní police: hráč nejdřív uvidí rozpadlé hrany a pak zjemňuje, kolik se vejde.
+  sizes: [2, 1],
+  depths: [4, 2, 1],
   hints: [
     'Zkoušej bloky pro jas i pro barvu a porovnávej záznam s předlohou. Čeho si oko všimne dřív, rozpadlých hran, nebo hrubší barvy?',
     'Jas drží hrany a zabere třetinu místa, barva dvě třetiny. Co z toho mohou mít sousední body společné?',

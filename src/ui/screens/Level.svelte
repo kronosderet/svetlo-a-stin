@@ -66,7 +66,7 @@
   import { onSong } from './level/songEvents';
   import { commonKey, puzzleKey } from './level/keys';
   import { catchFocus } from '../actions';
-  import { dockTop, freeView, scrollNeeded, scrollPage } from '../reveal';
+  import { dockTop, freeView, revealQuiz, scrollNeeded, scrollPage } from '../reveal';
   import { tr } from '../../i18n';
 
   let { id }: { id: string } = $props();
@@ -274,6 +274,9 @@
     rotateTip = false;
     clearTimeout(tipTimer);
     tick().then(() => {
+      // Otevřený kvíz (otočení telefonu, zkratka rovnou k otázkám) má přednost před začátkem desky.
+      const quiz = stageEl?.querySelector<HTMLElement>('.quiz');
+      if (quiz) return revealQuiz(quiz, true);
       if (!matchMedia(PHONE_LANDSCAPE).matches) {
         // Kvíz uprostřed komnaty (F-3) nechal stránku posunutou dolů: další část začíná zadáním.
         scrollPage(Math.min(0, stageEl?.getBoundingClientRect().top ?? 0), true);

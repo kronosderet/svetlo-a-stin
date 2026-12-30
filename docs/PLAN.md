@@ -391,8 +391,8 @@ Otevírají se po jedné, brána až po komnatě 6: zkouší všechno, co zákla
 vejde zhruba do jedné vyučovací hodiny. **Hlubší síně** 8–15 mají rozsvícenou i horní stranu glyfu,
 jsou nepovinné a otevírají se po bráně patra, pak po jedné. Patří do nich látka, kterou sexta
 nutně nepotřebuje, ale je škoda o ni přijít (odčítání, násobení, dělení, šestnáctková soustava).
-Komnata 15 (glyf 1111) je velká brána patra. Akty I až IV jsou rozdělené takto a mají všech
-16 komnat. Akt V má osnovu ve stejném rozdělení, ve hře zatím není. Sloupec *Nové* označuje jediný nový koncept levelu.
+Komnata 15 (glyf 1111) je velká brána patra. Akty I až V jsou rozdělené takto a mají všech
+16 komnat, Finále má čtyři komnaty bez Hlubších síní. Sloupec *Nové* označuje jediný nový koncept levelu.
 
 ### Akt I — Předsíň Prvního Světla (bit a počítání)
 

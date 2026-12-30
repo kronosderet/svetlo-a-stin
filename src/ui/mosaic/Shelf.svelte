@@ -115,6 +115,8 @@
         {#if secret}{tr`Záznam: ? oktáv. Police unese ${task.capacity}.`}
         {:else}{tr`Záznam: ${loadWords(task, size, depth)}. Police unese ${task.capacity}${over ? tr(', nevejde se') : ''}.`}{/if}
       </span>
+      <!-- Jen pro čtečku: co se s obrazem po přepnutí páčky stalo, vidící hráč to má před očima. -->
+      {#if colored}<span class="visually-hidden">{lookWords(size, depth)}</span>{/if}
     </div>
   </div>
 </div>

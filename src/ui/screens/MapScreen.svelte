@@ -480,9 +480,11 @@
   .pin.tr {
     right: 12px;
   }
+  /* Dole: nahoře by střelka procházela nápisem poslední záložky pater. */
   .compass {
     position: absolute;
-    top: 18px;
+    bottom: 18px;
+    pointer-events: none;
     right: 26px;
     width: 64px;
     height: 64px;
@@ -507,9 +509,6 @@
   }
   /* Přepínač pater: záložky vlepené do mapy */
   .floors {
-    /* Nad kompasem: ten jinak leží přes poslední záložku a bere jí dotek. */
-    position: relative;
-    z-index: 1;
     display: flex;
     justify-content: center;
     gap: 8px;
@@ -519,7 +518,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 16px;
     border: 1.5px solid var(--ink-muted);
     border-radius: 4px;
@@ -782,10 +781,19 @@
   .floor {
     white-space: nowrap;
   }
-  @media (max-width: 560px) {
+  /* Kompas jen na široké mapě: na užší by dole ležel přes poslední síně. */
+  @media (max-width: 899px) {
+    .compass {
+      display: none;
+    }
+  }
+  /* Ve dvou úzkých sloupcích by razítko Vstoupit zakrylo konec názvu Hlubší síně. */
+  @media (max-width: 740px) {
     .deep-grid {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  @media (max-width: 560px) {
     /* Statistika pod sebou: oddělovač by jinak mohl začínat řádek. */
     .stats {
       flex-direction: column;
@@ -793,9 +801,6 @@
       gap: 0;
     }
     .stats .sep {
-      display: none;
-    }
-    .compass {
       display: none;
     }
     .name {

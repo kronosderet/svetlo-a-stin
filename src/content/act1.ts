@@ -201,7 +201,7 @@ const levels: LevelDef[] = [
       ],
       firstReveal: 'Osm. Sedí to s tvým odhadem?',
       step: { 2: 'Osm, čtyři, dvě, jedna. Víc vah tu není.' },
-      complete: 'Čtyři váhy. Víc oltář nechce.',
+      complete: 'Čtvrté číslo sedí. Víc jich oltář nechce.',
       solved: [
         'Čtyři krystaly: šestnáct kombinací, váhy od nuly do patnácti.',
         'Předsíň se probouzí.',

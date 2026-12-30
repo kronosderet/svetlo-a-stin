@@ -77,7 +77,11 @@
   let wrapEl: HTMLElement | undefined = $state();
   $effect(() => {
     if (turning) showInside(wrapEl, `[data-seat="${turning}"]`);
-    if (hl && 'node' in hl) showInside(wrapEl, '.hl');
+  });
+  /** Kámen nebo krystal, na který ukázka kroku míří: deska se posune jen k nové ukázce, ne po každém tahu. */
+  const hintSpot = $derived(!hl ? null : 'node' in hl ? hl.node : 'input' in hl ? `vstup ${hl.input}` : null);
+  $effect(() => {
+    if (hintSpot) showInside(wrapEl, '.hl');
   });
   /** Dotek na točitý kámen: pootočí se a nabídka pod deskou patří jemu. */
   function onSocket(key: string) {
