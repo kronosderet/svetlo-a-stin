@@ -60,6 +60,7 @@ neběží.
 | okna | Kodex, Nastavení a epilog (i Kodex nad epilogem): fokus je po otevření uvnitř, Tab ani Shift+Tab neuteče, Escape okno zavře a vrátí fokus na tlačítko, které ho otevřelo |
 | odchod uprostřed děje | odchod uprostřed úvodu, který Echo čte, uprostřed písně, přitékání, pauzy v úloze a pauzy mezi dvěma částmi smíšené komnaty (III-2), před hláškou o chybě a před vítěznou deskou; na telefonu na šířku 740 × 360 odchod s výzvou otočit telefon na obraze, po otočení na výšku a zpátky (I-4): na mapě už nic nezazní, nedoběhne žádný časovač a postup se nezmění |
 | kvíz po otočení telefonu | kvíz v I-3 otevřený na telefonu na šířku 844 × 390, otočený na výšku a zpátky: otázka i všechny možnosti jsou pokaždé na obraze nad trámem |
+| Enter po kliknutí a listování | Enter po kliknutí na vstup spustí Zkoušku (IV-1), po kliknutí na Zvuk patří jemu (II-0); ve volné hře III-2 listuje na šipce až na kraj a neotevře výsledek; deska otevřená znovu, než zmizí, má fokus a po zavření ho vrátí |
 | hra | jedna komnata z každého archetypu (`ARCHETYPES`) dohraná podle ukázky kroku až k vítězné desce na počítači, I-7 dotyky na telefonu; v I-1 i cesta z desky zpátky do komnaty a dveřmi do další |
 | hra F-3 | na telefonu 375 × 667 začíná každá úloha zadáním na obraze, i po kvízu uprostřed komnaty |
 

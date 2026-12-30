@@ -105,9 +105,10 @@ Příklad: hráč v Přílivu (II-6) sklopí páku posunu vlevo.
    vítěznou desku s pečetěmi (`src/ui/altar/LevelComplete.svelte`).
 
 Klávesy hádanky (číslice na kotouče, šipky na páky, Enter na potvrzení a Zkoušku, T na tep) obsluhuje
-`puzzleKey()` v `src/ui/screens/level/keys.ts`. Tlačítko, na které hráč došel klávesnicí, si Enter stiskne samo, po
-kliknutí nebo doteku potvrzuje Enter hádanku. Rozliší je `byKeyboard()` v `keyboardFocus.ts` podle chvíle, kdy tlačítko
-dostalo fokus: `:focus-visible` hlásí prohlížeč při stisku klávesy i u tlačítka, na které se kliklo.
+`puzzleKey()` v `src/ui/screens/level/keys.ts`. Komu patří Enter, rozhoduje `ownsEnter()`
+v `keyboardFocus.ts`: tlačítku, na které hráč došel klávesnicí, a vždycky tlačítkům, která na odpovědi nic nemění (Echo,
+trám, lišta, poslech, úder). Po kliknutí nebo doteku na krystal, kámen či volbu potvrzuje Enter hádanku. Nové vedlejší
+tlačítko na desce patří do seznamu `ASIDE`, hlídá to `src/tests/roomUi.test.ts`.
 
 Hra se vytváří v `Level.svelte` (`createGame()`) při každém vstupu do komnaty. `App.svelte` obaluje
 komnatu blokem `{#key}`, takže nový pokus (Začít znovu) postaví komnatu od nuly, s novou hrou a novým

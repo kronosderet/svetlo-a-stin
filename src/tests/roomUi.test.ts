@@ -12,6 +12,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import appCss from '../app.css?raw';
 import echoBubbleSrc from '../ui/EchoBubble.svelte?raw';
 import settingsSrc from '../ui/SettingsPanel.svelte?raw';
+import completeSrc from '../ui/altar/LevelComplete.svelte?raw';
+import focusSrc from '../ui/screens/level/keyboardFocus.ts?raw';
+import keysSrc from '../ui/screens/level/keys.ts?raw';
 import levelSrc from '../ui/screens/Level.svelte?raw';
 import deskSrc from '../ui/gate/Desk.svelte?raw';
 import gateSrc from '../ui/gate/Gate.svelte?raw';
@@ -362,6 +365,45 @@ describe('kvíz po otočení telefonu a ukázka kroku', () => {
 
   it('Brána i Dílna posunou desku i k točitému kameni, kterého se hráč dotkl naposledy', () => {
     for (const path of ['../ui/gate/Gate.svelte', '../ui/machine/Workshop.svelte']) expect(boards[path], path).toContain('`zdroj ${hl.socket}`');
+  });
+});
+
+describe('Enter po kliknutí myší: tlačítko, nebo hádanka', () => {
+  const boards = import.meta.glob('../ui/{cascade,gate,healer,machine,mosaic,song,tide}/**/*.svelte', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  /** Prvky odpovědi: po kliknutí na ně potvrdí Enter desku. */
+  const ANSWER = ['spark', 'input', 'socket', 'stone-rune', 'cell', 'choice', 'octave', 'option', 'opt', 'face', 'leaf', 'shelf', 'line', 'card', 'lever'];
+  const aside = /const ASIDE = '([^']+)'/.exec(focusSrc)![1].split(', ').map((c) => c.slice(1));
+
+  it('keys.ts se na :focus-visible až při stisku neptá, to by po kliknutí platilo taky', () => {
+    expect(keysSrc).not.toContain(':focus-visible');
+    expect(keysSrc.match(/ownsEnter\(/g)!.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('každé tlačítko na desce je prvek odpovědi, vedlejší (ASIDE), nebo hlavní', () => {
+    const unknown: string[] = [];
+    let seen = 0;
+    for (const [path, src] of Object.entries(boards)) {
+      // Epilog leží nad komnatou a klávesy hádanky v něm mlčí.
+      if (path.endsWith('Epilogue.svelte')) continue;
+      for (const [, attrs] of src.split('<style')[0].matchAll(/<button\b([\s\S]*?)onclick=/g)) {
+        seen++;
+        const names = (/class="([^"]*)"/.exec(attrs)?.[1] ?? '').split(/[\s{}]+/);
+        const kinds = [ANSWER, aside, ['btn-primary', 'btn-lg']].map((list) => names.some((n) => list.includes(n)));
+        // Krokovač výšky (Stepper) má druhou šipku bez třídy a mimo Tab.
+        if (!kinds.some(Boolean) && !attrs.includes('tabindex="-1"')) unknown.push(`${path}: ${names.join(' ')}`);
+        if (kinds[0] && kinds[1]) unknown.push(`${path}: ${names.join(' ')} je obojí`);
+      }
+    }
+    expect(seen).toBeGreaterThan(25);
+    expect(unknown).toEqual([]);
+  });
+});
+
+describe('výsledek otevřený znovu dřív, než zmizel', () => {
+  it('vítězná deska i epilog si fokus vezmou zpátky a po zavření ho komnata vrátí tam, odkud se otevřely', () => {
+    expect(completeSrc).toContain('onintrostart={back} onoutrostart={() => (leaving = true)}');
+    expect(levelSrc).toMatch(/resultFrom = document\.activeElement;\s*showComplete = true;/);
+    expect(levelSrc).toMatch(/const from = returned && resultFrom instanceof HTMLElement[^;]*: titleEl;\s*from\?\.focus\(/);
   });
 });
 

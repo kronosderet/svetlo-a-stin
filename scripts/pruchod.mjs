@@ -470,6 +470,55 @@ const turning = {
   },
 };
 
+/** Klávesy v komnatě: komu patří Enter po kliknutí myší a kde je fokus při listování volnou hrou a po zavření desky. */
+const keyboard = {
+  name: 'Enter po kliknutí a listování klávesnicí',
+  open: (game) => ({ ...DESKTOP, storage: storage(game, 'cs', { done: allRooms(game) }) }),
+  async run(page, game, url) {
+    const focused = () => page.eval(() => document.activeElement?.getAttribute('aria-label') ?? walk.label(document.activeElement));
+    const dialog = (open) => page.until(open ? 'výsledek se neotevřel' : 'výsledek se nezavřel', (want) => !!document.querySelector('[role="dialog"]') === want, [open]);
+
+    page.where = 'IV-1, Enter po kliknutí na vstup';
+    await openRoom(page, game, url, 'IV-1');
+    const input = () => page.eval(() => document.querySelector('.stage button.input').getAttribute('aria-label'));
+    const before = await input();
+    await page.click('.stage button.input');
+    const lit = await input();
+    if (lit === before) page.fail('kliknutí vstup nepřepnulo');
+    await page.press('Enter');
+    if ((await input()) !== lit) page.fail('Enter přepnul vstup zpátky, místo aby spustil Zkoušku');
+
+    page.where = 'II-0, Enter po kliknutí na tlačítko mimo desku';
+    await openRoom(page, game, url, 'II-0');
+    const sound = () => page.eval(() => JSON.parse(localStorage.getItem('svetlo-stin.settings.v1')).sound);
+    const was = await sound();
+    await page.click('.level .topbar .tools .icon-btn.hide-xs');
+    if ((await sound()) === was) page.fail('kliknutí zvuk nepřepnulo');
+    await page.press('Enter');
+    if ((await sound()) !== was) page.fail('Enter patřil hádance místo tlačítku Zvuk a potvrdil prázdnou desku');
+
+    page.where = 'III-2, listování volnou hrou';
+    await openRoom(page, game, url, 'III-2');
+    await play(page);
+    // Deska otevřená znovu, než stihla zmizet (mizí 200 ms): fokus je v ní a po zavření zase v komnatě.
+    await page.press('Escape');
+    await page.press('Enter');
+    await page.until('znovu otevřená deska nemá fokus', () => !!document.querySelector('[role="dialog"]')?.contains(document.activeElement), [], 2000);
+    await page.press('Escape');
+    await dialog(false);
+    await page.until('po zavření desky zůstal fokus jen na stránce', () => document.activeElement !== document.body, [], 2000).catch((e) => page.fail(e.message));
+    const total = await page.eval(() => document.querySelectorAll('.browse .pip').length);
+    for (let k = 0; k < 40 && (await focused()) !== 'Předchozí úloha'; k++) await page.press('Tab');
+    for (let k = 0; k < total; k++) {
+      await page.press('Enter');
+      await sleep(60);
+      if (await page.eval(() => !!document.querySelector('[role="dialog"]'))) return page.fail(`${k + 1}. Enter na šipce místo další úlohy otevřel výsledek`);
+      if (!(await page.eval(() => !!document.activeElement?.closest('.browse')))) return page.fail(`po ${k + 1}. stisku Enter fokus opustil listování, má ho ${await focused()}`);
+    }
+    if ((await focused()) !== 'Úloha 1') page.fail(`na kraji listování měl fokus převzít kosočtverec první úlohy, má ho ${await focused()}`);
+  },
+};
+
 /** Komnata dohraná podle ukázky kroku až k vítězné desce; výsledek je v uloženém postupu. */
 async function playRoom(page, game, url, id, options) {
   page.where = id;
@@ -547,6 +596,7 @@ const WALKS = [
   leaving('odchod uprostřed děje', DESKTOP, LEAVING),
   leaving(`odchod uprostřed děje na telefonu ${PHONE_WIDE.width} × ${PHONE_WIDE.height}`, PHONE_WIDE, LEAVING_PHONE),
   turning,
+  keyboard,
   finale,
   phoneRoom,
   ...Object.entries(ARCHETYPES).map(played),

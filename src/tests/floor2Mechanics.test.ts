@@ -374,25 +374,29 @@ describe('F2: hláška po chybném potvrzení', () => {
 describe('F2: Potvrdit na desce a z klávesnice', () => {
   /** Tlačítko pro instanceof v keys.ts (testy běží bez DOM); visible = co o něm prohlížeč právě říká. */
   class Button {
-    constructor(public visible: boolean) {}
+    constructor(public visible: boolean, readonly onBoard = true) {}
     matches(query: string): boolean {
       return query === ':focus-visible' && this.visible;
     }
+    closest(query: string): unknown {
+      return query === '.stage' && this.onBoard ? this : null;
+    }
   }
   /** Stránka, na které prvky dostávají fokus z klávesnice nebo kliknutím. */
-  const listeners: Record<string, (e: { target: unknown }) => void> = {};
+  const listeners: Record<string, (e: { target: unknown; composedPath: () => unknown[] }) => void> = {};
   watchFocus({ addEventListener: (type: string, on: never) => void (listeners[type] = on) } as unknown as Document);
+  const send = (type: string, target: unknown) => listeners[type]({ target, composedPath: () => [target] });
   /** Hráč na tlačítko došel klávesou Tab. */
   const tabbed = () => {
     const b = new Button(true);
-    listeners.focusin({ target: b });
+    send('focusin', b);
     return b;
   };
   /** Hráč na tlačítko klikl. Při stisku klávesy pak prohlížeč hlásí :focus-visible i u něj. */
-  const clicked = () => {
-    const b = new Button(false);
-    listeners.pointerdown({ target: b });
-    listeners.focusin({ target: b });
+  const clicked = (onBoard = true) => {
+    const b = new Button(false, onBoard);
+    send('pointerdown', b);
+    send('focusin', b);
     b.visible = true;
     return b;
   };
@@ -420,9 +424,20 @@ describe('F2: Potvrdit na desce a z klávesnice', () => {
     g.pull('shr');
     const lever = tabbed();
     expect(puzzleKey(g, enter(lever))).toBe(false);
+    // Tah prstem jinde po stránce fokus nebere, takže páka si Enter nechá.
+    send('pointerdown', {});
+    expect(puzzleKey(g, enter(lever))).toBe(false);
     // Fokus už na páce je, focusin tedy nepřijde.
-    listeners.pointerdown({ target: lever });
+    send('pointerdown', lever);
     expect(puzzleKey(g, enter(lever))).toBe(true);
+  });
+
+  it('tlačítko mimo desku (Echo dál, Nápověda, Kodex) si Enter nechá i po kliknutí: nehotovou desku nepotvrdí', () => {
+    vi.stubGlobal('HTMLButtonElement', Button);
+    const { g, events } = game();
+    g.pull('shr');
+    expect(puzzleKey(g, enter(clicked(false)))).toBe(false);
+    expect(tideEvents(events).filter((e) => e.type === 'wrong')).toHaveLength(0);
   });
 
   it('deska II-11 má Potvrdit, ostatní Příliv ne', () => {

@@ -338,7 +338,7 @@
   {/key}
 
   <!-- Nejširší deska: sloupce po 76 px (největší buňka), sloupec znamének, hodnoty a okraje. -->
-  <section class="main" style:--board-max="{(width + (spout ? 1 : 0)) * 76 + 28 + (values ? 76 : 0) + 24}px">
+  <section class="main" class:crowded={pick && values} style:--board-max="{(width + (spout ? 1 : 0)) * 76 + 28 + (values ? 76 : 0) + 24}px">
     <header class="task">
       <p class="task-text carved">{pres.task}</p>
       <Pips total={cfg.tasks.length} done={game.state.step} />
@@ -1029,6 +1029,13 @@
       grid-row: 4;
       align-self: start;
       margin: 0;
+    }
+  }
+  /* Velký telefon na šířku a malé okno: vedle kroniky a legendy by na vypínače kopií (II-10) nezbylo místo. */
+  @media (min-width: 900px) and (max-width: 1020px) and (max-height: 820px) {
+    .with-ledger .crowded {
+      grid-template-columns: minmax(0, var(--board-max)) 170px;
+      column-gap: 16px;
     }
   }
   @media (max-height: 820px) {

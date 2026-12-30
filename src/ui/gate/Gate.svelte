@@ -552,6 +552,16 @@
     font-family: var(--font-mono);
     color: var(--lumen);
   }
+  /* Telefon: těsnější tlačítka, ať i s moderní značkou nepřibude řada. */
+  @media (max-width: 560px) {
+    .choices {
+      gap: 6px;
+    }
+    .choice {
+      gap: 6px;
+      padding-inline: 6px 10px;
+    }
+  }
   /* Nízké okno: šest run do dvou řad místo tří, ať nabídka nekončí pod trámem. */
   @media (min-width: 900px) and (max-height: 820px) {
     .choices {

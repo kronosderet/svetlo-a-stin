@@ -127,6 +127,8 @@
    * kterým se k desce vrátí. Po vyřešení se deska ukáže sama.
    */
   let returned = $state(false);
+  /** Prvek, který měl fokus, když se výsledek otevřel. */
+  let resultFrom: Element | null = null;
   /** Po vyřešení se ještě chvíli dívá na hotovou hádanku (vlna světla, poslední úloha), pak přijde deska. */
   let resultTimer: ReturnType<typeof setTimeout> | undefined;
   /** Replika Echa po návratu z vítězné desky do otevřené komnaty. */
@@ -749,6 +751,7 @@
     if (!result || showComplete) return;
     // Píseň puštěná ve volné hře by zněla dál pod epilogem, který zpívá svou.
     if (game.kind === 'song') game.stop();
+    resultFrom = document.activeElement;
     showComplete = true;
     sound.playReveal();
   }
@@ -762,9 +765,10 @@
   /** Z výsledku zpátky do vyřešené komnaty, ať v ní hráč může dál experimentovat. */
   function backToRoom() {
     showComplete = false;
-    // Deska se otevřela sama, takže fokus nemá kam se vrátit: dostane ho nadpis, jako po příchodu.
-    // Kdo ji otevřel tlačítkem Pokračovat, tomu ho vrátí sama deska (modal v actions.ts).
-    if (!returned) titleEl?.focus({ preventScroll: true });
+    // Poprvé se deska otevřela sama, takže fokus nemá kam se vrátit: dostane ho nadpis, jako po příchodu. Podruhé
+    // prvek, ze kterého ji hráč otevřel. Samo okno (modal) si pamatuje první otevření, když ho hráč vrátí dřív, než zmizí.
+    const from = returned && resultFrom instanceof HTMLElement && resultFrom.isConnected && resultFrom !== document.body ? resultFrom : titleEl;
+    from?.focus({ preventScroll: true });
     if (returned) return;
     returned = true;
     echo.say([READY_LINE]);

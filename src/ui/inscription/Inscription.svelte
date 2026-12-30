@@ -506,7 +506,7 @@
     }
   }
   /* Tablet na šířku s lištami prohlížeče: nápis i kotouče nižší jako na telefonu, ať je vidět i porovnání. */
-  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 720px) {
+  @media (min-width: 900px) and (max-width: 1100px) and (min-height: 501px) and (max-height: 750px) {
     .with-book .wall-label {
       display: none;
     }

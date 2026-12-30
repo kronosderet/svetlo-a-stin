@@ -441,6 +441,19 @@
     font-family: var(--font-mono);
     color: var(--lumen);
   }
+  /* Telefon: těsnější tlačítka, ať i s moderní značkou nepřibude řada. */
+  @media (max-width: 560px) {
+    .choices {
+      gap: 6px;
+    }
+    .choice {
+      gap: 6px;
+      padding-inline: 6px 10px;
+    }
+    .many .choice {
+      padding-inline: 5px 8px;
+    }
+  }
   .hl {
     outline: 3px solid var(--ok);
     outline-offset: 3px;

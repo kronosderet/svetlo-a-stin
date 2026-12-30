@@ -86,6 +86,14 @@
     }
   }
 
+  /** Zavřená deska ještě 200 ms mizí. Otevřená znovu dřív je totéž okno a autofocus se už nespustí. */
+  let leaving = false;
+  function back(e: Event) {
+    if (!leaving) return;
+    leaving = false;
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.actions .btn-primary')?.focus({ preventScroll: true });
+  }
+
   /** Násobitel délky animací: 0 při zklidněném pohybu. */
   const m = $derived(settings.reducedMotion ? 0 : 1);
 
@@ -131,7 +139,7 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- Překryv přes celou komnatu: tmavý závoj, záře a karta jako modální dialog. -->
-<div class="wrap" transition:fade={{ duration: 200 * m }}>
+<div class="wrap" transition:fade={{ duration: 200 * m }} onintrostart={back} onoutrostart={() => (leaving = true)}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
 
