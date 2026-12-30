@@ -675,6 +675,10 @@ export const UI: Record<string, string> = {
   'Záznam: ? oktáv. Police unese {0}.': 'Record: ? octaves. The shelf holds {0}.',
   'Záznam: {0}. Police unese {1}{2}.': 'Record: {0}. The shelf holds {1}{2}.',
   ', nevejde se': ', it does not fit',
+  'Jas': 'Brightness',
+  'Barva': 'Colour',
+  'každý bod': 'every dot',
+  'blok {0} × {1}': '{0} × {1} block',
   // ui/mosaic/Tree.svelte
   'Zpráva: přečteno {0} z {1} krystalů, dál {2}': 'Message: {0} of {1} crystals read, next {2}',
   'Zatím přečteno:': 'Read so far:',

@@ -30,7 +30,7 @@ import {
   type WalkTask,
   type ShelfTask,
 } from './mosaic';
-import { SCENES, channelOf, halfSize, heardCycles, hexColor, landscape, luma, measure, picture, pictureError, sharedColor, withChannel, type SceneId } from '../media';
+import { PHOTO, SCENES, channelOf, heardCycles, hexColor, luma, measure, photoError, photoRecord, picture, pictureError, withChannel, type SceneId } from '../media';
 
 const draw: DrawTask = { mode: 'draw', say: '', width: 4, target: [0, 1, 1, 0, 1, 0, 0, 1], colors: 2, from: 'glyphs', given: 1 };
 const palette: DrawTask = { mode: 'draw', say: '', width: 4, target: [0, 1, 2, 3], colors: 4, from: 'glyphs' };
@@ -38,8 +38,9 @@ const levels: LevelsTask = { mode: 'levels', say: '', levels: 8, target: [3, 7, 
 const runs: RunsTask = { mode: 'runs', say: '', cells: [0, 0, 0, 1, 1, 0] };
 const mix: MixTask = { mode: 'mix', say: '', value: 0xff8800 };
 const shelf: ShelfTask = { mode: 'shelf', say: '', record: { kind: 'picture', scene: 'mesic' }, capacity: 32, sizes: [8, 16, 32], depths: [1, 2, 4] };
+const colored: ShelfTask = { mode: 'shelf', say: '', record: { kind: 'color' }, capacity: 400, sizes: [1, 2], depths: [1, 2, 4] };
 const choice: ChoiceTask = { mode: 'choice', say: '', options: [{ label: 'a', why: 'ne' }, { label: 'b', why: '' }], correct: 1, because: '' };
-const all: MosaicConfig = { tasks: [draw, palette, levels, runs, mix, shelf, choice] };
+const all: MosaicConfig = { tasks: [draw, palette, levels, runs, mix, shelf, colored, choice] };
 
 /** Dohraje zadání jen podle nápovědy. */
 function follow(cfg: MosaicConfig): MosaicState {
@@ -55,8 +56,8 @@ describe('Mozaika: tahy a chyby', () => {
   it('podle nápovědy se dohraje bez chyby a přesně na ideál', () => {
     const st = follow(all);
     expect(st).toMatchObject({ complete: true, mistakes: 0, moves: par(all) });
-    // Dva body + jedna, dvě a tři barvy + čtyři potvrzení + volba.
-    expect(par(all)).toBe(2 + 6 + 4 + 1);
+    // Dva body + jedna, dvě a tři barvy + pět potvrzení + volba.
+    expect(par(all)).toBe(2 + 6 + 5 + 1);
   });
 
   it('kreslení: hotové řádky se nemění, dotek posune barvu dokola, splní se samo', () => {
@@ -137,6 +138,41 @@ describe('Mozaika: zápis a velikost', () => {
   });
 });
 
+describe('police s barevným obrazem (V-6, HD-18)', () => {
+  const pairs = colored.sizes.flatMap((light) => colored.depths.map((color) => ({ light, color })));
+
+  it('jas má jednu oktávu na blok, barva dvě', () => {
+    expect(pairs.map((p) => octavesOf(colored.record, p.light, p.color))).toEqual([256 + 512, 256 + 128, 256 + 32, 64 + 512, 64 + 128, 64 + 32]);
+  });
+
+  it('nejvěrnější záznam, který se vejde, je jediný: jas pro každý bod a barva po blocích 2 × 2, ať oko váží jas jakkoli', () => {
+    for (const capacity of [384, 400, 575]) {
+      const task = { ...colored, capacity };
+      expect(bestShelf(task)).toEqual({ size: 0, depth: 1 });
+      for (const weight of [0.5, 1, 2, 6, 20]) {
+        const fits = pairs.filter((p) => octavesOf(colored.record, p.light, p.color) <= capacity).map((p) => ({ ...p, error: photoError(p.light, p.color, weight) }));
+        fits.sort((a, b) => a.error - b.error);
+        expect([fits[0].light, fits[0].color], `police ${capacity}, váha ${weight}`).toEqual([1, 2]);
+        expect(fits[1].error / fits[0].error, `police ${capacity}, váha ${weight}`).toBeGreaterThan(1.3);
+      }
+    }
+  });
+
+  it('oko pozná jas dřív: hrubý jas je horší než hrubá barva, i když ušetří méně', () => {
+    expect(octavesOf(colored.record, 2, 1)).toBeGreaterThan(octavesOf(colored.record, 1, 2));
+    // Velký odstup hlídá předlohu: s ostrými rozdíly barev přes hrany by „oko to sotva pozná“ neplatilo.
+    expect(errorOf(colored.record, 2, 1)).toBeGreaterThan(9 * errorOf(colored.record, 1, 2));
+  });
+
+  it('na začátku se nic nezahodilo: záznam je předloha sama a na polici se nevejde', () => {
+    const st = initMosaic({ tasks: [colored] });
+    expect([colored.sizes[st.size], colored.depths[st.depth]]).toEqual([1, 1]);
+    expect(photoRecord(1, 1)).toEqual(PHOTO);
+    expect(photoError(1, 1)).toBe(0);
+    expect(octavesOf(colored.record, 1, 1)).toBeGreaterThan(colored.capacity);
+  });
+});
+
 describe('předlohy (media.ts)', () => {
   it('jemnější záznam obrazu není nikdy horší než hrubší se stejným počtem odstínů', () => {
     for (const id of Object.keys(SCENES) as SceneId[]) {
@@ -158,9 +194,11 @@ describe('předlohy (media.ts)', () => {
   });
 
   it('společná barva bloku nechá jas bodů skoro beze změny, poloviční mřížka ne', () => {
-    const photo = landscape(16);
-    const off = (cells: number[]) => cells.reduce((s, c, k) => s + Math.abs(luma(c) - luma(photo[k])), 0) / cells.length;
-    expect(off(sharedColor(photo, 16))).toBeLessThan(off(halfSize(photo, 16)) / 2);
+    const off = (cells: number[]) => cells.reduce((s, c, k) => s + Math.abs(luma(c) - luma(PHOTO[k])), 0) / cells.length;
+    for (const color of [2, 4]) expect(off(photoRecord(1, color))).toBeLessThan(off(photoRecord(2, 2)) / 20);
+    // Blok 2 × 2 má v polovičním rozlišení jedinou barvu.
+    const half = photoRecord(2, 2);
+    expect(new Set([0, 1, 16, 17].map((k) => half[k])).size).toBe(1);
   });
 });
 

@@ -11,6 +11,7 @@ import Altar from '../ui/altar/Altar.svelte';
 import Glyph from '../ui/Glyph.svelte';
 import { ACT_V } from '../content/act5';
 import {
+  COLOR_CAPACITIES,
   FAST_CYCLES,
   LAST_SIZES,
   LETTERS,
@@ -22,6 +23,7 @@ import {
   genV3Mix,
   genV4Shelves,
   genV5Shelf,
+  genV6Longer,
   genV6Runs,
   genV5Glyphs,
   genV5Measure,
@@ -53,13 +55,13 @@ import { ACTS, actOf, getLevel, hasBasicPath, hasDeepHalls, isAdvanced, partsOf 
 import { KODEX } from '../content/kodex';
 import { CASE_BIT, charName, charOf, codeOf } from '../core/ascii';
 import { LIGHT_LEVELS, channelOf, measure, nearestLevel, waveAt, waveError, type Wave } from '../core/media';
-import { bestShelf, codeStream, huffmanCost, isRight, initMosaic, lettersOn, octavesOf, plantBest, plantCost, runLengths, walkPath, type ChoiceTask, type DecodeTask, type DrawTask, type EstimateTask, type LevelsTask, type MixTask, type PlantTask, type RunsTask, type ShelfTask, type WalkTask } from '../core/puzzles/mosaic';
-import { damaged, type FindTask, type SortTask } from '../core/puzzles/healer';
+import { bestShelf, codeStream, huffmanCost, isRight, initMosaic, lettersOn, octavesOf, plantBest, plantCost, runLengths, walkPath, type ChoiceTask, type DecodeTask, type DrawTask, type EstimateTask, type LevelsTask, type MixTask, type MosaicTask, type PlantTask, type RunsTask, type ShelfTask, type WalkTask } from '../core/puzzles/mosaic';
+import { damaged, type FindTask, type HealerTask, type SortTask } from '../core/puzzles/healer';
 import { bookSpot } from '../core/puzzles/inscription';
 import { INDEX, bytesOf, charOnPage, isLead } from '../core/utf8';
 import { bookHead, bookName } from '../game/words/inscriptionWords';
 import { messageGlyph } from '../game/words/healerWords';
-import { colorWords, depthSum, mosaicWrong } from '../game/words/mosaicWords';
+import { colorSum, colorWords, depthSum, lightSum, loadWords, mosaicWrong } from '../game/words/mosaicWords';
 import { seeded } from '../core/random';
 import { AltarGame } from '../game/archetypes/altarGame.svelte.ts';
 import { LAYOUT } from '../game/progress/migrate';
@@ -494,6 +496,74 @@ describe('V-3 až V-6: záznam čísly', () => {
     expect(part<MosaicLevel>('V-6', 0).echo.step![0]).toContain('Dvanáct krystalů');
   });
 
+  it('ztrátový zápis je police se dvěma páčkami, ne výběr z hotových odpovědí (HD-18)', () => {
+    const level = part<MosaicLevel>('V-6', 1);
+    const drawn = SEEDS.map((s) => genV6Longer(seeded(s)).tasks);
+    for (const tasks of [level.config.tasks, ...drawn]) {
+      expect(tasks.map((t) => t.mode)).toEqual(['choice', 'choice', 'shelf']);
+      const task = tasks[2] as ShelfTask;
+      expect(task.record).toEqual({ kind: 'color' });
+      expect(COLOR_CAPACITIES).toContain(task.capacity);
+      expect(task.say).toContain(`Police unese ${task.capacity}.`);
+      // Závěr části mluví o jasu, který zůstal, a barvě, která zhrubla: jiné řešení los dát nesmí.
+      const best = bestShelf(task);
+      expect([task.sizes[best.size], task.depths[best.depth]]).toEqual([1, 2]);
+      // Nejde jen potvrdit: na začátku se nic nezahodilo a obraz se nevejde.
+      expect(isRight(task, initMosaic({ tasks: [task] }))).toBe(false);
+    }
+    expect(new Set(drawn.map((t) => (t[2] as ShelfTask).capacity)).size).toBe(COLOR_CAPACITIES.length);
+    expect(level.echo.complete).toContain('Jas zůstal, jen barva zhrubla');
+  });
+
+  it('barevný obraz: police rozepíše velikost na jas a barvu a páčky řeknou, odkud se vzala (DD-17)', () => {
+    const level = part<MosaicLevel>('V-6', 1);
+    const task = level.config.tasks[2] as ShelfTask;
+    expect([1, 2].map(lightSum)).toEqual(['Jedna oktáva na každý bod: 256 oktáv', 'Jedna oktáva na čtyři body: 64 oktáv']);
+    expect([1, 2, 4].map(colorSum)).toEqual(['Dvě oktávy na každý bod: 2 · 256 = 512 oktáv', 'Dvě oktávy na čtyři body: 2 · 64 = 128 oktáv', 'Dvě oktávy na šestnáct bodů: 2 · 16 = 32 oktáv']);
+    expect(loadWords(task, 1, 2)).toBe('jas 256 + barva 128 = 384 oktáv');
+    const game = new MosaicGame({ ...level }, () => {});
+    const show = (size: number, depth: number, done = false) => render(Shelf, { props: { game, task, board: { ...game.state, step: 2, size, depth }, done } }).body;
+    const start = show(0, 0);
+    expect(start).toContain('Záznam: jas 256 + barva 512 = 768 oktáv. Police unese 400, nevejde se.');
+    expect(start).toContain('aria-label="Předloha: barevná krajina s věží a sluncem"');
+    expect(start).toContain('aria-label="Záznam: jas pro každý bod, barva pro každý bod. Od předlohy se neliší."');
+    expect(start.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(start.match(/>(každý bod|blok \d × \d)<\/button>/g)).toHaveLength(5);
+    const best = show(0, 1);
+    expect(best).toContain('Záznam: jas 256 + barva 128 = 384 oktáv. Police unese 400.');
+    expect(best).toContain('barva po blocích 2 × 2. Hrany zůstaly, barva kolem nich trochu přetéká."');
+    expect(best).toContain('2 · 64 = 128 oktáv');
+    expect(show(1, 2)).toContain('jas po blocích 2 × 2, barva po blocích 4 × 4. Hrany se rozpadly."');
+  });
+
+  it('barevný obraz: každá špatná volba dostane vlastní důvod a ukázka kroku vede ke správné', () => {
+    const task = part<MosaicLevel>('V-6', 1).config.tasks[2] as ShelfTask;
+    const wrong = (size: number, depth: number) => mosaicWrong(task, { ...initMosaic({ tasks: [task] }), size, depth });
+    expect(wrong(0, 0)).toBe('Nevejde se. Jas 256 + barva 512 = 768 oktáv. Police unese 400 oktáv.');
+    expect(wrong(1, 0)).toBe('Nevejde se. Jas 64 + barva 512 = 576 oktáv. Police unese 400 oktáv.');
+    expect(wrong(0, 2)).toBe('Vejde se a na polici ještě zbývá místo. Barva může být jemnější.');
+    for (const depth of [1, 2]) expect(wrong(1, depth)).toBe('Vejde se, ale hrany se rozpadly. Porovnej věž a slunce s předlohou. Drží hrany jas, nebo barva?');
+
+    const game = new MosaicGame({ ...part<MosaicLevel>('V-6', 1), config: { tasks: [task] } }, () => {});
+    game.choose('size', 1);
+    game.choose('depth', 2);
+    for (let k = 0; k < 3; k++) game.useHint();
+    expect(game.hintTarget).toEqual({ param: 'size', choice: 0 });
+    expect(game.stepHint).toBe('Oko pozná hlavně jas, a proto má mít každý bod svůj. Jas 256 + barva 128 = 384 oktáv. To police unese. Zvol jas pro každý bod.');
+    game.choose('size', 0);
+    expect(game.hintLevel).toBe(2);
+    game.useHint();
+    expect(game.stepHint).toBe('Oko pozná hlavně jas, a proto má mít každý bod svůj. Jas 256 + barva 128 = 384 oktáv. To police unese. Zvol barvu po blocích 2 × 2.');
+    game.choose('depth', 1);
+    expect(game.settledHint).toBe('Věrnější záznam se na polici nevejde. Stačí uložit.');
+    game.undo();
+    expect(game.state.depth).toBe(2);
+    game.choose('depth', 1);
+    game.confirm();
+    expect(game.state).toMatchObject({ complete: true, mistakes: 0, moves: 1 });
+    expect(game.par).toBe(1);
+  });
+
   it('jeden tah rukou přes víc sloupců vrátí jediné Zpět (HD-30)', () => {
     const game = new MosaicGame({ ...part<MosaicLevel>('V-5', 0) }, () => {});
     game.set(0, 5);
@@ -549,22 +619,74 @@ describe('V-3 až V-6: záznam čísly', () => {
   });
 
   it('nápovědy radí k úloze na obrazovce, ne k jiné úloze téže části', () => {
-    // Část s více druhy úloh: každá úloha má vlastní nápovědy, nebo je má část celé na ni (jediná bez vlastních).
+    // Dvě volby se ptají na různé věci, a tak u nich rozhoduje zadání. U police to, co na ní leží, u kreslení a výšek předloha.
+    const kindOf = (t: MosaicTask | HealerTask): string => {
+      if (t.mode === 'choice') return t.say.replace(/\d+/g, '#');
+      if (t.mode === 'shelf') return `${t.mode} ${t.record.kind}`;
+      if (t.mode === 'draw') return `${t.mode} ${t.from}`;
+      return t.mode === 'levels' ? `${t.mode} ${t.wave ? 'vlna' : 'glyfy'}` : t.mode;
+    };
+    // Část s více druhy úloh: každá úloha má vlastní nápovědy, nebo je má část celé na ni (jediný druh bez vlastních).
+    let mixed = 0;
     for (const level of ACT_V.levels) {
       for (const p of partsOf(level)) {
-        if (p.kind !== 'mosaic') continue;
-        for (const config of [p.config, ...(p.generate ? [1, 2, 3].map((s) => p.generate!(seeded(s))) : [])]) {
-          const bare = new Set(config.tasks.filter((t) => !t.hints && !(t.mode === 'mix' && !t.blind)).map((t) => t.mode));
-          if (!['V-4', 'V-7', 'V-12', 'V-15'].includes(level.id)) continue;
-          expect(bare.size, `${level.id} ${p.title}: ${[...bare].join(', ')}`).toBeLessThanOrEqual(1);
+        if (p.kind !== 'mosaic' && p.kind !== 'healer') continue;
+        const drawn = p.generate ? [1, 2, 3].map((s) => p.generate!(seeded(s))) : [];
+        for (const config of [p.config, ...drawn]) {
+          const tasks: (MosaicTask | HealerTask)[] = config.tasks;
+          const where = `${level.id} ${p.title}`;
+          const bare = new Set(tasks.filter((t) => !t.hints && !(t.mode === 'mix' && !t.blind)).map(kindOf));
+          expect(bare.size, `${where}: ${[...bare].join(', ')}`).toBeLessThanOrEqual(1);
+          if (new Set(tasks.map(kindOf)).size > 1) mixed++;
+          // Tutéž dvojici nesmí dostat dva různé druhy úloh, jen jedna z nich by k ní seděla.
+          const owner = new Map<string, string>();
+          for (const t of tasks) {
+            const pair = (t.hints ?? p.hints).join(' ');
+            expect(owner.get(pair) ?? kindOf(t), `${where}: ${pair}`).toBe(kindOf(t));
+            owner.set(pair, kindOf(t));
+          }
         }
       }
     }
+    expect(mixed).toBeGreaterThan(10);
     // Hra je opravdu podá: otázka na velikost mřížky neradí, jak číst glyf.
     const game = new MosaicGame(part<MosaicLevel>('V-4', 0), () => {});
     expect(game.taskHints).toBeNull();
     const size = part<MosaicLevel>('V-4', 0).config.tasks[1];
     expect(size.hints?.[0]).toContain('body celé mřížky');
+    const circles = new HealerGame(getLevel('V-10') as HealerLevel, () => {});
+    expect(circles.taskHints).toEqual((getLevel('V-10') as HealerLevel).config.tasks[0].hints);
+    expect(circles.taskHints![1]).toContain('hlídač má svítit');
+  });
+
+  it('nápovědy zápisu nemluví o kotoučích a kniha s odkazy radí podle toho, co oktáva dělá', () => {
+    /** Nápovědy všech úloh části s knihou nebo glyfy, jak je hra podá (1. a 2. stisk). */
+    const hintsOf = (id: string, k: number) => {
+      const level = part<InscriptionLevel>(id, k);
+      return level.config.tasks.map((_, step) => {
+        const game = new InscriptionGame(level, () => {});
+        game.state = { ...game.state, step };
+        return (game.taskHints ?? level.hints).join(' ');
+      });
+    };
+    for (const l of ACT_V.levels) {
+      partsOf(l).forEach((p, k) => {
+        if (p.kind !== 'inscription') return;
+        hintsOf(l.id, k).forEach((text, step) => {
+          const where = `${l.id} ${p.title}, úloha ${step + 1}`;
+          if (p.config.tasks[step].dir === 'write') expect(text, where).not.toMatch(/kotouč/i);
+          else expect(text, where).not.toMatch(/rozsviť/i);
+          // V rejstříku se hledá jen číslo knihy: znak z první knihy ani místo v další ho nepotřebují.
+          const spot = bookSpot(p.config, step);
+          if (spot && !spot.lead) expect(text, where).not.toMatch(/rejstřík|dvě oktávy/i);
+          if (spot?.page) expect(text, where).toMatch(/odkaz/i);
+        });
+      });
+    }
+    // Oktáva ve V-1 střídá čtení a zápis, jméno ve V-15 znak z první knihy, odkaz a místo.
+    expect(new Set(hintsOf('V-1', 1)).size).toBe(2);
+    expect(hintsOf('V-1', 1)[1]).toContain('Levý glyf patří levé čtveřici');
+    expect(new Set(hintsOf('V-15', 2)).size).toBe(3);
   });
 });
 

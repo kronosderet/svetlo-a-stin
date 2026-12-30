@@ -524,7 +524,9 @@ function mosaicChecks(level: MosaicLevel) {
         const fits = all.filter((o) => o.octaves <= t.capacity).sort((a, b) => a.error - b.error);
         expect(fits.length).toBeGreaterThan(2);
         expect(all.length).toBeGreaterThan(fits.length);
-        expect(fits[1].error - fits[0].error).toBeGreaterThan(0.008);
+        // Barevný obraz se od předlohy liší jen málo, tam rozhoduje poměr odchylek.
+        if (t.record.kind === 'color') expect(fits[1].error / fits[0].error).toBeGreaterThan(1.3);
+        else expect(fits[1].error - fits[0].error).toBeGreaterThan(0.008);
         all.forEach((o) => expect(Number.isInteger(o.octaves)).toBe(true));
       }
       if (t.mode === 'runs') {

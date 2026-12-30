@@ -74,6 +74,11 @@ export class HealerGame extends BaseGame<HealerLevel> {
     return h && healerStep(this.view.task, this.state, h);
   }
 
+  /** Nápovědy úlohy, když je má: v části s více druhy úloh by nápovědy části radily k jiné úloze. */
+  get taskHints(): readonly (string | undefined)[] | null {
+    return this.view.task.hints ?? null;
+  }
+
   get canUndo(): boolean {
     return this.playing && this.history.length > 0;
   }
