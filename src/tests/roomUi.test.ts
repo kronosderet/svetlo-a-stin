@@ -4,7 +4,7 @@
  * v obraze (HD-02), nápověda během pauzy nic nestojí (KS-06), podržené klávesy (KS-07), jméno pro učitele
  * (KS-08), okna nad sebou (KS-09), časovače po odchodu (KS-13), fokus v kvízu (KS-16), česká klávesnice
  * (KS-18), skloňování v Kodexu (KS-19) a kontrast tlumeného textu (KS-21). Dál fokus při přechodu mezi
- * částmi smíšené komnaty a dotykové plochy lamp Desky zákona a tlačítek na trámu. Rozložení samo změřit nejde
+ * částmi smíšené komnaty a dotykové plochy Desky zákona (lampy, runy) a tlačítek na trámu. Rozložení samo změřit nejde
  * (testy běží bez prohlížeče), hlídá se výpočet posunu a chování, na kterém stojí.
  */
 import { render } from 'svelte/server';
@@ -269,6 +269,26 @@ describe('dotykové plochy: vzhled zůstává, plocha má 44 px', () => {
     expect(px(rule(deskSrc, '\n  .cell'), 'width')).toBe(30);
   });
 
+  it('runy celé Zahrady (víc než pět): prstem 44 px na výšku, plochy sousedních řad na sebe jen navazují', () => {
+    const touch = deskSrc.slice(deskSrc.indexOf('@media (pointer: coarse) {'));
+    const seen = px(rule(touch, '.many .choice'), 'min-height');
+    const up = -Number(/inset: (-\d+)px/.exec(rule(touch, '.many .choice::before'))![1]);
+    // inset se počítá od vnitřku rámečku (1 px).
+    expect(seen - 2 + 2 * up).toBe(44);
+    expect(2 * (up - 1)).toBeLessThanOrEqual(px(rule(touch, '.choices.many'), 'row-gap'));
+  });
+
+  it('Deska zákona na telefonu na šířku: vysvětlivka jde pod Potvrdit, ať tlačítko nezmizí pod trámem', () => {
+    const phone = deskSrc.slice(deskSrc.indexOf('/* Telefon na šířku: panel vedle desky'));
+    expect(rule(phone, '.fill .desk-note')).toContain('order: 1;');
+    expect(px(rule(phone, '.fill .btn'), 'min-height')).toBe(44);
+  });
+
+  it('trám telefonu na výšku: samotné ikony Zpět a Začít znovu mají na šířku 44 px', () => {
+    const phone = levelSrc.slice(levelSrc.lastIndexOf('@media (max-width: 560px)'));
+    expect(px(rule(phone, '.actionbar .btn'), 'min-width')).toBe(44);
+  });
+
   it('tlačítka na trámu telefonu na šířku: plocha přesáhne jen do okrajů trámu nad a pod nimi', () => {
     const phone = levelSrc.slice(levelSrc.indexOf('/* Telefon na šířku: tenká hlavička i trám'));
     const seen = px(rule(phone, '.actionbar .btn'), 'min-height');
@@ -307,6 +327,8 @@ describe('fokus při přechodu mezi částmi smíšené komnaty', () => {
 
   it('komnata ho dá jménu části hned nad deskou: není to pole ani tlačítko a zadání zazní jen z hlášení', () => {
     expect(levelSrc).toContain("tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));");
+    // Přechod po splněné části i listování ve volné hře (šipky stojí na desce, kterou nová část vymění).
+    expect(levelSrc.match(/^ +focusPart\(\);$/gm)).toHaveLength(2);
     const trials = /<ol class="trials"[\s\S]*?<\/ol>/.exec(levelSrc)![0];
     expect(trials).toContain('bind:this={trialsEl}');
     expect(trials).toMatch(/<li [^>]*class:now=\{k === partIndex\} tabindex="-1">/);

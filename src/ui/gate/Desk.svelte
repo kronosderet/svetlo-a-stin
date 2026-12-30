@@ -463,14 +463,30 @@
       gap: 8px;
     }
   }
-  /* Pro prst jsou řádky s lampami k rozsvícení tak vysoké, aby plocha lampy měla 44 × 44 px. */
+  /* Pro prst jsou řádky s lampami k rozsvícení tak vysoké, aby plocha lampy měla 44 × 44 px. Menší kameny
+     celé Zahrady mají plochu 44 px na výšku: 36 a po čtyřech nahoře a dole, tedy půl mezery mezi řadami. */
   @media (pointer: coarse) {
     .fill .desk {
       --row: 42px;
     }
+    .choices.many {
+      row-gap: 8px;
+    }
+    .many .choice {
+      position: relative;
+      min-height: 36px;
+    }
+    .many .choice::before {
+      content: '';
+      position: absolute;
+      inset: -5px -1px;
+    }
   }
   /* Telefon: o co řádky povyrostly, to uspoří okraje kolem nich, ať Potvrdit neklesne pod trám. */
   @media (pointer: coarse) and (max-width: 560px), (pointer: coarse) and (max-height: 500px) {
+    .work {
+      row-gap: 14px;
+    }
     .side.fill {
       gap: 4px;
     }
@@ -511,6 +527,14 @@
       max-width: min(260px, 34vw);
       max-height: calc(100dvh - 52px);
       overflow-y: auto;
+    }
+    /* Potvrdit se vejde nad trám: vysvětlivka jde až pod něj. */
+    .fill .desk-note {
+      order: 1;
+      margin: 2px 0 0;
+    }
+    .fill .btn {
+      min-height: 44px;
     }
   }
 </style>

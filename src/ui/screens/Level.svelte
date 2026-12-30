@@ -372,6 +372,8 @@
       bits = bitsOf(level);
       ctx.said = freshFlags();
       game = finished[target.p];
+      // Šipka listování zmizela se starou deskou.
+      focusPart();
     }
     game.freeShow(target.k);
     sound.playTick();
@@ -513,7 +515,7 @@
         if (through) return game.skip();
         // Tlačítko, kterým část skončila, zmizelo s deskou. Fokus dostane jméno nové části hned nad ní:
         // Tab pokračuje prvním prvkem desky, Enter dál potvrzuje a zadání přečte čtečce jen hlášení níž.
-        tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));
+        focusPart();
         // Závěr části (i replika kroku před ním) často nese hlavní myšlenku („Stejná deska… Zrcadlo!“):
         // úvod další části se za něj jen přidá a Echo na něj přejde samo, až jde závěr přečíst
         // (vypisování a čtení). Kdo mezitím listoval dál sám, má na aktuální replice čas od začátku.
@@ -785,8 +787,12 @@
   // Zaměřené tlačítko staré obrazovky zmizelo s ní a fokus spadl na <body>: čtečka by o nové komnatě
   // nic neřekla a Tab by začal od začátku stránky. Hádanka, která si fokus vzala sama, ho nechá.
   onMount(() => catchFocus(titleEl));
-  /** Přehled částí smíšené komnaty: jméno nové části dostane fokus, když ho přechod mezi částmi vzal. */
+  /** Přehled částí smíšené komnaty. */
   let trialsEl: HTMLElement | undefined = $state();
+  /** Jméno nové části dostane fokus, když ho přechod mezi částmi (i při listování ve volné hře) vzal. */
+  function focusPart() {
+    tick().then(() => catchFocus(trialsEl?.querySelector<HTMLElement>('.now')));
+  }
 
   /**
    * Klávesy komnaty: nejdřív klávesy hádanky (./level/keys.ts), pak společné Enter (k výsledku),
@@ -1289,6 +1295,7 @@
     }
     .actionbar .btn {
       gap: 6px;
+      min-width: 44px;
       padding: 0 10px;
     }
     .actionbar::before,
@@ -1300,7 +1307,6 @@
       padding-inline: 4px;
     }
     .actionbar.crowded .btn {
-      min-width: 44px;
       padding: 0 7px;
     }
     .actionbar.crowded .spacer {
