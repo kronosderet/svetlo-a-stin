@@ -6,7 +6,8 @@
 -->
 <script lang="ts">
   import { nav } from './game/nav.svelte.ts';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { doors } from './game/doors.svelte.ts';
   import { watchFrameRate } from './game/perf';
   import { startPwa } from './game/pwa.svelte.ts';
   import { saveSettings, settings } from './game/settings.svelte.ts';
@@ -24,11 +25,23 @@
   import StairsScreen from './ui/screens/StairsScreen.svelte';
   import WorksheetScreen from './ui/screens/WorksheetScreen.svelte';
 
+  /** Jak dlouho se nová obrazovka rozsvěcuje. */
+  const SCREEN_IN_MS = 160;
+
   // Nastavení se promítne do atributů na <html>: na data-motion a data-lite visí globální
   // pravidla v app.css (vypnuté animace, úsporná grafika) i styly jednotlivých komponent.
   $effect(() => {
     document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
     document.documentElement.dataset.lite = settings.lite ? 'on' : 'off';
+  });
+
+  // Nová obrazovka se rozsvítí místo tvrdého střihu. Na nic se nečeká a mezi komnatami přechod dělají dveře.
+  let app: HTMLElement | undefined = $state();
+  $effect(() => {
+    void nav.screen;
+    untrack(() => {
+      if (doors.phase === 'idle' && !settings.reducedMotion) app?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SCREEN_IN_MS, easing: 'ease-out' });
+    });
   });
 
   // Uložení hry do zařízení (offline), instalace na plochu a nabídka nových verzí.
@@ -48,7 +61,7 @@
 <GemDefs />
 <Background />
 
-<main class="app">
+<main class="app" bind:this={app}>
   {#if nav.screen.name === 'title'}
     <Title />
   {:else if nav.screen.name === 'map'}

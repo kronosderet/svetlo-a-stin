@@ -88,7 +88,7 @@
             class:big={task.mode === 'beat'}
             class:now={now === k}
             class:edited={task.mode !== 'beat' && task.mode !== 'order' && board.at === k}
-            class:highlight={marked(k)}
+            class:hl={marked(k)}
             aria-label={label(k, code)}
             disabled={!open}
             onclick={act}
@@ -221,7 +221,7 @@
     color: var(--text-muted);
   }
   .got.bad {
-    color: #ffb59a;
+    color: var(--warn);
     text-decoration: underline wavy;
     text-underline-offset: 4px;
   }
@@ -234,8 +234,7 @@
     border-color: var(--lumen);
     border-style: dashed;
   }
-  .line:focus-visible,
-  .highlight {
+  .line:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }

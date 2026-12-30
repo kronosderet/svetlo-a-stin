@@ -1,0 +1,4 @@
+/* G-18: na nízké obrazovce mají řady do čtyř krystalů větší krystaly (11vh → 15vh, stejný strop 104 px). */
+@media (min-width: 900px) and (max-height: 820px) {
+  .altar .crystals[style*='--n: 1'], .altar .crystals[style*='--n:1;'], .altar .crystals { --crystal-w: min(104px, calc(70cqi / var(--per-row)), var(--vh-krystal, 15vh)) !important; }
+}

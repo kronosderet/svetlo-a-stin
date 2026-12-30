@@ -48,12 +48,13 @@
       <stop offset="0.45" stop-color="#f2b356" stop-opacity="0.9" />
       <stop offset="1" stop-color="#7a3e10" stop-opacity="0.2" />
     </radialGradient>
-    <!-- Světlo stoupající z otvoru podstavce pod rozsvíceným krystalem. -->
-    <linearGradient id="hole-beam" x1="0" y1="1" x2="0" y2="0">
+    <!-- Světlo stoupající z otvoru podstavce pod rozsvíceným krystalem: střed dole v otvoru, do výšky sahá
+         dvakrát dál než do stran a na okrajích zmizí samo, bez rozostření. -->
+    <radialGradient id="hole-beam" cx="0.5" cy="1" r="0.5" gradientTransform="translate(0 -1) scale(1 2)">
       <stop offset="0" stop-color="#ffe2a0" stop-opacity="0.8" />
       <stop offset="0.45" stop-color="#f2c14e" stop-opacity="0.35" />
       <stop offset="1" stop-color="#f2a64e" stop-opacity="0" />
-    </linearGradient>
+    </radialGradient>
     <!--
       Krystal zapuštěný do podstavce (souřadnice krystalu 100 × 160): pod předním okrajem otvoru
       není vidět. Střed otvoru leží ve výšce 153,6, otvor má poloosy 25 a 6,25 (viz Crystal.svelte).

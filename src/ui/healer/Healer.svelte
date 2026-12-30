@@ -88,7 +88,7 @@
     <Pips total={game.level.config.tasks.length} done={game.state.step} />
   </header>
 
-  <div class="bench">
+  <div class="bench" class:stone={task.mode !== 'sort'}>
     {#if task.mode === 'sort'}
       <div class="boards" role="group" aria-label={tr('Přijaté oktávy')}>
         {#each task.boards as b, k (k)}
@@ -97,7 +97,7 @@
             type="button"
             class="octave stone"
             class:marked={board.marks[k] === 1}
-            class:highlight={marked}
+            class:hl={marked}
             aria-pressed={board.marks[k] === 1}
             aria-label={tr`${k + 1}. oktáva shora, hlídač ${b[0]}, krystaly ${b.slice(1).join(' ')}: ${board.marks[k] ? tr('označená jako poškozená') : tr('bez značky')}${marked ? tr(', ukázka kroku') : ''}`}
             disabled={!game.playing}
@@ -176,12 +176,6 @@
     gap: 12px;
     text-align: center;
   }
-  .task-text {
-    max-width: 46rem;
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .bench {
     --heal: 48px;
     display: flex;
@@ -189,6 +183,24 @@
     align-items: center;
     gap: 8px;
     max-width: 100%;
+  }
+  /* Stejná kamenná deska, na jaké stojí Kaskáda, Brána i Dílna. Oktávy k třídění jsou kameny samy. */
+  .bench.stone {
+    /* Popisky na kameni potřebují světlejší písmo než na tmavé zdi. */
+    --text-muted: var(--label);
+    padding: 14px 28px;
+    border-radius: 14px;
+  }
+  @media (max-width: 560px) {
+    .bench.stone {
+      padding: 10px 8px;
+    }
+  }
+  /* Telefon na šířku: deska nesmí odsunout Potvrdit pod trám. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .bench.stone {
+      padding: 4px 14px;
+    }
   }
   .row {
     display: flex;
@@ -223,7 +235,10 @@
     color: var(--text);
   }
   .line.ring {
-    color: #ffb59a;
+    padding: 1px 14px 2px;
+    border-radius: 6px;
+    background: rgba(14, 10, 6, 0.6);
+    color: var(--warn);
     font-weight: 700;
   }
   .cross {
@@ -243,7 +258,7 @@
     font-weight: 700;
   }
   .bell.ring {
-    background: #c2410c;
+    background: var(--alarm);
     color: #fff;
   }
   .row .bell {
@@ -254,6 +269,11 @@
     width: min(340px, 86vw);
     aspect-ratio: 300 / 280;
   }
+  @media (min-width: 900px) and (max-height: 820px) {
+    .circles {
+      width: min(340px, 46vh);
+    }
+  }
   .circles svg {
     position: absolute;
     inset: 0;
@@ -263,12 +283,12 @@
   }
   circle {
     fill: rgba(242, 193, 78, 0.06);
-    stroke: rgba(255, 236, 200, 0.4);
+    stroke: rgba(255, 236, 200, 0.55);
     stroke-width: 2;
   }
   circle.ring {
     fill: rgba(194, 65, 12, 0.14);
-    stroke: #ff8a5c;
+    stroke: var(--warn);
     stroke-width: 4;
   }
   text {
@@ -278,7 +298,7 @@
     text-anchor: middle;
   }
   text.ring {
-    fill: #ffb59a;
+    fill: var(--warn);
   }
   .place {
     position: absolute;
@@ -305,11 +325,10 @@
     cursor: default;
   }
   .octave.marked {
-    border-color: #ff8a5c;
-    box-shadow: inset 4px 0 0 #ff8a5c;
+    border-color: var(--warn);
+    box-shadow: inset 4px 0 0 var(--warn);
   }
-  .octave:focus-visible,
-  .octave.highlight {
+  .octave:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }
@@ -319,15 +338,15 @@
     width: 28px;
     height: 32px;
     border-radius: 6px;
-    background: #221a30;
-    color: #d9cdf0;
+    background: var(--cell-off);
+    color: var(--cell-off-ink);
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
     font-weight: 700;
   }
   .bit.on {
-    background: #ffd98a;
-    color: #2a1c06;
+    background: var(--cell-on);
+    color: var(--cell-on-ink);
   }
   .bit.guard {
     margin-right: 8px;
@@ -338,7 +357,7 @@
     width: 5.6em;
     font-size: var(--fs-sm);
     text-align: left;
-    color: #ffb59a;
+    color: var(--warn);
   }
   @media (max-width: 480px) {
     .bench {

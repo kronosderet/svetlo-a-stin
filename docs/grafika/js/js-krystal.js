@@ -1,0 +1,1 @@
+() => { document.querySelectorAll('.cell .gem').forEach((g) => g.setAttribute('points', '22,2 35,12 35,32 22,42 9,32 9,12')); document.querySelectorAll('.cell .facet').forEach((f) => f.setAttribute('d', 'M22 2V9M35 12L29 15M35 32L29 29M22 42V35M9 32L15 29M9 12L15 15')); document.documentElement.dataset.floor = 'V'; }

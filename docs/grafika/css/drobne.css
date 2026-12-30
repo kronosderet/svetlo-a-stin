@@ -1,0 +1,3 @@
+/* G-10: řada krystalů Srdce kousek výš a užší, ať se 8 a 1 nedotýkají prstence. */
+.heart .inside { bottom: calc(var(--s) * 0.045) !important; }
+.heart .row { gap: calc(var(--s) * 0.016) !important; }

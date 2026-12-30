@@ -64,6 +64,12 @@ nebo v proužku o dvou řádcích nad ním (telefon na výšku). Prvky, které d
 a zapne českou sazbu `typoCz` nad celým dokumentem (předložky a čísla nezůstanou na konci řádku).
 `App.svelte` přepíná obrazovky podle `nav.screen`. Obrazovku mění jen `go()` z `nav.svelte.ts`.
 
+**Vzhled:** barvy, písma, materiály a společné třídy jsou v `src/app.css` (paleta a pravidla v [PLAN.md](PLAN.md),
+kap. 8). Zeď, světlo a pilíře patra drží `ui/floorLook.ts` a kreslí je `ui/Background.svelte` podle obrazovky.
+Zelený prstenec ukázky kroku je třída `.hl`; krystal, páka a miska Kaskády mají vlastní. Pořadí, ve kterém se v Bráně
+a v Dílně rozsvěcují vodiče, kameny a lampy, počítá `ui/gate/lightFlow.ts` a kreslí `ui/gate/LightWire.svelte`. Výjevy
+na schodech jsou v `ui/scenes/`, perokresby Kodexu v `ui/kodex/`.
+
 **`src/i18n/`** drží jazyk hry. Čeština je zdroj: `tr('věta')` a `` tr`šablona ${x}` `` v kódu i `localize(data)`
 nad daty obsahu (patra, Kodex, učitel, i to, co vrátí generátory) hledají v anglickém slovníku `en/` podle
 české věty. Jazyk se určí jednou při startu (odkaz `?lang=`, uložená volba, prohlížeč), takže přeložené smí být

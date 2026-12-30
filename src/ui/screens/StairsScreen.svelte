@@ -1,6 +1,7 @@
 <!--
-  Schody do patra: karta nového patra a Strážce schodů (opakovací kvíz mezi patry). Po kartě
-  se hráč může ptát Strážce, nebo ho přeskočit, a pak vstoupí do první komnaty patra dveřmi.
+  Schody do patra: karta nového patra s vytesaným výjevem (scenes/FloorScene.svelte) a Strážce schodů
+  (opakovací kvíz mezi patry). Po kartě se hráč může ptát Strážce, nebo ho přeskočit, a pak vstoupí do první
+  komnaty patra dveřmi.
   Prop act: index nového patra v ACTS. Otevírá ji vítězná deska v Level.svelte, když další komnata
   je nultá komnata dalšího patra (entersByStairs), a uzel schodů na mapě. Bez předchozího patra
   nebo bez otázek act.review se Strážce neukáže, zbude jen karta a Vstoupit.
@@ -11,6 +12,7 @@
   import Glyph from '../Glyph.svelte';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
+  import FloorScene, { hasScene } from '../scenes/FloorScene.svelte';
   import { autofocus } from '../actions';
   import { revealQuiz } from '../reveal';
   import { ACTS, basicRooms, floorName, isFinale } from '../../content/levels';
@@ -18,7 +20,7 @@
   import type { QuizQuestion } from '../../content/types';
   import { enterThroughDoors } from '../../game/doors.svelte.ts';
   import { go } from '../../game/nav.svelte.ts';
-  import { recordStairs } from '../../game/progress/progress.svelte.ts';
+  import { progress, recordStairs } from '../../game/progress/progress.svelte.ts';
   import { settings } from '../../game/settings.svelte.ts';
   import { plural } from '../../game/words/text';
   import * as sound from '../../audio/sound';
@@ -40,6 +42,10 @@
   const first = `${act.numeral}-0`;
   const enterLabel = isFinale(act) ? tr('Vstoupit k Srdci') : tr('Vstoupit do patra');
   const rooms = basicRooms(act).filter((l) => l.id !== first);
+  /** Výjev nahoře na kartě: jen patra, do kterých vedou schody. Na jeho dolní hraně sedí pečeť patra. */
+  const scenic = hasScene(act.numeral);
+  /** Finále už je dohrané: Srdce na výjevu svítí a karta to říká. */
+  const sung = $derived(isFinale(act) && !!progress.levels['F-3']);
   /** Otázky Strážce: pevné, nebo losované generátorem, se zamíchanými možnostmi. */
   const questions: QuizQuestion[] = (act.review ?? []).map((q) => shuffleOptions(typeof q === 'function' ? q(Math.random) : q));
   /** Násobič délek animací: 0 při omezeném pohybu. */
@@ -105,11 +111,19 @@
     <span class="spacer" aria-hidden="true"></span>
   </header>
 
-  <article class="card panel" in:fly={{ y: 24, duration: 420 * m }}>
+  <article class="card panel" class:scenic in:fly={{ y: 24, duration: 420 * m }}>
+    {#if scenic}
+      <!-- Srdce na výjevu Finále mlčí, dokud hráč píseň nedohraje. -->
+      <div class="view"><FloorScene numeral={act.numeral} {sung} /></div>
+    {/if}
     <span class="seal" aria-hidden="true"><Glyph value={act.glyphBase} size={44} /></span>
     <p class="eyebrow carved">{floorName(act)} · {act.theme}</p>
     <h1 class="inlaid">{act.title}</h1>
-    {#if act.lore}<p class="lore">{act.lore}</p>{/if}
+    {#if sung}
+      <p class="lore">{tr('Srdce stojí uprostřed Observatoře a zase zpívá. Píseň je tvoje.')}</p>
+    {:else if act.lore}
+      <p class="lore">{act.lore}</p>
+    {/if}
     {#if act.preview}<p class="preview"><strong>{tr('Co tě čeká:')}</strong> {act.preview}</p>{/if}
     <ol class="rooms" aria-label={tr('Komnaty základní cesty')}>
       {#each rooms as l (l.id)}<li><span class="code">{l.id}</span> {l.title}</li>{/each}
@@ -145,6 +159,7 @@
                   >
                     <Rich text={opt} />
                     {#if wrong.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
+                    {#if answered && k === q.correct}<span class="tick" aria-hidden="true">✓</span><span class="visually-hidden">{tr('(správně)')}</span>{/if}
                   </button>
                 {/each}
               </div>
@@ -180,10 +195,11 @@
 </div>
 
 <style>
+  /* Šířka karty 920 px: výjev, texty i Strážce se vejdou na školní obrazovku 1366 × 650. */
   .stairs-screen {
-    max-width: 760px;
+    max-width: 952px;
     margin: 0 auto;
-    padding: 0 16px 48px;
+    padding: 0 16px 16px;
   }
   .spacer {
     width: 44px;
@@ -199,30 +215,63 @@
     color: var(--text-muted);
   }
   .card {
+    --scene-h: 168px;
     position: relative;
-    margin-top: 12px;
-    padding: 28px clamp(16px, 4vw, 36px) 28px;
+    margin-top: 6px;
+    padding: 28px clamp(16px, 3vw, 24px) 16px;
     text-align: center;
+  }
+  .card.scenic {
+    padding-top: calc(var(--scene-h) + 28px);
+  }
+  /* Výjev sahá od okraje k okraji karty, hrana pod ním je zkosená jako u desek. */
+  .view {
+    position: absolute;
+    inset: 0 0 auto;
+    border-radius: 9px 9px 0 0;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.6);
+    box-shadow: 0 1px 0 rgba(255, 236, 200, 0.14);
+    overflow: hidden;
   }
   .seal {
     display: inline-grid;
     margin-bottom: 6px;
   }
+  /* Pečeť patra v mosazném rámečku přes hranu výjevu. */
+  .scenic .seal {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--scene-h) - 23px);
+    margin: 0;
+    padding: 1px;
+    border-radius: 8px;
+    background: var(--stone-800);
+    box-shadow:
+      0 0 0 2px var(--brass-dark),
+      0 3px 8px rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%);
+  }
   h1 {
-    margin: 4px 0 10px;
-    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    margin: 0 0 4px;
+    font-size: clamp(var(--fs-2xl), 5vw, var(--fs-3xl));
+  }
+  /* Texty jdou přes celou kartu: anglické věty jsou delší a karta se má vejít na 650 px. Zalomí se do
+     stejně dlouhých řádků. */
+  .lore,
+  .preview,
+  .note {
+    text-wrap: balance;
   }
   .lore {
-    max-width: 46ch;
-    margin: 0 auto 12px;
+    margin: 0 0 6px;
     font-family: var(--font-serif);
     font-style: italic;
     font-size: var(--fs-lg);
     line-height: 1.4;
   }
   .preview {
-    max-width: 56ch;
-    margin: 0 auto 12px;
+    margin: 0 0 8px;
+    font-size: var(--fs-md);
     color: var(--text-muted);
   }
   .preview strong {
@@ -232,8 +281,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px 14px;
-    margin: 0 0 20px;
+    gap: 2px 14px;
+    margin: 0 0 12px;
     padding: 0;
     list-style: none;
     font-size: var(--fs-sm);
@@ -244,11 +293,11 @@
     color: var(--stone-200);
   }
   .guard {
-    padding: 16px clamp(12px, 3vw, 22px) 18px;
+    padding: 10px 14px 14px;
     border-radius: 10px;
   }
   .guard-title {
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     font-family: var(--font-display);
     font-size: var(--fs-sm);
     font-weight: 700;
@@ -257,8 +306,8 @@
     color: var(--lumen);
   }
   .note {
-    max-width: 52ch;
-    margin: 0 auto 14px;
+    margin: 0 0 10px;
+    font-size: var(--fs-md);
   }
   .actions {
     display: flex;
@@ -288,6 +337,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .opt {
+    position: relative;
     min-height: 52px;
     padding: 6px 10px;
     border: 1px solid rgba(0, 0, 0, 0.75);
@@ -319,6 +369,20 @@
   }
   .try {
     color: var(--text-muted);
+  }
+  /* Telefon na výšku i na šířku: nižší výjev, ať je hned pod ním jméno patra. */
+  @media (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
+    .card {
+      --scene-h: 110px;
+    }
+    /* Menší pečeť níž, ať nezakryje spodní řadu krystalů ve výjevu Archivu. */
+    .scenic .seal {
+      top: calc(var(--scene-h) - 13px);
+    }
+    .scenic .seal :global(svg) {
+      width: 36px;
+      height: 36px;
+    }
   }
   @media (max-width: 460px) {
     .options {

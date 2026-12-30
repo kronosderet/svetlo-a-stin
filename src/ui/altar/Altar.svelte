@@ -292,11 +292,6 @@
     gap: 14px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
 
   /* Kamenná deska s reliéfem ve stěně */
   .tablet {
@@ -320,7 +315,7 @@
     font-weight: 700;
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
-    color: var(--stone-200);
+    color: var(--label);
   }
   /* Výklenek ořízne vzor, který při změně cíle přilétá shora; vzory se vrství do jedné buňky. */
   .tablet-recess {
@@ -479,6 +474,7 @@
       justify-items: center;
       column-gap: 36px;
       row-gap: 10px;
+      --crystal-vh: 15vh;
     }
     .main > :global(*) {
       grid-column: 1 / -1;

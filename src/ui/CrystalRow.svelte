@@ -91,9 +91,10 @@
     width: 100%;
     container-type: inline-size;
   }
+  /* --crystal-vh: kolik z výšky okna smí krystal zabrat (Oltář má na nízké obrazovce místa víc). */
   .crystals {
     --per-row: var(--n);
-    --crystal-w: min(104px, calc(70cqi / var(--per-row)), 11vh);
+    --crystal-w: min(104px, calc(70cqi / var(--per-row)), var(--crystal-vh, 11vh));
     display: grid;
     grid-template-columns: repeat(var(--per-row), auto);
     justify-content: center;

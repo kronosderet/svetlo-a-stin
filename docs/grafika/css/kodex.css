@@ -1,0 +1,4 @@
+/* G-20: perokresba překladu v Kodexu (inkoust na pergamenu, červeně dnešní zápis). */
+.perokresba { margin: 10px 0 2px; padding: 4px 8px; border-top: 1px dashed rgba(92, 74, 51, 0.4); border-bottom: 1px dashed rgba(92, 74, 51, 0.4); }
+.perokresba svg { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
+.entries { scroll-behavior: auto !important; }

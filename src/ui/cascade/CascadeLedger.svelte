@@ -19,7 +19,7 @@
   const m = $derived(settings.reducedMotion ? 0 : 1);
 </script>
 
-<aside class="ledger parchment" aria-label={tr('Zápisník')}>
+<aside class="ledger parchment" class:blank={tasks.length === 0} aria-label={tr('Zápisník')}>
   <h2>{tr('Zápisník')}</h2>
   <p class="sub">{tr('moderní zápis')}</p>
   {#if tasks.length === 0}
@@ -49,6 +49,9 @@
     border-radius: 4px;
     transform: rotate(0.6deg);
   }
+  .ledger.blank {
+    min-height: 0;
+  }
   h2 {
     margin: 0;
     font-size: var(--fs-lg);
@@ -64,7 +67,9 @@
   .empty {
     margin: 0;
     font-size: var(--fs-sm);
-    color: var(--ink-muted);
+  }
+  .blank .sub {
+    color: inherit;
   }
   ol {
     display: flex;

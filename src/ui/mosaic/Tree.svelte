@@ -68,7 +68,7 @@
         type="button"
         class="leaf stone"
         class:wrong={task.mode === 'decode' && board.tried.includes(k)}
-        class:highlight={marked}
+        class:hl={marked}
         style:left="{(p.x / width) * 100}%"
         style:top="{(p.y / height) * 100}%"
         disabled={task.mode === 'decode' ? !game.playing || board.tried.includes(k) : (!game.playing && !game.free) || k === 0}
@@ -107,15 +107,15 @@
     width: 24px;
     height: 28px;
     border-radius: 5px;
-    background: #221a30;
-    color: #d9cdf0;
+    background: var(--cell-off);
+    color: var(--cell-off-ink);
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
     font-weight: 700;
   }
   .bit.on {
-    background: #ffd98a;
-    color: #2a1c06;
+    background: var(--cell-on);
+    color: var(--cell-on-ink);
   }
   .bit.read {
     opacity: 0.35;
@@ -144,24 +144,24 @@
     height: 100%;
   }
   line {
-    stroke: #7d6a94;
+    stroke: #b7a9cc;
     stroke-width: 3;
   }
   line.light {
     stroke: #e6b45c;
   }
   text {
-    fill: #cfc3e6;
+    fill: var(--cell-off-ink);
     font-family: var(--font-mono);
     font-size: 14px;
     font-weight: 700;
     text-anchor: middle;
   }
   text.light {
-    fill: #ffd98a;
+    fill: var(--lumen-glow);
   }
   circle {
-    fill: #7d6a94;
+    fill: #b7a9cc;
   }
   .root {
     fill: var(--lumen);
@@ -195,14 +195,13 @@
   }
   .count {
     font-size: var(--fs-xs);
-    color: #ffd98a;
+    color: var(--lumen-glow);
   }
   .leaf.wrong {
     opacity: 0.45;
     text-decoration: line-through;
   }
-  .leaf:focus-visible,
-  .leaf.highlight {
+  .leaf:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }

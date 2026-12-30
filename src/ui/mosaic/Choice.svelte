@@ -43,7 +43,7 @@
         class="option stone"
         class:wrong={board.tried.includes(k)}
         class:right={done && k === task.correct}
-        class:highlight={marked}
+        class:hl={marked}
         disabled={!game.playing || board.tried.includes(k)}
         onclick={() => game.pick(k)}
       >
@@ -100,8 +100,7 @@
   .option:hover:not(:disabled) {
     border-color: var(--lumen);
   }
-  .option:focus-visible,
-  .option.highlight {
+  .option:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }

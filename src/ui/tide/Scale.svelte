@@ -111,8 +111,8 @@
     stroke-width: 2;
   }
   .pointer {
-    fill: #ecd08a;
-    stroke: #5c4214;
+    fill: var(--brass-light);
+    stroke: var(--brass-edge);
   }
   .chain {
     stroke: #8a6a2a;
@@ -131,7 +131,7 @@
   }
   .orb {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     stroke-width: 1.5;
     filter: drop-shadow(0 0 8px rgba(255, 210, 130, 0.75));
   }
@@ -156,7 +156,7 @@
     fill: var(--lumen-ink);
   }
   .balanced .beam {
-    stroke: #ecd08a;
+    stroke: var(--brass-light);
     filter: drop-shadow(0 0 8px rgba(255, 210, 130, 0.7));
   }
   .labels {

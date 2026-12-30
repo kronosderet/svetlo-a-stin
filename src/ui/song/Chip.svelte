@@ -35,7 +35,7 @@
     overflow: visible;
   }
   .pin {
-    stroke: #c9a24a;
+    stroke: var(--brass);
     stroke-width: 2.4;
     fill: none;
   }

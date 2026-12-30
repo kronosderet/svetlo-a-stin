@@ -1,0 +1,7 @@
+/* G-15: krystal hlídačů má tvar a přechody ostatních krystalů. Tvar mění js-krystal.js (v kódu body polygonu v HealCell). */
+.cell .gem { fill: url(#gem-off) !important; stroke: var(--umbra) !important; stroke-width: 1.8 !important; }
+.cell .facet { stroke: var(--umbra) !important; stroke-opacity: .4; }
+.cell.on .gem { fill: url(#gem-on) !important; stroke: #ffe9b0 !important; }
+.cell.on .facet { stroke: #fff6dc !important; stroke-opacity: .7; }
+.cell .text { color: var(--text) !important; }
+.cell.on .text { color: #2a1c06 !important; }

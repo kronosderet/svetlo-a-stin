@@ -1,0 +1,17 @@
+/* G-14: schody dostanou vytesaný výjev patra; karta je širší, aby se všechno vešlo na 650 px. */
+.stairs-screen { max-width: 952px !important; padding-bottom: 16px !important; }
+.stairs-screen .card { padding-top: 0 !important; padding-bottom: 16px !important; margin-top: 6px !important; }
+.vyjev { position: relative; height: 168px; margin: 0 calc(-1 * clamp(16px, 4vw, 36px)) 0; border-radius: 9px 9px 0 0; overflow: hidden; border-bottom: 2px solid rgba(0, 0, 0, 0.6); box-shadow: 0 1px 0 rgba(255, 236, 200, 0.14); }
+.vyjev svg { display: block; width: 100%; height: 100%; }
+.vyjev::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.75), inset 0 0 50px rgba(0, 0, 0, 0.45); }
+.stairs-screen .card > .seal { position: absolute; left: 50%; top: 144px; z-index: 1; margin: 0 !important; padding: 5px; transform: translateX(-50%); border-radius: 8px; background: #2a221b; box-shadow: 0 0 0 2px #7d5c1e, 0 3px 8px rgba(0, 0, 0, 0.6); }
+.stairs-screen .card > .seal svg { width: 36px; height: 36px; }
+.stairs-screen .eyebrow { margin-top: 32px !important; }
+.stairs-screen h1 { margin: 0 0 4px !important; font-size: 2.1rem !important; }
+.stairs-screen .lore { max-width: 74ch !important; margin-bottom: 6px !important; }
+.stairs-screen .preview { max-width: 88ch !important; margin-bottom: 8px !important; font-size: 1rem; }
+.stairs-screen .rooms { margin-bottom: 12px !important; gap: 2px 14px !important; }
+.stairs-screen .guard { padding: 10px 22px 14px !important; }
+.stairs-screen .guard .note { max-width: 90ch !important; margin-bottom: 10px !important; font-size: 1rem; }
+.stairs-screen .guard-title { margin-bottom: 4px !important; }
+@media (max-width: 560px) { .vyjev { height: 110px; } .stairs-screen .card > .seal { top: 88px; } }

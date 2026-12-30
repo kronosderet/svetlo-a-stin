@@ -679,6 +679,8 @@ a co je dnešní notace.
 | `--warn` | `#F0957A` | terakota: „o kolik víc“ (vždy s textem) | vysoký |
 | `--parchment` / `--ink` | `#E9DCBF` / `#2B1F12` | papír badatele a inkoust | ≈ 11,8 : 1 |
 | `--ink-red` | `#8F2F17` | červený inkoust: trasa na mapě, binární zápis | ≈ 6 : 1 |
+| `--alarm` / `--warn` | `#C2410C` / `#F0957A` | výstraha: plocha pod bílým znakem / text a obrys | — |
+| `--voice` / `--address` | `#A9BDF2` / `#BCD4FF` | hlas jako vlna / adresa police (dvě různé věci) | vysoký |
 
 ### 8.3 Typografie
 
@@ -699,16 +701,23 @@ na rušné textuře: buď na klidném kameni, v prohlubni, nebo na papíře.
 ### 8.4 Motivy a prvky
 
 - **Pozadí:** kamenné zdivo s procedurální texturou (zrno, skvrny, reliéf), za scénou vytesané kolo
-  s čtveřicovými glyfy, teplé světlo pochodní z boků, vinětace a prach ve vzduchu. Nahoře na kole je
+  s čtveřicovými glyfy, světlo z boků, vinětace a prach ve vzduchu. Nahoře na kole je
   vždy glyf rozehrané komnaty: při postupu dopředu se kolo pootočí doleva a glyfy hotových komnat
-  patra svítí zlatem.
+  patra jsou naznačené zlatem, slabším než hádanka.
+- **Patra:** každé má svůj odstín kamene, barvu bočního světla a vytesaný pilíř (`src/ui/floorLook.ts`).
+  Zlato, krystaly, herní desky a pergamen jsou všude stejné a jas zdí taky, takže se kontrast nemění.
+- **Zadání** leží ve vytesané prohlubni (`.task-text` v `app.css`), hádanka na kamenné desce.
 - **Krystal (bit):** stojí v kamenném podstavci s bronzovými drápky. Rozsvícený vrhá světlo
   na podstavec i okolní kámen. Váha je **mosazný štítek**, stav bitu vytesaná číslice.
 - **Oltář:** kamenné kolo s bronzovými hřeby, které se s každou přijatou váhou těžce pootočí.
 - **Reliéf ve stěně, výklenky, lůžka pro drahokamy:** vytesané prohlubně do kamene.
 - **Zápisník:** papírový list s moderním zápisem vedle hádanky.
 - **Kodex:** kožená vazba s prošitím a pergamenovými listy.
-- **Mapa:** pergamen připíchnutý na dřevěné desce, inkoustová trasa, kompas, razítko „Vstoupit“.
+- **Schody:** nad kartou patra je výjev v SVG (`src/ui/scenes/`), svítí v něm jen krystaly, vodiče a lampy.
+- **Perokresby v Kodexu** (`src/ui/kodex/sketches.ts`): vlevo jak to vypadalo u Lumenitů, vpravo dnešní zápis
+  červeně. Jen číslice, znaménka a logické znaky, žádná slova.
+- **Mapa:** pergamen připíchnutý na dřevěné desce, inkoustová trasa, razítko „Vstoupit“. Od 1000 px se trasa vine
+  po listu, takže je celé patro vidět najednou; na užší obrazovce vede shora dolů a má kompas.
 - **Ovládání:** dřevěný trám s mosaznými nýty, tlačítka jako kamenné bloky, hlavní tlačítko mosazné.
 - **Pečetě:** bronzové medailony. Nezískaná pečeť je jen vytesaný otisk.
 
@@ -716,10 +725,14 @@ na rušné textuře: buď na klidném kameni, v prohlubni, nebo na papíře.
 
 - **Mechanické a těžké:** krystal se při dotyku zasune do lůžka a zvíří prach, kolo oltáře se
   otáčí s pomalým rozjezdem i dojezdem, drahokam zapadne do lůžka, deska ve stěně sjede.
+- **Světlo v obvodu teče:** vodič se rozsvěcuje od zdroje a kámen nebo lampa až ve chvíli, kdy k nim světlo dojde,
+  nejvýš za půl vteřiny (`src/ui/gate/lightFlow.ts`). Stav hry se mění hned, čeká jen kresba.
+- **Echo** má při řeči kolem světla dva prstence ozvěny, jinak je v klidu. Postavu nemá, je to hlas.
 - **Vyřešení komnaty:** kamenné dveře s vytesaným krystalem ve spáře se zachvějí a rozjedou,
   vyvalí se světlo a za nimi je výsledek.
 - **Pochodně** jemně a pomalu kolísají (žádné blikání, WCAG 2.3.1).
 - Při `prefers-reduced-motion` nebo volbě „Omezit animace“: žádné dveře, prach, kolísání ani pohyb.
+- Záře se kreslí přechodem, ne filtrem: `filter` nad něčím, co se hýbe, se počítá v každém snímku.
 - Cílem zůstává 60 fps na slabém Chromebooku. Textury se vykreslují jednou (SVG filtry jako
   obrázky na pozadí), nic těžkého se nepřepočítává každý snímek.
 
@@ -1137,3 +1150,5 @@ osnovy nejde naučit těmi stávajícími.
     epilog místo závěrečné karty prototypu, česky i anglicky. Vydané jako 0.6 beta i s opravami z recenze
     celé hry ([RECENZE-CELA-HRA.md](RECENZE-CELA-HRA.md)). Zbývá playtest se třídou a zkouška zasvěcení
     (kap. 3.8), která se od Finále oddělila.
+22. **Grafická revize:** 25 návrhů ke vzhledu, barvám, pozadí a animacím ([GRAFIKA.md](GRAFIKA.md)). Hotovo 30. 12. 2026:
+    24 z nich (bez G-19), vydané jako 0.7 beta. Zbývá zkouška na školním počítači, telefonu a projektoru.

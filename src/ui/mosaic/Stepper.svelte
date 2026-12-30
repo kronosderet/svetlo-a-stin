@@ -39,7 +39,7 @@
   }
 </script>
 
-<span class="stepper stone" class:highlight>
+<span class="stepper stone" class:hl={highlight}>
   <button type="button" tabindex="-1" {disabled} aria-label={tr`${label} o jedna víc`} onclick={() => step(1)}><Icon name="up" size={20} /></button>
   <span
     class="face stone-inset"
@@ -64,9 +64,6 @@
     flex-direction: column;
     align-items: center;
     border-radius: 10px;
-  }
-  .stepper.highlight {
-    box-shadow: var(--highlight-ring, 0 0 0 3px var(--lumen), 0 0 18px rgba(255, 210, 130, 0.6));
   }
   button {
     display: grid;

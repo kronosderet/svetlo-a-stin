@@ -90,13 +90,13 @@
   .kind {
     padding: 1px 7px;
     border-radius: 5px;
-    background: #191320;
-    color: #cfc3e6;
+    background: var(--cell-off);
+    color: var(--cell-off-ink);
     font-size: var(--fs-xs);
   }
   .kind.on {
-    background: #ffe6ad;
-    color: #2a1c06;
+    background: var(--cell-on);
+    color: var(--cell-on-ink);
   }
   .sum {
     margin: 0;

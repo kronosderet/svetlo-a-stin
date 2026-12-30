@@ -1,0 +1,2 @@
+/* G-01: číslo na kole leží nad ozubeným prstencem, ne pod jeho průsvitnou výplní. */
+.disc-face { position: relative !important; z-index: 1 !important; }

@@ -627,11 +627,6 @@
     gap: 12px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
 
   /* Světlo, které odteklo do přenosu: krystal pohasne, číslice řádku zůstává. */
   .cell.spent > :global(.gem svg) {
@@ -863,7 +858,7 @@
     font-family: var(--font-display);
     font-size: var(--fs-xl);
     font-weight: 700;
-    color: var(--stone-200);
+    color: var(--label);
   }
   .value {
     position: relative;
@@ -932,7 +927,7 @@
   /* Přechod #gem-on je sdílený pro celou hru (GemDefs.svelte). */
   .mini-gem polygon {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     stroke-width: 1.6;
     stroke-linejoin: round;
   }

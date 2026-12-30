@@ -33,6 +33,8 @@
   const board = $derived(view.board);
   const m = $derived(settings.reducedMotion ? 0 : 1);
   const confirms = $derived(!selfDone(task));
+  /** Hádanka stojí na kamenné desce; možnosti k výběru jsou kamenné karty samy. */
+  const slab = $derived(task.mode !== 'choice');
 </script>
 
 <div class="mosaic">
@@ -48,7 +50,7 @@
   </header>
 
   <!-- Poslední úloha zůstane vidět i během kvízu: otázky se na ni často ptají. -->
-  <div class="bench">
+  <div class="bench" class:stone={slab}>
     {#if task.mode === 'draw'}
       <DrawGrid {game} {task} {board} />
     {:else if task.mode === 'levels'}
@@ -111,14 +113,26 @@
     gap: 12px;
     text-align: center;
   }
-  .task-text {
-    max-width: 46rem;
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .bench {
     max-width: 100%;
+  }
+  /* Stejná kamenná deska, na jaké stojí Kaskáda, Brána i Dílna. */
+  .bench.stone {
+    /* Popisky na kameni potřebují světlejší písmo než na tmavé zdi. */
+    --text-muted: var(--label);
+    padding: 14px 28px;
+    border-radius: 14px;
+  }
+  @media (max-width: 560px) {
+    .bench.stone {
+      padding: 10px 8px;
+    }
+  }
+  /* Telefon na šířku: deska nesmí odsunout Potvrdit pod trám. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .bench.stone {
+      padding: 4px 14px;
+    }
   }
   .actions {
     display: flex;

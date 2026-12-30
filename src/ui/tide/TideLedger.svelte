@@ -37,7 +37,7 @@
   const LEVER: Record<TideOp, string> = { shl: '×2', shr: '÷2', inc: '+1', dec: '−1', not: '¬' };
 </script>
 
-<aside class="ledger parchment" aria-label={tr('Zápisník')}>
+<aside class="ledger parchment" class:blank={(tries ?? trails).length === 0} aria-label={tr('Zápisník')}>
   <h2>{tr('Zápisník')}</h2>
   {#if tries}
     <!-- Tip: odkud, kolik jedniček a kam nádoba došla. Netrefy jsou bledší, pravý počet výrazný. -->
@@ -92,6 +92,9 @@
     border-radius: 4px;
     transform: rotate(0.6deg);
   }
+  .ledger.blank {
+    min-height: 0;
+  }
   h2 {
     margin: 0;
     font-size: var(--fs-lg);
@@ -107,7 +110,9 @@
   .empty {
     margin: 0;
     font-size: var(--fs-sm);
-    color: var(--ink-muted);
+  }
+  .blank .sub {
+    color: inherit;
   }
   ol {
     display: flex;

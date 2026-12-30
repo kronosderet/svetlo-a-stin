@@ -139,6 +139,8 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/game/words/text.test.ts` | česká sazba, indexy a šipky, předložky v/ve a s/se před číslem, skloňování podle počtu, nečitelná slova, zápis verze hry | `src/game/text.test.ts` |
 | `src/ui/gate/hitAreas.test.ts` | točité kameny v Bráně a Dílně: plochy pro prst (44 px) a myš (24 px) se při žádném měřítku nepřekrývají, na těsné desce je pod ní volba zdrojů a v nové úloze začíná od prvního kamene (KS-10) | |
 | `src/ui/machine/layout.test.ts` | desky Dílny: prvky ani popisky se nepřekrývají | |
+| `src/ui/gate/lightFlow.test.ts` | světlo v obvodu: kámen svítí až po svých vstupech, zpětná vazba skončí a v žádném stroji cesta k lampě netrvá déle než 520 ms | |
+| `src/ui/floorLook.test.ts` | vzhled pater: každé má vlastní zeď i pilíř a na každé zdi stačí kontrast textu (4,5 : 1) i zhasnutého krystalu (3 : 1) | |
 
 ### Celá hra a patra (`src/tests/`)
 
@@ -158,6 +160,7 @@ PLAYTEST.md, CHANGELOG) používají tato jména.
 | `src/tests/playtestUi.test.ts` | rozhraní podle playtestu se třídou: vítězná deska po bráně, přehled třídy podle podílu žáků, odhad času na kartě patra a v tabulce v README | `src/game/v047rozhrani.test.ts` (0.4.7) |
 | `src/tests/uiReview.test.ts` | opravy rozhraní z recenze: otevírání komnat bez zkratky do brány, přehled třídy, ukázka kroku na hotové desce, čtečka slyší Echo, replika posledního kroku nezmizí | `src/game/recenzeUI.test.ts` (0.4.3) |
 | `src/tests/roomUi.test.ts` | rozhraní komnaty po recenzi celé hry: Echo listuje úvodem samo a nad hotovou úlohou mlčí, proužek a trám nic neutají, posun kvízu do obrazu, nápověda během pauzy, podržené klávesy, česká klávesnice, okna nad sebou, časovače po odchodu, kontrast tlumeného textu (HD-01 až HD-06, KS-06 až KS-21), fokus při přechodu mezi částmi, dotykové plochy Desky zákona (lampy, runy) a tlačítek na trámu | |
+| `src/tests/kodexSketches.test.ts` | perokresby v Kodexu: heslo existuje, rovnosti platí a sedí s nakreslenými krystaly, runy hráč už zná, v kresbě nejsou slova a zamčené heslo ji nemá | |
 | `src/tests/floor1Content.test.ts` | patro I: Kodex k tisku, parita, texty, které předbíhají, kvízy I-13 a I-14, odstavec Stav v README (C4, C6, C8) | `src/content/v045patroI.test.ts` (0.4.5) |
 | `src/tests/floor1HintsFeedback.test.ts` | Oltář a Nápis: Tichý krok a deska kombinací, glyfy po čtveřicích, ukázka v Počítadle, zbytečné doteky v I-10, mizící součet v I-8 a I-9, generátory proti textům (A1, A2, A4, B4, B5, B7) | `src/content/v044oltar.test.ts` (0.4.4) |
 | `src/tests/floor1Mechanics.test.ts` | Oltář: rostoucí deska v Kolik kombinací? (F1), Tichý krok odmítne tah na známou kombinaci | `src/content/v047oltar.test.ts` (0.4.7) |

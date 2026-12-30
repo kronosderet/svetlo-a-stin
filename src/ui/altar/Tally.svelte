@@ -67,7 +67,7 @@
     font-weight: 700;
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
-    color: var(--stone-200);
+    color: var(--label);
   }
   .slab {
     display: grid;

@@ -1,0 +1,8 @@
+/* G-04: světlo vodičem opravdu teče od zdroje k lampě (--h = pořadí vrstvy, nejvýš 4). Bez filtru: záři dělá širší průsvitný tah. */
+.flow.on { filter: none !important; stroke-dasharray: 100; animation: tece 160ms linear both; animation-delay: calc(var(--h, 0) * 90ms); }
+.flow.zare { stroke: rgba(242, 193, 78, 0.28); stroke-width: 9; }
+.stone-rune.lit { transition-delay: calc(var(--h, 0) * 90ms) !important; }
+/* Lampa se rozsvítí, až k ní světlo dojde (dnes svítí dřív než vodič: přechod pozadí prohlížeč neumí plynule). */
+.lamp.on { animation: lampa 120ms linear both; animation-delay: calc(var(--h, 0) * 90ms + 60ms); }
+@keyframes lampa { from { background: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8); } }
+@keyframes tece { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }

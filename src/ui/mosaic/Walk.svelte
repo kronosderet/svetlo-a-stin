@@ -29,7 +29,7 @@
         class:here={s.at === here}
         class:been={s.at !== here && board.trail.includes(s.at)}
         class:wrong={board.tried.includes(k)}
-        class:highlight={marked}
+        class:hl={marked}
         aria-current={s.at === here ? 'location' : undefined}
         aria-label="{tr`Police ${toHex(s.at, 2)}`}: {shelfWords(s)}{s.at === here ? tr(', tady stojíš') : ''}{marked ? tr(', ukázka kroku') : ''}"
         disabled={(!game.playing && !game.free) || board.tried.includes(k)}
@@ -86,9 +86,8 @@
   .wrong {
     opacity: 0.45;
   }
-  .shelf:focus-visible,
-  .highlight {
-    outline: 3px solid #fff6dc;
+  .shelf:focus-visible {
+    outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }
   @media (max-width: 480px) {

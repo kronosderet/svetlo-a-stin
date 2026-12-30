@@ -20,11 +20,12 @@
   let { on, guard = false, label, text, highlight = false, tried = false, disabled = false, onTouch }: Props = $props();
 </script>
 
-<button type="button" class="cell" class:on class:guard class:highlight class:wrong={tried} {disabled} aria-label={label} onclick={onTouch}>
+<button type="button" class="cell" class:on class:guard class:hl={highlight} class:wrong={tried} {disabled} aria-label={label} onclick={onTouch}>
   <svg viewBox="0 0 44 44" aria-hidden="true">
     {#if guard}<rect class="frame" x="2" y="2" width="40" height="40" rx="8" />{/if}
-    <polygon class="gem" points="22,5 36,14 36,30 22,39 8,30 8,14" />
-    <path class="facet" d="M8 14 22 20 36 14M22 20V39" />
+    <!-- Stejný tvar a hrany jako malý krystal v Gem.svelte: krystal je bit i tady. -->
+    <polygon class="gem" points="22,2 35,12 35,32 22,42 9,32 9,12" />
+    <path class="facet" d="M22 2V9M35 12L29 15M35 32L29 29M22 42V35M9 32L15 29M9 12L15 15" />
     {#if tried}<path class="cross" d="M9 9 35 35M35 9 9 35" />{/if}
   </svg>
   <span class="text" aria-hidden="true">{text}</span>
@@ -41,7 +42,7 @@
     border: 0;
     border-radius: 9px;
     background: none;
-    color: #d9cdf0;
+    color: var(--text);
     cursor: pointer;
   }
   .cell:disabled {
@@ -53,23 +54,25 @@
     overflow: visible;
   }
   .gem {
-    fill: #221a30;
-    stroke: rgba(255, 236, 200, 0.35);
-    stroke-width: 1.4;
-    transition: fill var(--t-fast);
+    fill: url(#gem-off);
+    stroke: var(--umbra);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
   }
   .facet {
     fill: none;
-    stroke: rgba(255, 236, 200, 0.16);
+    stroke: var(--umbra);
+    stroke-opacity: 0.4;
     stroke-width: 1;
   }
   .on .gem {
-    fill: #ffd98a;
-    stroke: #fff3cf;
+    fill: url(#gem-on);
+    stroke: var(--lit-edge);
     filter: drop-shadow(0 0 6px rgba(255, 210, 130, 0.7));
   }
   .on .facet {
-    stroke: rgba(120, 70, 10, 0.35);
+    stroke: #fff6dc;
+    stroke-opacity: 0.7;
   }
   .frame {
     fill: rgba(176, 120, 60, 0.16);
@@ -78,7 +81,7 @@
   }
   .cross {
     fill: none;
-    stroke: #ff9d7a;
+    stroke: var(--warn);
     stroke-width: 3;
   }
   .text {
@@ -88,22 +91,13 @@
     font-weight: 700;
   }
   .on .text {
-    color: #2a1c06;
+    color: var(--cell-on-ink);
   }
   .cell:hover:not(:disabled) .gem {
     stroke: var(--lumen);
   }
-  .cell:focus-visible,
-  .highlight {
+  .cell:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
-  }
-  .highlight {
-    animation: ask 1.1s ease-in-out infinite alternate;
-  }
-  @keyframes ask {
-    to {
-      outline-color: #fff6dc;
-    }
   }
 </style>

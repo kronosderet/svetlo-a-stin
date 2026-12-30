@@ -1,6 +1,7 @@
 <!--
   Pozadí celé hry za všemi obrazovkami: kamenná zeď, velké vytesané kolo s šestnácti glyfy,
-  dvě pochodně, vinětace a prach v jejich světle (canvas). Kolo zároveň ukazuje postup: nahoře
+  dvě světla po stranách, vinětace a prach v nich (canvas). Barvu zdi a světla a vytesané pilíře po krajích
+  má každé patro svoje (floorLook.ts). Kolo zároveň ukazuje postup: nahoře
   je glyf rozehrané komnaty, glyfy hotových komnat patra svítí a po otevřené komnatě se krátce
   rozzáří (fxState.wins). Při omezených animacích nebo úsporné grafice se prach nekreslí.
   Bez props, čte nav, progress, settings a fxState. Nebere kliknutí (pointer-events: none).
@@ -8,11 +9,20 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { actOf, roomNumber } from '../content/levels';
+  import { ACTS, actOf, roomNumber } from '../content/levels';
   import { fxState } from '../game/fx.svelte.ts';
-  import { nav } from '../game/nav.svelte.ts';
+  import { nav, ui } from '../game/nav.svelte.ts';
   import { progress } from '../game/progress/progress.svelte.ts';
   import { settings } from '../game/settings.svelte.ts';
+  import { FLOOR_LOOK } from './floorLook';
+
+  /** Patro, jehož zeď je za obrazovkou: komnata, patro na mapě, cíl schodů. Jinde (titul) Předsíň. */
+  const look = $derived.by(() => {
+    const s = nav.screen;
+    if (s.name === 'level') return FLOOR_LOOK[actOf(s.id).numeral];
+    const act = 'act' in s ? s.act : s.name === 'map' ? ui.mapAct : null;
+    return FLOOR_LOOK[ACTS[act ?? 0].numeral];
+  });
 
   let canvas: HTMLCanvasElement | undefined = $state();
 
@@ -118,8 +128,19 @@
   });
 </script>
 
-<div class="bg" aria-hidden="true">
+<div
+  class="bg"
+  aria-hidden="true"
+  style:--wall={look.wall}
+  style:--side={look.side[0]}
+  style:--side-far={look.side[1]}
+  style:--rise={look.rise ?? 'transparent'}
+  style:--pillar={look.pillar}
+>
   <div class="wall"></div>
+  <!-- Pilíře stojí mimo herní sloupec, na užší obrazovce na ně místo není. -->
+  <div class="pillar left"></div>
+  <div class="pillar right"></div>
 
   <svg class="wheel" viewBox="-500 -500 1000 1000">
     <!-- Nahoře je glyf rozehrané komnaty. Po otevřené komnatě se glyfy krátce rozzáří. -->
@@ -147,7 +168,7 @@
       </g>
     {/each}
     <!-- Glyfy hotových komnat patra svítí zlatem vykládaným v kameni. -->
-    <g class="lit" class:soft={settings.lite}>
+    <g class="lit">
       {#each glyphs as g (g.v)}
         <g transform="rotate({g.deg}) translate(0 -362)" class:on={done.has(g.v)}>
           <rect x="-22" y="-22" width="44" height="44" rx="4" />
@@ -195,7 +216,7 @@
   .wall {
     position: absolute;
     inset: 0;
-    background-color: #3e3227;
+    background-color: var(--wall);
     background-image: var(--tex-grain), var(--tex-masonry), var(--tex-mottle), var(--tex-relief);
     background-size:
       240px 240px,
@@ -204,6 +225,27 @@
       512px 512px;
     background-position: center top;
     background-blend-mode: normal, normal, normal, overlay;
+  }
+  /* U krajů herního sloupce (1180 px), na monitoru do 1430 px kousek za jeho okrajem, kde bývá prázdno.
+     Na velkém monitoru se odsunou víc do stran. */
+  .pillar {
+    --from-center: min(590px + max(0px, (50vw - 683px) * 0.45), 50vw - 116px);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    background: var(--pillar) center top / 120px 260px repeat-y;
+  }
+  .pillar.left {
+    right: calc(50% + var(--from-center));
+  }
+  .pillar.right {
+    left: calc(50% + var(--from-center));
+  }
+  @media (max-width: 1279px) {
+    .pillar {
+      display: none;
+    }
   }
   .wheel {
     position: absolute;
@@ -235,13 +277,9 @@
   .spin {
     transition: transform 2.6s var(--heavy);
   }
+  /* Jen naznačené: s každou hotovou komnatou jich přibývá a nesmějí svítit víc než hádanka před nimi. */
   .wheel :global(.lit) {
-    stroke: rgba(242, 193, 78, 0.62);
-    filter: drop-shadow(0 0 7px rgba(242, 160, 60, 0.55));
-  }
-  /* Odlehčený režim: záře bez rozostření, které by se přepočítávalo při otáčení kola. */
-  .wheel :global(.lit.soft) {
-    filter: none;
+    stroke: rgba(242, 193, 78, 0.3);
   }
   .wheel :global(.lit > g) {
     opacity: 0;
@@ -274,8 +312,8 @@
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(255, 150, 60, 0.26),
-      rgba(255, 120, 40, 0.1) 35%,
+      var(--side),
+      var(--side-far) 35%,
       transparent 66%
     );
     mix-blend-mode: screen;
@@ -293,6 +331,7 @@
     position: absolute;
     inset: 0;
     background:
+      radial-gradient(ellipse 60% 26% at 50% 104%, var(--rise), transparent 100%),
       radial-gradient(ellipse 75% 70% at 50% 46%, rgba(5, 3, 1, 0.18) 30%, rgba(5, 3, 1, 0.8) 100%),
       linear-gradient(180deg, rgba(5, 3, 1, 0.35), transparent 18%, transparent 80%, rgba(5, 3, 1, 0.5));
   }

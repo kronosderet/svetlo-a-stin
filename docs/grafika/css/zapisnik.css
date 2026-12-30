@@ -1,0 +1,4 @@
+/* G-17: prázdný zápisník leží ve stínu, rozsvítí ho až první zápis. Text inkoustem, ne tlumeným (změřeno ≥ 4,5 : 1). */
+.ledger:has(.empty) { background-color: #b3a27d !important; background-image: var(--tex-paper), linear-gradient(180deg, rgba(40, 26, 10, 0), rgba(40, 26, 10, 0.12)) !important; box-shadow: inset 0 0 30px rgba(80, 50, 18, 0.4), 0 8px 20px rgba(0, 0, 0, 0.5) !important; min-height: 0 !important; }
+.ledger:has(.empty) h2, .ledger:has(.empty) .sub, .ledger:has(.empty) .empty { color: #1d1409 !important; }
+.ledger { transition: background-color 0.5s ease; }

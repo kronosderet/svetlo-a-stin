@@ -161,7 +161,7 @@
 </script>
 
 {#if echo.open && line}
-  <div class="echo" class:strip={place === 'strip'} class:beam={place === 'beam'} class:hint={echo.tone === 'hint'}>
+  <div class="echo" class:speaking={typing} class:strip={place === 'strip'} class:beam={place === 'beam'} class:hint={echo.tone === 'hint'}>
     {#if !compact}<span class="orb" aria-hidden="true"></span>{/if}
     <!-- Klávesnice a čtečka mají tlačítko dál; klik kamkoli do bubliny je jen pohodlí pro myš a prst. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -216,29 +216,60 @@
     height: 46px;
     margin-bottom: 4px;
     border-radius: 50%;
-    border: 3px solid #5c4214;
+    border: 3px solid var(--brass-edge);
     background:
       radial-gradient(circle at 42% 38%, #fff6dc 0%, var(--lumen) 30%, rgba(242, 170, 70, 0.15) 62%, transparent 64%),
       radial-gradient(circle, #2a1d0c 60%, #120c05 100%);
     box-shadow:
-      0 0 0 2px #c9a24a,
+      0 0 0 2px var(--brass),
       0 0 0 4px #3d2c0c,
       0 0 22px rgba(242, 170, 70, 0.45);
   }
+  /* V klidu nehybný prstenec. Když Echo mluví, rozbíhají se ze světla dva prstence ozvěny: hlas bez těla. */
+  .orb::before,
   .orb::after {
+    --reach: 1.5;
     content: '';
     position: absolute;
     inset: -9px;
     border-radius: 50%;
-    border: 1px dashed rgba(201, 162, 74, 0.55);
-    animation: spin 14s linear infinite;
+    border: 1.5px solid rgba(255, 217, 138, 0.4);
+    pointer-events: none;
+  }
+  .orb::before {
+    opacity: 0;
+  }
+  .speaking .orb::before,
+  .speaking .orb::after {
+    border: 2px solid var(--lumen);
+    animation: echo-ring 1.4s ease-out infinite backwards;
+  }
+  .speaking .orb::after {
+    animation-delay: 0.7s;
+  }
+  .hint .orb::after {
+    border-color: rgba(127, 207, 180, 0.45);
+  }
+  .speaking.hint .orb::before,
+  .speaking.hint .orb::after {
+    border-color: var(--ok);
+  }
+  @keyframes echo-ring {
+    from {
+      transform: scale(0.65);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(var(--reach));
+      opacity: 0;
+    }
   }
   .hint .orb {
     background:
       radial-gradient(circle at 42% 38%, #e6fffb 0%, var(--ok) 30%, rgba(127, 207, 180, 0.15) 62%, transparent 64%),
       radial-gradient(circle, #10201b 60%, #06100c 100%);
     box-shadow:
-      0 0 0 2px #c9a24a,
+      0 0 0 2px var(--brass),
       0 0 0 4px #3d2c0c,
       0 0 22px rgba(127, 207, 180, 0.4);
   }
@@ -333,7 +364,7 @@
     inset: auto 0 0;
     display: flex;
     align-items: flex-start;
-    gap: 9px;
+    gap: 8px;
     min-height: 100%;
     max-height: 60dvh;
     padding: 3px 8px 3px 9px;
@@ -350,14 +381,18 @@
   .strip .orb,
   .beam .orb {
     align-self: flex-start;
-    width: 22px;
-    height: 22px;
-    margin: 9px 0 0 3px;
+    width: 28px;
+    height: 28px;
+    margin: 6px 0 0 2px;
     border-width: 2px;
   }
+  /* V proužku má ozvěna místo jen na výšku dvou řádků: dál by ji uřízl okraj. */
+  .strip .orb::before,
   .strip .orb::after,
+  .beam .orb::before,
   .beam .orb::after {
-    inset: -6px;
+    --reach: 1.15;
+    inset: -5px;
   }
   .strip .speech,
   .beam .speech {

@@ -845,7 +845,7 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="level" class:mixed={parts.length > 1}>
-  <header class="topbar">
+  <header class="topbar centered">
     <button type="button" class="icon-btn" onclick={() => go({ name: 'map' })} aria-label={tr('Zpět na mapu')}>
       <Icon name="back" />
     </button>
@@ -1169,7 +1169,7 @@
     height: 9px;
     margin-top: -4.5px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f6e2a6, #a8822f 60%, #4d3810);
+    background: var(--nail);
     box-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
   }
   .actionbar::before {

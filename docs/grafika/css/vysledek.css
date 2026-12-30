@@ -1,0 +1,6 @@
+/* G-19: výsledek čte oko odshora: pečetě, objev, jedno tlačítko. Vedlejší volby jsou odkazy, ne čtyři stejné bloky. */
+.wrap .card .seals svg { width: 84px !important; height: 84px !important; }
+.wrap .card .actions { align-items: center; }
+.wrap .card .actions .btn-ghost { min-height: 44px; padding: 0 12px !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted) !important; text-decoration: underline; text-decoration-color: rgba(216, 202, 174, 0.45); text-underline-offset: 5px; }
+.wrap .card .actions .btn-primary { order: 9; min-height: 52px; padding: 0 30px !important; margin-left: 10px; font-size: var(--fs-base); }
+.wrap .card .link-btn { border-color: rgba(216, 202, 174, 0.4) !important; color: var(--text) !important; font-weight: 400 !important; }

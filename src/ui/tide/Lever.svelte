@@ -99,7 +99,7 @@
     width: 6px;
     height: 32px;
     border-radius: 3px;
-    background: linear-gradient(90deg, #5e4416, #d4ad55 45%, #7d5c1e);
+    background: linear-gradient(90deg, #5e4416, #d4ad55 45%, var(--brass-dark));
     transform-origin: 50% 100%;
     transform: rotate(var(--rest));
   }
@@ -110,7 +110,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #f6e2a6, #c9a24a 55%, #6b4c14);
+    background: var(--medal);
     box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
     transform-origin: 3px 38px;
     transform: rotate(var(--rest));

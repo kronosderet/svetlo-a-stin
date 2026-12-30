@@ -33,7 +33,7 @@
     padding: 1px 12px;
     border-radius: 4px 4px 0 0;
     background: linear-gradient(180deg, #d9b36c, #a87c36);
-    color: #2a1c06;
+    color: var(--cell-on-ink);
     font-size: var(--fs-sm);
   }
   .inside {
@@ -53,6 +53,6 @@
   }
   .next {
     font-size: var(--fs-sm);
-    color: #bcd4ff;
+    color: var(--address);
   }
 </style>

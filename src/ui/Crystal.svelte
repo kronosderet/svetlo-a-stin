@@ -107,19 +107,18 @@
       <!--
         Zhasnutý krystal sedí na drápcích a špičkou se noří do otvoru, rozsvícený se nad nimi
         vznáší na světle z podstavce. Co zajede pod přední okraj otvoru, ořízne lůžko (GemDefs).
-        lift = klid a najetí myší, press = dosednutí po doteku, bob = pomalé vznášení.
+        lift = klid a najetí myší, press = dosednutí po doteku. Pomalé vznášení dělá posun celého
+        obrázku (.gem) a záři přechod za ním (.halo): filtr nad pohybem by se počítal v každém snímku.
       -->
       <g clip-path="url(#crystal-seat)">
         <g class="lift">
           <g class="press" bind:this={press}>
-            <g class="bob">
-              <polygon class="body off" points={OUTER} />
-              <polygon class="body lit" points={OUTER} />
-              <polygon class="face" points="50,28 72,54 72,106 50,132 28,106 28,54" />
-              <path class="facets" d="M50 4V28M94 46L72 54M94 114L72 106M50 156V132M6 114L28 106M6 46L28 54" />
-              <ellipse class="core" cx="50" cy="72" rx="10" ry="22" />
-              <polygon class="outline" points={OUTER} />
-            </g>
+            <polygon class="body off" points={OUTER} />
+            <polygon class="body lit" points={OUTER} />
+            <polygon class="face" points="50,28 72,54 72,106 50,132 28,106 28,54" />
+            <path class="facets" d="M50 4V28M94 46L72 54M94 114L72 106M50 156V132M6 114L28 106M6 46L28 54" />
+            <ellipse class="core" cx="50" cy="72" rx="10" ry="22" />
+            <polygon class="outline" points={OUTER} />
           </g>
         </g>
       </g>
@@ -137,7 +136,7 @@
       <ellipse class="hole-glow" cx="60" cy="13" rx="24" ry="6" />
       <path class="groove" d="M10 24 Q60 40 110 24" />
       <!-- Světlo, které z otvoru stoupá a nese rozsvícený krystal. -->
-      <path class="updraft" d="M40 13 L33 -34 H87 L80 13 Z" />
+      <path class="updraft" d="M22 13V-34H98V13Z" />
     </svg>
     <svg class="claws" viewBox="0 0 120 50" focusable="false">
       <path class="prong" d="M40 14 L45 1 L50 15Z M70 15 L75 1 L80 14Z" />
@@ -201,16 +200,16 @@
   .on .lift {
     transform: translateY(-8px);
   }
-  .on .bob {
-    animation: levitate 3.6s ease-in-out infinite;
-  }
   .gem {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
-    transition: filter var(--t-med) ease;
+  }
+  .on .gem {
+    animation: levitate 3.6s ease-in-out infinite;
+    will-change: transform;
   }
 
   /* Světlo, které krystal vrhá na okolní kámen. */
@@ -218,8 +217,7 @@
     position: absolute;
     inset: -45% -80%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 200, 110, 0.5), rgba(255, 160, 60, 0.16) 40%, transparent 68%);
-    mix-blend-mode: screen;
+    background: radial-gradient(circle, rgba(255, 214, 130, 0.62) 18%, rgba(255, 180, 80, 0.26) 38%, transparent 66%);
     opacity: 0;
     transition: opacity var(--t-slow) ease;
     pointer-events: none;
@@ -272,16 +270,11 @@
     stroke-opacity: 0.5;
   }
   .on .core {
-    opacity: 0.9;
-    animation: breathe 3.2s ease-in-out infinite;
+    opacity: 0.8;
   }
   .on .outline {
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
   }
-  .on .gem {
-    filter: drop-shadow(0 0 10px rgba(255, 210, 130, 0.6)) drop-shadow(0 0 28px rgba(242, 170, 70, 0.35));
-  }
-
   .crystal:not(:disabled):hover .lift {
     transform: translateY(-5px);
   }
@@ -397,20 +390,14 @@
   .on .plinth .hole-glow {
     opacity: 1;
   }
-  /* Sloup světla z otvoru: nese rozsvícený krystal a rozplývá se vzhůru. */
+  /* Sloup světla z otvoru: nese rozsvícený krystal a rozplývá se vzhůru i do stran (přechod v GemDefs). */
   .plinth .updraft {
     fill: url(#hole-beam);
     opacity: 0;
-    filter: blur(2.5px);
     transition: opacity var(--t-slow) ease;
-  }
-  /* Úsporná grafika: bez rozostření. */
-  :global(:root[data-lite='on']) .plinth .updraft {
-    filter: none;
   }
   .on .plinth .updraft {
     opacity: 1;
-    animation: updraft 3.6s ease-in-out infinite;
   }
   .plinth .groove {
     fill: none;
@@ -453,7 +440,7 @@
   .weight {
     min-width: 2.3em;
     padding: 1px 8px;
-    border: 1px solid #5c4214;
+    border: 1px solid var(--brass-edge);
     border-radius: 3px;
     background: linear-gradient(180deg, #f3d995 0%, #d4ad55 45%, #a8822f 100%);
     box-shadow:
@@ -497,11 +484,6 @@
       opacity: 0;
     }
   }
-  @keyframes breathe {
-    50% {
-      opacity: 0.55;
-    }
-  }
   @keyframes burst {
     from {
       opacity: 1;
@@ -542,23 +524,10 @@
       transform: translateY(-16px);
     }
   }
-  /* Rozsvícený krystal se na světle pomalu pohupuje, sloup světla s ním dýchá. */
+  /* Rozsvícený krystal se na světle pomalu pohupuje. */
   @keyframes levitate {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
     50% {
-      transform: translateY(-3px);
-    }
-  }
-  @keyframes updraft {
-    0%,
-    100% {
-      opacity: 0.85;
-    }
-    50% {
-      opacity: 1;
+      transform: translateY(-2%);
     }
   }
   @keyframes dust {

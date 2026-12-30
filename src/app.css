@@ -39,6 +39,9 @@
   /* Tlumený text: na tesaném kameni i na dřevě aspoň 4,5 : 1. Struktura kámen zesvětluje, rozhoduje proto
      změřená barva pod písmem (až #64594a), ne --stone-700. Hlídá src/tests/roomUi.test.ts. */
   --text-muted: #dfd1b7;
+  /* Drobné popisky na desce (písmena vstupů, jména run, čísla kamenů, názvy výklenků): na světlých místech
+     kamene potřebují víc než --text-muted, ať mají aspoň 4,5 : 1 (KS-21). */
+  --label: #ece2ce;
   --lumen: #f2c14e;
   --lumen-glow: #ffd98a;
   --lumen-ink: #1f1405;
@@ -46,11 +49,34 @@
   --ok: #7fcfb4; /* měděnka */
   --warn: #f0957a; /* terakota */
 
+  /* Výstraha: --alarm je plocha pod bílým znakem (ozývající se hlídač, plná police), text a obrysy mají --warn. */
+  --alarm: #c2410c;
+  /* Hlas jako vlna (V-5) a adresa police (V-14): dvě různé věci, proto dvě modré. */
+  --voice: #a9bdf2;
+  --address: #bcd4ff;
+
+  /* Opakované díly: hrana mosazi, obrys rozsvíceného krystalu, dno výklenku, medaile a hlavička hřebu. */
+  --brass-edge: #5c4214;
+  --lit-edge: #ffe9b0;
+  --pit: #15100b;
+  --medal: radial-gradient(circle at 35% 30%, #f6e2a6, #c9a24a 55%, #7d5c1e);
+  --nail: radial-gradient(circle at 35% 32%, #f6e2a6, #a8822f 57%, #4d3810);
+  /* Lampa obvodu, rozsvícená a zhasnutá. */
+  --lamp-on: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 45%, #c98a2a 80%);
+  --lamp-off: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%);
+  /* Bit jako políčko (mřížka obrazu, řada, strom, oktáva k třídění): plocha a číslice. */
+  --cell-off: #191320;
+  --cell-off-ink: #d4c9ea;
+  --cell-on: #ffe6ad;
+  --cell-on-ink: #2a1c06;
+
   /* Pergamen (moderní zápis badatele) */
   --parchment: #e9dcbf;
   --ink: #2b1f12;
   --ink-muted: #5c4a33;
   --ink-red: #8f2f17;
+  /* Světlo krystalu nakreslené inkoustem (perokresby v Kodexu): --lumen je na pergamenu červená. */
+  --ink-gold: #e8b84e;
 
   /* Svetlo Logika je výřez z Noto Sans Math: jen znaky ∧ ∨ ⊻ ⇔ ⇒ ≈ a pár dalších, které ostatní
      písma nemají. Stojí v každé sadě hned za hlavním písmem, ať je nekreslí náhodné písmo systému. */
@@ -247,7 +273,7 @@ sub {
 /* Mosazný štítek. */
 .brass {
   background: linear-gradient(180deg, #f3d995 0%, #d4ad55 40%, #a8822f 78%, #7d5c1e 100%);
-  border: 1px solid #5c4214;
+  border: 1px solid var(--brass-edge);
   color: var(--lumen-ink);
   box-shadow:
     inset 0 1px 0 rgba(255, 250, 220, 0.7),
@@ -347,7 +373,7 @@ sub {
 
 .btn-primary {
   background: linear-gradient(180deg, #f6dfa0 0%, #d8b25a 42%, #ac8532 80%, #85621f 100%);
-  border-color: #5c4214;
+  border-color: var(--brass-edge);
   color: var(--lumen-ink);
   font-weight: 700;
   box-shadow:
@@ -424,6 +450,94 @@ sub {
   color: var(--text-muted);
 }
 
+/* Zadání komnaty leží ve vytesané prohlubni: spáry zdi ani glyfy kola na pozadí jím neprocházejí.
+   Zarovnání na střed platí i tam, kde deska hlavičku rozpustí do své mřížky (display: contents). */
+.task-text {
+  justify-self: center;
+  max-width: calc(52rem + 44px);
+  margin: 0;
+  padding: 5px 22px 6px;
+  border-radius: 6px;
+  background: rgba(14, 10, 6, 0.6);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 236, 200, 0.08);
+  font-size: var(--fs-base);
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--text);
+}
+@media (max-height: 820px) {
+  .task-text {
+    padding-block: 2px 3px;
+  }
+}
+@media (max-width: 560px) {
+  .task-text {
+    margin: 0 -8px;
+    padding: 4px 8px 5px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .task-text {
+    padding: 1px 14px 2px;
+  }
+}
+
+/* Prázdný zápisník leží ve stínu, ať nesvítí víc než hádanka. S prvním zápisem se rozsvítí a povyroste
+   na výšku listu (min-height mají zápisníky u sebe). */
+.ledger {
+  transition:
+    background-color 500ms ease,
+    min-height 500ms ease;
+}
+.parchment.blank {
+  background-color: #b3a27d;
+  background-image: var(--tex-paper), linear-gradient(180deg, rgba(40, 26, 10, 0), rgba(40, 26, 10, 0.12));
+  box-shadow:
+    inset 0 0 30px rgba(80, 50, 18, 0.4),
+    0 8px 20px rgba(0, 0, 0, 0.5);
+  color: #1d1409;
+}
+
+/* Správná odpověď (kvíz, Strážce schodů) se pozná i bez barvy. Fajfka sedí na rohu dlaždice: text se kvůli ní
+   nepřeláme a ona nevleze do něj. */
+.tick {
+  position: absolute;
+  top: -11px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ok);
+  border-radius: 50%;
+  background: var(--stone-900);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ok);
+}
+
+/* Ukázka kroku: prvek, na který ukazuje nápověda. Zelená je v celé hře barva nápovědy, zlatá patří světlu
+   a výběru. Krystal, páka a miska kaskády mají místo obrysu vlastní zelený prstenec. */
+.hl {
+  outline: 3px solid var(--ok);
+  outline-offset: 3px;
+  animation: step-mark 1.6s ease-in-out infinite;
+}
+/* Ukázka kroku na prvku, na kterém stojí i klávesnice: zelený prstenec zůstane a uvnitř něj je zlatý.
+   Trojí .hl přebije pravidla fokusu v komponentách. --hl-focus: jiné místo zlaté, kde vedle prvku není. */
+.hl.hl.hl:focus-visible {
+  outline: 3px solid var(--ok);
+  box-shadow: var(--hl-focus, 0 0 0 3px var(--lumen-glow));
+}
+@keyframes step-mark {
+  50% {
+    outline-offset: 6px;
+  }
+}
+
 /* Kamenný překlad (lintel) nad scénou. */
 .topbar {
   display: flex;
@@ -441,6 +555,18 @@ sub {
 @media (max-height: 500px) and (orientation: landscape) {
   .topbar {
     padding: 0;
+  }
+}
+
+/* Název přesně na ose stránky, na které stojí kolo, zadání i deska: tlačítka vlevo a vpravo nejsou stejně
+   široká. Na užším displeji dostane název všechno zbylé místo. */
+@media (min-width: 920px) {
+  .topbar.centered {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+  }
+  .topbar.centered > .tools {
+    justify-self: end;
   }
 }
 

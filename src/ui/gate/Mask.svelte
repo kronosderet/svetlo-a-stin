@@ -170,11 +170,6 @@
     gap: 8px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .say {
     margin: 0;
     font-weight: 700;

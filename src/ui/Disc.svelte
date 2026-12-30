@@ -151,7 +151,7 @@
   }
   .cog circle {
     fill: #2a1d0c;
-    stroke: #c9a24a;
+    stroke: var(--brass);
     stroke-width: 1.5;
   }
   .disc-ring .groove {
@@ -168,7 +168,10 @@
     stroke: #3d2c0c;
     stroke-width: 0.8;
   }
+  /* Číslo leží nad kolem: výplň ozubeného prstence je průsvitný kruh a zakryla by ho. */
   .disc-face {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 64%;

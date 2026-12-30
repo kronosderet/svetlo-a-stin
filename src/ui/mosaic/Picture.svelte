@@ -52,7 +52,7 @@
     display: block;
     max-width: 100%;
     border-radius: 4px;
-    background: #191320;
+    background: var(--cell-off);
   }
   /* Řada bodů: spáry světlejší než stín, ať je vidět i počet stínů. */
   .picture.dots {

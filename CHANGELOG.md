@@ -7,6 +7,36 @@ Co se měnilo ve verzích hry, nejnovější nahoře. Podrobnosti jsou v popisec
 Starší dokumenty a commity používají dřívější jména souborů. Jak se jmenují dnes, říká
 [docs/TESTY.md](docs/TESTY.md) (testy) a sekce 0.4.9 alpha níže.
 
+## 0.7 beta (30. 12. 2026)
+
+Hra dostala nový vzhled: 24 grafických úprav podle návrhu v [docs/GRAFIKA.md](docs/GRAFIKA.md) (G-01 až G-25, bez G-19).
+Hádanky ani postup hráčů se nemění a soubor s postupem z verze 0.6 funguje dál. Nová je jediná věta na schodech
+k dohranému Finále.
+
+**Čitelnost:**
+
+- Číslo na kole oltáře leží nad prstencem: kontrast 10 : 1 místo 2,9 : 1.
+- Zadání každé komnaty má klidný podklad, spáry zdi ani glyfy z pozadí jím neprocházejí.
+- Popisky na deskách Dílny se s deskou nezmenší pod 10 px a deska na počítači využije volnou výšku.
+- Zamčené komnaty a patra na mapě jdou přečíst, správná odpověď v kvízu má fajfku.
+- Nápověda je zelená i v patře V a ve Finále. Zlatá patří světlu a výběru.
+- Titul se vejde na školní monitor i s patičkou, název komnaty je přesně uprostřed a krystaly Oltáře jsou větší.
+- Přehled třídy ukáže všechny sloupce bez posouvání do strany, i s dlouhými jmény a výsledky Strážce schodů.
+
+**Vzhled:**
+
+- Každé patro má vlastní kámen, světlo a vytesané pilíře.
+- Mapa patra se na počítači vejde skoro na jednu obrazovku, trasa se vine po pergamenu.
+- Hádanky patra V stojí na kamenné desce a hlídači mají krystaly jako zbytek hry.
+- Schody do dalšího patra mají výjev, Kodex perokresby u třinácti hesel.
+- Dveře mezi komnatami vypadají jako dveře, prázdný zápisník nesvítí a rozsvítí ho až první zápis.
+
+**Pohyb a výkon:**
+
+- Světlo v obvodech Brány a Dílny teče od krystalu k lampě.
+- Echo má při řeči kolem světla prstence ozvěny, nová obrazovka se krátce rozsvítí.
+- Svítící krystaly zaměstnávají pomalý počítač méně než polovinou dřívější práce.
+
 ## 0.6 beta (30. 12. 2026)
 
 Hra má konec. Přibylo **Finále, Srdce Observatoře**, čtyři komnaty o tom, co je program, a epilog. Celkem má teď

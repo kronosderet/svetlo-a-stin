@@ -386,7 +386,7 @@
   }
   .switch.on .knob {
     transform: translateX(26px);
-    background: radial-gradient(circle at 35% 30%, #fbe7ad, #c9a24a 55%, #6e5019);
+    background: var(--medal);
     box-shadow:
       0 2px 3px rgba(0, 0, 0, 0.6),
       0 0 10px rgba(242, 193, 78, 0.55);

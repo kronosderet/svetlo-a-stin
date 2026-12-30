@@ -30,7 +30,7 @@
             type="button"
             class="opt"
             class:on={board[g.param] === k}
-            class:highlight={marked}
+            class:hl={marked}
             aria-pressed={board[g.param] === k}
             disabled={!game.playing && !game.free}
             onclick={() => game.choose(g.param, k)}
@@ -87,7 +87,6 @@
     background: rgba(242, 193, 78, 0.2);
     box-shadow: inset 0 -3px 0 var(--lumen);
   }
-  .opt.highlight,
   .opt:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;

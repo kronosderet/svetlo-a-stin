@@ -1,0 +1,7 @@
+/* G-09: záře krystalu bez živého filtru. Pohyb dělá transform celého obrázku (skládá ho grafická karta), ne kresby uvnitř filtru. */
+.crystal.on .gem { filter: none !important; animation: vznaseni 3.6s ease-in-out infinite; will-change: transform; }
+.crystal.on .bob { animation: none !important; }
+.crystal.on .core { animation: none !important; opacity: 0.8 !important; }
+.crystal .plinth .updraft { filter: none !important; animation: none !important; }
+.crystal.on .halo { background: radial-gradient(circle, rgba(255, 214, 130, 0.62) 18%, rgba(255, 180, 80, 0.26) 38%, transparent 66%) !important; mix-blend-mode: normal !important; }
+@keyframes vznaseni { 50% { transform: translateY(-2%); } }

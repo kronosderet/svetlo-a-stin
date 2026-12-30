@@ -40,7 +40,7 @@
   }
   .shell {
     fill: #4a3e31;
-    stroke: #15100b;
+    stroke: var(--pit);
     stroke-width: 2;
   }
   .rib {
@@ -67,7 +67,7 @@
     gap: 8px;
     min-height: 27px;
     padding: 2px 10px;
-    border: 1px solid #15100b;
+    border: 1px solid var(--pit);
     border-radius: 3px;
     background: linear-gradient(180deg, #7a5a2a, #4e3a1f);
     font-size: var(--fs-sm);

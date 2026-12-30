@@ -45,7 +45,7 @@
   }
   .on polygon {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     filter: drop-shadow(0 0 5px rgba(255, 210, 130, 0.7));
   }
   .on path {

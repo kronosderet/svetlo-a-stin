@@ -322,11 +322,6 @@
     gap: 14px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
 
   /* Výklenek ve zdi, do kterého chrám zasadil nápis */
   .wall {

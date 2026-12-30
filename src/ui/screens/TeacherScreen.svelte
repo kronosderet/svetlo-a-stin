@@ -184,10 +184,10 @@
                     <td class:full={f.basic === f.basicTotal}>{f.basic}/{f.basicTotal}{f.deepTotal ? ` · ${f.deep}/${f.deepTotal}` : ''}</td>
                   {/each}
                   <td>{sealTotal(s)}</td>
-                  <td>{here ? `${here.id} ${here.title}` : tr('základ hotov')}</td>
+                  <td class="next">{here ? `${here.id} ${here.title}` : tr('základ hotov')}</td>
                   <td>{Object.values(s.data.stats).reduce((n, st) => n + st.stepHints, 0) || '–'}</td>
                   {#if guarded.length}
-                    <td>{guarded.map((a) => fmtStairs(stairsOf(s, a.numeral))).join(' · ')}</td>
+                    <td class="stairs">{#each guarded as a, k (a.numeral)}{k ? ' · ' : ''}<span>{fmtStairs(stairsOf(s, a.numeral))}</span>{/each}</td>
                   {/if}
                 </tr>
               {/each}
@@ -253,8 +253,9 @@
 </div>
 
 <style>
+  /* Tak široká, aby se obě tabulky vešly celé. Dlouhá jména a výsledky Strážce schodů se zalomí. */
   .teacher-screen {
-    max-width: 1080px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 0 16px 48px;
   }
@@ -354,8 +355,10 @@
     text-transform: none;
     letter-spacing: 0;
   }
+  /* Jméno se smí zalomit, ať poslední sloupec nezůstane za okrajem. */
   tbody th {
     font-weight: 700;
+    white-space: normal;
   }
   /* Soubor pod stejným jménem: dlouhá cesta se zalomí, tabulku neroztáhne. */
   .from {
@@ -364,6 +367,14 @@
     color: var(--ink-muted);
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  /* Dlouhé buňky se smí zalomit, výsledek jednoho patra ale zůstane pohromadě. */
+  .next,
+  .stairs {
+    white-space: normal;
+  }
+  .stairs span {
+    white-space: nowrap;
   }
   td.full {
     color: #2f6b3a;

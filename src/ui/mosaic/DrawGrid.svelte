@@ -58,7 +58,7 @@
           class="cell"
           class:on={on > 0}
           class:given={k < given}
-          class:highlight={marked}
+          class:hl={marked}
           data-cell={k}
           style:background={css(on)}
           tabindex={k === tabStop ? 0 : -1}
@@ -121,12 +121,12 @@
     border: 1px solid rgba(255, 236, 200, 0.25);
     border-radius: 5px;
     text-align: center;
-    background: #191320;
-    color: #cfc3e6;
+    background: var(--cell-off);
+    color: var(--cell-off-ink);
   }
   .run.on {
-    background: #ffe6ad;
-    color: #2a1c06;
+    background: var(--cell-on);
+    color: var(--cell-on-ink);
   }
   .cell {
     display: grid;
@@ -156,10 +156,13 @@
   .cell.given {
     border-style: dashed;
   }
-  .cell.highlight {
-    outline: 3px solid var(--lumen);
+  /* V těsné mřížce prstenec těsněji a nad sousedy. */
+  .cell.hl {
+    position: relative;
+    z-index: 2;
+    --hl-focus: inset 0 0 0 3px var(--lumen-glow);
     outline-offset: 1px;
-    animation: ask 1.1s ease-in-out infinite alternate;
+    animation: none;
   }
   .no {
     font-family: var(--font-mono);
@@ -199,11 +202,6 @@
     }
     .model.wide .g :global(svg) {
       display: none;
-    }
-  }
-  @keyframes ask {
-    to {
-      outline-color: #fff6dc;
     }
   }
   @media (max-width: 480px) {

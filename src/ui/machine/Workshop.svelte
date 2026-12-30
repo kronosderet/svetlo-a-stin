@@ -424,12 +424,6 @@
     gap: 10px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    max-width: 760px;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .work {
     display: flex;
     flex-wrap: wrap;
@@ -451,6 +445,17 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
+  }
+  /* Panel stojí vedle desky, tak může být deska vyšší. Pod touhle šířkou je pod ní a potřebuje místo sám. */
+  @media (min-width: 1180px) {
+    .bench {
+      --bench-reserve: calc(268px + var(--under, 0px));
+    }
+  }
+  @media (max-height: 820px) {
+    .bench {
+      gap: 5px;
+    }
   }
   /* Deska, která se na úzké obrazovce nevejde (nezmenší se pod 70 %), jde posunout do strany. */
   .board-wrap {
@@ -587,11 +592,11 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    border: 2px solid #5c4214;
-    background: #15100b;
+    border: 2px solid var(--brass-edge);
+    background: var(--pit);
   }
   .dot.on {
-    background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 50%, #c98a2a);
+    background: var(--lamp-on);
     box-shadow: 0 0 8px rgba(255, 210, 130, 0.8);
   }
   .legend {
@@ -669,7 +674,7 @@
     color: var(--text-muted);
   }
   .trow.head sub {
-    font-size: 0.75em;
+    font-size: max(0.75em, 10px);
     vertical-align: -0.25em;
   }
   .trow.live {
@@ -743,16 +748,6 @@
   }
   .example p {
     margin: 0;
-  }
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
-    animation: hl 1.6s ease-in-out infinite;
-  }
-  @keyframes hl {
-    50% {
-      outline-offset: 6px;
-    }
   }
   @media (max-height: 820px) {
     .board-wrap {

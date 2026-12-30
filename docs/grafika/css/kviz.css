@@ -1,0 +1,2 @@
+/* G-25: správná odpověď má i fajfku, ne jen zelenou barvu. */
+.quiz .opt.right .opt-face::after { content: ' ✓' / ''; }

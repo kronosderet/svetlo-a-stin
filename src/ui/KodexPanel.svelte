@@ -12,6 +12,7 @@
   import Arrow from './Arrow.svelte';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
+  import KodexSketch from './kodex/KodexSketch.svelte';
   import { isTopModal, modal } from './actions';
   import { KODEX, kodexById } from '../content/kodex';
   import { ACTS, actOf, isFinale } from '../content/levels';
@@ -112,6 +113,7 @@
                 {#if fresh.includes(entry.id)}<span class="badge">{tr('nové')}</span>{/if}
               </div>
               <p class="quote">{lang === 'cs' ? '„' : '“'}<Rich text={entry.ancient} />{lang === 'cs' ? '“' : '”'}</p>
+              <KodexSketch id={entry.id} />
               <p><Rich text={entry.modern} /></p>
               {#if entry.formula}<p class="formula"><Rich text={entry.formula} /></p>{/if}
               <p class="today"><strong>{tr('Dnes:')}</strong> <Rich text={entry.today} /></p>

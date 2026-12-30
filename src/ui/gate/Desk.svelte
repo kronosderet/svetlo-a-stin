@@ -250,11 +250,6 @@
     gap: 10px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .work {
     display: flex;
     flex-wrap: wrap;
@@ -369,8 +364,8 @@
     height: 30px;
     padding: 0;
     border-radius: 50%;
-    border: 2px solid #5c4214;
-    background: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%);
+    border: 2px solid var(--brass-edge);
+    background: var(--lamp-off);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
     cursor: pointer;
   }
@@ -390,7 +385,7 @@
     cursor: default;
   }
   .cell.on {
-    background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 45%, #c98a2a 80%);
+    background: var(--lamp-on);
     box-shadow: 0 0 10px rgba(255, 210, 130, 0.8);
   }
   .pick {
@@ -453,10 +448,6 @@
     .many .choice {
       padding-inline: 5px 8px;
     }
-  }
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
   }
   /* Nízká obrazovka (1366 × 768 s lištami prohlížeče): hustší deska. */
   @media (max-height: 820px) {

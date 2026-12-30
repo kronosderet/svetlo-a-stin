@@ -1,0 +1,51 @@
+/* G-12: mapa patra na jednu obrazovku. Trasa se vine po listu ve dvou řadách, Hlubší síně jsou pod ní ve čtyřech sloupcích. Jen od 1000 px. */
+@media (min-width: 1000px) {
+  .map { max-width: 1180px !important; padding-bottom: 16px !important; }
+  .board { margin-top: 8px !important; padding: 12px !important; }
+  .sheet { padding: 14px 34px 16px !important; transform: none !important; }
+  .floors { margin-bottom: 8px !important; }
+  .floor { min-height: 38px !important; }
+  .pin { top: 9px !important; }
+  /* Hlava: název vlevo, čísla a tlačítko vpravo, jeden řádek. */
+  .floor-sheet > .head { display: grid !important; grid-template-columns: 1fr auto auto; grid-template-areas: 'eye stats btn' 'name stats btn'; align-items: center; column-gap: 18px; text-align: left !important; margin: 0 0 10px !important; padding-bottom: 8px; border-bottom: 1.5px dashed rgba(92, 74, 51, 0.45); }
+  .head .eyebrow { grid-area: eye; } .head h1 { grid-area: name; margin: 0 !important; font-size: 2rem !important; }
+  .head .stats { grid-area: stats; } .head .summary-btn { grid-area: btn; margin: 0 !important; }
+  .head .praise { grid-column: 1 / -1; margin: 6px 0 0 !important; max-width: none !important; justify-content: flex-start !important; }
+  /* Trasa: 5 sloupců, první řada doprava, druhá zpátky doleva, na jejím konci schody. */
+  .path { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 8px 0 !important; max-width: none !important; }
+  .path::before { display: none !important; }
+  .path > .node { position: relative; }
+  .path > .node:nth-child(6) { grid-column: 5; grid-row: 2; } .path > .node:nth-child(7) { grid-column: 4; grid-row: 2; }
+  .path > .node:nth-child(8) { grid-column: 3; grid-row: 2; } .path > .node:nth-child(9) { grid-column: 1 / 3; grid-row: 2; }
+  .path .node-btn { flex-direction: column !important; gap: 5px !important; padding: 5px 4px 4px !important; text-align: center !important; }
+  .path .info { align-items: center !important; }
+  .path .name { font-size: 1.0625rem !important; }
+  .path .medallion { width: 54px !important; height: 54px !important; }
+  .path .code { font-size: 13px !important; }
+  /* Inkoustová spojnice od předchozího medailonu (tužka = neprozkoumané, červená = projité). */
+  .path > .node::before { content: ''; position: absolute; top: 31px; height: 0; border-top: 3px dashed rgba(92, 74, 51, 0.45); }
+  .path > .node.done::before, .path > .node.current::before { border-color: var(--ink-red); }
+  .path > .node:nth-child(1)::before { display: none; }
+  .path > .node:nth-child(-n + 5)::before { right: calc(50% + 36px); width: calc(100% - 72px); }
+  .path > .node:nth-child(n + 7)::before { left: calc(50% + 36px); width: calc(100% - 72px); }
+  .path > .node:nth-child(9)::before { left: calc(50% + 36px); width: calc(75% - 72px); }
+  /* Ohyb na konci řady */
+  .path > .node:nth-child(6)::before { top: auto; bottom: calc(100% - 31px); left: calc(50% + 40px); width: 46px; height: calc(100% + 5px); border: 3px dashed rgba(92, 74, 51, 0.45); border-left: 0; border-radius: 0 40px 40px 0; }
+  .path > .node.done:nth-child(6)::before, .path > .node.current:nth-child(6)::before { border-color: var(--ink-red); }
+  /* Razítko pod medailonem vpravo */
+  .path .go { position: absolute; left: calc(50% + 30px); top: 2px; padding: 2px 8px !important; background: var(--parchment); font-size: 13px !important; }
+  .deep { max-width: none !important; margin-top: 8px !important; padding-top: 8px !important; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 16px; }
+  .deep-title { font-size: 1.125rem !important; text-align: left !important; } .deep-note { margin: 0 !important; text-align: left !important; font-size: 0.875rem !important; }
+  .deep-grid { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0 8px !important; margin-top: 2px !important; }
+  .small .medallion { width: 38px !important; height: 38px !important; }
+  .small .node-btn { padding: 4px !important; gap: 10px !important; }
+  .small .name { font-size: 0.9375rem !important; } .small .code { font-size: 12px !important; } .small .seals { margin-top: 3px !important; }
+  .small .go { position: absolute; right: 0; top: 0; background: var(--parchment); }
+  .compass { display: none !important; }
+}
+@media (min-width: 1000px) {
+  /* Pátý uzel má razítko vlevo, ať nepřečnívá přes zlatý rám (Finále). */
+  .path > .node:nth-child(5) .go { left: auto; right: calc(50% + 30px); }
+  /* Zamčené komnaty: čitelné i tak (3,9 a 2,8 : 1 → přes 4,5 : 1), zámek a prázdné pečetě říkají dost. */
+  .locked .info { opacity: 1 !important; } .locked .name { color: #4a3a26 !important; } .locked .code { color: var(--ink-muted) !important; }
+}

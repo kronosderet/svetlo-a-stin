@@ -1,5 +1,5 @@
 <!--
-  Kamenné dveře přes celou hru: zavřou se nad vítěznou deskou, za nimi se načte další komnata
+  Kamenné dveře přes celou hru (hladké desky s bronzovými pásy a pečetí přes spáru): zavřou se nad vítěznou deskou, za nimi se načte další komnata
   a pak se do ní se skřípěním rozjedou. Zavřené dveře zachytí kliknutí i klávesy, otevírající
   propustí kliknutí a nové stisky (podržená klávesa ne, viz doorsPassKey).
   Fáze a časování řídí game/doors.svelte.ts (DOOR_CLOSE_MS, DOOR_OPEN_MS; při omezeném pohybu
@@ -9,6 +9,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { doors, doorsPassKey } from '../game/doors.svelte.ts';
+
+  /** Tesaná pečeť přes spáru: kruhy, rysky po obvodu a osm malých krystalů (střed 0, 0). */
+  const ring = (r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const turned = (deg: number, r: number): [number, number] => [r * Math.sin((deg * Math.PI) / 180), -r * Math.cos((deg * Math.PI) / 180)];
+  const at = (deg: number, r: number) => turned(deg, r).map((v) => v.toFixed(1)).join(' ');
+  const SEAL = [
+    ...[300, 280, 170, 150, 92].map(ring),
+    ...Array.from({ length: 64 }, (_, k) => `M${at(k * 5.625, 280)}L${at(k * 5.625, k % 4 ? 270 : 258)}`),
+    ...Array.from({ length: 8 }, (_, k) => {
+      const p = at(22.5 + k * 45, 215).split(' ').map(Number);
+      const top = (y: number) => `M${p[0]} ${(p[1] - y).toFixed(1)}`;
+      return `${top(32)}l18 15v34l-18 15l-18 -15v-34Z${top(18)}l9 8v20l-9 8l-9 -8v-20Z`;
+    }),
+  ].join('');
 
   onMount(() => {
     // Ve fázi zachytávání na window: klávesa se nedostane k tlačítkům ani k žádnému onkeydown ve hře.
@@ -22,13 +36,27 @@
   });
 </script>
 
+<!-- Každá čára dvakrát, stín a světlo, jako kolo na zdi. Druhou polovinu pečeti uřízne hrana křídla. -->
+{#snippet wing(side: 'left' | 'right')}
+  <div class="door {side}">
+    <svg class="seal" viewBox="-304 -304 608 608">
+      <circle r="300" />
+      <path class="shade" d={SEAL} />
+      <path class="light" d={SEAL} transform="translate(2 2.5)" />
+    </svg>
+    <span class="band top"></span>
+    <span class="band bottom"></span>
+    <span class="seam-glyph"></span>
+  </div>
+{/snippet}
+
 <!-- key: každý průchod dveřmi (doors.run) spustí animace znovu od začátku. -->
 {#if doors.phase !== 'idle'}
   {#key doors.run}
     <div class="doors" class:opening={doors.phase === 'opening'} aria-hidden="true">
       {#if doors.phase === 'opening'}<div class="rays"></div>{/if}
-      <div class="door left"><span class="seam-glyph"></span></div>
-      <div class="door right"><span class="seam-glyph"></span></div>
+      {@render wing('left')}
+      {@render wing('right')}
     </div>
   {/key}
 {/if}
@@ -51,15 +79,62 @@
     position: relative;
     z-index: 1;
     flex: 1;
-    background-color: #4a3d30;
-    background-image: var(--tex-grain), var(--tex-masonry), var(--tex-mottle), var(--tex-relief);
+    /* Hladká deska: bez spár zdiva, ať jsou to dveře, a ne kus zdi. */
+    background-color: #3c3127;
+    background-image: var(--tex-grain), linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 12% 88%, rgba(0, 0, 0, 0.3)), var(--tex-relief);
     background-size:
       240px 240px,
-      520px 260px,
-      700px 700px,
+      100% 100%,
       512px 512px;
-    background-blend-mode: normal, normal, normal, overlay;
-    box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6);
+    background-blend-mode: normal, normal, overlay;
+    box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.7);
+  }
+  .seal {
+    --seal: min(640px, 98vh, 150vw);
+    position: absolute;
+    top: calc(50% - var(--seal) / 2);
+    width: var(--seal);
+    height: var(--seal);
+    clip-path: inset(0 50% 0 0);
+  }
+  .left .seal {
+    right: calc(var(--seal) / -2);
+  }
+  .right .seal {
+    left: calc(var(--seal) / -2);
+    clip-path: inset(0 0 0 50%);
+  }
+  .seal circle {
+    opacity: 0.14;
+  }
+  .seal path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .shade {
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 4;
+  }
+  .light {
+    stroke: rgba(255, 226, 180, 0.16);
+    stroke-width: 2.4;
+  }
+  /* Bronzový pás s nýty. */
+  .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 34px;
+    background:
+      radial-gradient(circle at 48% 44%, #f6e2a6 0 2px, var(--brass) 3.5px 6px, #2a1d0c 7px 7.5px, transparent 8.5px) center / 120px 34px repeat-x,
+      linear-gradient(180deg, #b39049 0 2px, #8d7034 3px, #6b5220 50%, #3f2f10 32px, #1c1406);
+  }
+  .band.top {
+    top: 8%;
+  }
+  .band.bottom {
+    bottom: 8%;
   }
   /* Zavírání: obě poloviny přijedou od krajů (délka = DOOR_CLOSE_MS). */
   .door.left {

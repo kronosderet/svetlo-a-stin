@@ -139,7 +139,7 @@
     font-weight: 700;
   }
   .choice sub {
-    font-size: 0.8em;
+    font-size: max(0.8em, 10px);
     line-height: 0;
     vertical-align: -0.3em;
   }
@@ -164,16 +164,6 @@
   }
   .gem.on polygon {
     fill: var(--lumen);
-    stroke: #ffe9b0;
-  }
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
-    animation: hl 1.6s ease-in-out infinite;
-  }
-  @keyframes hl {
-    50% {
-      outline-offset: 6px;
-    }
+    stroke: var(--lit-edge);
   }
 </style>

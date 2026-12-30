@@ -1,0 +1,5 @@
+/* G-05: zamčené komnaty a záložky čitelné i ve ztlumení (platí samostatně, mapa.css to už obsahuje). */
+.locked .info { opacity: 1 !important; } .locked .name { color: #4a3a26 !important; } .locked .code { color: var(--ink-muted) !important; }
+.floor:disabled { opacity: 1 !important; border-style: dashed !important; border-color: rgba(92, 74, 51, 0.55) !important; }
+/* Drobné popisky na kamenné desce: stejný tón, jaký už mají desky Dílny a Brány (--label). */
+.tablet-label, .demand-label, .label.carved, .board .sign, .side-title { color: #ece2ce !important; }

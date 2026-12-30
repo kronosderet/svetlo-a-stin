@@ -197,6 +197,7 @@ export const ACT6: Record<string, string> = {
 
   // Karta patra
   'Srdce stojí uprostřed Observatoře a mlčí. Co je k písni potřeba, to všechno už umíš.': 'The Heart stands in the middle of the Observatory and is silent. You already know everything a song needs.',
+  'Srdce stojí uprostřed Observatoře a zase zpívá. Píseň je tvoje.': 'The Heart stands in the middle of the Observatory and sings again. The song is yours.',
   'Srdce, které drží číslo, rozkazy o dvou glyfech, píseň, kterou jde složit i opravit, a nakonec jedna tvoje.':
     'A Heart that holds a number, commands of two glyphs, a song you can build and repair, and in the end one of your own.',
 

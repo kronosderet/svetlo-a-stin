@@ -127,8 +127,8 @@
         <Lines {game} {task} {board} {now} />
         {#if task.mode === 'own' && !quiz}
           <div class="edit">
-            <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'drop' in hint} bind:this={dropBtn} disabled={!open || board.lines.length <= 1} onclick={() => game.dropLine()}>{tr('Ubrat řádek')}</button>
-            <button type="button" class="btn btn-ghost" class:highlight={!!hint && 'add' in hint} disabled={!open || board.lines.length >= (game.free ? FREE_LINES : MAX_LINES)} onclick={() => game.addLine()}>{tr('Přidat řádek')}</button>
+            <button type="button" class="btn btn-ghost" class:hl={!!hint && 'drop' in hint} bind:this={dropBtn} disabled={!open || board.lines.length <= 1} onclick={() => game.dropLine()}>{tr('Ubrat řádek')}</button>
+            <button type="button" class="btn btn-ghost" class:hl={!!hint && 'add' in hint} disabled={!open || board.lines.length >= (game.free ? FREE_LINES : MAX_LINES)} onclick={() => game.addLine()}>{tr('Přidat řádek')}</button>
           </div>
           {#if game.free}<p class="note">{songSize(board.lines)}</p>{/if}
         {:else if task.mode === 'order'}
@@ -136,7 +136,7 @@
             {#each task.cards as c, k (k)}
               {@const used = board.picks.includes(k)}
               {@const marked = !!hint && 'card' in hint && hint.card === k}
-              <button type="button" class="card stone" class:used class:highlight={marked} disabled={!open || used || board.picks.length >= task.slots} onclick={() => game.placeCard(k)}>
+              <button type="button" class="card stone" class:used class:hl={marked} disabled={!open || used || board.picks.length >= task.slots} onclick={() => game.placeCard(k)}>
                 <span class="pair" aria-hidden="true"><Glyph value={c >> 4} size={20} /><Glyph value={c & 15} size={20} /><code>{toHex(c, 2)}</code></span>
                 {commandName(c)}
                 {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
@@ -195,7 +195,7 @@
     {#if task.mode === 'tip' && !quiz}
       <div class="col ask">
         <span class="caption" aria-hidden="true">{tr('Po úderu bude držet')}</span>
-        <div class="dial" class:highlight={!!hint && 'tip' in hint}>
+        <div class="dial" class:hl={!!hint && 'tip' in hint}>
           <Dial value={view.done ? board.heart : board.tip} wheels={1} span={{ min: 0, max: HEART_MAX, name: tr('co bude Srdce držet') }} disabled={!open} onNudge={(_, d) => game.nudgeTip(d)} />
         </div>
         {@render actions()}
@@ -207,7 +207,7 @@
       <div class="col options" bind:this={answersEl}>
         {#each task.options as o, k (k)}
           {@const marked = !!hint && 'option' in hint && hint.option === k}
-          <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:highlight={marked} disabled={!game.playing} aria-disabled={board.tried.includes(k) ? 'true' : undefined} onclick={() => game.pick(k)}>
+          <button type="button" class="option stone" class:wrong={board.tried.includes(k)} class:right={(view.done || game.free) && k === task.correct} class:hl={marked} disabled={!game.playing} aria-disabled={board.tried.includes(k) ? 'true' : undefined} onclick={() => game.pick(k)}>
             <span class="label">{o.label}</span>
             {#if board.tried.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
             {#if marked}<span class="visually-hidden">{tr(', ukázka kroku')}</span>{/if}
@@ -230,7 +230,7 @@
   <div class="actions" bind:this={actionsEl}>
     {#if game.offered}
       <!-- Přijatá píseň, která jde zkrátit: rozhoduje hráč. Enter stiskne tlačítko s fokusem. -->
-      <button type="button" class="btn btn-lg btn-primary" class:highlight={!!hint && 'shorter' in hint} onclick={shorter} use:autofocus>{tr('Zkusit kratší')}</button>
+      <button type="button" class="btn btn-lg btn-primary" class:hl={!!hint && 'shorter' in hint} onclick={shorter} use:autofocus>{tr('Zkusit kratší')}</button>
       <button type="button" class="btn btn-lg btn-ghost" onclick={() => game.keep()}>{tr('Nechat takhle')}</button>
     {:else}
       {#if canStep(task) || (game.free && song)}
@@ -241,7 +241,7 @@
         class="btn btn-lg"
         class:btn-primary={task.mode !== 'why' || board.shown === 0}
         class:btn-ghost={task.mode === 'why' && board.shown > 0}
-        class:highlight={!!hint && 'play' in hint}
+        class:hl={!!hint && 'play' in hint}
         onclick={() => game.sing()}
         disabled={!game.ready || !!game.playback}>{singLabel(task)}</button
       >
@@ -274,10 +274,7 @@
   }
   .task-text {
     max-width: 60rem;
-    margin: 0;
-    font-size: var(--fs-base);
     line-height: 1.35;
-    color: var(--text-muted);
   }
   /*
    * Průměr Srdce podle výšky okna: Echo s trámem zabírá dole asi 140 px, hlavička a zadání nahoře stejně.
@@ -486,8 +483,7 @@
     box-shadow: 0 0 18px rgba(255, 210, 130, 0.5);
   }
   .card:focus-visible,
-  .option:focus-visible,
-  .highlight {
+  .option:focus-visible {
     outline: 3px solid var(--lumen);
     outline-offset: 2px;
   }

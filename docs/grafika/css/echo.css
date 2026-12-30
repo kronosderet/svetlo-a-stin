@@ -1,0 +1,7 @@
+/* G-21: Echo mluví: světlo je větší, při psaní repliky z něj vycházejí tři oblouky ozvěny (jen transform a opacity), v klidu dýchá. */
+.strip .orb, .beam .orb { width: 28px !important; height: 28px !important; margin: 5px 8px 0 6px !important; overflow: visible; }
+.strip .orb::after, .beam .orb::after { inset: -5px !important; border: 1.5px solid rgba(255, 217, 138, .5) !important; animation: none !important; }
+.bubble:has(.more.typing) .orb::before, .bubble:has(.more.typing) .orb::after { content: ''; position: absolute; inset: -4px !important; border: 2px solid var(--lumen) !important; border-radius: 50%; animation: ozvena 1.4s ease-out infinite !important; }
+.bubble:has(.more.typing) .orb::after { animation-delay: .7s !important; }
+.hint .bubble:has(.more.typing) .orb::before, .hint .bubble:has(.more.typing) .orb::after { border-color: var(--ok) !important; }
+@keyframes ozvena { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }

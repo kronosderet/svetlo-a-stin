@@ -309,11 +309,6 @@
     width: 100%;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
 
   /* Řada je užší než u oltáře, aby se pod ni vešly páky i na nižší obrazovku. */
   .register {
@@ -468,20 +463,6 @@
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
-  /*
-   * Ukázka kroku: Potvrdit, když světlo už váží, kolik zkouška žádá; u tipu kotouč, nebo s nastaveným
-   * počtem Přidej.
-   */
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
-    animation: hl 1.6s ease-in-out infinite;
-  }
-  @keyframes hl {
-    50% {
-      outline-offset: 6px;
-    }
-  }
   .fate {
     display: flex;
     flex-wrap: wrap;
@@ -503,7 +484,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #f6e2a6, #c9a24a 55%, #6b4c14);
+    background: var(--medal);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
     transition:
       opacity var(--t-med),

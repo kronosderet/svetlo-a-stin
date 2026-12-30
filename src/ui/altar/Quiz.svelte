@@ -56,7 +56,7 @@
       >
         <span class="opt-face"><Rich text={opt} /></span>
         {#if game.quizWrong.includes(k)}<span class="visually-hidden">{tr('(nesprávně)')}</span>{/if}
-        {#if game.quizAnswered && k === q.correct}<span class="visually-hidden">{tr('(správně)')}</span>{/if}
+        {#if game.quizAnswered && k === q.correct}<span class="tick" aria-hidden="true">✓</span><span class="visually-hidden">{tr('(správně)')}</span>{/if}
       </button>
     {/each}
   </div>
@@ -91,6 +91,7 @@
   }
   /* Kamenné dlaždice, které se po stisku zasunou */
   .opt {
+    position: relative;
     min-height: 62px;
     padding: 0;
     border: 1px solid rgba(0, 0, 0, 0.75);

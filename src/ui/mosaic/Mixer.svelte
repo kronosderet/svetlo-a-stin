@@ -79,7 +79,7 @@
       {@const marked = !!hint && 'channel' in hint && hint.channel === k}
       <div class="channel {c.id}" role="group" aria-label="{upFirst(c.name)}: {toHex(v, 2)}">
         <span class="name">{upFirst(c.name)}</span>
-        <span class="pair" class:highlight={marked}>
+        <span class="pair" class:hl={marked}>
           {#each [1, 0] as place (place)}
             <Stepper
               value={place ? v >> 4 : v & 15}
@@ -103,6 +103,7 @@
     align-items: center;
     justify-content: center;
     gap: 16px 28px;
+    max-width: 760px;
   }
   .light {
     display: flex;
@@ -222,10 +223,6 @@
     display: flex;
     gap: 2px;
     border-radius: 12px;
-  }
-  .pair.highlight {
-    outline: 3px solid var(--lumen);
-    outline-offset: 3px;
   }
   .legend {
     display: flex;

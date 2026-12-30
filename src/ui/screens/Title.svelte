@@ -175,7 +175,7 @@
   }
   .lit {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     stroke-width: 2.5;
     filter: drop-shadow(0 0 16px rgba(255, 200, 110, 0.7));
   }
@@ -350,6 +350,45 @@
     }
     70% {
       opacity: 1;
+    }
+  }
+
+  /* Školní monitor (1366 × 650 i s lištami prohlížeče): menší znak a těsnější řádky, ať se vejde i patička. */
+  @media (min-width: 701px) and (max-height: 760px) {
+    .title-screen {
+      gap: 8px;
+      padding: 12px 16px 84px;
+    }
+    .emblem {
+      width: 156px;
+    }
+    .logo {
+      font-size: min(5.4rem, 9vw);
+    }
+    .tagline {
+      max-width: 46rem;
+      margin: 4px 0 10px;
+    }
+  }
+  /* Velký monitor nebo projektor: titul vyplní plochu, místo aby stál uprostřed prázdné zdi. */
+  @media (min-width: 1600px) and (min-height: 860px) {
+    .emblem {
+      width: 290px;
+    }
+    .logo {
+      font-size: 7.4rem;
+    }
+    .tagline {
+      max-width: 48rem;
+      font-size: var(--fs-xl);
+    }
+    .title-screen .btn-lg {
+      min-height: 62px;
+      padding: 0 40px;
+      font-size: var(--fs-lg);
+    }
+    .torch {
+      width: 96px;
     }
   }
 

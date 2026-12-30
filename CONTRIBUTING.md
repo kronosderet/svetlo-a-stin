@@ -148,7 +148,9 @@ Cíl je, aby hráč se čtečkou obrazovky slyšel totéž, co vidící hráč v
   v docs/PLAN-OPRAV.md). Desky se navrhují do šířky 640 px. Vyzkoušejte telefon na šířku (výška do
   500 px) a úzkou obrazovku 360 px.
 - **Pohyb a barva:** se zklidněným pohybem (`prefers-reduced-motion` nebo Nastavení) se vypnou
-  otřesy, částice a posuny. Informace nikdy nenese jen barva.
+  otřesy, částice a posuny. Informace nikdy nenese jen barva. Barvy se berou z proměnných v `src/app.css`: zlatá je
+  světlo a výběr, zelená (`.hl`, `--ok`) nápověda, `--warn` a `--alarm` výstraha.
+- **Výkon:** záře přechodem, ne `filter`, a nic, co by se v klidu hýbalo uvnitř prvku s filtrem.
 - **Ověření:** komponentu jde vykreslit v testu přes `svelte/server` a zkontrolovat popisky
   a pořadí tabulátoru (vzor `src/tests/screenReaderFloors34.test.ts`). Ručně pomůže NVDA nebo
   Předčítání ve Windows.

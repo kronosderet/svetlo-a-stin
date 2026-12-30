@@ -111,7 +111,7 @@
   /* Přechod #gem-on je sdílený pro celou hru (GemDefs.svelte). */
   .gem polygon {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     stroke-width: 1.4;
     stroke-linejoin: round;
   }

@@ -94,7 +94,7 @@
               type="button"
               class="opt"
               class:on={board[group.param] === k}
-              class:highlight={marked(group.param, k)}
+              class:hl={marked(group.param, k)}
               aria-pressed={board[group.param] === k}
               aria-label="{name(group.param, v)}{marked(group.param, k) ? tr(', ukázka kroku') : ''}"
               disabled={!active}
@@ -146,6 +146,14 @@
   }
   .colored .views {
     gap: 8px;
+  }
+  /* Telefon: předloha a záznam sahají až ke kraji desky, jinak by se vedle sebe nevešly. */
+  @media (max-width: 560px) {
+    .views,
+    .colored .views {
+      gap: 4px;
+      margin-inline: -8px;
+    }
   }
   .colored .controls {
     flex: 1 1 300px;
@@ -228,10 +236,6 @@
     color: var(--text);
     box-shadow: inset 0 -3px 0 var(--lumen);
   }
-  .opt.highlight {
-    outline: 3px solid var(--lumen);
-    outline-offset: 2px;
-  }
   .sum {
     font-size: var(--fs-sm);
     color: var(--text-muted);
@@ -255,7 +259,7 @@
     background: linear-gradient(90deg, #c76d6d, #6aa86a, #6c8fd6);
   }
   .over .rail i {
-    background: repeating-linear-gradient(45deg, #c2410c, #c2410c 8px, #7c2d0c 8px, #7c2d0c 16px);
+    background: repeating-linear-gradient(45deg, var(--alarm), var(--alarm) 8px, #7c2d0c 8px, #7c2d0c 16px);
   }
   .load {
     display: block;
@@ -264,6 +268,6 @@
     color: var(--text);
   }
   .over .load {
-    color: #ffb59a;
+    color: var(--warn);
   }
 </style>

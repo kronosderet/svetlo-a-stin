@@ -10,7 +10,7 @@ i telefonu, bez účtů a bez serveru.
 [Pro učitele](#pro-učitele) · [Pro vývojáře](#pro-vývojáře) · [Autoři a licence](#autoři-a-licence)
 · [About (English)](#about-english)
 
-**Stav:** Akty I až V a Finále, 84 komnat, verze 0.6 beta. Každé patro začíná nultou komnatou, která ukáže
+**Stav:** Akty I až V a Finále, 84 komnat, verze 0.7 beta. Každé patro začíná nultou komnatou, která ukáže
 základní nápad patra jednoduchou hrou, pokračuje základní cestou 1–7 (komnata 7 je brána)
 a má nepovinné Hlubší síně 8–15 (komnata 15 je velká brána).
 Akt I, Předsíň Prvního Světla: základ (bit, kombinace 2ⁿ, poziční hodnota, převody oběma

@@ -1,0 +1,2 @@
+/* G-24: Přehled třídy je širší, ať se tabulky vejdou bez posouvání do strany. */
+.teacher-screen { max-width: 1280px !important; }

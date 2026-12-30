@@ -1,0 +1,6 @@
+/* G-07: název komnaty a mapy přesně na ose stránky (od 920 px; na telefonu beze změny). */
+@media (min-width: 920px) {
+  .level > .topbar, .map .topbar { display: grid !important; grid-template-columns: 1fr minmax(0, auto) 1fr !important; }
+  .level > .topbar > .tools, .map .topbar > .tools { justify-self: end !important; }
+  .level > .topbar > .where, .map .topbar > .place { text-align: center !important; }
+}

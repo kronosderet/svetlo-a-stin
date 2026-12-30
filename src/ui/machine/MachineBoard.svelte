@@ -11,8 +11,10 @@
   Použití: Workshop.svelte.
 -->
 <script lang="ts">
+  import LightWire from '../gate/LightWire.svelte';
   import RuneIcon from '../gate/RuneIcon.svelte';
   import { FINGER_PX, MOUSE_PX, areaStyle, cramped as tooSmall, hitAreas } from '../gate/hitAreas';
+  import { machineFlow } from '../gate/lightFlow';
   import { finger } from '../finger.svelte.ts';
   import Icon from '../Icon.svelte';
   import type { Rune } from '../../core/logic';
@@ -179,8 +181,8 @@
       .map(([x, y]) => `${cx + (x - 10) * s},${cy + (y - 16) * s}`)
       .join(' ');
 
-  /** Vodič: on = teče světlo, dead = zatím nic nedoteklo (čárkovaně). */
-  type Wire = { d: string; on: boolean; dead: boolean };
+  /** Vodič: on = teče světlo, dead = zatím nic nedoteklo (čárkovaně), at = kdy jím světlo vyrazí (ms po doteku). */
+  type Wire = { key: string; d: string; on: boolean; dead: boolean; at: number };
   /** Točitý kámen před kolíkem: owner = kámen nebo lampa, src = zvolený zdroj, choices = nabídka zdrojů. */
   type Seat = { key: string; at: P; owner: string; src: string | null; choices: string[] };
   /** Značka stálého světla (on) nebo stínu u kolíku, který bere ze stálého zdroje napevno. */
@@ -192,6 +194,12 @@
     const k = Math.max(18, Math.min(110, dist * 0.42));
     return `M${a.x} ${a.y}C${a.x + a.nx * k} ${a.y + a.ny * k} ${b.x + b.nx * k} ${b.y + b.ny * k} ${b.x} ${b.y}`;
   }
+
+  /** Pořadí, ve kterém světlo strojem postupuje (gate/lightFlow.ts). */
+  const flow = $derived(machineFlow(machine, wires));
+  /** Kdy světlo ze zdroje vychází a kdy dojde na konec vodiče (ms po doteku). */
+  const startsAt = (src: string) => (settings.reducedMotion ? 0 : flow.layer(src) * flow.pace);
+  const reachesAt = (src: string) => (settings.reducedMotion ? 0 : startsAt(src) + flow.pace);
 
   /** Vodiče, točité kameny a značky stálého světla či stínu u kolíků. */
   const layout = $derived.by(() => {
@@ -208,7 +216,7 @@
         end = { x: c.x + target.nx * 13, y: c.y + target.ny * 13, nx: target.nx, ny: target.ny };
         // Krátký kousek vodiče od točitého kamene ke kolíku.
         const v = src === null ? null : (values[src] ?? null);
-        wiresOut.push({ d: `M${c.x} ${c.y}L${target.x} ${target.y}`, on: v === 1, dead: v === null });
+        wiresOut.push({ key: `${key}:pin`, d: `M${c.x} ${c.y}L${target.x} ${target.y}`, on: v === 1, dead: v === null, at: src === null ? 0 : reachesAt(src) });
       }
       if (src === null) return;
       const from = sourcePin(src);
@@ -217,7 +225,7 @@
         if (!Array.isArray(pin)) marks.push({ at: { x: target.x + target.nx * 9, y: target.y + target.ny * 9 }, on: src === LIGHT });
         return;
       }
-      wiresOut.push({ d: curve(from, end), on: v === 1, dead: v === null });
+      wiresOut.push({ key, d: curve(from, end), on: v === 1, dead: v === null, at: startsAt(src) });
     };
     for (const g of machine.nodes) g.in.forEach((pin, k) => connect(pin, socketKey(g.id, k), nodeIn(g, k), g.id));
     for (const l of machine.lamps) connect(l.in, lampKey(l.id), lampPin(l), lampKey(l.id));
@@ -330,9 +338,10 @@
 <div class="machine stone" class:celebrate class:narrow={k < 0.9} style:width="max(min(100%, {W}px, max(340px, calc((100dvh - var(--bench-reserve, 330px)) * {W / H}))), calc({W}px * var(--k-min, {K_MIN})))" style:aspect-ratio="{W} / {H}" style:--k={k} bind:clientWidth={boxW}>
   <!-- Vodiče (drážka a nad ní tok světla) a značky stálého světla či stínu u kolíků v jednom SVG. -->
   <svg class="wires" viewBox="0 0 {W} {H}" aria-hidden="true">
-    {#each layout.wires as w, i (i)}
+    {#each layout.wires as w (w.key)}
       <path class="groove" d={w.d} />
-      <path class="flow" class:on={w.on} class:dead={w.dead} d={w.d} />
+      <path class="dark" class:dead={w.dead} d={w.d} />
+      {#if w.on}<LightWire d={w.d} at={w.at} pace={flow.pace} />{/if}
     {/each}
     {#each layout.marks as mk, i (i)}
       <polygon class="const" class:on={mk.on} points={gemPoints(mk.at.x, mk.at.y)} />
@@ -377,6 +386,7 @@
         type="button"
         class="socket"
         data-seat={s.key}
+        style:--at="{reachesAt(s.src ?? '')}ms"
         class:set={!!s.src}
         class:lit={!!s.src && values[s.src] === 1}
         class:letter={!!s.src && machine.inputs.some((i) => i.id === s.src)}
@@ -408,6 +418,7 @@
           class:lit={(g.part === 'latch' || g.part === 'flip') && outOn(g, 0)}
           style:width="{s.w}px"
           style:height="{s.h}px"
+          style:--at="{startsAt(g.id)}ms"
           role="img"
           aria-label={nodeLabel(g)}
         >
@@ -428,6 +439,7 @@
           class:slot={!g.rune}
           class:empty={!r}
           class:lit={values[g.id] === 1}
+          style:--at="{startsAt(g.id)}ms"
           class:hl={highlight && 'node' in highlight && highlight.node === g.id}
           disabled={!!g.rune || !canPlace}
           aria-label={nodeLabel(g)}
@@ -451,7 +463,7 @@
     {@const p = at(l.x, l.y)}
     <div class="slot-pos" style:left={pct(p.x, W)} style:top={pct(p.y, H)}>
       <span class="lamp-label carved" class:below={l.from === 'top'}>{l.label}</span>
-      <span class="lamp" class:on={lampOn(l)} role="img" aria-label={tr`Lampa ${l.label}: ${lampOn(l) ? tr('svítí') : tr('mlčí')}`}>
+      <span class="lamp" class:on={lampOn(l)} style:--at="{reachesAt(sourceOf(l.in, lampKey(l.id), wires) ?? '')}ms" role="img" aria-label={tr`Lampa ${l.label}: ${lampOn(l) ? tr('svítí') : tr('mlčí')}`}>
         {#if modern}<span class="lamp-bit" aria-hidden="true">{lampOn(l) ? 1 : 0}</span>{/if}
       </span>
     </div>
@@ -459,10 +471,15 @@
 </div>
 
 <style>
+  /*
+   * Popisky se s deskou nezmenší pod čitelnou velikost: menší deska (--k) dá písmu víc pixelů, takže na
+   * obrazovce mají jména run, váhy a kolíky aspoň 11 px a čísla kamenů 10,5 px.
+   */
   .machine {
-    /* Drobné popisky na desce (písmena vstupů, jména run, čísla kamenů): na světlých místech kamene
-       potřebují víc než --text-muted, ať mají aspoň 4,5 : 1 (KS-21). */
-    --label: #ece2ce;
+    --fs-name: max(12px, calc(11px / var(--k, 1)));
+    --fs-digit: max(14px, calc(11.5px / var(--k, 1)));
+    --fs-pin: max(13px, calc(11px / var(--k, 1)));
+    --fs-no: max(11px, calc(10.5px / var(--k, 1)));
     position: relative;
     flex: none;
     margin-inline: auto;
@@ -481,32 +498,26 @@
     stroke-width: 9;
     stroke-linecap: round;
   }
-  .flow {
+  /* Zhasnutý vodič; světlo nad ním kreslí LightWire. */
+  .dark {
     fill: none;
     stroke: rgba(150, 130, 105, 0.35);
     stroke-width: 3.5;
     stroke-linecap: round;
-    transition:
-      stroke var(--t-med),
-      filter var(--t-med);
   }
-  .flow.on {
-    stroke: var(--lumen);
-    filter: drop-shadow(0 0 4px rgba(255, 210, 130, 0.9));
-  }
-  .flow.dead {
+  .dark.dead {
     stroke-dasharray: 2 9;
   }
   /* Stálé světlo a stín u kolíku: plný a prázdný krystal, stejné značky jako na točitém kameni. */
   .const {
-    fill: #15100b;
+    fill: var(--pit);
     stroke: #8a6a2a;
     stroke-width: 1.4;
     stroke-linejoin: round;
   }
   .const.on {
     fill: var(--lumen);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
     filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.9));
   }
   /* Střed prvku leží v jeho bodě na desce (left a top v %) a prvek se zmenšuje s deskou přes --k. */
@@ -541,12 +552,13 @@
     top: -22px;
     white-space: nowrap;
     font-family: var(--font-display);
-    font-size: var(--fs-md);
+    font-size: max(var(--fs-md), calc(11px / var(--k, 1)));
     font-weight: 700;
     color: var(--label);
   }
   .name sub {
     margin-left: 1px;
+    font-size: max(0.72em, calc(10px / var(--k, 1)));
     font-family: var(--font-mono);
     color: var(--lumen-glow);
   }
@@ -563,7 +575,7 @@
   }
   .input.on .gem polygon {
     fill: url(#gem-on);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
   }
   .input.on .gem {
     filter: drop-shadow(0 0 6px rgba(255, 210, 130, 0.85));
@@ -572,7 +584,7 @@
     position: absolute;
     bottom: -20px;
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-digit);
     color: var(--label);
   }
   .under.weight {
@@ -607,34 +619,42 @@
   .stone-rune.slot:disabled {
     cursor: default;
   }
-  .stone-rune.slot:not(:disabled):hover {
-    box-shadow:
-      inset 0 2px 0 rgba(255, 236, 200, 0.18),
-      0 0 0 2px rgba(255, 217, 138, 0.5),
-      0 4px 8px rgba(0, 0, 0, 0.45);
+  /* Pod myší obrys, ne box-shadow: v něm je záře rozsvíceného kamene a čeká na světlo z vodiče. */
+  .stone-rune.slot:hover:not(:disabled):not(:focus-visible):not(.hl) {
+    outline: 2px solid rgba(255, 217, 138, 0.5);
+    outline-offset: 0;
   }
   .stone-rune.empty {
     background: radial-gradient(circle at 50% 40%, #1a140e, #2e261d 75%);
   }
+  /* Kámen se rozsvítí, až k němu dojde světlo (--at ze šablony); zhasne hned. */
   .stone-rune.lit {
     color: var(--lumen);
-    filter: drop-shadow(0 0 6px rgba(255, 210, 130, 0.55));
+    box-shadow:
+      inset 0 2px 0 rgba(255, 236, 200, 0.18),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+      0 0 14px rgba(255, 210, 130, 0.4),
+      0 4px 8px rgba(0, 0, 0, 0.45);
+    transition-delay: var(--at, 0ms);
   }
   .no {
     position: absolute;
-    top: 3px;
-    left: 6px;
+    top: 0;
+    left: 4px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--fs-no);
     font-weight: 700;
+    line-height: 1.2;
     color: var(--label);
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
   }
   .rune-name {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 2px);
     white-space: nowrap;
+    line-height: 1.2;
     font-family: var(--font-display);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-name);
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--label);
@@ -679,6 +699,7 @@
     pointer-events: none;
   }
   .part.memory.lit {
+    transition-delay: var(--at, 0ms);
     border-color: rgba(255, 217, 138, 0.7);
     box-shadow:
       inset 0 0 18px rgba(255, 210, 130, 0.35),
@@ -735,11 +756,14 @@
     position: absolute;
     transform: translate(-50%, -50%);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--fs-pin);
     font-weight: 700;
     color: var(--label);
   }
   .pin.on {
+    transition:
+      color var(--t-med) var(--at, 0ms),
+      text-shadow var(--t-med) var(--at, 0ms);
     color: var(--lumen);
     text-shadow: 0 0 6px rgba(255, 210, 130, 0.8);
   }
@@ -764,9 +788,9 @@
     padding: 0 4px;
     border: 2px dashed rgba(255, 217, 138, 0.5);
     border-radius: 13px;
-    background: radial-gradient(circle at 50% 40%, #2a221a, #15100b);
+    background: radial-gradient(circle at 50% 40%, #2a221a, var(--pit));
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-pin);
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
@@ -776,16 +800,17 @@
     border-color: #8a6a2a;
     color: var(--stone-200);
   }
+  /* Písmeno zezlátne, až k němu světlo dojde (--at ze šablony). */
   .socket.lit {
+    transition: color var(--t-med) var(--at, 0ms);
     color: var(--lumen);
   }
   /* Vstup (A, O…) písmem popisků, ať se písmeno O neplete s nulou. */
   .socket.letter {
     font-family: var(--font-display);
-    font-size: 13px;
   }
   .socket sub {
-    font-size: 0.8em;
+    font-size: max(0.8em, calc(10px / var(--k, 1)));
     line-height: 0;
     vertical-align: -0.3em;
   }
@@ -803,7 +828,7 @@
   }
   .mini-gem.on polygon {
     fill: var(--lumen);
-    stroke: #ffe9b0;
+    stroke: var(--lit-edge);
   }
   .mini-gem.on {
     filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.85));
@@ -822,16 +847,6 @@
   .socket:disabled {
     cursor: default;
   }
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
-    animation: hl 1.6s ease-in-out infinite;
-  }
-  @keyframes hl {
-    50% {
-      outline-offset: 6px;
-    }
-  }
   /* Lampa */
   .lamp {
     display: grid;
@@ -839,25 +854,30 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    border: 3px solid #5c4214;
-    background: radial-gradient(circle at 40% 35%, #3a3026, #15100b 70%);
+    border: 3px solid var(--brass-edge);
+    background: var(--lamp-off);
     box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
-    transition:
-      background var(--t-med),
-      box-shadow var(--t-med);
   }
+  /* Lampa čeká na světlo z vodiče (--at): dokud nedojde, drží ji animace zhasnutou. */
   .lamp.on {
-    background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 45%, #c98a2a 80%);
+    background: var(--lamp-on);
     box-shadow:
       0 0 18px rgba(255, 210, 130, 0.85),
       0 0 46px rgba(242, 170, 70, 0.45);
+    animation: lamp-lit 120ms linear var(--at, 0ms) backwards;
+  }
+  @keyframes lamp-lit {
+    from {
+      background: var(--lamp-off);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+    }
   }
   .lamp-label {
     position: absolute;
     bottom: calc(100% + 4px);
     white-space: nowrap;
     font-family: var(--font-display);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-digit);
     font-weight: 700;
     color: var(--label);
   }
@@ -867,15 +887,24 @@
   }
   .lamp-bit {
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-digit);
     font-weight: 700;
     color: var(--stone-200);
   }
   .lamp.on .lamp-bit {
     color: #6b4410;
+    animation: bit-lit 120ms linear var(--at, 0ms) backwards;
   }
+  @keyframes bit-lit {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Rozsvícení zůstává v seznamu, jinak by se po oslavě přehrálo znovu a lampa by problikla. */
   .celebrate .lamp.on {
-    animation: lamp-pulse 1.2s ease-in-out 2;
+    animation:
+      lamp-lit 120ms linear var(--at, 0ms) backwards,
+      lamp-pulse 1.2s ease-in-out 2;
   }
   @keyframes lamp-pulse {
     50% {

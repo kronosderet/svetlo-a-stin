@@ -1,0 +1,6 @@
+/* G-06: ukázka kroku je v celé hře měděnkově zelená (i v patře V a ve Finále). */
+.mosaic .highlight, .healer .highlight, .song .highlight, .song-task .highlight, .deck .highlight, .lines .highlight { outline: 3px solid var(--ok) !important; outline-offset: 3px !important; animation-name: napoveda-prsten !important; }
+.column.highlight { background: rgba(127, 207, 180, 0.16) !important; box-shadow: inset 0 0 0 3px var(--ok) !important; }
+.stepper.highlight { box-shadow: 0 0 0 3px var(--ok), 0 0 14px rgba(127, 207, 180, 0.45) !important; outline: 0 !important; }
+@keyframes napoveda-prsten { to { outline-offset: 6px; } }
+.draw .cell.highlight { position: relative; z-index: 2; outline-offset: 1px !important; animation: none !important; }

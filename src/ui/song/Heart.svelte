@@ -112,7 +112,7 @@
   /* Tmavá čelist je kámen, rozsvícená vykládaná zlatem a silnější linkou: rozdíl je vidět i bez barvy. */
   .jaw path {
     fill: #4a3e31;
-    stroke: #15100b;
+    stroke: var(--pit);
     stroke-width: 1.4;
     transition: fill 1.2s ease-out;
   }
@@ -144,10 +144,10 @@
   :global(:root[data-lite='on']) .mechanism {
     filter: none;
   }
-  /* O kousek výš než střed: váhy pod krystaly by se jinak dotýkaly prstence. */
+  /* Výš než střed a krystaly těsně u sebe: krajní váhy 8 a 1 by jinak ležely na prstenci. */
   .inside {
     position: relative;
-    bottom: calc(var(--s) * 0.02);
+    bottom: calc(var(--s) * 0.045);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -162,7 +162,7 @@
   .row {
     --gem-w: calc(var(--s) * 0.12);
     display: flex;
-    gap: calc(var(--s) * 0.03);
+    gap: calc(var(--s) * 0.016);
   }
   .cell {
     display: flex;

@@ -300,11 +300,6 @@
     gap: 10px;
     text-align: center;
   }
-  .task-text {
-    margin: 0;
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-  }
   .work {
     display: flex;
     flex-wrap: wrap;
@@ -415,11 +410,11 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    border: 2px solid #5c4214;
-    background: #15100b;
+    border: 2px solid var(--brass-edge);
+    background: var(--pit);
   }
   .dot.on {
-    background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd27a 50%, #c98a2a);
+    background: var(--lamp-on);
     box-shadow: 0 0 8px rgba(255, 210, 130, 0.8);
   }
   /* Deska pod závojem: otazník místo lampy, dokud hráč poprvé nespustí Zkoušku. */
@@ -566,17 +561,6 @@
   @media (min-width: 900px) and (max-height: 820px) {
     .choices {
       max-width: 860px;
-    }
-  }
-  /* Ukázka kroku: obvod je hotový, zbývá Zkouška. */
-  .hl {
-    outline: 3px solid var(--ok);
-    outline-offset: 3px;
-    animation: hl 1.6s ease-in-out infinite;
-  }
-  @keyframes hl {
-    50% {
-      outline-offset: 6px;
     }
   }
   /* Telefon na šířku: panel vedle desky (roluje uvnitř), deska se zmenší do zbylé šířky. */

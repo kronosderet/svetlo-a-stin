@@ -108,7 +108,7 @@
 </script>
 
 <div class="map">
-  <header class="topbar">
+  <header class="topbar centered">
     <button type="button" class="icon-btn" onclick={() => go({ name: 'title' })} aria-label={tr('Na úvodní obrazovku')}>
       <Icon name="back" />
     </button>
@@ -403,7 +403,7 @@
     padding: 0 4px;
     border-radius: 10px;
     background: var(--parchment);
-    border: 1.5px solid #5c4214;
+    border: 1.5px solid var(--brass-edge);
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -472,7 +472,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #f6e2a6, #a8822f 55%, #4d3810);
+    background: var(--nail);
     box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
   }
   .pin.tl {
@@ -542,8 +542,10 @@
     background: rgba(143, 47, 23, 0.08);
     color: var(--ink-red);
   }
+  /* Zamčené patro: čárkovaný rámeček a zámek, ne průhlednost, ať jde název přečíst. */
   .floor:disabled {
-    opacity: 0.55;
+    border-style: dashed;
+    border-color: rgba(92, 74, 51, 0.55);
     cursor: default;
   }
   .head .eyebrow {
@@ -629,8 +631,8 @@
     color: var(--ink-muted);
   }
   .done .medallion {
-    border-color: #5c4214;
-    background: radial-gradient(circle at 35% 30%, #f6e2a6, #c9a24a 55%, #7d5c1e);
+    border-color: var(--brass-edge);
+    background: var(--medal);
     box-shadow: 0 2px 3px rgba(60, 40, 10, 0.4);
     --umbra: rgba(61, 44, 12, 0.35);
     --lumen: #2e1f06;
@@ -679,8 +681,8 @@
     border: 1.5px solid var(--ink-muted);
   }
   .s.on {
-    background: radial-gradient(circle at 35% 30%, #f6e2a6, #c9a24a 55%, #7d5c1e);
-    border-color: #5c4214;
+    background: var(--medal);
+    border-color: var(--brass-edge);
   }
   /* Razítko „Vstoupit“ */
   .go {
@@ -695,8 +697,12 @@
     color: var(--ink-red);
     transform: rotate(-5deg);
   }
-  .locked .info {
-    opacity: 0.6;
+  /* Zamčená komnata: že je zamčená, říká zámek a prázdné pečetě. Název jen světlejším inkoustem (8 : 1). */
+  .locked .name {
+    color: #4a3a26;
+  }
+  .locked .code {
+    color: var(--ink-muted);
   }
   .upcoming .code {
     color: var(--ink-muted);
@@ -787,6 +793,273 @@
   @media (max-width: 919px) {
     .compass {
       display: none;
+    }
+  }
+  /*
+   * Širší obrazovka: celé patro najednou. Trasa se vine po listu (pět komnat doprava, ohyb a zpátky doleva ke
+   * schodům), Hlubší síně jsou pod ní ve čtyřech sloupcích. Pořadí v kódu i pro Tab zůstává, mění se jen místa.
+   */
+  @media (min-width: 1000px) {
+    .map {
+      max-width: 1180px;
+      padding-bottom: 16px;
+    }
+    .board {
+      margin-top: 8px;
+      padding: 12px;
+    }
+    .sheet {
+      padding: 14px 34px 16px;
+      transform: none;
+    }
+    .pin {
+      top: 9px;
+    }
+    .compass {
+      display: none;
+    }
+    .floors {
+      margin-bottom: 8px;
+    }
+    .floor {
+      min-height: 38px;
+    }
+    /* Hlava patra na jednom řádku: název vlevo, čísla a tlačítka vpravo, věta Echa pod nimi. */
+    .head {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      column-gap: 18px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed rgba(92, 74, 51, 0.45);
+      text-align: left;
+    }
+    .head .eyebrow {
+      grid-area: 1 / 1;
+    }
+    h1 {
+      grid-area: 2 / 1;
+      margin: 0;
+      font-size: 2rem;
+    }
+    .stats {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+    .summary-btn {
+      grid-row: 1 / 3;
+      margin-top: 0;
+    }
+    .praise {
+      grid-area: 3 / 1 / 4 / 4;
+      justify-content: flex-start;
+      max-width: none;
+      margin: 6px 0 0;
+    }
+    .path {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px 0;
+      max-width: none;
+    }
+    .path::before {
+      display: none;
+    }
+    .path > .node {
+      position: relative;
+    }
+    .path > .node:nth-child(6) {
+      grid-area: 2 / 5;
+    }
+    .path > .node:nth-child(7) {
+      grid-area: 2 / 4;
+    }
+    .path > .node:nth-child(8) {
+      grid-area: 2 / 3;
+    }
+    .path > .node:nth-child(9) {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+    .path .node-btn {
+      flex-direction: column;
+      gap: 5px;
+      padding: 5px 4px 4px;
+      text-align: center;
+    }
+    .path .info {
+      align-items: center;
+    }
+    .path .name {
+      font-size: 1.0625rem;
+    }
+    .path .code {
+      font-size: 13px;
+    }
+    .path .medallion {
+      width: 54px;
+      height: 54px;
+    }
+    /* Inkoustová spojnice od předchozí komnaty: červená = projitá, tužka = neprozkoumaná. */
+    .path > .node::before {
+      content: '';
+      position: absolute;
+      top: 31px;
+      height: 0;
+      border-top: 3px dashed rgba(92, 74, 51, 0.45);
+    }
+    .path > .node.done::before,
+    .path > .node.current::before {
+      border-color: var(--ink-red);
+    }
+    .path > .node:nth-child(1)::before {
+      display: none;
+    }
+    .path > .node:nth-child(-n + 5)::before {
+      right: calc(50% + 36px);
+      width: calc(100% - 72px);
+    }
+    .path > .node:nth-child(n + 7)::before {
+      left: calc(50% + 36px);
+      width: calc(100% - 72px);
+    }
+    .path > .node:nth-child(9)::before {
+      width: calc(75% - 72px);
+    }
+    /* Ohyb na konci řady */
+    .path > .node:nth-child(6)::before {
+      top: auto;
+      bottom: calc(100% - 31px);
+      left: calc(50% + 40px);
+      width: calc(50% - 42px);
+      height: calc(100% + 5px);
+      border: 3px dashed rgba(92, 74, 51, 0.45);
+      border-left: 0;
+      border-radius: 0 40px 40px 0;
+    }
+    .path > .node.done:nth-child(6)::before,
+    .path > .node.current:nth-child(6)::before {
+      border-color: var(--ink-red);
+    }
+    /* Razítko vpravo od medailonu; v posledním sloupci vlevo, ať nepřečnívá přes rám. */
+    .path .go {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 29px);
+      padding: 2px 6px;
+      background: var(--parchment);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+    .path > .node:nth-child(5) .go,
+    .path > .node:nth-child(6) .go {
+      right: calc(50% + 29px);
+      left: auto;
+    }
+    .deep {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      column-gap: 16px;
+      max-width: none;
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+    .deep-title {
+      text-align: left;
+      font-size: var(--fs-base);
+    }
+    .deep-note {
+      margin: 0;
+      text-align: left;
+      font-size: var(--fs-sm);
+    }
+    .deep-grid {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0 8px;
+      margin-top: 2px;
+    }
+    .small .medallion {
+      width: 38px;
+      height: 38px;
+    }
+    .small .node-btn {
+      gap: 10px;
+      padding: 4px;
+    }
+    .small .name {
+      font-size: 0.9375rem;
+    }
+    .small .code {
+      font-size: var(--fs-xs);
+    }
+    .small .seals {
+      margin-top: 3px;
+    }
+    /* Razítko vedle kódu komnaty: u pravého kraje by zakrylo konec názvu. */
+    .small .go {
+      position: absolute;
+      top: -3px;
+      left: 112px;
+      padding: 0 6px;
+      background: var(--parchment);
+      line-height: 1.25;
+      transform: rotate(-2deg);
+    }
+  }
+  /* Tablet na šířku: záložky zůstanou velké pro prst. */
+  @media (min-width: 1000px) and (pointer: coarse) {
+    .floor {
+      min-height: 44px;
+    }
+  }
+  /* Velký monitor: větší medailony a písmo, ať mapa vyplní, co má k dispozici. */
+  @media (min-width: 1600px) and (min-height: 860px) {
+    .map {
+      max-width: 1440px;
+    }
+    .sheet {
+      padding: 22px 48px 26px;
+    }
+    .head {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+    }
+    h1 {
+      font-size: 2.5rem;
+    }
+    .path {
+      row-gap: 22px;
+    }
+    .path .name {
+      font-size: var(--fs-lg);
+    }
+    .path .code {
+      font-size: var(--fs-sm);
+    }
+    .deep {
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+    .deep-title {
+      font-size: var(--fs-xl);
+    }
+    .deep-note {
+      font-size: var(--fs-md);
+    }
+    .deep-grid {
+      row-gap: 8px;
+      margin-top: 8px;
+    }
+    .small .medallion {
+      width: 46px;
+      height: 46px;
+    }
+    .small .name {
+      font-size: var(--fs-base);
+    }
+    .small .go {
+      left: 122px;
     }
   }
   /* Ve dvou úzkých sloupcích by razítko Vstoupit zakrylo konec názvu Hlubší síně. */

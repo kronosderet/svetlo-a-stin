@@ -99,7 +99,7 @@
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
         class="column"
-        class:highlight={marked}
+        class:hl={marked}
         role="slider"
         tabindex={active ? 0 : -1}
         aria-orientation="vertical"
@@ -142,7 +142,7 @@
   }
   svg path {
     fill: none;
-    stroke: #a9bdf2;
+    stroke: var(--voice);
     stroke-width: 2.5;
     stroke-dasharray: 6 4;
   }
@@ -161,9 +161,12 @@
     outline: 2px solid var(--lumen);
     outline-offset: -3px;
   }
-  .column.highlight {
-    background: rgba(255, 210, 130, 0.22);
-    box-shadow: inset 0 0 0 3px var(--lumen);
+  /* Sloupce stojí těsně vedle sebe: prstenec dovnitř. */
+  .column.hl {
+    background: rgba(127, 207, 180, 0.16);
+    --hl-focus: inset 0 0 0 6px var(--lumen-glow);
+    outline-offset: -3px;
+    animation: none;
   }
   .bar {
     position: absolute;

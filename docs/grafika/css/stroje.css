@@ -1,0 +1,7 @@
+/* G-03: deska Dílny využije volnou výšku a popisky se nezmenší pod 11 px. */
+@media (min-width: 900px) {
+  .workshop .bench { --bench-reserve: calc(268px + var(--under, 0px)) !important; }
+}
+.machine .rune-name, .machine .under, .machine .lamp-bit, .machine .lamp-label, .machine .note { font-size: max(12px, calc(11.5px / var(--k, 1))) !important; }
+.machine .pin, .machine .socket { font-size: max(13px, calc(11px / var(--k, 1))) !important; }
+.machine .no { font-size: max(11px, calc(10.5px / var(--k, 1))) !important; }
