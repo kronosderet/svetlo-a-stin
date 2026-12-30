@@ -9,6 +9,15 @@ export function autofocus(node: HTMLElement, enabled: boolean = true): void {
   if (enabled) queueMicrotask(() => node.focus({ preventScroll: true }));
 }
 
+/**
+ * Zaměřený prvek zmizel (stará obrazovka, dohraná část komnaty) a fokus spadl na <body>: vezme si ho node.
+ * Co si fokus mezitím vzalo samo (kvíz, otevřené okno), tomu zůstane. Stránka se neposune.
+ */
+export function catchFocus(node: HTMLElement | null | undefined): void {
+  const active = document.activeElement;
+  if (!active || active === document.body) node?.focus({ preventScroll: true });
+}
+
 /** Co jde v okně zaměřit klávesou Tab. */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

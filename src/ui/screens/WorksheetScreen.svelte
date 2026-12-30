@@ -104,7 +104,7 @@
     </p>
     <p class="who">{tr('Jméno:')} <span class="line"></span> {tr('Třída:')} <span class="line short"></span></p>
     {#if words.length}
-      <p class="words"><strong>{tr('Slovníček:')}</strong> {#each words as w, k (w)}<span class="pair">{w}{k + 1 < words.length ? ' · ' : ''}</span>{/each}</p>
+      <p class="words"><strong>{tr('Slovníček:')}</strong> {#each words as w, k (w)}<span class="pair">{w}{k + 1 < words.length ? ' ·' : ''}</span>{' '}{/each}</p>
     {/if}
     {#if needsCommandBook(act, scope)}
       <div class="commands">
@@ -247,10 +247,9 @@
     border-radius: 4px;
     font-size: var(--fs-sm);
   }
-  /* Dvojice se nezalomí uprostřed: rovnítko patří k oběma slovům. */
+  /* Dvojice se nezalomí uprostřed: rovnítko patří k oběma slovům. Jen delší než celý řádek (telefon) smí. */
   .pair {
     display: inline-block;
-    white-space: pre;
   }
   .commands {
     margin: 12px 0;

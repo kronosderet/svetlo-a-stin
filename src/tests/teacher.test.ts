@@ -28,6 +28,7 @@ import {
   type WorksheetQuestion,
 } from '../content/teacher';
 import WorksheetScreen from '../ui/screens/WorksheetScreen.svelte';
+import worksheetSrc from '../ui/screens/WorksheetScreen.svelte?raw';
 import { forbiddenIn, signsIn } from '../content/textRules';
 import type { ActDef, LevelDef, QuizItem, QuizQuestion } from '../content/types';
 import { isTroublesome, roomSummaries, stairsOf, stairsSummary, type Student } from '../game/teacher/classOverview';
@@ -278,6 +279,23 @@ describe('DD-11 pracovní list: co student píše sám', () => {
     // Bez té otázky dvojice na listu je.
     expect(worksheetWords(ACTS[floor('IV')], 'basic', [])).toContain('výhybka = multiplexor');
     for (const a of ACTS) for (const w of worksheetWords(a, 'all', [])) expect(forbiddenIn(w), w).toEqual([]);
+  });
+
+  it('slovníček se vejde do rámečku i na telefonu: dvojice drží pohromadě, jen delší než řádek se smí zalomit', () => {
+    const pair = /\.pair \{([^}]*)\}/.exec(worksheetSrc)![1];
+    expect(pair).toContain('display: inline-block;');
+    expect(pair).not.toContain('white-space');
+    for (const a of ACTS) {
+      const html = render(WorksheetScreen, { props: { act: ACTS.indexOf(a) } }).body.replace(/<!--[\s\S]*?-->/g, '');
+      const words = /<p class="words[^>]*>([\s\S]*?)<\/p>/.exec(html)![1];
+      const pairs = [...words.matchAll(/<span class="pair[^>]*>([^<]*)<\/span>(\s?)/g)];
+      expect(pairs.length, a.numeral).toBeGreaterThan(1);
+      // Mezera za tečkou stojí mimo dvojici: tam se řádek láme.
+      pairs.forEach(([, w, space], k) => {
+        expect(w, a.numeral).toMatch(k + 1 < pairs.length ? / = .+ ·$/ : / = .*[^·]$/);
+        expect(space, w).toBe(' ');
+      });
+    }
   });
 
   it('vytištěný list: linky místo možností, klíč s odpovědí a Kniha rozkazů jen u Finále', () => {

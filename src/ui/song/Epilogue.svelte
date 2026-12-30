@@ -71,7 +71,17 @@
   );
   /** Další obrazovka čtečce: dialog zůstal otevřený, sama by přečetla jen tlačítko s fokusem. */
   let spoken = $state('');
+  /**
+   * Zavřený epilog ještě 200 ms mizí. Svelte v něm už nic nepřepočítává, takže by dotek i úder Srdce
+   * pracovaly se starými hodnotami (varování derived_inert): do konce se proto nic nemění.
+   */
+  let leaving = false;
+  function leave(how: () => void) {
+    leaving = true;
+    how();
+  }
   function show(next: number) {
+    if (leaving) return;
     at = next;
     spoken = [title, ...lines].join('. ').replaceAll('..', '.');
   }
@@ -88,16 +98,14 @@
   const values = $derived(Array.from({ length: 200 }, (_, k) => beatAt(tune, k)).flatMap((b) => (b?.rings ? [b.heart] : [])));
   const still = $derived(settings.reducedMotion && beat >= SOUNDING);
   const value = $derived(still ? Math.max(0, ...values) : (values[beat % 48] ?? values.at(-1) ?? 0));
-  let timer: ReturnType<typeof setInterval> | undefined;
-  /** Epilog se zavírá a ještě chvíli mizí: Srdce už neudeří. */
-  const hush = () => clearInterval(timer);
   $effect(() => {
     if (page !== 'heart' || tune.end !== 'loop' || still) return;
-    timer = setInterval(() => {
+    const timer = setInterval(() => {
+      if (leaving) return;
       beat += 1;
       if (beat < SOUNDING) sound.playHeart(value);
     }, BEAT_MS);
-    return hush;
+    return () => clearInterval(timer);
   });
 
   /** Jedna cesta patra: celá základní cesta je hotová věc, ne zlomek. */
@@ -116,14 +124,14 @@
     // Kodex a Nastavení leží nad epilogem a Escape si berou samy (proto onkeydowncapture: tady jsou ještě otevřené).
     if (e.key === 'Escape' && !ui.kodexOpen && !ui.settingsOpen) {
       e.preventDefault();
-      (onBack ?? onMap)();
+      leave(onBack ?? onMap);
     }
   }
 </script>
 
 <svelte:window onkeydowncapture={onKey} />
 
-<div class="wrap" transition:fade={{ duration: 200 * m }} onoutrostart={hush}>
+<div class="wrap" transition:fade={{ duration: 200 * m }} onintrostart={() => (leaving = false)} onoutrostart={() => (leaving = true)}>
   <div class="scrim" aria-hidden="true"></div>
   <div class="rays" aria-hidden="true"></div>
 
@@ -217,11 +225,11 @@
         {#if at > 0}
           <button type="button" class="btn btn-ghost" onclick={() => show(at - 1)}>{tr('Předchozí')}</button>
         {/if}
-        {#if onBack && (at === 0 || page === 'echo')}<button type="button" class="btn btn-ghost" onclick={onBack}>{tr('Zpět do komnaty')}</button>{/if}
+        {#if onBack && (at === 0 || page === 'echo')}<button type="button" class="btn btn-ghost" onclick={() => leave(onBack)}>{tr('Zpět do komnaty')}</button>{/if}
         {#if at < STORY - 1}
           <button type="button" class="btn btn-primary" onclick={() => show(at + 1)} use:autofocus>{tr('Dál')}</button>
         {:else}
-          <button type="button" class="btn btn-primary" onclick={onMap} use:autofocus>{tr('Zpět na mapu')}</button>
+          <button type="button" class="btn btn-primary" onclick={() => leave(onMap)} use:autofocus>{tr('Zpět na mapu')}</button>
         {/if}
       </footer>
     {/key}
